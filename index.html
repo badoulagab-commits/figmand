@@ -52,9 +52,14 @@
   .modal-back { position:fixed; inset:0; z-index:200; display:grid; place-items:center; background:rgba(0,0,0,.4); }
   .modal { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:18px; width:min(380px,90vw);
            box-shadow:0 10px 30px rgba(0,0,0,.3); }
+  .modal.modal-wide { width:min(760px,94vw); max-height:88vh; display:flex; flex-direction:column; }
   .modal p { margin-bottom:12px; line-height:1.4; }
   .modal input { width:100%; font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--line);
                  border-radius:6px; padding:6px 8px; margin-bottom:12px; }
+  .modal textarea { width:100%; flex:1; min-height:360px; font:13px/1.45 ui-monospace,Consolas,monospace; color:var(--text);
+                    background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:10px; margin-bottom:10px; resize:vertical; }
+  .modal textarea:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+  .modal .err { color:var(--guide); font-size:.85rem; margin-bottom:10px; }
   .modal .actions { display:flex; justify-content:flex-end; gap:8px; }
 
   aside { overflow-y:auto; }
@@ -197,6 +202,7 @@
   <button id="fileBtn" aria-haspopup="true" aria-expanded="false">File ▾</button>
   <button id="undoBtn" title="Undo (Ctrl+Z)" disabled>↶ Undo</button>
   <button id="redoBtn" title="Redo (Ctrl+Y / Ctrl+Shift+Z)" disabled>↷ Redo</button>
+  <button id="showOutputBtn" title="Show and edit output JSON">Show Output</button>
   <span class="spacer"></span>
   <button id="toggleRight" aria-pressed="true" title="Show/hide right sidebar (Ctrl+])">Right ☰</button>
   <input type="file" id="fileInput" accept=".json,application/json" hidden>
@@ -2159,6 +2165,77 @@
     );
     document.body.append(back);
   }
+  function showOutputModal() {
+    flushHistory();
+    closeMenu();
+    closeColorPop();
+    const prev = document.activeElement;
+    const origExport = buildExportJson(P());
+    const origItemsStr = JSON.stringify(origExport.items);
+    const errEl = h('div', { class: 'err', hidden: true });
+    const ta = h('textarea', { spellcheck: false, 'aria-label': 'Output JSON' });
+    ta.value = JSON.stringify(origExport, null, 2);
+
+    let back;
+    const close = () => {
+      document.removeEventListener('keydown', onKey, true);
+      back.remove();
+      try { prev && prev.focus && prev.focus(); } catch (e) {}
+    };
+    const save = () => {
+      errEl.hidden = true;
+      errEl.textContent = '';
+      let parsed;
+      try {
+        parsed = JSON.parse(ta.value);
+      } catch (e) {
+        errEl.textContent = 'Invalid JSON: ' + e.message;
+        errEl.hidden = false;
+        ta.focus();
+        return;
+      }
+      const candidate = Array.isArray(parsed) ? { items: parsed } : parsed;
+      const itemsEdited = candidate && typeof candidate === 'object' && Array.isArray(candidate.items) &&
+        (!Array.isArray(candidate.elements) || JSON.stringify(candidate.items) !== origItemsStr);
+      const next = sanitize(itemsEdited ? { ...candidate, elements: undefined } : candidate);
+      if (!next) {
+        errEl.textContent = 'JSON must be a valid project object with an "items" or "elements" array.';
+        errEl.hidden = false;
+        ta.focus();
+        return;
+      }
+      state.project = next;
+      if (state.selectedId && !getEl(state.selectedId)) state.selectedId = null;
+      if (state.selectedClassId && !getClass(state.selectedClassId)) state.selectedClassId = null;
+      persist();
+      renderAll();
+      recordHistory();
+      say('Output JSON saved');
+      close();
+    };
+    const onKey = ev => {
+      if (ev.key === 'Escape') { ev.stopPropagation(); close(); }
+      if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') { ev.preventDefault(); ev.stopPropagation(); save(); }
+    };
+
+    const closeBtn = h('button', { onclick: close }, 'Close');
+    const saveBtn = h('button', {
+      onclick: save,
+      style: 'background:var(--accent); color:var(--surface); border-color:var(--accent);'
+    }, 'Save');
+    back = h('div', { class: 'modal-back', onclick: ev => { if (ev.target === back) close(); } },
+      h('div', { class: 'modal modal-wide', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Output JSON' },
+        h('p', { style: 'font-weight:600; margin-bottom:8px;' }, 'Output JSON'),
+        ta,
+        errEl,
+        h('div', { class: 'actions' }, closeBtn, saveBtn)
+      )
+    );
+    document.addEventListener('keydown', onKey, true);
+    document.body.append(back);
+    ta.focus();
+  }
+  $('showOutputBtn').addEventListener('click', showOutputModal);
   $('fileBtn').addEventListener('click', ev => {
     const recent = getRecent();
     const items = [
