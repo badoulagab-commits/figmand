@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screen Designer</title>
+<style>
+  :root {
+    --bg:#f5f6f8; --surface:#fff; --text:#1d2430; --muted:#5b6678;
+    --line:#dde1e8; --accent:#2457c5; --hover:#eceff4; --sel:#dfe8fb; --guide:#ff2d7a;
+    --header-h:52px; --footer-h:40px; --side-l:250px; --side-r:340px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#14171c; --surface:#1c2027; --text:#e6e9ef; --muted:#98a2b3;
+            --line:#2c323c; --accent:#7ea6ff; --hover:#262b34; --sel:#26364f; --guide:#ff5c97; }
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body {
+    font-family:system-ui,-apple-system,"Segoe UI",sans-serif; font-size:14px;
+    background:var(--bg); color:var(--text); height:100vh;
+    display:grid;
+    grid-template-columns:var(--side-l) 1fr var(--side-r);
+    grid-template-rows:var(--header-h) 1fr var(--footer-h);
+    grid-template-areas:"header header header" "left main right" "footer footer footer";
+  }
+  body.hide-left  { grid-template-columns:0 1fr var(--side-r); }
+  body.hide-right { grid-template-columns:var(--side-l) 1fr 0; }
+  body.hide-left.hide-right { grid-template-columns:0 1fr 0; }
+  body.hide-left .left, body.hide-right .right { display:none; }
+
+  header, footer, aside { background:var(--surface); }
+  header { grid-area:header; display:flex; align-items:center; gap:8px; padding:0 12px; border-bottom:1px solid var(--line); }
+  header h1 { font-size:1.05rem; margin:0 8px; }
+  .spacer { flex:1; }
+
+  /* UI buttons only (canvas elements have class .el and keep browser defaults) */
+  :where(button:not(.el)) { font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--line);
+           border-radius:6px; padding:6px 12px; cursor:pointer; }
+  :where(button:not(.el):hover:not(:disabled)) { border-color:var(--accent); color:var(--accent); }
+  :where(button:not(.el):disabled) { opacity:.5; cursor:default; }
+  button:focus-visible, input:focus-visible, select:focus-visible, .row:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+  button[aria-pressed="true"] { background:var(--accent); color:var(--surface); border-color:var(--accent); }
+
+  .popup { position:fixed; z-index:50; min-width:210px; max-height:60vh; overflow-y:auto;
+           background:var(--surface); border:1px solid var(--line); border-radius:8px;
+           box-shadow:0 6px 20px rgba(0,0,0,.2); padding:4px; }
+  .popup button { display:block; width:100%; text-align:left; border:0; background:none; border-radius:4px; }
+  .popup button:hover:not(:disabled) { background:var(--hover); }
+  .popup .sep { height:1px; background:var(--line); margin:4px 0; }
+  .popup .heading { padding:6px 12px 2px; color:var(--muted); font-size:.8rem; }
+
+  .modal-back { position:fixed; inset:0; z-index:200; display:grid; place-items:center; background:rgba(0,0,0,.4); }
+  .modal { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:18px; width:min(380px,90vw);
+           box-shadow:0 10px 30px rgba(0,0,0,.3); }
+  .modal p { margin-bottom:12px; line-height:1.4; }
+  .modal input { width:100%; font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--line);
+                 border-radius:6px; padding:6px 8px; margin-bottom:12px; }
+  .modal .actions { display:flex; justify-content:flex-end; gap:8px; }
+
+  aside { overflow-y:auto; }
+  .left  { grid-area:left;  border-right:1px solid var(--line); padding:8px 0; }
+  .right { grid-area:right; border-left:1px solid var(--line); padding:16px; }
+  aside h2 { font-size:.95rem; margin-bottom:10px; }
+
+  /* tree */
+  .row { display:flex; align-items:center; gap:4px; height:28px; padding-right:6px; cursor:pointer; user-select:none; }
+  .row:hover { background:var(--hover); }
+  .row.sel { background:var(--sel); }
+  .row .chev { width:16px; height:28px; line-height:28px; flex:none; text-align:center; color:var(--muted); font-size:.75rem; transition:transform .12s; }
+  .row .chev.open { transform:rotate(90deg); }
+  .row .label { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .row.root .label { font-weight:600; }
+  .row input.rename-input { flex:1; min-width:0; font:inherit; padding:1px 4px; color:var(--text);
+                            background:var(--bg); border:1px solid var(--accent); border-radius:4px; }
+  .opt { opacity:0; padding:0 7px; line-height:20px; border:0; background:none; }
+  .row:hover .opt, .row:focus-within .opt, .row.sel .opt { opacity:1; }
+  @media (hover:none) { .opt { opacity:1; } }
+  .hint { color:var(--muted); font-size:.85rem; padding:4px 8px 4px 36px; }
+
+  /* properties */
+  .phead { display:flex; gap:6px; margin-bottom:10px; }
+  .phead input { flex:1; min-width:0; font:inherit; font-weight:600; color:var(--text); background:var(--bg);
+                 border:1px solid var(--line); border-radius:6px; padding:6px 8px; }
+  .phead button { padding:6px 8px; white-space:nowrap; }
+  .sub { color:var(--muted); font-size:.85rem; margin-bottom:14px; }
+  .field { display:block; margin-bottom:12px; }
+  .field > span { display:block; font-size:.8rem; color:var(--muted); margin-bottom:4px; }
+  .field input, .field select { width:100%; font:inherit; color:var(--text); background:var(--bg);
+                 border:1px solid var(--line); border-radius:6px; padding:6px 8px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:0 10px; }
+  .row2 { display:grid; grid-template-columns:110px 1fr; gap:0 10px; }
+  .muted { color:var(--muted); font-size:.9rem; line-height:1.5; }
+  .section { font-size:.8rem; color:var(--muted); margin:14px 0 6px; }
+  .rules { margin-bottom:10px; }
+  .rule { display:grid; grid-template-columns:118px 1fr 26px; gap:4px; margin-bottom:4px; align-items:center; }
+  .rule.head { font-size:.78rem; color:var(--muted); }
+  .rule input { width:100%; min-width:0; font:13px ui-monospace,Consolas,monospace; color:var(--text);
+                background:var(--bg); border:1px solid var(--line); border-radius:5px; padding:5px 6px; }
+  .rule input[readonly] { background:transparent; border-color:transparent; color:var(--muted); padding-left:0; }
+  .rule .opt2 { padding:2px 0; border:0; background:none; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+  .chip { display:inline-flex; align-items:center; gap:2px; padding:2px 4px 2px 6px; border:1px solid var(--line);
+          border-radius:12px; font:12px ui-monospace,Consolas,monospace; }
+  .chip button { border:0; background:none; padding:0 4px; line-height:1.3; font:inherit; }
+  .addrow { display:flex; gap:6px; }
+  .addrow input { flex:1; min-width:0; font:13px ui-monospace,Consolas,monospace; color:var(--text); background:var(--bg);
+                  border:1px solid var(--line); border-radius:5px; padding:5px 6px; }
+
+  /* stage */
+  main { grid-area:main; display:flex; flex-direction:column; padding:16px; min-width:0; min-height:0; }
+  .stage-title { font-size:.85rem; color:var(--muted); margin-bottom:8px; }
+  .stage-wrap { flex:1; min-height:0; position:relative; overflow:hidden; }
+  .fit { position:absolute; inset:0; margin:auto; border:1px solid var(--line); overflow:hidden; contain:paint; background:var(--surface); }
+  #screen {
+    position:absolute; left:0; top:0; transform-origin:0 0; touch-action:none; cursor:crosshair;
+    user-select:none; -webkit-user-select:none;
+    background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+    background-size:40px 40px; background-color:var(--surface);
+  }
+  #screen .el { position:absolute; cursor:move; -webkit-user-drag:none; user-select:none; -webkit-user-select:none; }
+  #screen.dragging .el { transition:none !important; animation:none !important; }
+  #empty { position:absolute; inset:0; display:grid; place-items:center; color:var(--muted); pointer-events:none; font-size:20px; }
+  #overlay { position:absolute; inset:0; pointer-events:none; z-index:100000; }
+  .guide { position:absolute; pointer-events:none; background:var(--guide); }
+  .guide.center { opacity:.35; }
+  .guide.center.hit { opacity:1; }
+  #selbox { position:absolute; display:none; pointer-events:none; box-shadow:0 0 0 calc(2px / var(--s,1)) var(--accent); }
+  #selbox .handle { position:absolute; pointer-events:auto; cursor:nwse-resize; background:var(--accent);
+                    right:calc(-7px / var(--s,1)); bottom:calc(-7px / var(--s,1));
+                    width:calc(14px / var(--s,1)); height:calc(14px / var(--s,1));
+                    border:calc(2px / var(--s,1)) solid var(--surface); border-radius:calc(3px / var(--s,1)); }
+
+  footer { grid-area:footer; display:flex; align-items:center; justify-content:center;
+           border-top:1px solid var(--line); color:var(--muted); font-size:.85rem; }
+
+  @media (max-width:800px) {
+    body { height:auto; min-height:100vh; grid-template-columns:1fr !important; grid-template-rows:auto;
+           grid-template-areas:"header" "left" "main" "right" "footer"; }
+    main { min-height:70vh; }
+    .left, .right { border:0; border-bottom:1px solid var(--line); }
+    header { height:auto; padding:8px 12px; flex-wrap:wrap; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <button id="toggleLeft" aria-pressed="true" title="Show/hide left sidebar">☰ Left</button>
+  <h1>Screen Designer</h1>
+  <button id="fileBtn" aria-haspopup="true" aria-expanded="false">File ▾</button>
+  <span class="spacer"></span>
+  <button id="toggleRight" aria-pressed="true" title="Show/hide right sidebar">Right ☰</button>
+  <input type="file" id="fileInput" accept=".json,application/json" hidden>
+</header>
+
+<aside class="left">
+  <div id="tree" role="tree" aria-label="Project"></div>
+</aside>
+
+<main>
+  <div class="stage-title" id="stageTitle"></div>
+  <div class="stage-wrap" id="stageWrap">
+    <div class="fit" id="fit">
+      <div id="screen">
+        <div id="empty">Drag here to draw</div>
+        <div id="overlay">
+          <div id="guides"></div>
+          <div id="selbox"><div class="handle"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<aside class="right">
+  <h2>Properties</h2>
+  <div id="props"></div>
+</aside>
+
+<datalist id="cssprops"></datalist>
+<footer id="status">Ready</footer>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const tree = $('tree'), screen = $('screen'), fitBox = $('fit'), wrap = $('stageWrap'),
+        props = $('props'), status = $('status'), fileInput = $('fileInput'),
+        guides = $('guides'), selbox = $('selbox');
+
+  const TAGS = ['div','span','p','h1','h2','h3','button','a','section','header','footer','nav','ul','li','label'];
+  const DEFAULT_COMMON = [
+    'position','left','top','width','height','display','opacity','scale','transform','translate',
+    'flex-direction','font-size','font-weight','color',
+    'background-color','background-image','background-size','background-position','background-repeat',
+    'animation','transition'
+  ];
+  const EXTRA_PROPS = ['right','bottom','z-index','margin','padding','border','border-radius','box-shadow','overflow',
+    'justify-content','align-items','gap','flex','font-family','text-align','line-height','filter','cursor','rotate',
+    'object-fit','visibility','background','outline','text-shadow','letter-spacing'];
+  $('cssprops').append(...[...new Set([...DEFAULT_COMMON, ...EXTRA_PROPS])].map(p => { const o = document.createElement('option'); o.value = p; return o; }));
+  const COLORS = ['#4c7ef3','#e5604d','#3fb27f','#e0a92e','#8a63d2','#2aa5b5'];
+
+  /* ---------- helpers ---------- */
+  function h(tag, p = {}, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(p)) {
+      if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else if (k === 'class') el.className = v;
+      else if (k in el && k !== 'style') el[k] = v;
+      else el.setAttribute(k, v);
+    }
+    el.append(...kids);
+    return el;
+  }
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const toInt = (v, a, b, d) => Number.isFinite(parseInt(v, 10)) ? clamp(parseInt(v, 10), a, b) : d;
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const slug = s => (s || 'project').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'project';
+  const store = {
+    get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  };
+  const say = t => { status.textContent = t; };
+
+  function cleanName(s, fallback = 'element') {
+    let n = String(s || '').trim().replace(/\s+/g, '-').replace(/[^A-Za-z0-9_-]/g, '');
+    if (!n) n = fallback;
+    if (/^[0-9-]/.test(n)) n = 'x-' + n;
+    return n;
+  }
+  function uniqueName(name, list, ignoreId) {
+    let n = name, i = 2;
+    while (list.some(e => e.name === n && e.id !== ignoreId)) n = `${name}-${i++}`;
+    return n;
+  }
+
+  /* in-page dialogs (confirm()/prompt() are blocked in many embedded views) */
+  function modal({ message, input, okLabel = 'OK' }) {
+    return new Promise(resolve => {
+      const prev = document.activeElement;
+      const inp = input !== undefined ? h('input', { type: 'text', value: input, spellcheck: false, 'aria-label': message }) : null;
+      let back;
+      const done = v => {
+        document.removeEventListener('keydown', onKey, true);
+        back.remove();
+        try { prev && prev.focus && prev.focus(); } catch (e) {}
+        resolve(v);
+      };
+      const onKey = ev => {
+        if (ev.key === 'Escape') { ev.stopPropagation(); done(inp ? null : false); }
+        if (ev.key === 'Enter' && inp && document.activeElement === inp) { ev.preventDefault(); done(inp.value); }
+      };
+      const ok = h('button', { onclick: () => done(inp ? inp.value : true) }, okLabel);
+      const cancel = h('button', { onclick: () => done(inp ? null : false) }, 'Cancel');
+      back = h('div', { class: 'modal-back' },
+        h('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true' },
+          h('p', {}, message), ...(inp ? [inp] : []), h('div', { class: 'actions' }, cancel, ok)));
+      document.addEventListener('keydown', onKey, true);
+      document.body.append(back);
+      (inp || ok).focus(); if (inp) inp.select();
+    });
+  }
+
+  /* ---------- project model ---------- */
+  const freshProject = () => ({
+    name: 'Untitled project', counter: 0,
+    screen: { w: 960, h: 540, bg: '' },
+    common: DEFAULT_COMMON.slice(),
+    classes: [],            // saved CSS for general use: {id, name, rules}
+    elements: []            // tree: {id, name(=css id), tag, text, classes:[classId], rules, children}
+  });
+
+  function parseCssText(txt) {
+    return String(txt || '').split(';').map(s => s.split(/:(.*)/s)).filter(a => a[0] && a[1] !== undefined)
+      .map(a => ({ p: a[0].trim(), v: a[1].trim() })).filter(r => r.p && r.v);
+  }
+  const cleanRules = arr => (Array.isArray(arr) ? arr : [])
+    .map(r => ({ p: String(r.p || '').trim(), v: String(r.v ?? '') })).filter(r => r.p && r.v !== '');
+
+  function sanitize(p) {
+    if (!p || typeof p !== 'object' || !Array.isArray(p.elements)) return null;
+    const scr = p.screen || {};
+    const out = {
+      name: String(p.name || 'Untitled project'),
+      counter: Math.max(0, parseInt(p.counter, 10) || 0),
+      screen: { w: toInt(scr.w, 100, 4000, 960), h: toInt(scr.h, 100, 4000, 540), bg: String(scr.bg || '') },
+      common: Array.isArray(p.common) ? [...new Set(p.common.map(s => String(s).trim()).filter(Boolean))] : DEFAULT_COMMON.slice(),
+      classes: [], elements: []
+    };
+    (Array.isArray(p.classes) ? p.classes : []).forEach((c, i) => {
+      out.classes.push({ id: String(c.id || 'c' + uid()), name: uniqueName(cleanName(c.name, 'class'), out.classes), rules: cleanRules(c.rules) });
+    });
+    const ids = new Set(out.classes.map(c => c.id)), used = [];
+    const san = (e, i) => {
+      let rules;
+      if (Array.isArray(e.rules)) rules = cleanRules(e.rules);
+      else rules = [{ p: 'position', v: 'absolute' },
+                    { p: 'left', v: (Math.round(+e.x) || 0) + 'px' }, { p: 'top', v: (Math.round(+e.y) || 0) + 'px' },
+                    { p: 'width', v: (Math.round(+e.w) || 100) + 'px' }, { p: 'height', v: (Math.round(+e.h) || 60) + 'px' },
+                    ...parseCssText(e.css)];
+      const el = {
+        id: String(e.id || 'e' + uid()), name: uniqueName(cleanName(e.name || 'element-' + (i + 1)), used),
+        tag: TAGS.includes(e.tag) ? e.tag : 'div', text: String(e.text || ''),
+        classes: (Array.isArray(e.classes) ? e.classes.map(String) : []).filter(id => ids.has(id)),
+        rules, children: []
+      };
+      used.push(el);
+      el.children = (Array.isArray(e.children) ? e.children : []).map(san);
+      return el;
+    };
+    out.elements = p.elements.map(san);
+    out.counter = Math.max(out.counter, used.length);
+    return out;
+  }
+
+  const state = {
+    project: sanitize(store.get('sd.current', null)) || freshProject(),
+    selectedId: null,           // element id
+    selectedClassId: null,      // saved-CSS class id   (both null = project)
+    expanded: { css: true, project: true },
+    expandedEls: new Set(),
+    renaming: null,
+    lastAdded: null
+  };
+  const P = () => state.project;
+  const persist = () => store.set('sd.current', P());
+  const isCommon = p => P().common.includes(p);
+
+  function allElements(list = P().elements, acc = []) {
+    list.forEach(e => { acc.push(e); allElements(e.children, acc); });
+    return acc;
+  }
+  function findEl(id, list = P().elements, parent = null) {
+    for (const e of list) {
+      if (e.id === id) return { e, parent, list };
+      const r = findEl(id, e.children, e);
+      if (r) return r;
+    }
+    return null;
+  }
+  const getEl = id => (findEl(id) || {}).e;
+  const getClass = id => P().classes.find(c => c.id === id);
+  const countDesc = e => e.children.reduce((n, c) => n + 1 + countDesc(c), 0);
+
+  const getRule = (t, p) => t.rules.find(r => r.p === p);
+  function setRule(t, p, v) { const r = getRule(t, p); if (r) r.v = v; else t.rules.push({ p, v }); }
+  function getPx(t, p) {
+    const r = getRule(t, p);
+    return r && /^-?[\d.]+px$/.test(r.v.trim()) ? parseFloat(r.v) : null;
+  }
+
+  /* ---------- selection ---------- */
+  function expandAncestors(id) {
+    let info = findEl(id);
+    while (info && info.parent) { state.expandedEls.add(info.parent.id); info = findEl(info.parent.id); }
+  }
+  function select(id) {
+    state.selectedId = id; state.selectedClassId = null;
+    if (id) expandAncestors(id);
+    renderTree(); renderProps(); updateOverlay();
+  }
+  function selectClass(id) {
+    state.selectedClassId = id; state.selectedId = null;
+    renderTree(); renderProps(); updateOverlay();
+  }
+  const selectProject = () => { state.selectedId = null; state.selectedClassId = null; renderTree(); renderProps(); updateOverlay(); };
+
+  /* ---------- element operations ---------- */
+  function makeElement(x, y, w, hh) {
+    const p = P(); p.counter++;
+    return {
+      id: 'e' + uid(), name: uniqueName('element-' + p.counter, allElements()), tag: 'div', text: '', classes: [],
+      rules: [
+        { p: 'position', v: 'absolute' },
+        { p: 'left', v: Math.round(x) + 'px' }, { p: 'top', v: Math.round(y) + 'px' },
+        { p: 'width', v: Math.round(w) + 'px' }, { p: 'height', v: Math.round(hh) + 'px' },
+        { p: 'background-color', v: COLORS[p.counter % COLORS.length] },
+        { p: 'border-radius', v: '8px' }
+      ],
+      children: []
+    };
+  }
+  // parentId = null → top level of the project; otherwise inside that element
+  function createElement(parentId = null) {
+    const parent = parentId ? getEl(parentId) : null;
+    let e;
+    if (parent) {
+      const pd = domOf(parent.id), pw = pd ? pd.offsetWidth : 200, ph = pd ? pd.offsetHeight : 120;
+      const w = clamp(Math.round(pw / 2), 20, 160), hh = clamp(Math.round(ph / 2), 20, 100), n = parent.children.length;
+      e = makeElement(clamp(10 + n * 16, 0, Math.max(0, pw - w)), clamp(10 + n * 16, 0, Math.max(0, ph - hh)), w, hh);
+      parent.children.push(e);
+      state.expandedEls.add(parent.id);
+    } else {
+      const s = P().screen, n = P().elements.length;
+      e = makeElement(clamp(40 + n * 24, 0, s.w - 160), clamp(40 + n * 24, 0, s.h - 100), 160, 100);
+      P().elements.push(e);
+    }
+    state.expanded.project = true;
+    renderStage(); select(e.id); persist();
+    say(parent ? `Created ${e.name} inside ${parent.name}` : 'Element created');
+  }
+  function cloneEl(src, made) {
+    const copy = { id: 'e' + uid(), name: uniqueName(cleanName(src.name + '-copy'), [...allElements(), ...made]),
+                   tag: src.tag, text: src.text, classes: src.classes.slice(),
+                   rules: src.rules.map(r => ({ ...r })), children: [] };
+    made.push(copy);
+    copy.children = src.children.map(c => cloneEl(c, made));
+    return copy;
+  }
+  function duplicateElement(id) {
+    const info = findEl(id); if (!info) return;
+    const copy = cloneEl(info.e, []);
+    ['left', 'top'].forEach(k => { const v = getPx(copy, k); if (v !== null) setRule(copy, k, (v + 20) + 'px'); });
+    info.list.splice(info.list.indexOf(info.e) + 1, 0, copy);
+    renderStage(); select(copy.id); persist();
+    say('Duplicated ' + info.e.name);
+  }
+  async function removeElement(id) {
+    const info = findEl(id); if (!info) return;
+    const n = countDesc(info.e);
+    const ok = await modal({ message: `Remove "#${info.e.name}"${n ? ` and its ${n} child element${n > 1 ? 's' : ''}` : ''}?`, okLabel: 'Remove' });
+    if (!ok) return;
+    const cur = findEl(id); if (!cur) return;
+    cur.list.splice(cur.list.indexOf(cur.e), 1);
+    if (state.selectedId && !getEl(state.selectedId)) state.selectedId = null;
+    persist(); renderAll();
+    say('Removed ' + cur.e.name);
+  }
+  function renameElement(e, v) {
+    e.name = uniqueName(cleanName(v), allElements(), e.id);
+    applyEl(e); persist();
+  }
+  function startRename(kind, id) {
+    if (kind === 'element') state.expanded.project = true;
+    if (kind === 'class') state.expanded.css = true;
+    state.renaming = { kind, id };
+    renderTree();
+  }
+
+  /* ---------- saved CSS (classes) ---------- */
+  function createClass(rules = [], name = 'class') {
+    const c = { id: 'c' + uid(), name: uniqueName(cleanName(name, 'class'), P().classes), rules };
+    P().classes.push(c);
+    state.expanded.css = true;
+    persist();
+    return c;
+  }
+  function renameClass(c, v) {
+    c.name = uniqueName(cleanName(v, 'class'), P().classes, c.id);
+    applyClass(c); persist();
+  }
+  function duplicateClass(c) {
+    const copy = createClass(c.rules.map(r => ({ ...r })), c.name + '-copy');
+    selectClass(copy.id); say('Duplicated .' + c.name);
+  }
+  async function removeClass(c) {
+    const users = allElements().filter(e => e.classes.includes(c.id));
+    const ok = await modal({ message: `Remove saved CSS ".${c.name}"${users.length ? ` (used by ${users.length} element${users.length > 1 ? 's' : ''})` : ''}?`, okLabel: 'Remove' });
+    if (!ok) return;
+    P().classes = P().classes.filter(x => x.id !== c.id);
+    users.forEach(e => { e.classes = e.classes.filter(id => id !== c.id); });
+    if (state.selectedClassId === c.id) state.selectedClassId = null;
+    persist(); renderAll(); say('Removed .' + c.name);
+  }
+  const applyClass = c => allElements().filter(e => e.classes.includes(c.id)).forEach(e => applyEl(e, true));
+
+  async function saveCss(e) {
+    const raw = await modal({ message: 'Save this element\'s CSS as a class (left, top are not saved):', input: e.name, okLabel: 'Save CSS' });
+    if (raw === null) return;
+    const name = cleanName(raw, 'class');
+    const rules = e.rules.filter(r => r.p && r.v !== '' && r.p !== 'left' && r.p !== 'top').map(r => ({ ...r }));
+    let c = P().classes.find(x => x.name === name);
+    if (c) { c.rules = rules; applyClass(c); say('Updated .' + name); }
+    else { c = createClass(rules, name); say('Saved .' + c.name); }
+    state.expanded.css = true; persist(); renderTree(); renderProps();
+  }
+  function loadCssItems(e) {
+    if (!P().classes.length) return [{ label: 'No saved CSS yet', disabled: true, action() {} }];
+    return P().classes.map(c => {
+      const applied = e.classes.includes(c.id);
+      return { label: '.' + c.name + (applied ? '  (applied)' : ''), disabled: applied,
+               action: () => { e.classes.push(c.id); applyEl(e); persist(); renderProps(); say(`Applied .${c.name} to #${e.name}`); } };
+    });
+  }
+
+  /* ---------- popup menu ---------- */
+  let menuEl = null, menuAnchor = null;
+  function closeMenu() {
+    if (menuEl) menuEl.remove();
+    if (menuAnchor) menuAnchor.setAttribute('aria-expanded', 'false');
+    menuEl = menuAnchor = null;
+  }
+  function openMenu(anchor, items) {
+    if (menuAnchor === anchor) { closeMenu(); return; }
+    closeMenu();
+    const m = h('div', { class: 'popup', role: 'menu' });
+    items.forEach(it => {
+      if (it.sep) m.append(h('div', { class: 'sep' }));
+      else if (it.heading) m.append(h('div', { class: 'heading' }, it.heading));
+      else {
+        const b = h('button', { role: 'menuitem', onclick: () => { closeMenu(); it.action(); } }, it.label);
+        if (it.disabled) b.disabled = true;
+        m.append(b);
+      }
+    });
+    document.body.append(m);
+    const r = anchor.getBoundingClientRect();
+    m.style.left = Math.max(4, Math.min(r.left, innerWidth - m.offsetWidth - 8)) + 'px';
+    m.style.top = (r.bottom + 4) + 'px';
+    anchor.setAttribute('aria-expanded', 'true');
+    menuEl = m; menuAnchor = anchor;
+  }
+  document.addEventListener('click', e => {
+    if (menuEl && !menuEl.contains(e.target) && !(menuAnchor && menuAnchor.contains(e.target))) closeMenu();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+
+  /* ---------- left tree ---------- */
+  function treeRow({ depth, label, renameValue, expandable, expanded, selected, root, onActivate, onToggle, menuItems, rename }) {
+    const r = h('div', { class: 'row' + (selected ? ' sel' : '') + (root ? ' root' : ''), role: 'treeitem', tabindex: '0' });
+    r.style.paddingLeft = (6 + depth * 14) + 'px';
+    if (expandable) r.setAttribute('aria-expanded', String(!!expanded));
+    const chev = h('span', { class: 'chev' + (expanded ? ' open' : '') }, expandable ? '▸' : '');
+    if (onToggle) chev.addEventListener('click', ev => { ev.stopPropagation(); onToggle(); });
+    r.append(chev);
+
+    if (rename) {
+      let done = false;
+      const input = h('input', { class: 'rename-input', value: renameValue ?? label, 'aria-label': 'Rename' });
+      const finish = ok => {
+        if (done) return; done = true;
+        if (ok && input.value.trim()) rename(input.value.trim());
+        state.renaming = null;
+        renderTree(); renderProps();
+      };
+      input.addEventListener('keydown', ev => {
+        ev.stopPropagation();
+        if (ev.key === 'Enter') finish(true);
+        if (ev.key === 'Escape') finish(false);
+      });
+      input.addEventListener('blur', () => finish(true));
+      input.addEventListener('click', ev => ev.stopPropagation());
+      r.append(input);
+    } else {
+      r.append(h('span', { class: 'label', title: label }, label));
+    }
+
+    if (menuItems && !rename) {
+      r.append(h('button', {
+        class: 'opt', title: 'Options', 'aria-label': 'Options', 'aria-haspopup': 'menu', 'aria-expanded': 'false',
+        onclick: ev => { ev.stopPropagation(); openMenu(ev.currentTarget, menuItems()); }
+      }, '⋯'));
+    }
+
+    r.addEventListener('click', onActivate);
+    r.addEventListener('keydown', ev => {
+      if (ev.target !== r) return;
+      const toggle = onToggle || onActivate;
+      if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); onActivate(); }
+      if (ev.key === 'ArrowRight' && expandable && !expanded) toggle();
+      if (ev.key === 'ArrowLeft' && expandable && expanded) toggle();
+    });
+    return r;
+  }
+
+  function renderTree() {
+    const p = P(), rn = state.renaming;
+    tree.replaceChildren();
+
+    // Entry 1: CSS — saved CSS (classes) for general use
+    tree.append(treeRow({
+      depth: 0, label: 'CSS', root: true, expandable: true, expanded: state.expanded.css,
+      onActivate: () => { state.expanded.css = !state.expanded.css; renderTree(); },
+      menuItems: () => [{ label: 'New class', action: () => { const c = createClass([], 'class'); selectClass(c.id); startRename('class', c.id); } }]
+    }));
+    if (state.expanded.css) {
+      if (!p.classes.length) tree.append(h('div', { class: 'hint' }, 'No saved CSS yet'));
+      p.classes.forEach(c => tree.append(treeRow({
+        depth: 1, label: '.' + c.name, renameValue: c.name, selected: c.id === state.selectedClassId,
+        rename: rn && rn.kind === 'class' && rn.id === c.id ? v => renameClass(c, v) : null,
+        onActivate: () => { selectClass(c.id); focusRules(); },
+        menuItems: () => [
+          { label: 'Rename class', action: () => startRename('class', c.id) },
+          { label: 'Duplicate class', action: () => duplicateClass(c) },
+          { label: 'Remove class', action: () => removeClass(c) }
+        ]
+      })));
+    }
+
+    // Entry 2: project (elements tree)
+    tree.append(treeRow({
+      depth: 0, label: p.name, root: true, expandable: true, expanded: state.expanded.project,
+      selected: !state.selectedId && !state.selectedClassId,
+      rename: rn && rn.kind === 'project' ? v => { p.name = v; persist(); } : null,
+      onActivate: () => {
+        state.expanded.project = !state.expanded.project;
+        state.selectedId = null; state.selectedClassId = null;
+        renderTree(); renderProps(); updateOverlay();
+      },
+      menuItems: () => [
+        { label: 'Rename project', action: () => startRename('project') },
+        { label: 'Create new element', action: () => createElement(null) }
+      ]
+    }));
+    if (state.expanded.project) {
+      if (!p.elements.length) tree.append(h('div', { class: 'hint' }, 'No elements yet'));
+      addElRows(p.elements, 1, rn);
+    }
+
+    const ri = tree.querySelector('.rename-input');
+    if (ri) { ri.focus(); ri.select(); }
+  }
+  function addElRows(list, depth, rn) {
+    list.forEach(e => {
+      const has = e.children.length > 0, open = state.expandedEls.has(e.id);
+      tree.append(treeRow({
+        depth, label: e.name, expandable: has, expanded: open, selected: e.id === state.selectedId,
+        rename: rn && rn.kind === 'element' && rn.id === e.id ? v => renameElement(e, v) : null,
+        onActivate: () => select(e.id),
+        onToggle: () => { if (open) state.expandedEls.delete(e.id); else state.expandedEls.add(e.id); renderTree(); },
+        menuItems: () => [
+          { label: 'Rename element', action: () => startRename('element', e.id) },
+          { label: 'Duplicate element', action: () => duplicateElement(e.id) },
+          { label: 'Remove element', action: () => removeElement(e.id) },
+          { label: 'Create new element', action: () => createElement(e.id) }
+        ]
+      }));
+      if (has && open) addElRows(e.children, depth + 1, rn);
+    });
+  }
+
+  /* ---------- stage ---------- */
+  let scale = 1;
+  const domOf = id => screen.querySelector(`.el[data-id="${id}"]`);
+
+  function applyScreen() {
+    const s = P().screen;
+    screen.style.width = s.w + 'px'; screen.style.height = s.h + 'px';
+    screen.style.backgroundColor = s.bg || '';
+    $('stageTitle').textContent = `Screen ${s.w} × ${s.h} — drag on empty space to draw · hold Alt to disable snapping`;
+  }
+  function fit() {
+    const s = P().screen, r = wrap.getBoundingClientRect();
+    scale = Math.max(0.05, Math.min(r.width / s.w, r.height / s.h));
+    fitBox.style.width = Math.floor(s.w * scale) + 'px';
+    fitBox.style.height = Math.floor(s.h * scale) + 'px';
+    screen.style.transform = `scale(${scale})`;
+    screen.style.setProperty('--s', scale);
+    updateOverlay();
+  }
+  new ResizeObserver(fit).observe(wrap);
+
+  // saved CSS first, then the element's own rules (own rules win)
+  function applyEl(e, quiet) {
+    const d = domOf(e.id); if (!d) return;
+    d.removeAttribute('style');
+    const put = r => { if (r.p && r.v !== '') d.style.setProperty(r.p, r.v); };
+    let cls = '';
+    e.classes.forEach(cid => { const c = getClass(cid); if (c) { c.rules.forEach(put); cls += '.' + c.name; } });
+    e.rules.forEach(put);
+    d.title = '#' + e.name + cls;
+    if (!quiet) updateOverlay();
+  }
+  function buildDom(e) {
+    const d = document.createElement(e.tag || 'div');
+    d.className = 'el'; d.dataset.id = e.id;
+    d.append(document.createTextNode(e.text || ''));          // first child = text node
+    e.children.forEach(c => d.append(buildDom(c)));
+    return d;
+  }
+  function renderStage() {
+    [...screen.children].filter(n => n.classList.contains('el')).forEach(n => n.remove());
+    $('empty').style.display = P().elements.length ? 'none' : 'grid';
+    P().elements.forEach(e => screen.insertBefore(buildDom(e), $('overlay')));
+    allElements().forEach(e => applyEl(e, true));
+    updateOverlay();
+  }
+  function rectOf(d) {
+    const r = d.getBoundingClientRect(), sr = screen.getBoundingClientRect();
+    return { l: (r.left - sr.left) / scale, t: (r.top - sr.top) / scale, w: r.width / scale, h: r.height / scale };
+  }
+  // visual scale of the parent (for children: local px = screen px / ratio)
+  function ratioOf(d) {
+    const par = d.parentElement;
+    if (!par || par === screen || !par.offsetWidth) return 1;
+    return rectOf(par).w / par.offsetWidth || 1;
+  }
+  function updateOverlay() {
+    const e = getEl(state.selectedId), d = e && domOf(e.id);
+    if (!d) { selbox.style.display = 'none'; return; }
+    const q = rectOf(d);
+    selbox.style.display = 'block';
+    selbox.style.left = q.l + 'px'; selbox.style.top = q.t + 'px';
+    selbox.style.width = q.w + 'px'; selbox.style.height = q.h + 'px';
+  }
+
+  /* ---------- guides & snapping ---------- */
+  function collectTargets(excludeId) {
+    const s = P().screen, ex = domOf(excludeId);
+    const tx = [{ pos: 0 }, { pos: s.w / 2, center: true }, { pos: s.w }];
+    const ty = [{ pos: 0 }, { pos: s.h / 2, center: true }, { pos: s.h }];
+    allElements().forEach(o => {
+      const d = domOf(o.id);
+      if (!d || (ex && ex.contains(d))) return;
+      const q = rectOf(d); if (q.w <= 0 && q.h <= 0) return;
+      tx.push({ pos: q.l }, { pos: q.l + q.w / 2 }, { pos: q.l + q.w });
+      ty.push({ pos: q.t }, { pos: q.t + q.h / 2 }, { pos: q.t + q.h });
+    });
+    return { tx, ty };
+  }
+  function snap(anchors, delta, targets, thr) {
+    let best = null;
+    anchors.forEach(a => targets.forEach(t => {
+      const d = t.pos - (a + delta);
+      if (Math.abs(d) <= thr && (best === null || Math.abs(d) < Math.abs(best))) best = d;
+    }));
+    return best;
+  }
+  const matches = (anchors, delta, targets) =>
+    targets.filter(t => anchors.some(a => Math.abs(t.pos - (a + delta)) < 0.6));
+
+  function drawGuides(vm, hm) {
+    guides.replaceChildren();
+    if (!drag) return;
+    const s = P().screen, t = 1 / scale, seen = new Set();
+    const add = (axis, pos, cls) => {
+      const key = axis + Math.round(pos * 2) + cls;
+      if (seen.has(key)) return; seen.add(key);
+      const g = h('div', { class: 'guide ' + cls });
+      if (axis === 'v') { g.style.left = (pos - t / 2) + 'px'; g.style.top = '0'; g.style.width = t + 'px'; g.style.height = s.h + 'px'; }
+      else { g.style.top = (pos - t / 2) + 'px'; g.style.left = '0'; g.style.height = t + 'px'; g.style.width = s.w + 'px'; }
+      guides.append(g);
+    };
+    add('v', s.w / 2, 'center' + (vm.some(m => m.center) ? ' hit' : ''));
+    add('h', s.h / 2, 'center' + (hm.some(m => m.center) ? ' hit' : ''));
+    vm.filter(m => !m.center).forEach(m => add('v', m.pos, 'snap'));
+    hm.filter(m => !m.center).forEach(m => add('h', m.pos, 'snap'));
+  }
+
+  /* ---------- pointer: draw / move / resize ---------- */
+  let drag = null;
+  const ptr = ev => {
+    const r = screen.getBoundingClientRect(), s = P().screen;
+    return { x: clamp((ev.clientX - r.left) / scale, 0, s.w), y: clamp((ev.clientY - r.top) / scale, 0, s.h) };
+  };
+  function setPx(e, prop, val) {
+    const v = Math.round(val) + 'px';
+    setRule(e, prop, v);
+    const d = domOf(e.id); if (d) d.style.setProperty(prop, v);
+  }
+
+  screen.addEventListener('dragstart', ev => ev.preventDefault());
+  screen.addEventListener('pointerdown', ev => {
+    if (ev.button !== 0) return;
+    ev.preventDefault();
+    if (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) document.activeElement.blur();
+    closeMenu();
+    const p = ptr(ev);
+    const hit = ev.target.closest('.el');
+    if (ev.target.classList.contains('handle')) {
+      const e = getEl(state.selectedId), d = domOf(e.id);
+      drag = { mode: 'resize', e, sx: p.x, sy: p.y, rect: rectOf(d), tg: collectTargets(e.id), ratio: ratioOf(d),
+               w0: getPx(e, 'width') ?? d.offsetWidth, h0: getPx(e, 'height') ?? d.offsetHeight };
+    } else if (hit) {
+      const e = getEl(hit.dataset.id);
+      if (state.selectedId !== e.id) select(e.id);
+      drag = { mode: 'move', e, sx: p.x, sy: p.y, rect: rectOf(hit), tg: collectTargets(e.id), ratio: ratioOf(hit),
+               l0: getPx(e, 'left') ?? hit.offsetLeft, t0: getPx(e, 'top') ?? hit.offsetTop };
+    } else {
+      if (state.selectedId || state.selectedClassId) selectProject();
+      drag = { mode: 'draw', e: null, sx: p.x, sy: p.y };
+    }
+    screen.classList.add('dragging');
+    screen.setPointerCapture(ev.pointerId);
+  });
+
+  screen.addEventListener('pointermove', ev => {
+    if (!drag) return;
+    const p = ptr(ev), dx0 = p.x - drag.sx, dy0 = p.y - drag.sy;
+    const thr = 6 / scale, useSnap = !ev.altKey;
+    let vm = [], hm = [];
+
+    if (drag.mode === 'draw') {
+      if (!drag.e) {
+        if (Math.hypot(dx0, dy0) < 5) return;
+        drag.e = makeElement(drag.sx, drag.sy, 10, 10);
+        P().elements.push(drag.e);
+        state.expanded.project = true;
+        state.selectedId = drag.e.id; state.selectedClassId = null;
+        renderStage(); renderTree(); renderProps();
+      }
+      const e = drag.e;
+      setPx(e, 'left', Math.min(drag.sx, p.x)); setPx(e, 'top', Math.min(drag.sy, p.y));
+      setPx(e, 'width', Math.max(10, Math.abs(dx0))); setPx(e, 'height', Math.max(10, Math.abs(dy0)));
+    } else if (drag.mode === 'move') {
+      const a = drag.rect, e = drag.e;
+      const ax = [a.l, a.l + a.w / 2, a.l + a.w], ay = [a.t, a.t + a.h / 2, a.t + a.h];
+      const sx = useSnap ? snap(ax, dx0, drag.tg.tx, thr) : null;
+      const sy = useSnap ? snap(ay, dy0, drag.tg.ty, thr) : null;
+      const dx = dx0 + (sx ?? 0), dy = dy0 + (sy ?? 0);
+      setPx(e, 'left', drag.l0 + dx / drag.ratio); setPx(e, 'top', drag.t0 + dy / drag.ratio);
+      vm = matches(ax, dx, drag.tg.tx); hm = matches(ay, dy, drag.tg.ty);
+    } else {
+      const a = drag.rect, e = drag.e;
+      const sx = useSnap ? snap([a.l + a.w], dx0, drag.tg.tx, thr) : null;
+      const sy = useSnap ? snap([a.t + a.h], dy0, drag.tg.ty, thr) : null;
+      const dx = dx0 + (sx ?? 0), dy = dy0 + (sy ?? 0);
+      setPx(e, 'width', Math.max(10, drag.w0 + dx / drag.ratio)); setPx(e, 'height', Math.max(10, drag.h0 + dy / drag.ratio));
+      vm = matches([a.l + a.w], dx, drag.tg.tx); hm = matches([a.t + a.h], dy, drag.tg.ty);
+    }
+    syncGeometry(drag.e);
+    updateOverlay();
+    drawGuides(vm, hm);
+  });
+  function endDrag() {
+    if (!drag) return;
+    drag = null;
+    screen.classList.remove('dragging');
+    guides.replaceChildren();
+    persist(); updateOverlay();
+  }
+  screen.addEventListener('pointerup', endDrag);
+  screen.addEventListener('pointercancel', endDrag);
+
+  /* ---------- right sidebar ---------- */
+  let pf = {};   // property name -> value input currently shown
+  function syncGeometry(e) {
+    if (!e || state.selectedId !== e.id) return;
+    ['left', 'top', 'width', 'height'].forEach(k => {
+      const inp = pf[k];
+      if (inp && document.activeElement !== inp) { const r = getRule(e, k); inp.value = r ? r.v : ''; }
+    });
+  }
+  function focusRules() {
+    if (document.body.classList.contains('hide-right')) $('toggleRight').click();
+    const i = props.querySelector('.rule input.val'); if (i) i.focus();
+  }
+
+  // t = element or saved class (anything with .rules); after() applies + saves
+  function ruleRow(t, p, rule, after) {
+    const common = isCommon(p);
+    const propIn = h('input', { class: 'prop', type: 'text', value: p, readOnly: common, 'aria-label': 'Property', placeholder: 'property' });
+    propIn.setAttribute('list', 'cssprops');
+    const valIn = h('input', { class: 'val', type: 'text', value: rule ? rule.v : '', 'aria-label': 'Value', placeholder: common ? '' : 'value', spellcheck: false });
+    const curRule = () => common ? getRule(t, p) : rule;
+    if (p) pf[p] = valIn;
+
+    valIn.addEventListener('input', () => {
+      const v = valIn.value;
+      let r = curRule();
+      if (!r) { if (v.trim() === '') return; r = { p, v }; t.rules.push(r); }
+      else r.v = v;
+      if (common && v.trim() === '') t.rules = t.rules.filter(x => x !== r);
+      after();
+    });
+
+    if (!common) {
+      propIn.addEventListener('input', () => {
+        if (pf[rule.p] === valIn) delete pf[rule.p];
+        rule.p = propIn.value.trim();
+        if (rule.p) pf[rule.p] = valIn;
+        after();
+      });
+      propIn.addEventListener('change', () => {
+        const np = rule.p;
+        const dup = np && t.rules.find(r => r !== rule && r.p === np);
+        if (dup) t.rules = t.rules.filter(r => r !== dup);
+        if (dup || (np && isCommon(np))) { after(); renderProps(); }
+      });
+    }
+
+    const opt = h('button', {
+      class: 'opt2', title: 'Options', 'aria-label': 'Rule options', 'aria-haspopup': 'menu', 'aria-expanded': 'false',
+      onclick: ev => {
+        ev.stopPropagation();
+        const cp = propIn.value.trim();
+        openMenu(ev.currentTarget, [
+          { label: 'Add to common rules', disabled: !cp || isCommon(cp),
+            action: () => { P().common.push(cp); persist(); renderProps(); say(`Added "${cp}" to common rules`); } },
+          { label: 'Remove from common rules', disabled: !isCommon(cp),
+            action: () => { P().common = P().common.filter(x => x !== cp); persist(); renderProps(); say(`Removed "${cp}" from common rules`); } }
+        ]);
+      }
+    }, '⋯');
+
+    const row = h('div', { class: 'rule' }, propIn, valIn, opt);
+    if (rule && rule === state.lastAdded && !p) setTimeout(() => propIn.focus(), 0);
+    return row;
+  }
+
+  function rulesEditor(t, after) {
+    const frag = document.createDocumentFragment();
+    t.rules = t.rules.filter(r => r.p && (r.v !== '' || r === state.lastAdded));
+    frag.append(h('div', { class: 'section' }, 'CSS rules'));
+    const box = h('div', { class: 'rules' });
+    box.append(h('div', { class: 'rule head' }, h('span', {}, 'Property'), h('span', {}, 'Value'), h('span')));
+    const common = P().common;
+    common.forEach(p => box.append(ruleRow(t, p, getRule(t, p), after)));
+    t.rules.filter(r => !common.includes(r.p)).forEach(r => box.append(ruleRow(t, r.p, r, after)));
+    frag.append(box, h('button', {
+      onclick: () => { const r = { p: '', v: '' }; t.rules.push(r); state.lastAdded = r; renderProps(); }
+    }, '+ Add rule'));
+    return frag;
+  }
+
+  function renderProps() {
+    props.replaceChildren(); pf = {};
+    const e = getEl(state.selectedId);
+    if (e) return renderElementProps(e);
+    const c = getClass(state.selectedClassId);
+    if (c) return renderClassProps(c);
+    renderProjectProps();
+  }
+
+  function renderElementProps(e) {
+    const after = () => { applyEl(e); persist(); };
+
+    // header: name | Load CSS | Save CSS
+    const nameIn = h('input', { type: 'text', value: e.name, spellcheck: false, 'aria-label': 'Element id', title: 'Element id' });
+    nameIn.addEventListener('change', () => { renameElement(e, nameIn.value); renderTree(); renderProps(); });
+    const loadBtn = h('button', { 'aria-haspopup': 'menu', 'aria-expanded': 'false',
+      onclick: ev => openMenu(ev.currentTarget, loadCssItems(e)) }, 'Load CSS');
+    const saveBtn = h('button', { onclick: () => saveCss(e) }, 'Save CSS');
+    props.append(h('div', { class: 'phead' }, nameIn, loadBtn, saveBtn));
+    const n = countDesc(e);
+    props.append(h('div', { class: 'sub' }, `Element #${e.name}` + (n ? ` · ${n} nested element${n > 1 ? 's' : ''}` : '')));
+
+    // type (tag, default div) + text
+    const typeSel = h('select', { 'aria-label': 'Type' }, ...TAGS.map(t => h('option', { value: t, selected: t === e.tag }, t)));
+    typeSel.addEventListener('change', () => { e.tag = typeSel.value; persist(); renderStage(); });
+    const textIn = h('input', { type: 'text', value: e.text, placeholder: 'optional', spellcheck: false });
+    textIn.addEventListener('input', () => {
+      e.text = textIn.value; persist();
+      const d = domOf(e.id); if (d && d.firstChild) d.firstChild.nodeValue = e.text;
+      updateOverlay();
+    });
+    props.append(h('div', { class: 'row2' },
+      h('label', { class: 'field' }, h('span', {}, 'Type'), typeSel),
+      h('label', { class: 'field' }, h('span', {}, 'Text'), textIn)));
+
+    // applied saved CSS
+    props.append(h('div', { class: 'section' }, 'Applied CSS (saved classes)'));
+    const chips = h('div', { class: 'chips' });
+    e.classes.forEach(cid => {
+      const c = getClass(cid); if (!c) return;
+      chips.append(h('span', { class: 'chip' },
+        h('button', { title: 'Edit .' + c.name, onclick: () => selectClass(c.id) }, '.' + c.name),
+        h('button', { title: 'Remove from element', 'aria-label': 'Remove .' + c.name,
+          onclick: () => { e.classes = e.classes.filter(x => x !== cid); applyEl(e); persist(); renderProps(); } }, '×')));
+    });
+    if (!chips.children.length) chips.append(h('span', { class: 'muted' }, 'None — use Load CSS'));
+    props.append(chips);
+
+    props.append(rulesEditor(e, after));
+  }
+
+  function renderClassProps(c) {
+    const after = () => { applyClass(c); persist(); };
+    const nameIn = h('input', { type: 'text', value: c.name, spellcheck: false, 'aria-label': 'Class name' });
+    nameIn.addEventListener('change', () => { renameClass(c, nameIn.value); renderTree(); renderProps(); });
+    props.append(h('div', { class: 'phead' }, nameIn));
+    const used = allElements().filter(e => e.classes.includes(c.id)).length;
+    props.append(h('div', { class: 'sub' }, `Saved CSS .${c.name} · used by ${used} element${used === 1 ? '' : 's'}`));
+    props.append(rulesEditor(c, after));
+  }
+
+  function renderProjectProps() {
+    const p = P(), s = p.screen, n = allElements().length;
+    const nameIn = h('input', { type: 'text', value: p.name, 'aria-label': 'Project name' });
+    nameIn.addEventListener('input', () => { p.name = nameIn.value || 'Untitled project'; persist(); renderTreeKeepFocus(); });
+    props.append(h('div', { class: 'phead' }, nameIn));
+    props.append(h('div', { class: 'sub' }, `Project · ${n} element${n === 1 ? '' : 's'} · ${p.classes.length} saved CSS`));
+
+    const grid = h('div', { class: 'grid2' });
+    [['w', 'Screen width'], ['h', 'Screen height']].forEach(([k, label]) => {
+      const inp = h('input', { type: 'number', value: s[k], min: 100, max: 4000 });
+      inp.addEventListener('change', () => {
+        s[k] = toInt(inp.value, 100, 4000, s[k]); inp.value = s[k];
+        persist(); applyScreen(); fit(); updateOverlay();
+      });
+      grid.append(h('label', { class: 'field' }, h('span', {}, label), inp));
+    });
+    props.append(grid);
+
+    const bg = h('input', { type: 'text', value: s.bg, placeholder: 'theme default (e.g. #101820)', spellcheck: false });
+    bg.addEventListener('input', () => { s.bg = bg.value.trim(); persist(); applyScreen(); });
+    props.append(h('label', { class: 'field' }, h('span', {}, 'Screen background'), bg));
+
+    props.append(h('div', { class: 'section' }, 'Common rules (shown for every element and class)'));
+    const chips = h('div', { class: 'chips' });
+    p.common.forEach(c => chips.append(h('span', { class: 'chip' }, c,
+      h('button', { title: 'Remove ' + c, 'aria-label': 'Remove ' + c,
+        onclick: () => { p.common = p.common.filter(x => x !== c); persist(); renderProps(); } }, '×'))));
+    if (!p.common.length) chips.append(h('span', { class: 'muted' }, 'None'));
+    props.append(chips);
+
+    const add = h('input', { type: 'text', placeholder: 'add property…', spellcheck: false });
+    add.setAttribute('list', 'cssprops');
+    const doAdd = () => {
+      const v = add.value.trim();
+      if (!v) return;
+      if (!p.common.includes(v)) p.common.push(v);
+      persist(); renderProps();
+    };
+    add.addEventListener('keydown', ev => { if (ev.key === 'Enter') doAdd(); });
+    props.append(h('div', { class: 'addrow' }, add, h('button', { onclick: doAdd }, 'Add')));
+  }
+  function renderTreeKeepFocus() {
+    const a = document.activeElement; renderTree();
+    if (a && document.body.contains(a)) a.focus();
+  }
+
+  function renderAll() { applyScreen(); fit(); renderTree(); renderStage(); renderProps(); }
+
+  /* ---------- sidebars toggle ---------- */
+  function bindToggle(btnId, cls, key) {
+    const btn = $(btnId);
+    const apply = hidden => {
+      document.body.classList.toggle(cls, hidden);
+      btn.setAttribute('aria-pressed', String(!hidden));
+      store.set(key, hidden);
+      requestAnimationFrame(fit);
+    };
+    apply(!!store.get(key, false));
+    btn.addEventListener('click', () => apply(!document.body.classList.contains(cls)));
+  }
+  bindToggle('toggleLeft', 'hide-left', 'sd.hideLeft');
+  bindToggle('toggleRight', 'hide-right', 'sd.hideRight');
+
+  /* ---------- File menu ---------- */
+  const MAX_RECENT = 8;
+  const getRecent = () => store.get('sd.recent', []);
+  function addRecent(project) {
+    const list = getRecent().filter(f => f.project.name !== project.name);
+    list.unshift({ time: Date.now(), project: JSON.parse(JSON.stringify(project)) });
+    if (!store.set('sd.recent', list.slice(0, MAX_RECENT))) say('Could not store recent project (storage full?)');
+  }
+  function resetView() { state.selectedId = null; state.selectedClassId = null; state.renaming = null; state.lastAdded = null; state.expandedEls = new Set(); }
+  async function newProject() {
+    if (allElements().length || P().classes.length) {
+      const ok = await modal({ message: 'Discard the current project and start a new one?', okLabel: 'Discard' });
+      if (!ok) return;
+    }
+    state.project = freshProject(); resetView();
+    persist(); renderAll(); say('New project');
+  }
+  function openProject(p, label) {
+    state.project = p; resetView(); state.expanded.project = true;
+    persist(); renderAll(); say('Loaded ' + label);
+  }
+  async function saveProject() {
+    const text = JSON.stringify(P(), null, 2), fname = slug(P().name) + '.json';
+    if (window.showSaveFilePicker) {
+      try {
+        const handle = await window.showSaveFilePicker({
+          suggestedName: fname, types: [{ description: 'Project', accept: { 'application/json': ['.json'] } }]
+        });
+        const w = await handle.createWritable(); await w.write(text); await w.close();
+        addRecent(P()); say('Saved ' + handle.name); return;
+      } catch (e) { if (e.name === 'AbortError') return; }
+    }
+    const a = h('a', { href: URL.createObjectURL(new Blob([text], { type: 'application/json' })), download: fname });
+    a.click(); URL.revokeObjectURL(a.href);
+    addRecent(P()); say('Saved ' + fname);
+  }
+  fileInput.addEventListener('change', () => {
+    const f = fileInput.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      try {
+        const p = sanitize(JSON.parse(rd.result));
+        if (!p) throw new Error('bad');
+        addRecent(p); openProject(p, f.name);
+      } catch (e) { say('Not a valid project file'); }
+    };
+    rd.onerror = () => say('Could not read file');
+    rd.readAsText(f);
+    fileInput.value = '';
+  });
+  $('fileBtn').addEventListener('click', ev => {
+    const recent = getRecent();
+    const items = [
+      { label: 'New project', action: newProject },
+      { label: 'Load file…', action: () => fileInput.click() },
+      { label: 'Save file', action: saveProject },
+      { sep: true }, { heading: 'Recent' }
+    ];
+    if (!recent.length) items.push({ label: 'No recent projects', disabled: true, action() {} });
+    recent.forEach(f => items.push({
+      label: f.project.name,
+      action: () => { const p = sanitize(f.project); if (p) openProject(p, p.name); }
+    }));
+    if (recent.length) items.push({ sep: true }, { label: 'Clear recent', action: () => store.set('sd.recent', []) });
+    openMenu(ev.currentTarget, items);
+  });
+
+  /* ---------- keyboard ---------- */
+  document.addEventListener('keydown', e => {
+    if (document.querySelector('.modal-back')) return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); saveProject(); return; }
+    const tag = (document.activeElement && document.activeElement.tagName) || '';
+    if (e.key === 'Delete' && state.selectedId && !/INPUT|TEXTAREA|SELECT/.test(tag)) removeElement(state.selectedId);
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
