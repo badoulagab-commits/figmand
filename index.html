@@ -56,11 +56,17 @@
   .modal p { margin-bottom:12px; line-height:1.4; }
   .modal input { width:100%; font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--line);
                  border-radius:6px; padding:6px 8px; margin-bottom:12px; }
-  .modal textarea { width:100%; flex:1; min-height:360px; font:13px/1.45 ui-monospace,Consolas,monospace; color:var(--text);
+  .modal textarea { width:100%; flex:1; min-height:340px; font:13px/1.45 ui-monospace,Consolas,monospace; color:var(--text);
                     background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:10px; margin-bottom:10px; resize:vertical; }
   .modal textarea:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
   .modal .err { color:var(--guide); font-size:.85rem; margin-bottom:10px; }
-  .modal .actions { display:flex; justify-content:flex-end; gap:8px; }
+  .modal .actions { display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; }
+  .modal-tabs { display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap; align-items:center; }
+  .modal-tabs button { padding:5px 10px; font-size:.82rem; }
+  .modal .hint-line { font-size:.82rem; color:var(--muted); margin-bottom:8px; line-height:1.4; }
+  .modal pre { background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:10px;
+               font:12.5px/1.45 ui-monospace,Consolas,monospace; overflow:auto; max-height:42vh; margin-bottom:10px; white-space:pre; }
+  .modal-scroll { overflow-y:auto; flex:1; min-height:0; }
 
   aside { overflow-y:auto; }
   .left  { grid-area:left;  border-right:1px solid var(--line); padding:8px 0; }
@@ -87,7 +93,10 @@
   .phead input { flex:1; min-width:0; font:inherit; font-weight:600; color:var(--text); background:var(--bg);
                  border:1px solid var(--line); border-radius:6px; padding:6px 8px; }
   .phead button { padding:6px 8px; white-space:nowrap; }
-  .sub { color:var(--muted); font-size:.85rem; margin-bottom:14px; }
+  .sub { color:var(--muted); font-size:.85rem; margin-bottom:10px; }
+  .prop-actions { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px; }
+  .prop-actions button { padding:4px 8px; font-size:.78rem; }
+  .prop-actions button.danger:hover:not(:disabled) { border-color:var(--guide); color:var(--guide); }
   .field { display:block; margin-bottom:12px; }
   .field > span { display:block; font-size:.8rem; color:var(--muted); margin-bottom:4px; }
   .field input, .field select { width:100%; font:inherit; color:var(--text); background:var(--bg);
@@ -152,7 +161,7 @@
   main { grid-area:main; display:flex; flex-direction:column; padding:16px; min-width:0; min-height:0; }
   .stage-title { font-size:.85rem; color:var(--muted); margin-bottom:8px; }
   .stage-wrap { flex:1; min-height:0; position:relative; overflow:hidden; }
-  .fit { position:absolute; inset:0; margin:auto; border:1px solid var(--line); overflow:hidden; contain:paint; background:var(--surface); }
+  .fit { position:absolute; inset:0; margin:auto; border:1px solid var(--line); box-sizing:content-box; overflow:hidden; contain:paint; background:var(--surface); }
   #screen {
     position:absolute; left:0; top:0; transform-origin:0 0; touch-action:none; cursor:crosshair;
     user-select:none; -webkit-user-select:none;
@@ -202,7 +211,8 @@
   <button id="fileBtn" aria-haspopup="true" aria-expanded="false">File ▾</button>
   <button id="undoBtn" title="Undo (Ctrl+Z)" disabled>↶ Undo</button>
   <button id="redoBtn" title="Redo (Ctrl+Y / Ctrl+Shift+Z)" disabled>↷ Redo</button>
-  <button id="showOutputBtn" title="Show and edit output JSON">Show Output</button>
+  <button id="showOutputBtn" title="Show and edit App / Editor JSON outputs">Show Output</button>
+  <button id="infoBtn" title="How to use &amp; renderFromJson reference">Info</button>
   <span class="spacer"></span>
   <button id="toggleRight" aria-pressed="true" title="Show/hide right sidebar (Ctrl+])">Right ☰</button>
   <input type="file" id="fileInput" accept=".json,application/json" hidden>
@@ -357,12 +367,12 @@
     margin: ['0px','4px','8px','12px','16px','24px','32px','auto'],
     padding: ['0px','4px','8px','12px','16px','24px','32px'],
     gap: ['0px','4px','8px','12px','16px','24px','32px'],
-    width: ['auto','100%','50%','fit-content','max-content','min-content'],
-    height: ['auto','100%','50%','fit-content','max-content','min-content'],
-    left: ['0px','auto','50%','100%'],
-    top: ['0px','auto','50%','100%'],
-    right: ['0px','auto','50%','100%'],
-    bottom: ['0px','auto','50%','100%'],
+    width: ['auto','100%','50%','100vw','50vw','25vw','fit-content','max-content','min-content'],
+    height: ['auto','100%','50%','100vh','50vh','25vh','fit-content','max-content','min-content'],
+    left: ['0px','auto','50%','100%','10vw','50vw'],
+    top: ['0px','auto','50%','100%','10vh','50vh'],
+    right: ['0px','auto','50%','100%','10vw','50vw'],
+    bottom: ['0px','auto','50%','100%','10vh','50vh'],
     transition: ['none','all 0.2s ease','all 0.3s ease-in-out','transform 0.2s ease, opacity 0.2s ease'],
     transform: ['none','translate(-50%, -50%)','scale(1.05)','rotate(45deg)']
   };
@@ -555,6 +565,12 @@
           }
           return classByName.get(clean);
         });
+        const itemRules = parseCssText(it.css);
+        const hasProp = prop => itemRules.some(r => r.p === prop);
+        if (it.x !== undefined && !hasProp('left')) itemRules.unshift({ p: 'left', v: (Math.round(+it.x) || 0) + 'px' });
+        if (it.y !== undefined && !hasProp('top')) itemRules.unshift({ p: 'top', v: (Math.round(+it.y) || 0) + 'px' });
+        if (it.w !== undefined && !hasProp('width')) itemRules.push({ p: 'width', v: (Math.round(+it.w) || 100) + 'px' });
+        if (it.h !== undefined && !hasProp('height')) itemRules.push({ p: 'height', v: (Math.round(+it.h) || 60) + 'px' });
         const el = {
           id: 'e' + uid(),
           name: uniqueName(cleanName(it.id || 'element-' + (i + 1)), used),
@@ -563,7 +579,7 @@
           onclick: String(it.onclick || ''),
           onfocus: String(it.onfocus || ''),
           classes: [...new Set(clsIds)],
-          groups: rulesToGroups(parseCssText(it.css), out.common),
+          groups: rulesToGroups(itemRules, out.common),
           children: []
         };
         used.push(el);
@@ -711,6 +727,45 @@
     const r = getRule(t, p);
     return r && /^-?[\d.]+px$/.test(r.v.trim()) ? parseFloat(r.v) : null;
   }
+  function getActiveRuleVal(t, p) {
+    const groups = t.groups || [];
+    for (let i = groups.length - 1; i >= 0; i--) {
+      if (groups[i].disabled) continue;
+      const r = groups[i].rules.find(x => x.p === p && x.v !== '');
+      if (r) return r.v.trim();
+    }
+    return null;
+  }
+  function hasActiveRule(t, p) {
+    const v = getActiveRuleVal(t, p);
+    return v !== null && v.toLowerCase() !== 'auto';
+  }
+  function effectiveRuleVal(e, p) {
+    const own = getActiveRuleVal(e, p);
+    if (own !== null) return own;
+    const cls = e.classes || [];
+    for (let i = cls.length - 1; i >= 0; i--) {
+      const c = getClass(cls[i]);
+      if (c) {
+        const cv = getActiveRuleVal(c, p);
+        if (cv !== null) return cv;
+      }
+    }
+    return null;
+  }
+  function removeRuleProp(t, p) {
+    (t.groups || []).forEach(g => { g.rules = g.rules.filter(r => r.p !== p); });
+  }
+  function resolveViewportUnits(val) {
+    const s = P().screen;
+    return String(val).replace(/url\([^)]*\)|(^|[^a-zA-Z0-9_-])(-?(?:\d+\.?\d*|\.\d+))(vw|vh|vmin|vmax)\b/gi, (m, pre, num, unit) => {
+      if (!unit) return m;
+      const n = parseFloat(num);
+      const u = unit.toLowerCase();
+      const base = u === 'vw' ? s.w : u === 'vh' ? s.h : u === 'vmin' ? Math.min(s.w, s.h) : Math.max(s.w, s.h);
+      return pre + (n * base / 100) + 'px';
+    });
+  }
 
   /* ---------- local fonts ---------- */
   const FORMAT_ORDER = { woff2: 0, woff: 1, opentype: 2, truetype: 3 };
@@ -849,7 +904,7 @@
   function copyElement(id) {
     const e = getEl(id); if (!e) return;
     state.clipboard = { mode: 'copy', data: snapshotRawEl(e) };
-    renderTree();
+    renderTree(); renderProps();
     say('Copied #' + e.name);
   }
   function cutElement(id) {
@@ -860,6 +915,12 @@
     if (state.selectedId && !getEl(state.selectedId)) state.selectedId = null;
     persist(); renderAll(); recordHistory();
     say('Cut #' + info.e.name);
+  }
+  function offsetPosRules(el, dx, dy) {
+    const xKey = hasActiveRule(el, 'right') && !hasActiveRule(el, 'left') ? 'right' : 'left';
+    const yKey = hasActiveRule(el, 'bottom') && !hasActiveRule(el, 'top') ? 'bottom' : 'top';
+    const vx = getPx(el, xKey); if (vx !== null) setRule(el, xKey, (vx + dx) + 'px');
+    const vy = getPx(el, yKey); if (vy !== null) setRule(el, yKey, (vy + dy) + 'px');
   }
   function pasteElement(targetId = null, asSibling = false) {
     if (!state.clipboard) return;
@@ -874,11 +935,8 @@
     }
     const isCut = state.clipboard.mode === 'cut';
     const copy = cloneEl(state.clipboard.data, [], isCut ? cleanName(state.clipboard.data.name) : undefined);
-    if (!isCut) {
-      ['left', 'top'].forEach(k => { const v = getPx(copy, k); if (v !== null) setRule(copy, k, (v + 20) + 'px'); });
-    } else {
-      state.clipboard.mode = 'copy';
-    }
+    if (!isCut) offsetPosRules(copy, 20, 20);
+    else state.clipboard.mode = 'copy';
     destList.push(copy);
     if (destParent) state.expandedEls.add(destParent.id);
     state.expanded.project = true;
@@ -889,7 +947,7 @@
     flushHistory();
     const info = findEl(id); if (!info) return;
     const copy = cloneEl(info.e, []);
-    ['left', 'top'].forEach(k => { const v = getPx(copy, k); if (v !== null) setRule(copy, k, (v + 20) + 'px'); });
+    offsetPosRules(copy, 20, 20);
     info.list.splice(info.list.indexOf(info.e) + 1, 0, copy);
     renderStage(); select(copy.id); persist(); recordHistory();
     say('Duplicated ' + info.e.name);
@@ -1282,9 +1340,9 @@
   }
   function fit() {
     const s = P().screen, r = wrap.getBoundingClientRect();
-    scale = Math.max(0.05, Math.min(r.width / s.w, r.height / s.h));
-    fitBox.style.width = Math.floor(s.w * scale) + 'px';
-    fitBox.style.height = Math.floor(s.h * scale) + 'px';
+    scale = Math.max(0.05, Math.min(Math.max(1, r.width - 2) / s.w, Math.max(1, r.height - 2) / s.h));
+    fitBox.style.width = (s.w * scale) + 'px';
+    fitBox.style.height = (s.h * scale) + 'px';
     screen.style.transform = `scale(${scale})`;
     screen.style.setProperty('--s', scale);
     updateOverlay();
@@ -1295,7 +1353,7 @@
   function applyEl(e, quiet) {
     const d = domOf(e.id); if (!d) return;
     d.removeAttribute('style');
-    const put = r => { if (r.p && r.v !== '') d.style.setProperty(r.p, r.v); };
+    const put = r => { if (r.p && r.v !== '') d.style.setProperty(r.p, resolveViewportUnits(r.v)); };
     let cls = '';
     e.classes.forEach(cid => {
       const c = getClass(cid);
@@ -1396,6 +1454,25 @@
     const d = domOf(e.id); if (d) d.style.setProperty(prop, v);
   }
 
+  function parentDims(d) {
+    const par = d && d.parentElement;
+    if (!par || par === screen) return { w: P().screen.w, h: P().screen.h };
+    return { w: par.clientWidth || P().screen.w, h: par.clientHeight || P().screen.h };
+  }
+  function startPosInfo(e, d) {
+    const useRight = hasActiveRule(e, 'right') && !hasActiveRule(e, 'left');
+    const useBottom = hasActiveRule(e, 'bottom') && !hasActiveRule(e, 'top');
+    const pd = parentDims(d), cs = getComputedStyle(d);
+    const rel = cs.position === 'relative';
+    const l0 = useRight
+      ? (getPx(e, 'right') ?? (rel ? (parseFloat(cs.right) || 0) : (pd.w - (d.offsetLeft + d.offsetWidth))))
+      : (getPx(e, 'left') ?? (rel ? (parseFloat(cs.left) || 0) : d.offsetLeft));
+    const t0 = useBottom
+      ? (getPx(e, 'bottom') ?? (rel ? (parseFloat(cs.bottom) || 0) : (pd.h - (d.offsetTop + d.offsetHeight))))
+      : (getPx(e, 'top') ?? (rel ? (parseFloat(cs.top) || 0) : d.offsetTop));
+    return { useRight, useBottom, l0, t0 };
+  }
+
   screen.addEventListener('dragstart', ev => ev.preventDefault());
   screen.addEventListener('pointerdown', ev => {
     if (ev.pointerType === 'mouse' && ev.button !== 0) return;
@@ -1410,18 +1487,20 @@
     if (resizeHandle) {
       const e = getEl(state.selectedId), d = e && domOf(e.id);
       if (!e || !d) return;
+      const pos = startPosInfo(e, d);
       drag = { mode: 'resize', e, sx: p.x, sy: p.y, rect: rectOf(d), tg: collectTargets(e.id), ratio: ratioOf(d),
-               w0: getPx(e, 'width') ?? d.offsetWidth, h0: getPx(e, 'height') ?? d.offsetHeight };
+               w0: getPx(e, 'width') ?? d.offsetWidth, h0: getPx(e, 'height') ?? d.offsetHeight,
+               useRight: pos.useRight, useBottom: pos.useBottom, r0: pos.l0, b0: pos.t0 };
     } else if (moveHandle) {
       const e = getEl(state.selectedId), d = e && domOf(e.id);
       if (!e || !d) return;
-      drag = { mode: 'move', e, sx: p.x, sy: p.y, rect: rectOf(d), tg: collectTargets(e.id), ratio: ratioOf(d),
-               l0: getPx(e, 'left') ?? d.offsetLeft, t0: getPx(e, 'top') ?? d.offsetTop };
+      const pos = startPosInfo(e, d);
+      drag = { mode: 'move', e, sx: p.x, sy: p.y, rect: rectOf(d), tg: collectTargets(e.id), ratio: ratioOf(d), ...pos };
     } else if (hit) {
       const e = getEl(hit.dataset.id);
       if (state.selectedId !== e.id) select(e.id);
-      drag = { mode: 'move', e, sx: p.x, sy: p.y, rect: rectOf(hit), tg: collectTargets(e.id), ratio: ratioOf(hit),
-               l0: getPx(e, 'left') ?? hit.offsetLeft, t0: getPx(e, 'top') ?? hit.offsetTop };
+      const pos = startPosInfo(e, hit);
+      drag = { mode: 'move', e, sx: p.x, sy: p.y, rect: rectOf(hit), tg: collectTargets(e.id), ratio: ratioOf(hit), ...pos };
     } else {
       if (state.selectedId || state.selectedClassId) selectProject();
       drag = { mode: 'draw', e: null, sx: p.x, sy: p.y };
@@ -1454,14 +1533,21 @@
       const sx = useSnap ? snap(ax, dx0, drag.tg.tx, thr) : null;
       const sy = useSnap ? snap(ay, dy0, drag.tg.ty, thr) : null;
       const dx = dx0 + (sx ?? 0), dy = dy0 + (sy ?? 0);
-      setPx(e, 'left', drag.l0 + dx / drag.ratio); setPx(e, 'top', drag.t0 + dy / drag.ratio);
+      if (drag.useRight) setPx(e, 'right', drag.l0 - dx / drag.ratio);
+      else setPx(e, 'left', drag.l0 + dx / drag.ratio);
+      if (drag.useBottom) setPx(e, 'bottom', drag.t0 - dy / drag.ratio);
+      else setPx(e, 'top', drag.t0 + dy / drag.ratio);
       vm = matches(ax, dx, drag.tg.tx); hm = matches(ay, dy, drag.tg.ty);
     } else {
       const a = drag.rect, e = drag.e;
       const sx = useSnap ? snap([a.l + a.w], dx0, drag.tg.tx, thr) : null;
       const sy = useSnap ? snap([a.t + a.h], dy0, drag.tg.ty, thr) : null;
       const dx = dx0 + (sx ?? 0), dy = dy0 + (sy ?? 0);
-      setPx(e, 'width', Math.max(10, drag.w0 + dx / drag.ratio)); setPx(e, 'height', Math.max(10, drag.h0 + dy / drag.ratio));
+      const newW = Math.max(10, drag.w0 + dx / drag.ratio);
+      const newH = Math.max(10, drag.h0 + dy / drag.ratio);
+      setPx(e, 'width', newW); setPx(e, 'height', newH);
+      if (drag.useRight) setPx(e, 'right', drag.r0 - (newW - drag.w0));
+      if (drag.useBottom) setPx(e, 'bottom', drag.b0 - (newH - drag.h0));
       vm = matches([a.l + a.w], dx, drag.tg.tx); hm = matches([a.t + a.h], dy, drag.tg.ty);
     }
     syncGeometry(drag.e);
@@ -1484,7 +1570,7 @@
   let pf = {};   // property name -> value input currently shown
   function syncGeometry(e) {
     if (!e || state.selectedId !== e.id) return;
-    ['left', 'top', 'width', 'height'].forEach(k => {
+    ['left', 'top', 'right', 'bottom', 'width', 'height'].forEach(k => {
       const inp = pf[k];
       if (inp && document.activeElement !== inp) { const r = getRule(e, k); inp.value = r ? r.v : ''; }
     });
@@ -1551,8 +1637,7 @@
     return { wrapEl: h('div', { class: 'val-wrap' }, sel, loadBtn), focusEl: sel };
   }
 
-  // g = group object ({id, name, disabled, expanded, props, rules}); after() applies + saves
-  function ruleRow(g, p, rule, after) {
+  function ruleRow(t, g, p, rule, after) {
     const preset = g.props.includes(p);
     const propIn = h('input', { class: 'prop', type: 'text', value: p, readOnly: preset, 'aria-label': 'Property', placeholder: 'property' });
     propIn.setAttribute('list', 'cssprops');
@@ -1564,6 +1649,18 @@
       if (!r) { if (v.trim() === '') return; r = { p: propName, v }; g.rules.push(r); }
       else r.v = v;
       if (preset && v.trim() === '') g.rules = g.rules.filter(x => x !== r);
+      const trimmed = v.trim().toLowerCase();
+      if (trimmed && trimmed !== 'auto' && !g.disabled) {
+        const opp = propName === 'right' ? ['left', 'width'] : propName === 'left' ? ['right', 'width']
+          : propName === 'bottom' ? ['top', 'height'] : propName === 'top' ? ['bottom', 'height'] : null;
+        if (opp) {
+          const sizeVal = t.classes ? effectiveRuleVal(t, opp[1]) : getActiveRuleVal(t, opp[1]);
+          if (sizeVal && sizeVal.toLowerCase() !== 'auto') {
+            removeRuleProp(t, opp[0]);
+            if (pf[opp[0]]) pf[opp[0]].value = '';
+          }
+        }
+      }
       after();
       if (commit) recordHistory(); else scheduleHistory();
     };
@@ -1839,8 +1936,8 @@
         const body = h('div', { class: 'rgroup-body' });
         const list = h('div', { class: 'rules' });
         list.append(h('div', { class: 'rule head' }, h('span', {}, 'Property'), h('span', {}, 'Value'), h('span')));
-        g.props.forEach(p => list.append(ruleRow(g, p, g.rules.find(r => r.p === p), after)));
-        g.rules.filter(r => !g.props.includes(r.p)).forEach(r => list.append(ruleRow(g, r.p, r, after)));
+        g.props.forEach(p => list.append(ruleRow(t, g, p, g.rules.find(r => r.p === p), after)));
+        g.rules.filter(r => !g.props.includes(r.p)).forEach(r => list.append(ruleRow(t, g, r.p, r, after)));
         body.append(list, h('button', {
           class: 'rgroup-add',
           onclick: () => { const r = { p: '', v: '' }; g.rules.push(r); g.expanded = true; state.lastAdded = r; renderProps(); }
@@ -1875,6 +1972,14 @@
     props.append(h('div', { class: 'phead' }, nameIn, loadBtn, saveBtn));
     const n = countDesc(e);
     props.append(h('div', { class: 'sub' }, `Element #${e.name}` + (n ? ` · ${n} nested element${n > 1 ? 's' : ''}` : '')));
+    props.append(h('div', { class: 'prop-actions' },
+      h('button', { type: 'button', title: 'Copy element (Ctrl+C)', onclick: () => copyElement(e.id) }, 'Copy'),
+      h('button', { type: 'button', title: 'Cut element (Ctrl+X)', onclick: () => cutElement(e.id) }, 'Cut'),
+      h('button', { type: 'button', title: 'Paste clipboard inside #' + e.name, disabled: !state.clipboard, onclick: () => pasteElement(e.id, false) }, 'Paste'),
+      h('button', { type: 'button', title: 'Duplicate element (Ctrl+D)', onclick: () => duplicateElement(e.id) }, 'Duplicate'),
+      h('button', { type: 'button', title: 'Create new child element inside #' + e.name, onclick: () => createElement(e.id) }, '+ Child'),
+      h('button', { type: 'button', class: 'danger', title: 'Remove element (Delete)', onclick: () => removeElement(e.id) }, 'Remove')
+    ));
 
     // type (tag, default div) + innerHTML/text + onclick/onfocus
     const typeSel = h('select', { 'aria-label': 'Type' }, ...TAGS.map(t => h('option', { value: t, selected: t === e.tag }, t)));
@@ -1939,7 +2044,7 @@
       const inp = h('input', { type: 'number', value: s[k], min: 100, max: 4000 });
       inp.addEventListener('change', () => {
         s[k] = toInt(inp.value, 100, 4000, s[k]); inp.value = s[k];
-        persist(); recordHistory(); applyScreen(); fit(); updateOverlay();
+        persist(); recordHistory(); applyScreen(); allElements().forEach(e => applyEl(e, true)); fit(); updateOverlay();
       });
       grid.append(h('label', { class: 'field' }, h('span', {}, label), inp));
     });
@@ -2067,33 +2172,50 @@
     return [...map.entries()].map(([p, v]) => `${p}: ${v};`).join(' ');
   }
 
-  function buildExportJson(p) {
-    const classMap = new Map((p.classes || []).map(c => [c.id, c.name]));
-    const items = [];
-    const walk = (list, parentName) => {
-      list.forEach(e => {
-        items.push({
-          type: e.tag || 'div',
-          id: e.name,
-          class: (e.classes || []).map(cid => classMap.get(cid)).filter(Boolean).join(' '),
-          onclick: e.onclick || '',
-          onfocus: e.onfocus || '',
-          css: activeRulesCss(e),
-          innerHTML: e.text || '',
-          parent: parentName ? '#' + parentName : ''
-        });
-        walk(e.children || [], e.name);
-      });
-    };
-    walk(p.elements || [], null);
-
+  function buildGeneralCss(p) {
     const cssBlocks = [];
     if (localFontsStyle.textContent.trim()) cssBlocks.push(localFontsStyle.textContent.trim());
     (p.classes || []).forEach(c => {
       const body = activeRulesCss(c);
       if (body) cssBlocks.push(`.${c.name} { ${body} }`);
     });
+    return cssBlocks.join('\n');
+  }
 
+  function buildAppItems(p) {
+    const classMap = new Map((p.classes || []).map(c => [c.id, c.name]));
+    const items = [];
+    const walk = (list, parentName) => {
+      list.forEach(e => {
+        const item = {
+          type: e.tag || 'div',
+          id: e.name,
+          class: (e.classes || []).map(cid => classMap.get(cid)).filter(Boolean).join(' '),
+          onclick: e.onclick || '',
+          onfocus: e.onfocus || '',
+          innerHTML: e.text || '',
+          parent: parentName ? '#' + parentName : ''
+        };
+        const ownCss = activeRulesCss(e);
+        if (ownCss) item.css = ownCss;
+        items.push(item);
+        walk(e.children || [], e.name);
+      });
+    };
+    walk(p.elements || [], null);
+    return items;
+  }
+
+  // Clean TV-app JSON output: only general CSS + structured elements without editor metadata
+  function buildAppJson(p) {
+    return {
+      css: buildGeneralCss(p),
+      items: buildAppItems(p)
+    };
+  }
+
+  // Full Editor JSON output: preserves groups, disabled flags, savedGroups, common, fonts, screen, etc.
+  function buildEditorJson(p) {
     return {
       name: p.name,
       counter: p.counter,
@@ -2102,26 +2224,51 @@
       fonts: p.fonts,
       savedGroups: p.savedGroups,
       classes: (p.classes || []).map(c => ({ ...c, css: activeRulesCss(c) })),
-      css: cssBlocks.join('\n'),
-      items,
+      css: buildGeneralCss(p),
+      items: buildAppItems(p),
       elements: p.elements
     };
   }
 
-  async function saveProject() {
-    const text = JSON.stringify(buildExportJson(P()), null, 2), fname = slug(P().name) + '.json';
+  function parseCssClasses(cssText, baseClasses = [], commonProps = DEFAULT_COMMON) {
+    const byName = new Map(baseClasses.map(c => [c.name, c]));
+    const stripped = String(cssText || '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/@font-face\s*\{[^}]*\}/gi, '');
+    const out = [];
+    const re = /\.([A-Za-z_-][A-Za-z0-9_-]*)\s*\{([^}]*)\}/g;
+    let m;
+    while ((m = re.exec(stripped)) !== null) {
+      const name = cleanName(m[1], 'class');
+      const prev = byName.get(name);
+      out.push({
+        id: prev ? prev.id : 'c' + uid(),
+        name,
+        rules: parseCssText(m[2])
+      });
+    }
+    return out;
+  }
+
+  async function downloadJson(obj, suffix, label) {
+    const text = JSON.stringify(obj, null, 2), fname = slug(P().name) + suffix + '.json';
     if (window.showSaveFilePicker) {
       try {
         const handle = await window.showSaveFilePicker({
-          suggestedName: fname, types: [{ description: 'Project', accept: { 'application/json': ['.json'] } }]
+          suggestedName: fname, types: [{ description: label, accept: { 'application/json': ['.json'] } }]
         });
         const w = await handle.createWritable(); await w.write(text); await w.close();
-        addRecent(P()); say('Saved ' + handle.name); return;
-      } catch (e) { if (e.name === 'AbortError') return; }
+        say('Saved ' + handle.name); return true;
+      } catch (e) { if (e.name === 'AbortError') return false; }
     }
     const a = h('a', { href: URL.createObjectURL(new Blob([text], { type: 'application/json' })), download: fname });
     a.click(); URL.revokeObjectURL(a.href);
-    addRecent(P()); say('Saved ' + fname);
+    say('Saved ' + fname);
+    return true;
+  }
+  async function saveProject() {
+    if (await downloadJson(buildEditorJson(P()), '', 'Editor Project')) addRecent(P());
+  }
+  async function exportAppJson() {
+    await downloadJson(buildAppJson(P()), '-app', 'App JSON');
   }
   fileInput.addEventListener('change', () => {
     const f = fileInput.files[0]; if (!f) return;
@@ -2170,17 +2317,64 @@
     closeMenu();
     closeColorPop();
     const prev = document.activeElement;
-    const origExport = buildExportJson(P());
-    const origItemsStr = JSON.stringify(origExport.items);
+    const origApp = buildAppJson(P());
+    const origEditor = buildEditorJson(P());
+    const origEditorItemsStr = JSON.stringify(origEditor.items);
+    let mode = 'app';
+    const drafts = {
+      app: JSON.stringify(origApp, null, 2),
+      editor: JSON.stringify(origEditor, null, 2)
+    };
+
     const errEl = h('div', { class: 'err', hidden: true });
+    const hintEl = h('div', { class: 'hint-line' });
     const ta = h('textarea', { spellcheck: false, 'aria-label': 'Output JSON' });
-    ta.value = JSON.stringify(origExport, null, 2);
+
+    const appTab = h('button', { type: 'button', onclick: () => switchMode('app') }, 'App Output (TV)');
+    const edTab = h('button', { type: 'button', onclick: () => switchMode('editor') }, 'Editor Output');
+
+    function syncTabUI() {
+      appTab.setAttribute('aria-pressed', String(mode === 'app'));
+      edTab.setAttribute('aria-pressed', String(mode === 'editor'));
+      hintEl.textContent = mode === 'app'
+        ? 'Clean output for your TV app: general CSS classes + structured items (item.css only when an element has its own rules).'
+        : 'Full editor output: preserves rule groups, disabled states, saved groups, common properties, screen settings, and fonts.';
+      ta.value = drafts[mode];
+      errEl.hidden = true;
+      errEl.textContent = '';
+    }
+    function switchMode(nextMode) {
+      if (mode === nextMode) return;
+      drafts[mode] = ta.value;
+      mode = nextMode;
+      syncTabUI();
+      ta.focus();
+    }
 
     let back;
     const close = () => {
       document.removeEventListener('keydown', onKey, true);
       back.remove();
       try { prev && prev.focus && prev.focus(); } catch (e) {}
+    };
+    const copyOut = async () => {
+      try {
+        await navigator.clipboard.writeText(ta.value);
+        say('Copied ' + (mode === 'app' ? 'App' : 'Editor') + ' JSON');
+      } catch (e) {
+        ta.select();
+        say('Select and copy manually');
+      }
+    };
+    const downloadOut = () => {
+      try {
+        const parsed = JSON.parse(ta.value);
+        downloadJson(parsed, mode === 'app' ? '-app' : '', mode === 'app' ? 'App JSON' : 'Editor Project');
+      } catch (e) {
+        errEl.textContent = 'Invalid JSON: ' + e.message;
+        errEl.hidden = false;
+        ta.focus();
+      }
     };
     const save = () => {
       errEl.hidden = true;
@@ -2195,11 +2389,34 @@
         return;
       }
       const candidate = Array.isArray(parsed) ? { items: parsed } : parsed;
-      const itemsEdited = candidate && typeof candidate === 'object' && Array.isArray(candidate.items) &&
-        (!Array.isArray(candidate.elements) || JSON.stringify(candidate.items) !== origItemsStr);
-      const next = sanitize(itemsEdited ? { ...candidate, elements: undefined } : candidate);
+      let sourceObj;
+      if (mode === 'app') {
+        if (!candidate || typeof candidate !== 'object' || !Array.isArray(candidate.items)) {
+          errEl.textContent = 'App JSON must be an object with an "items" array.';
+          errEl.hidden = false;
+          ta.focus();
+          return;
+        }
+        const cur = P();
+        const cssChanged = typeof candidate.css === 'string' && candidate.css !== origApp.css;
+        sourceObj = {
+          name: cur.name,
+          counter: cur.counter,
+          screen: cur.screen,
+          common: cur.common,
+          fonts: cur.fonts,
+          savedGroups: cur.savedGroups,
+          classes: cssChanged ? parseCssClasses(candidate.css, cur.classes, cur.common) : cur.classes,
+          items: candidate.items
+        };
+      } else {
+        const itemsEdited = candidate && typeof candidate === 'object' && Array.isArray(candidate.items) &&
+          (!Array.isArray(candidate.elements) || JSON.stringify(candidate.items) !== origEditorItemsStr);
+        sourceObj = itemsEdited ? { ...candidate, elements: undefined } : candidate;
+      }
+      const next = sanitize(sourceObj);
       if (!next) {
-        errEl.textContent = 'JSON must be a valid project object with an "items" or "elements" array.';
+        errEl.textContent = 'JSON must contain a valid "items" or "elements" array.';
         errEl.hidden = false;
         ta.focus();
         return;
@@ -2218,30 +2435,106 @@
       if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') { ev.preventDefault(); ev.stopPropagation(); save(); }
     };
 
-    const closeBtn = h('button', { onclick: close }, 'Close');
+    syncTabUI();
+    const copyBtn = h('button', { type: 'button', onclick: copyOut }, 'Copy');
+    const dlBtn = h('button', { type: 'button', onclick: downloadOut }, 'Download .json');
+    const closeBtn = h('button', { type: 'button', onclick: close }, 'Close');
     const saveBtn = h('button', {
-      onclick: save,
+      type: 'button', onclick: save,
       style: 'background:var(--accent); color:var(--surface); border-color:var(--accent);'
     }, 'Save');
     back = h('div', { class: 'modal-back', onclick: ev => { if (ev.target === back) close(); } },
       h('div', { class: 'modal modal-wide', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Output JSON' },
         h('p', { style: 'font-weight:600; margin-bottom:8px;' }, 'Output JSON'),
+        h('div', { class: 'modal-tabs' }, appTab, edTab),
+        hintEl,
         ta,
         errEl,
-        h('div', { class: 'actions' }, closeBtn, saveBtn)
+        h('div', { class: 'actions' }, copyBtn, dlBtn, h('span', { class: 'spacer' }), closeBtn, saveBtn)
       )
     );
     document.addEventListener('keydown', onKey, true);
     document.body.append(back);
     ta.focus();
   }
+  function showInfoModal() {
+    closeMenu();
+    closeColorPop();
+    const prev = document.activeElement;
+    const sampleFn =
+`function renderFromJson(json, doc = document) {
+  if (!json) return;
+
+  // 1. Inject general CSS classes & @font-face rules
+  if (json.css) {
+    const style = doc.createElement('style');
+    style.textContent = json.css;
+    (doc.head || doc.body).appendChild(style);
+  }
+
+  // 2. Render each structured element in order
+  for (const item of (json.items || [])) {
+    const el = doc.createElement(item.type || 'div');
+    if (item.id) el.id = item.id;
+
+    if (item.class) {
+      el.classList.add(...item.class.trim().split(/\\s+/));
+    }
+    if (item.onclick) el.setAttribute('onclick', item.onclick);
+    if (item.onfocus) el.setAttribute('onfocus', item.onfocus);
+    if (item.css) {
+      el.style.cssText = item.css; // or setStyle(el, item.css)
+    }
+    el.innerHTML = item.innerHTML || '';
+
+    const parentStr = item.parent || 'body';
+    const parent = doc.querySelector(parentStr) || doc.body;
+    parent.appendChild(el);
+  }
+}`;
+    let back;
+    const close = () => {
+      document.removeEventListener('keydown', onKey, true);
+      back.remove();
+      try { prev && prev.focus && prev.focus(); } catch (e) {}
+    };
+    const onKey = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); close(); } };
+    const copyFn = async () => {
+      try { await navigator.clipboard.writeText(sampleFn); say('Copied renderFromJson'); }
+      catch (e) { say('Copy failed — select code manually'); }
+    };
+    back = h('div', { class: 'modal-back', onclick: ev => { if (ev.target === back) close(); } },
+      h('div', { class: 'modal modal-wide', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'How to Use' },
+        h('p', { style: 'font-weight:600; margin-bottom:8px;' }, 'How to Use & TV App Integration'),
+        h('div', { class: 'modal-scroll' },
+          h('div', { class: 'hint-line' },
+            '1. Set your target screen size (e.g. 1920 × 1080) in Project Properties. Units like 100vw / 100vh scale directly to this screen size.'),
+          h('div', { class: 'hint-line' },
+            '2. Draw or create elements, nest children in the left tree, and save reusable CSS classes via Save CSS / Load CSS.'),
+          h('div', { class: 'hint-line' },
+            '3. Use Editor Output (File → Save Project) to reopen and edit in this tool. Use App Output (Show Output → App Output or File → Export App JSON) for your TV app.'),
+          h('div', { class: 'hint-line', style: 'margin-bottom:6px;' },
+            '4. In your TV app, pass the App Output JSON into renderFromJson(json) below — it injects json.css into a <style> tag and builds every item:'),
+          h('pre', {}, h('code', {}, sampleFn))
+        ),
+        h('div', { class: 'actions' },
+          h('button', { type: 'button', onclick: copyFn }, 'Copy renderFromJson'),
+          h('button', { type: 'button', onclick: close }, 'Close')
+        )
+      )
+    );
+    document.addEventListener('keydown', onKey, true);
+    document.body.append(back);
+  }
   $('showOutputBtn').addEventListener('click', showOutputModal);
+  $('infoBtn').addEventListener('click', showInfoModal);
   $('fileBtn').addEventListener('click', ev => {
     const recent = getRecent();
     const items = [
       { label: 'New project', action: newProject },
       { label: 'Load file… (Ctrl+O)', action: () => fileInput.click() },
-      { label: 'Save file (Ctrl+S)', action: saveProject },
+      { label: 'Save Editor JSON (Ctrl+S)', action: saveProject },
+      { label: 'Export App JSON', action: exportAppJson },
       { label: 'Keyboard shortcuts…', action: showShortcutsModal },
       { sep: true }, { heading: 'Recent' }
     ];
@@ -2257,10 +2550,12 @@
   /* ---------- keyboard ---------- */
   function nudgeElement(el, dx, dy) {
     const d = domOf(el.id);
-    const l = (getPx(el, 'left') ?? (d ? d.offsetLeft : 0)) + dx;
-    const t = (getPx(el, 'top') ?? (d ? d.offsetTop : 0)) + dy;
-    setPx(el, 'left', l);
-    setPx(el, 'top', t);
+    if (!d) return;
+    const pos = startPosInfo(el, d);
+    if (pos.useRight) setPx(el, 'right', pos.l0 - dx);
+    else setPx(el, 'left', pos.l0 + dx);
+    if (pos.useBottom) setPx(el, 'bottom', pos.t0 - dy);
+    else setPx(el, 'top', pos.t0 + dy);
     syncGeometry(el);
     updateOverlay();
     persist();
