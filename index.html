@@ -172,6 +172,23 @@
   .addrow { display:flex; gap:6px; }
   .addrow input { flex:1; min-width:0; font:13px ui-monospace,Consolas,monospace; color:var(--text); background:var(--bg);
                   border:1px solid var(--line); border-radius:5px; padding:5px 6px; }
+  .rgroup-add-row { margin-top:6px; }
+  .rgroup-add-row button { padding:4px 8px; font-size:.78rem; }
+  .state-panel { margin:10px 0 4px; }
+  .state-tabs { display:flex; flex-wrap:wrap; gap:4px; margin-bottom:8px; }
+  .state-btn { padding:3px 7px; font-size:.75rem; border-radius:5px; display:inline-flex; align-items:center; gap:4px; }
+  .state-btn.disabled-st { border-style:dashed; opacity:.72; }
+  .state-btn.enabled-st { font-weight:600; }
+  .state-dot { width:6px; height:6px; border-radius:50%; background:currentColor; opacity:.45; flex:none; }
+  .state-btn.enabled-st .state-dot { background:#22c55e; opacity:1; }
+  .state-btn[aria-pressed="true"].enabled-st .state-dot { background:#fff; }
+  .state-bar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:7px 8px; margin-bottom:6px;
+               border:1px solid var(--line); border-radius:6px; background:var(--bg); font-size:.78rem; }
+  .state-chk { display:inline-flex; align-items:center; gap:4px; cursor:pointer; user-select:none; }
+  .state-chk input { width:auto; margin:0; cursor:pointer; }
+  .state-bar-actions { display:flex; gap:4px; margin-left:auto; }
+  .state-bar-actions button { padding:2px 7px; font-size:.73rem; }
+  .state-hint { width:100%; color:var(--muted); font-size:.74rem; line-height:1.3; }
 
   /* stage */
   main { grid-area:main; display:flex; flex-direction:column; padding:16px; min-width:0; min-height:0; }
@@ -229,6 +246,7 @@
   }
 </style>
 <style id="localFontsStyle"></style>
+<style id="stageStatePreviewStyle"></style>
 </head>
 <body>
 
@@ -285,10 +303,23 @@
   const $ = id => document.getElementById(id);
   const tree = $('tree'), screen = $('screen'), fitBox = $('fit'), wrap = $('stageWrap'),
         props = $('props'), status = $('status'), fileInput = $('fileInput'), fontInput = $('fontInput'),
-        localFontsStyle = $('localFontsStyle'), guides = $('guides'), selbox = $('selbox'),
+        localFontsStyle = $('localFontsStyle'), stageStatePreviewStyle = $('stageStatePreviewStyle'),
+        guides = $('guides'), selbox = $('selbox'),
         undoBtn = $('undoBtn'), redoBtn = $('redoBtn');
 
   const TAGS = ['div','span','p','h1','h2','h3','button','a','section','header','footer','nav','ul','li','label'];
+  const ELEMENT_STATES = [
+    { key: 'default', selector: '', label: 'Default' },
+    { key: 'focus', selector: ':focus', label: ':focus' },
+    { key: 'hover', selector: ':hover', label: ':hover' },
+    { key: 'active', selector: ':active', label: ':active' },
+    { key: 'disabled', selector: ':disabled', label: ':disabled' },
+    { key: 'before', selector: '::before', label: ':before' },
+    { key: 'after', selector: '::after', label: ':after' },
+    { key: 'focus-within', selector: ':focus-within', label: ':focus-within' },
+    { key: 'focus-visible', selector: ':focus-visible', label: ':focus-visible' },
+    { key: 'checked', selector: ':checked', label: ':checked' }
+  ];
   const DEFAULT_GROUPS = [
     {
       key: 'size_pos',
@@ -324,7 +355,7 @@
   ];
   const EXTRA_PROPS = ['right','bottom','z-index','margin','padding','border','border-radius','box-shadow','overflow',
     'justify-content','align-items','flex-wrap','align-content','gap','flex','text-align','line-height','filter','cursor','rotate',
-    'object-fit','visibility','background','outline','text-shadow','letter-spacing','min-width','max-width','min-height','max-height'];
+    'object-fit','visibility','background','outline','text-shadow','letter-spacing','min-width','max-width','min-height','max-height','content'];
   $('cssprops').append(...[...new Set([...DEFAULT_GROUPS.flatMap(g => g.props), ...DEFAULT_COMMON, ...EXTRA_PROPS])].map(p => { const o = document.createElement('option'); o.value = p; return o; }));
 
   const KNOWN_FONTS = [
@@ -405,7 +436,8 @@
     right: ['0px','auto','50%','100%','10vw','50vw'],
     bottom: ['0px','auto','50%','100%','10vh','50vh'],
     transition: ['none','all 0.2s ease','all 0.3s ease-in-out','transform 0.2s ease, opacity 0.2s ease'],
-    transform: ['none','translate(-50%, -50%)','scale(1.05)','rotate(45deg)']
+    transform: ['none','translate(-50%, -50%)','scale(1.05)','rotate(45deg)'],
+    content: ['""','" "','"\u2022"','"\u2192"','"\u2605"']
   };
 
   /* ---------- helpers ---------- */
@@ -526,6 +558,36 @@
     }
     return out;
   }
+  const normalizeStateKey = k => String(k || '').trim().replace(/^:+/, '').toLowerCase();
+  const getStateDef = key => ELEMENT_STATES.find(s => s.key === key) || { key, selector: ':' + key, label: ':' + key };
+  const hasAnyGroupRules = obj => !!(obj && Array.isArray(obj.groups) && obj.groups.some(g => g.rules && g.rules.some(r => r.p && r.v !== '')));
+  function cloneStates(statesObj) {
+    const out = {};
+    if (!statesObj || typeof statesObj !== 'object' || Array.isArray(statesObj)) return out;
+    for (const [rawKey, st] of Object.entries(statesObj)) {
+      const key = normalizeStateKey(rawKey);
+      if (!key || key === 'default' || !st || typeof st !== 'object') continue;
+      if (!st.enabled && !hasAnyGroupRules(st)) continue;
+      out[key] = {
+        enabled: !!st.enabled,
+        inherit: st.inherit !== false,
+        groups: cloneGroups(Array.isArray(st.groups) ? st.groups : [])
+      };
+    }
+    return out;
+  }
+  function sanitizeStates(statesObj, commonProps) {
+    const out = {};
+    if (!statesObj || typeof statesObj !== 'object' || Array.isArray(statesObj)) return out;
+    for (const [rawKey, st] of Object.entries(statesObj)) {
+      const key = normalizeStateKey(rawKey);
+      if (!key || key === 'default' || !st || typeof st !== 'object') continue;
+      const groups = Array.isArray(st.groups) ? cloneGroups(st.groups) : rulesToGroups(st.rules || parseCssText(st.css), commonProps);
+      if (!st.enabled && !hasAnyGroupRules({ groups })) continue;
+      out[key] = { enabled: !!st.enabled, inherit: st.inherit !== false, groups };
+    }
+    return out;
+  }
 
   function sanitize(p) {
     if (!p || typeof p !== 'object' || (!Array.isArray(p.elements) && !Array.isArray(p.items))) return null;
@@ -592,7 +654,9 @@
           parent: String(e.parent || ''),
           customKeys: cleanCustomKeys(e.customKeys),
           classes: (Array.isArray(e.classes) ? e.classes.map(String) : []).filter(id => ids.has(id)),
-          groups, children: []
+          groups,
+          states: sanitizeStates(e.states, out.common),
+          children: []
         };
         used.push(el);
         el.children = (Array.isArray(e.children) ? e.children : []).map(san);
@@ -614,12 +678,26 @@
           }
           return classByName.get(clean);
         });
-        const itemRules = parseCssText(it.css);
+        const cssIsObj = it.css && typeof it.css === 'object' && !Array.isArray(it.css);
+        const defaultCssStr = cssIsObj ? String(it.css.default || '') : String(it.css || '');
+        const itemRules = parseCssText(defaultCssStr);
         const hasProp = prop => itemRules.some(r => r.p === prop);
         if (it.x !== undefined && !hasProp('left')) itemRules.unshift({ p: 'left', v: (Math.round(+it.x) || 0) + 'px' });
         if (it.y !== undefined && !hasProp('top')) itemRules.unshift({ p: 'top', v: (Math.round(+it.y) || 0) + 'px' });
         if (it.w !== undefined && !hasProp('width')) itemRules.push({ p: 'width', v: (Math.round(+it.w) || 100) + 'px' });
         if (it.h !== undefined && !hasProp('height')) itemRules.push({ p: 'height', v: (Math.round(+it.h) || 60) + 'px' });
+        const itemStates = {};
+        if (cssIsObj) {
+          for (const [rawKey, cssVal] of Object.entries(it.css)) {
+            const key = normalizeStateKey(rawKey);
+            if (!key || key === 'default') continue;
+            itemStates[key] = {
+              enabled: true,
+              inherit: true,
+              groups: rulesToGroups(parseCssText(cssVal), out.common)
+            };
+          }
+        }
         const pRaw = String(it.parent || '').trim();
         const pKey = pRaw.replace(/^#/, '');
         const par = pKey && pKey !== 'body' ? byName.get(pKey) : null;
@@ -635,6 +713,7 @@
           customKeys: cleanCustomKeys(it.customKeys),
           classes: [...new Set(clsIds)],
           groups: rulesToGroups(itemRules, out.common),
+          states: itemStates,
           children: []
         };
         used.push(el);
@@ -651,10 +730,12 @@
     project: sanitize(store.get('sd.current', null)) || freshProject(),
     selectedId: null,           // element id
     selectedClassId: null,      // saved-CSS class id   (both null = project)
+    activeState: 'default',     // selected state key on element ('default', 'focus', 'hover', etc.)
     expanded: { css: true, project: true },
     expandedEls: new Set(),
     renaming: null,
     lastAdded: null,
+    focusProp: null,
     clipboard: null             // { mode: 'copy' | 'cut', data }
   };
   const P = () => state.project;
@@ -713,8 +794,10 @@
     state.project = parsed;
     state.selectedId = snap.selectedId;
     state.selectedClassId = snap.selectedClassId;
+    state.activeState = 'default';
     state.renaming = null;
     state.lastAdded = null;
+    state.focusProp = null;
     if (state.selectedId) expandAncestors(state.selectedId);
     persist();
     renderAll();
@@ -810,6 +893,30 @@
   }
   function removeRuleProp(t, p) {
     (t.groups || []).forEach(g => { g.rules = g.rules.filter(r => r.p !== p); });
+  }
+  function getElState(e, key) {
+    return e && e.states && e.states[key] ? e.states[key] : null;
+  }
+  function ensureElState(e, key) {
+    if (!e.states || typeof e.states !== 'object') e.states = {};
+    if (!e.states[key]) {
+      e.states[key] = { enabled: false, inherit: true, groups: rulesToGroups([], P().common) };
+    }
+    if (!Array.isArray(e.states[key].groups)) {
+      e.states[key].groups = rulesToGroups([], P().common);
+    }
+    return e.states[key];
+  }
+  function getElementStatesList(e) {
+    const keys = ELEMENT_STATES.filter(s => s.key !== 'default').map(s => s.key);
+    if (e && e.states) {
+      Object.keys(e.states).forEach(k => { if (k !== 'default' && !keys.includes(k)) keys.push(k); });
+    }
+    return keys.map(key => {
+      const def = getStateDef(key);
+      const st = getElState(e, key);
+      return { ...def, st };
+    });
   }
   function resolveViewportUnits(val) {
     const s = P().screen;
@@ -1046,16 +1153,33 @@
   }
   function select(id) {
     flushHistory();
+    const prevId = state.selectedId;
+    if (prevId !== id) state.activeState = 'default';
     state.selectedId = id; state.selectedClassId = null;
     if (id) expandAncestors(id);
+    if (prevId && prevId !== id) { const pe = getEl(prevId); if (pe) applyEl(pe, true); }
+    const ce = getEl(id); if (ce) applyEl(ce, true);
+    syncStageStatePreviewStyle();
     renderTree(); renderProps(); updateOverlay();
   }
   function selectClass(id) {
     flushHistory();
+    const prevId = state.selectedId;
+    state.activeState = 'default';
     state.selectedClassId = id; state.selectedId = null;
+    if (prevId) { const pe = getEl(prevId); if (pe) applyEl(pe, true); }
+    syncStageStatePreviewStyle();
     renderTree(); renderProps(); updateOverlay();
   }
-  const selectProject = () => { flushHistory(); state.selectedId = null; state.selectedClassId = null; renderTree(); renderProps(); updateOverlay(); };
+  const selectProject = () => {
+    flushHistory();
+    const prevId = state.selectedId;
+    state.activeState = 'default';
+    state.selectedId = null; state.selectedClassId = null;
+    if (prevId) { const pe = getEl(prevId); if (pe) applyEl(pe, true); }
+    syncStageStatePreviewStyle();
+    renderTree(); renderProps(); updateOverlay();
+  };
 
   /* ---------- element operations ---------- */
   function makeElement(x, y, w, hh) {
@@ -1070,6 +1194,7 @@
         { p: 'background-color', v: COLORS[p.counter % COLORS.length] },
         { p: 'border-radius', v: '8px' }
       ], p.common),
+      states: {},
       children: []
     };
   }
@@ -1098,7 +1223,7 @@
     const copy = { id: 'e' + uid(), name: uniqueName(rawName, [...allElements(), ...made]),
                    tag: src.tag, text: src.text, onclick: src.onclick || '', onfocus: src.onfocus || '',
                    onCreate: src.onCreate || '', parent: src.parent || '', customKeys: cleanCustomKeys(src.customKeys), classes: src.classes.slice(),
-                   groups: cloneGroups(src.groups), children: [] };
+                   groups: cloneGroups(src.groups), states: cloneStates(src.states), children: [] };
     made.push(copy);
     copy.children = src.children.map(c => cloneEl(c, made));
     return copy;
@@ -1107,7 +1232,7 @@
     return {
       name: e.name, tag: e.tag, text: e.text, onclick: e.onclick || '', onfocus: e.onfocus || '',
       onCreate: e.onCreate || '', parent: e.parent || '', customKeys: cleanCustomKeys(e.customKeys), classes: e.classes.slice(),
-      groups: cloneGroups(e.groups),
+      groups: cloneGroups(e.groups), states: cloneStates(e.states),
       children: e.children.map(snapshotRawEl)
     };
   }
@@ -1559,22 +1684,58 @@
   }
   new ResizeObserver(fit).observe(wrap);
 
+  function syncStageStatePreviewStyle() {
+    const e = getEl(state.selectedId);
+    const key = state.activeState;
+    if (!e || !key || (key !== 'before' && key !== 'after')) {
+      stageStatePreviewStyle.textContent = '';
+      return;
+    }
+    const st = getElState(e, key);
+    if (!st || !st.enabled) {
+      stageStatePreviewStyle.textContent = '';
+      return;
+    }
+    const rules = [];
+    let hasContent = false;
+    (st.groups || []).forEach(g => {
+      if (g.disabled) return;
+      (g.rules || []).forEach(r => {
+        if (!r.p || r.v === '') return;
+        if (r.p === 'content') hasContent = true;
+        rules.push(`${r.p}: ${resolveViewportUnits(r.v)};`);
+      });
+    });
+    if (!hasContent) rules.unshift('content: "";');
+    stageStatePreviewStyle.textContent = `#screen .el[data-id="${e.id}"]::${key} { ${rules.join(' ')} }`;
+  }
+
   // saved CSS first, then the element's own rules (own rules win)
   function applyEl(e, quiet) {
     const d = domOf(e.id); if (!d) return;
     d.removeAttribute('style');
     const put = r => { if (r.p && r.v !== '') d.style.setProperty(r.p, resolveViewportUnits(r.v)); };
+    const isPreviewState = state.selectedId === e.id && state.activeState && state.activeState !== 'default';
+    const st = isPreviewState ? getElState(e, state.activeState) : null;
+    const activePseudo = st && st.enabled && state.activeState !== 'before' && state.activeState !== 'after';
     let cls = '';
     e.classes.forEach(cid => {
       const c = getClass(cid);
       if (c) {
-        (c.groups || []).forEach(g => { if (!g.disabled) g.rules.forEach(put); });
+        if (!activePseudo || st.inherit !== false) {
+          (c.groups || []).forEach(g => { if (!g.disabled) g.rules.forEach(put); });
+        }
         cls += '.' + c.name;
       }
     });
-    (e.groups || []).forEach(g => { if (!g.disabled) g.rules.forEach(put); });
+    if (!activePseudo || st.inherit !== false) {
+      (e.groups || []).forEach(g => { if (!g.disabled) g.rules.forEach(put); });
+    }
+    if (activePseudo) {
+      (st.groups || []).forEach(g => { if (!g.disabled) g.rules.forEach(put); });
+    }
     d.title = '#' + e.name + cls;
-    if (!quiet) updateOverlay();
+    if (!quiet) { syncStageStatePreviewStyle(); updateOverlay(); }
   }
   function buildDom(e) {
     const d = document.createElement(e.tag || 'div');
@@ -1588,6 +1749,7 @@
     $('empty').style.display = P().elements.length ? 'none' : 'grid';
     P().elements.forEach(e => screen.insertBefore(buildDom(e), $('overlay')));
     allElements().forEach(e => applyEl(e, true));
+    syncStageStatePreviewStyle();
     updateOverlay();
   }
   function rectOf(d) {
@@ -1738,6 +1900,12 @@
       setPx(e, 'left', Math.min(drag.sx, p.x)); setPx(e, 'top', Math.min(drag.sy, p.y));
       setPx(e, 'width', Math.max(10, Math.abs(dx0))); setPx(e, 'height', Math.max(10, Math.abs(dy0)));
     } else if (drag.mode === 'move') {
+      if (state.activeState !== 'default') {
+        state.activeState = 'default';
+        applyEl(drag.e, true);
+        syncStageStatePreviewStyle();
+        renderProps();
+      }
       const a = drag.rect, e = drag.e;
       const ax = [a.l, a.l + a.w / 2, a.l + a.w], ay = [a.t, a.t + a.h / 2, a.t + a.h];
       const sx = useSnap ? snap(ax, dx0, drag.tg.tx, thr) : null;
@@ -1749,6 +1917,12 @@
       else setPx(e, 'top', drag.t0 + dy / drag.ratio);
       vm = matches(ax, dx, drag.tg.tx); hm = matches(ay, dy, drag.tg.ty);
     } else {
+      if (state.activeState !== 'default') {
+        state.activeState = 'default';
+        applyEl(drag.e, true);
+        syncStageStatePreviewStyle();
+        renderProps();
+      }
       const a = drag.rect, e = drag.e;
       const sx = useSnap ? snap([a.l + a.w], dx0, drag.tg.tx, thr) : null;
       const sy = useSnap ? snap([a.t + a.h], dy0, drag.tg.ty, thr) : null;
@@ -1795,9 +1969,9 @@
     const i = props.querySelector('.rule input.val, .rule select.val'); if (i) i.focus();
   }
 
-  function buildFontSelect(curVal, onChange, onFontMeta) {
+  function buildFontSelect(curVal, onChange, onFontMeta, defaultLabel = '(default)') {
     const sel = h('select', { class: 'val', 'aria-label': 'Font family' });
-    sel.append(h('option', { value: '' }, '(default)'));
+    sel.append(h('option', { value: '' }, defaultLabel));
     let matched = curVal === '';
     KNOWN_FONTS.forEach(cat => {
       const og = h('optgroup', { label: cat.group });
@@ -1863,7 +2037,7 @@
     return { wrapEl: h('div', { class: 'val-wrap' }, sel, loadBtn, urlBtn), focusEl: sel };
   }
 
-  function ruleRow(t, g, p, rule, after) {
+  function ruleRow(t, g, p, rule, after, opts = {}) {
     const preset = g.props.includes(p);
     const propIn = h('input', { class: 'prop', type: 'text', value: p, readOnly: preset, 'aria-label': 'Property', placeholder: 'property' });
     propIn.setAttribute('list', 'cssprops');
@@ -1875,6 +2049,7 @@
       if (!r) { if (v.trim() === '') return; r = { p: propName, v }; g.rules.push(r); }
       else r.v = v;
       if (preset && v.trim() === '') g.rules = g.rules.filter(x => x !== r);
+      if (opts.onBeforeEdit && v.trim() !== '') opts.onBeforeEdit();
       const trimmed = v.trim().toLowerCase();
       if (trimmed && trimmed !== 'auto' && !g.disabled) {
         const opp = propName === 'right' ? ['left', 'width'] : propName === 'left' ? ['right', 'width']
@@ -1891,41 +2066,55 @@
       if (commit) recordHistory(); else scheduleHistory();
     };
 
+    const curProp = p || (rule ? rule.p : '');
+    const inh = opts.getInherited && curProp ? opts.getInherited(curProp) : null;
     let valCtrl, valNode;
     if (p === 'font-family') {
       const fs = buildFontSelect(rule ? rule.v : '', applyVal, meta => {
         if (meta && meta.weight && meta.weight !== 'normal' && !meta.weight.includes(' ') && !getActiveRuleVal(t, 'font-weight')) {
           setRule(t, 'font-weight', meta.weight);
+          if (opts.onBeforeEdit) opts.onBeforeEdit();
           after();
           recordHistory();
         }
-      });
+      }, inh ? `(inherited: ${inh})` : '(default)');
       valCtrl = fs.focusEl;
       valNode = fs.wrapEl;
     } else {
-      const curProp = p || (rule ? rule.p : '');
       const hasColor = COLOR_PROPS.has(curProp);
       const commonVals = COMMON_VALUES[curProp];
-      valCtrl = h('input', { class: 'val', type: 'text', value: rule ? rule.v : '', 'aria-label': 'Value', placeholder: preset ? '' : 'value', spellcheck: false });
+      valCtrl = h('input', {
+        class: 'val', type: 'text', value: rule ? rule.v : '',
+        'aria-label': 'Value',
+        placeholder: inh ? `${inh} (inherited)` : (preset ? '' : 'value'),
+        spellcheck: false
+      });
       let swatchSpan = null;
+      const syncSwatch = val => {
+        if (!swatchSpan) return;
+        const v = String(val || '').trim();
+        swatchSpan.style.background = v || inh || 'transparent';
+        swatchSpan.style.opacity = !v && inh ? '.55' : '1';
+      };
       valCtrl.addEventListener('input', () => {
         applyVal(valCtrl.value, false);
-        if (swatchSpan) swatchSpan.style.background = valCtrl.value || 'transparent';
+        syncSwatch(valCtrl.value);
       });
       valCtrl.addEventListener('blur', flushHistory);
 
       if (hasColor || commonVals) {
         const extras = [];
         if (hasColor) {
-          swatchSpan = h('span', { style: `background:${(rule && rule.v) || 'transparent'}` });
+          swatchSpan = h('span');
+          syncSwatch(rule ? rule.v : '');
           const colorBtn = h('button', {
             type: 'button', class: 'color-btn', title: 'Open color palette (rgba / rgb / hex)',
             'aria-label': `Color palette for ${curProp}`, 'aria-haspopup': 'dialog', 'aria-expanded': 'false',
             onclick: ev => {
               ev.stopPropagation();
-              openColorPicker(ev.currentTarget, valCtrl.value, (picked, commit) => {
+              openColorPicker(ev.currentTarget, valCtrl.value || inh || '', (picked, commit) => {
                 valCtrl.value = picked;
-                if (swatchSpan) swatchSpan.style.background = picked || 'transparent';
+                syncSwatch(picked);
                 applyVal(picked, commit);
               });
             }
@@ -1943,7 +2132,7 @@
                 label: (cur === v ? '✓ ' : '') + v,
                 action: () => {
                   valCtrl.value = v;
-                  if (swatchSpan) swatchSpan.style.background = v;
+                  syncSwatch(v);
                   applyVal(v, true);
                 }
               }));
@@ -1951,7 +2140,7 @@
                 label: 'Clear value',
                 action: () => {
                   valCtrl.value = '';
-                  if (swatchSpan) swatchSpan.style.background = 'transparent';
+                  syncSwatch('');
                   applyVal('', true);
                 }
               });
@@ -2027,7 +2216,12 @@
     }, '⋯');
 
     const row = h('div', { class: 'rule' }, propIn, valNode, opt);
-    if (rule && rule === state.lastAdded && !p) setTimeout(() => propIn.focus(), 0);
+    if (state.focusProp && state.focusProp.groupId === g.id && state.focusProp.prop === curProp) {
+      state.focusProp = null;
+      setTimeout(() => valCtrl.focus(), 0);
+    } else if (rule && rule === state.lastAdded && !p) {
+      setTimeout(() => propIn.focus(), 0);
+    }
     return row;
   }
 
@@ -2107,7 +2301,7 @@
     return items;
   }
 
-  function rulesEditor(t, after) {
+  function rulesEditor(t, after, opts = {}) {
     const frag = document.createDocumentFragment();
     if (!Array.isArray(t.groups)) t.groups = rulesToGroups(t.rules || [], P().common);
 
@@ -2127,7 +2321,7 @@
       onclick: ev => openMenu(ev.currentTarget, loadGroupItems(t, after))
     }, 'Load group');
     frag.append(h('div', { class: 'rules-head' },
-      h('div', { class: 'section' }, 'CSS rules'),
+      h('div', { class: 'section' }, opts.title || 'CSS rules'),
       h('div', { class: 'rules-head-btns' }, clearAllBtn, loadBtn)
     ));
 
@@ -2196,12 +2390,43 @@
         const body = h('div', { class: 'rgroup-body' });
         const list = h('div', { class: 'rules' });
         list.append(h('div', { class: 'rule head' }, h('span', {}, 'Property'), h('span', {}, 'Value'), h('span')));
-        g.props.forEach(p => list.append(ruleRow(t, g, p, g.rules.find(r => r.p === p), after)));
-        g.rules.filter(r => !g.props.includes(r.p)).forEach(r => list.append(ruleRow(t, g, r.p, r, after)));
-        body.append(list, h('button', {
-          class: 'rgroup-add',
-          onclick: () => { const r = { p: '', v: '' }; g.rules.push(r); g.expanded = true; state.lastAdded = r; renderProps(); }
-        }, '+ Add rule'));
+        g.props.forEach(p => list.append(ruleRow(t, g, p, g.rules.find(r => r.p === p), after, opts)));
+        g.rules.filter(r => !g.props.includes(r.p)).forEach(r => list.append(ruleRow(t, g, r.p, r, after, opts)));
+
+        const addSlot = h('div', { class: 'rgroup-add-row' });
+        const showAddBtn = () => {
+          addSlot.replaceChildren(h('button', {
+            type: 'button',
+            class: 'rgroup-add',
+            onclick: () => openAddPropRow()
+          }, '+ Add new property'));
+        };
+        const openAddPropRow = () => {
+          const propIn = h('input', { type: 'text', placeholder: 'property (e.g. border-color)', spellcheck: false, 'aria-label': 'New CSS property name' });
+          propIn.setAttribute('list', 'cssprops');
+          const commitAdd = () => {
+            const np = propIn.value.trim();
+            if (!np) { propIn.focus(); return; }
+            if (opts.onBeforeEdit) opts.onBeforeEdit();
+            if (!g.props.includes(np)) g.props.push(np);
+            g.expanded = true;
+            state.focusProp = { groupId: g.id, prop: np };
+            after(); recordHistory(); renderProps();
+            say(`Added "${np}" to ${g.name}`);
+          };
+          propIn.addEventListener('keydown', ev => {
+            if (ev.key === 'Enter') { ev.preventDefault(); commitAdd(); }
+            if (ev.key === 'Escape') { ev.preventDefault(); showAddBtn(); }
+          });
+          addSlot.replaceChildren(h('div', { class: 'addrow' },
+            propIn,
+            h('button', { type: 'button', onclick: commitAdd }, 'Add'),
+            h('button', { type: 'button', title: 'Cancel', 'aria-label': 'Cancel', onclick: showAddBtn }, '×')
+          ));
+          propIn.focus();
+        };
+        showAddBtn();
+        body.append(list, addSlot);
         box.append(body);
       }
 
@@ -2331,7 +2556,101 @@
     if (!chips.children.length) chips.append(h('span', { class: 'muted' }, 'None — use Load CSS'));
     props.append(chips);
 
-    props.append(rulesEditor(e, after));
+    // element states (Default, :focus, :hover, :active, :disabled, :before, :after, ...)
+    const curStateKey = state.activeState || 'default';
+    props.append(h('div', { class: 'section' }, 'Element state'));
+    const statePanel = h('div', { class: 'state-panel' });
+    const stateTabs = h('div', { class: 'state-tabs' });
+    const stateBtnMap = new Map();
+
+    const makeStateBtn = (key, label, isEnabled) => {
+      const btn = h('button', {
+        type: 'button',
+        class: 'state-btn ' + (isEnabled ? 'enabled-st' : 'disabled-st'),
+        'aria-pressed': String(curStateKey === key),
+        title: key === 'default' ? 'Initial / default element CSS' : `${label} state (${isEnabled ? 'enabled' : 'disabled'})`,
+        onclick: () => {
+          state.activeState = key;
+          applyEl(e);
+          renderProps();
+        }
+      }, h('span', { class: 'state-dot' }), label);
+      stateBtnMap.set(key, btn);
+      return btn;
+    };
+
+    stateTabs.append(makeStateBtn('default', 'Default', true));
+    getElementStatesList(e).forEach(({ key, label, st }) => {
+      stateTabs.append(makeStateBtn(key, label, !!(st && st.enabled)));
+    });
+    statePanel.append(stateTabs);
+
+    let rulesTarget = e;
+    let rulesOpts = { title: 'CSS rules (Default)' };
+    if (curStateKey !== 'default') {
+      const def = getStateDef(curStateKey);
+      const st = ensureElState(e, curStateKey);
+      const enChk = h('input', { type: 'checkbox', checked: !!st.enabled });
+      const inhChk = h('input', { type: 'checkbox', checked: st.inherit !== false });
+      const hintEl = h('div', { class: 'state-hint' });
+      const syncStateHint = () => {
+        if (!st.enabled) hintEl.textContent = `Disabled by default — enable ${def.label} to preview & export in item.css.`;
+        else if (st.inherit !== false) hintEl.textContent = `Inherits initial CSS from Default; set rules here to override ${def.label}.`;
+        else hintEl.textContent = `Independent CSS for ${def.label} (does not inherit Default).`;
+      };
+      syncStateHint();
+
+      enChk.addEventListener('change', () => {
+        st.enabled = enChk.checked;
+        const btn = stateBtnMap.get(curStateKey);
+        if (btn) btn.className = 'state-btn ' + (st.enabled ? 'enabled-st' : 'disabled-st');
+        syncStateHint();
+        applyEl(e); persist(); recordHistory();
+        say(`${st.enabled ? 'Enabled' : 'Disabled'} ${def.label} on #${e.name}`);
+      });
+      inhChk.addEventListener('change', () => {
+        st.inherit = inhChk.checked;
+        syncStateHint();
+        applyEl(e); persist(); recordHistory(); renderProps();
+      });
+
+      const copyDefaultBtn = h('button', {
+        type: 'button',
+        title: 'Copy all active Default CSS rules into ' + def.label,
+        onclick: () => {
+          const copied = parseCssText(activeRulesCss(e));
+          copied.forEach(r => setRule(st, r.p, r.v));
+          st.enabled = true;
+          applyEl(e); persist(); recordHistory(); renderProps();
+          say(`Copied initial CSS into ${def.label}`);
+        }
+      }, 'Copy initial');
+
+      statePanel.append(h('div', { class: 'state-bar' },
+        h('label', { class: 'state-chk' }, enChk, 'Enabled'),
+        h('label', { class: 'state-chk', title: 'Inherit CSS from initial Default state' }, inhChk, 'Inherit initial CSS'),
+        h('div', { class: 'state-bar-actions' }, copyDefaultBtn),
+        hintEl
+      ));
+
+      rulesTarget = st;
+      rulesOpts = {
+        title: `CSS rules (${def.label})`,
+        getInherited: prop => st.inherit !== false ? effectiveRuleVal(e, prop) : null,
+        onBeforeEdit: () => {
+          if (!st.enabled) {
+            st.enabled = true;
+            enChk.checked = true;
+            const btn = stateBtnMap.get(curStateKey);
+            if (btn) btn.className = 'state-btn enabled-st';
+            syncStateHint();
+            say(`Enabled ${def.label} on #${e.name}`);
+          }
+        }
+      };
+    }
+    props.append(statePanel);
+    props.append(rulesEditor(rulesTarget, after, rulesOpts));
   }
 
   function renderClassProps(c) {
@@ -2499,6 +2818,27 @@
     return cssBlocks.join('\n');
   }
 
+  function hasActiveRuleProp(t, prop) {
+    return (t.groups || []).some(g => !g.disabled && g.rules && g.rules.some(r => r.p === prop && r.v !== ''));
+  }
+
+  function buildElementCssOutput(e) {
+    const defaultCss = activeRulesCss(e);
+    const statesOut = {};
+    let hasEnabledState = false;
+    getElementStatesList(e).forEach(({ key, st }) => {
+      if (!st || !st.enabled) return;
+      hasEnabledState = true;
+      let css = activeRulesCss(st);
+      if ((key === 'before' || key === 'after') && !hasActiveRuleProp(st, 'content')) {
+        css = css ? `content: ""; ${css}` : 'content: "";';
+      }
+      statesOut[key] = css;
+    });
+    if (!defaultCss && !hasEnabledState) return null;
+    return { default: defaultCss, ...statesOut };
+  }
+
   function buildAppItems(p) {
     const classMap = new Map((p.classes || []).map(c => [c.id, c.name]));
     const items = [];
@@ -2517,8 +2857,8 @@
         };
         const ck = cleanCustomKeys(e.customKeys);
         if (Object.keys(ck).length) item.customKeys = ck;
-        const ownCss = activeRulesCss(e);
-        if (ownCss) item.css = ownCss;
+        const cssObj = buildElementCssOutput(e);
+        if (cssObj) item.css = cssObj;
         items.push(item);
         walk(e.children || [], e.name);
       });
@@ -2786,12 +3126,9 @@
 `function renderFromJson(json, doc = document) {
   if (!json) return;
 
-  // 1. Inject general CSS classes & @font-face rules
-  if (json.css) {
-    const style = doc.createElement('style');
-    style.textContent = json.css;
-    (doc.head || doc.body).appendChild(style);
-  }
+  // 1. Inject general CSS classes, @font-face rules & element state styles
+  const styleBlocks = [];
+  if (json.css) styleBlocks.push(json.css);
 
   // 2. Render each structured element in order
   for (const item of (json.items || [])) {
@@ -2812,7 +3149,22 @@
       if (item.onclick) el.setAttribute('onclick', item.onclick);
       if (item.onfocus) el.setAttribute('onfocus', item.onfocus);
       if (item.css) {
-        el.style.cssText = item.css; // or setStyle(el, item.css)
+        if (typeof item.css === 'string') {
+          el.style.cssText = item.css;
+        } else if (typeof item.css === 'object') {
+          const sel = el.id ? '#' + CSS.escape(el.id) : null;
+          if (sel) {
+            if (item.css.default) styleBlocks.push(\`\${sel} { \${item.css.default} }\`);
+            for (const [st, cssText] of Object.entries(item.css)) {
+              if (st === 'default' || !cssText) continue;
+              const pseudo = (st === 'before' || st === 'after') ? '::' + st : ':' + st;
+              styleBlocks.push(\`\${sel}\${pseudo} { \${cssText} }\`);
+            }
+            if (item.css.focus !== undefined && !el.hasAttribute('tabindex')) el.tabIndex = 0;
+          } else if (item.css.default) {
+            el.style.cssText = item.css.default;
+          }
+        }
       }
       el.innerHTML = item.innerHTML || '';
       if (item.customKeys) {
@@ -2825,6 +3177,12 @@
       const parent = doc.querySelector(parentStr) || doc.body;
       parent.appendChild(el);
     }
+  }
+
+  if (styleBlocks.length) {
+    const style = doc.createElement('style');
+    style.textContent = styleBlocks.join('\\n');
+    (doc.head || doc.body).appendChild(style);
   }
 }`;
     let back;
@@ -2869,16 +3227,81 @@
     const prev = document.activeElement;
     const s = P().screen;
 
+    const previewCss = [];
+    const walkCss = e => {
+      const sel = `[data-preview-uid="${e.id}"]`;
+      const defaultProps = [];
+      const putDefault = r => { if (r.p && r.v !== '') defaultProps.push(`${r.p}: ${resolveViewportUnits(r.v)};`); };
+      (e.classes || []).forEach(cid => {
+        const c = getClass(cid);
+        if (c) (c.groups || []).forEach(g => { if (!g.disabled) g.rules.forEach(putDefault); });
+      });
+      (e.groups || []).forEach(g => { if (!g.disabled) g.rules.forEach(putDefault); });
+
+      const enabledStates = getElementStatesList(e).filter(x => x.st && x.st.enabled);
+      const nonInherit = enabledStates.filter(x => x.st.inherit === false && x.key !== 'before' && x.key !== 'after');
+      const notSuffix = nonInherit.map(x => `:not(${x.selector})`).join('');
+
+      if (defaultProps.length) {
+        if (nonInherit.length) {
+          const forceBlockers = nonInherit.map(x => `.pv-force-${x.key} ${sel}`).join(', ');
+          previewCss.push(`${sel}${notSuffix} { ${defaultProps.join(' ')} }`);
+          previewCss.push(`${forceBlockers} { all: unset; }`);
+        } else {
+          previewCss.push(`${sel} { ${defaultProps.join(' ')} }`);
+        }
+      }
+
+      enabledStates.forEach(({ key, selector, st }) => {
+        const stProps = [];
+        let hasContent = false;
+        (st.groups || []).forEach(g => {
+          if (g.disabled) return;
+          (g.rules || []).forEach(r => {
+            if (!r.p || r.v === '') return;
+            if (r.p === 'content') hasContent = true;
+            stProps.push(`${r.p}: ${resolveViewportUnits(r.v)};`);
+          });
+        });
+        if ((key === 'before' || key === 'after') && !hasContent) {
+          stProps.unshift('content: "";');
+        }
+        if (!stProps.length) return;
+        if (key === 'before' || key === 'after') {
+          previewCss.push(`${sel}${selector} { ${stProps.join(' ')} }`);
+        } else {
+          previewCss.push(`${sel}${selector}, .pv-force-${key} ${sel} { ${stProps.join(' ')} }`);
+        }
+      });
+
+      (e.children || []).forEach(walkCss);
+    };
+    P().elements.forEach(walkCss);
+
+    const pvStyle = document.createElement('style');
+    pvStyle.textContent = previewCss.join('\n');
+
     const buildPreviewNode = e => {
       const d = document.createElement(e.tag || 'div');
       d.className = 'el';
+      d.dataset.previewUid = e.id;
       d.dataset.previewId = e.name;
-      const put = r => { if (r.p && r.v !== '') d.style.setProperty(r.p, resolveViewportUnits(r.v)); };
-      (e.classes || []).forEach(cid => {
-        const c = getClass(cid);
-        if (c) (c.groups || []).forEach(g => { if (!g.disabled) g.rules.forEach(put); });
-      });
-      (e.groups || []).forEach(g => { if (!g.disabled) g.rules.forEach(put); });
+      const ck = cleanCustomKeys(e.customKeys);
+      for (const [k, v] of Object.entries(ck)) {
+        if (/^(style|class|data-preview-uid|data-preview-id)$/i.test(k)) continue;
+        try { d.setAttribute(k, v); } catch (err) {}
+      }
+      const states = getElementStatesList(e);
+      const needsFocus = states.some(x => x.st && x.st.enabled && (x.key === 'focus' || x.key === 'focus-within' || x.key === 'focus-visible')) || !!e.onfocus;
+      if (needsFocus) {
+        if (!d.hasAttribute('tabindex') && !['BUTTON', 'A', 'INPUT', 'SELECT', 'TEXTAREA'].includes(d.tagName)) {
+          d.tabIndex = 0;
+        }
+        d.addEventListener('click', ev => {
+          const hitFocus = ev.target.closest('[tabindex],button,a,input,select,textarea');
+          if (hitFocus === d) d.focus();
+        });
+      }
       if (e.text) d.append(document.createTextNode(e.text));
       (e.children || []).forEach(c => d.append(buildPreviewNode(c)));
       return d;
@@ -2888,6 +3311,7 @@
       class: 'preview-screen',
       style: `width:${s.w}px; height:${s.h}px;${s.bg ? ` background-color:${s.bg};` : ''}`
     });
+    pvScreen.append(pvStyle);
     P().elements.forEach(e => pvScreen.append(buildPreviewNode(e)));
 
     const pvFit = h('div', { class: 'preview-fit' }, pvScreen);
@@ -2897,6 +3321,19 @@
       pvFit.style.height = (s.h * sc) + 'px';
       pvScreen.style.transform = `scale(${sc})`;
     };
+
+    const stateSel = h('select', {
+      'aria-label': 'Preview element state',
+      title: 'Test interactive state or force a pseudo-state across elements',
+      style: 'padding:3px 6px; font-size:.78rem; background:#262b34; color:#e6e9ef; border:1px solid #3a414d; border-radius:6px;'
+    },
+      h('option', { value: '' }, 'State: Live (interactive)'),
+      ...ELEMENT_STATES.filter(x => x.key !== 'default' && x.key !== 'before' && x.key !== 'after')
+        .map(x => h('option', { value: x.key }, 'Force ' + x.label))
+    );
+    stateSel.addEventListener('change', () => {
+      pvScreen.className = 'preview-screen' + (stateSel.value ? ' pv-force-' + stateSel.value : '');
+    });
 
     let back;
     const fsBtn = h('button', {
@@ -2909,6 +3346,7 @@
     const closeBtn = h('button', { type: 'button', onclick: () => close() }, '✕ Close (Esc)');
     const bar = h('div', { class: 'preview-bar' },
       h('span', {}, `${s.w} × ${s.h}`),
+      stateSel,
       fsBtn,
       closeBtn
     );
