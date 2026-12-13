@@ -471,7 +471,7 @@
     .map(r => ({ p: String(r.p || '').trim(), v: String(r.v ?? '') })).filter(r => r.p && r.v !== '');
 
   function sanitize(p) {
-    if (!p || typeof p !== 'object' || !Array.isArray(p.elements)) return null;
+    if (!p || typeof p !== 'object' || (!Array.isArray(p.elements) && !Array.isArray(p.items))) return null;
     const scr = p.screen || {};
     const out = {
       name: String(p.name || 'Untitled project'),
@@ -503,33 +503,71 @@
       }
     });
     (Array.isArray(p.classes) ? p.classes : []).forEach((c, i) => {
-      const groups = Array.isArray(c.groups) ? cloneGroups(c.groups) : rulesToGroups(c.rules, out.common);
+      const groups = Array.isArray(c.groups) ? cloneGroups(c.groups) : rulesToGroups(c.rules || parseCssText(c.css), out.common);
       out.classes.push({ id: String(c.id || 'c' + uid()), name: uniqueName(cleanName(c.name, 'class'), out.classes), groups });
     });
     const ids = new Set(out.classes.map(c => c.id)), used = [];
-    const san = (e, i) => {
-      let groups;
-      if (Array.isArray(e.groups)) groups = cloneGroups(e.groups);
-      else {
-        const rules = Array.isArray(e.rules) ? cleanRules(e.rules) : [
-          { p: 'position', v: 'absolute' },
-          { p: 'left', v: (Math.round(+e.x) || 0) + 'px' }, { p: 'top', v: (Math.round(+e.y) || 0) + 'px' },
-          { p: 'width', v: (Math.round(+e.w) || 100) + 'px' }, { p: 'height', v: (Math.round(+e.h) || 60) + 'px' },
-          ...parseCssText(e.css)
-        ];
-        groups = rulesToGroups(rules, out.common);
-      }
-      const el = {
-        id: String(e.id || 'e' + uid()), name: uniqueName(cleanName(e.name || 'element-' + (i + 1)), used),
-        tag: TAGS.includes(e.tag) ? e.tag : 'div', text: String(e.text || ''),
-        classes: (Array.isArray(e.classes) ? e.classes.map(String) : []).filter(id => ids.has(id)),
-        groups, children: []
+    if (Array.isArray(p.elements)) {
+      const san = (e, i) => {
+        let groups;
+        if (Array.isArray(e.groups)) groups = cloneGroups(e.groups);
+        else {
+          const rules = Array.isArray(e.rules) ? cleanRules(e.rules) : [
+            { p: 'position', v: 'absolute' },
+            { p: 'left', v: (Math.round(+e.x) || 0) + 'px' }, { p: 'top', v: (Math.round(+e.y) || 0) + 'px' },
+            { p: 'width', v: (Math.round(+e.w) || 100) + 'px' }, { p: 'height', v: (Math.round(+e.h) || 60) + 'px' },
+            ...parseCssText(e.css)
+          ];
+          groups = rulesToGroups(rules, out.common);
+        }
+        const el = {
+          id: String(e.id || 'e' + uid()), name: uniqueName(cleanName(e.name || 'element-' + (i + 1)), used),
+          tag: TAGS.includes(e.tag) ? e.tag : 'div',
+          text: String(e.text ?? e.innerHTML ?? ''),
+          onclick: String(e.onclick || ''),
+          onfocus: String(e.onfocus || ''),
+          classes: (Array.isArray(e.classes) ? e.classes.map(String) : []).filter(id => ids.has(id)),
+          groups, children: []
+        };
+        used.push(el);
+        el.children = (Array.isArray(e.children) ? e.children : []).map(san);
+        return el;
       };
-      used.push(el);
-      el.children = (Array.isArray(e.children) ? e.children : []).map(san);
-      return el;
-    };
-    out.elements = p.elements.map(san);
+      out.elements = p.elements.map(san);
+    } else {
+      const byName = new Map();
+      const classByName = new Map(out.classes.map(c => [c.name, c.id]));
+      p.items.forEach((it, i) => {
+        if (!it || typeof it !== 'object') return;
+        const rawCls = String(it.class || '').trim().split(/\s+/).filter(Boolean);
+        const clsIds = rawCls.map(cn => {
+          const clean = cleanName(cn, 'class');
+          if (!classByName.has(clean)) {
+            const nc = { id: 'c' + uid(), name: uniqueName(clean, out.classes), groups: rulesToGroups([], out.common) };
+            out.classes.push(nc);
+            classByName.set(clean, nc.id);
+          }
+          return classByName.get(clean);
+        });
+        const el = {
+          id: 'e' + uid(),
+          name: uniqueName(cleanName(it.id || 'element-' + (i + 1)), used),
+          tag: TAGS.includes(it.type) ? it.type : 'div',
+          text: String(it.innerHTML ?? it.text ?? ''),
+          onclick: String(it.onclick || ''),
+          onfocus: String(it.onfocus || ''),
+          classes: [...new Set(clsIds)],
+          groups: rulesToGroups(parseCssText(it.css), out.common),
+          children: []
+        };
+        used.push(el);
+        byName.set(el.name, el);
+        const pKey = String(it.parent || '').trim().replace(/^#/, '');
+        const par = pKey && pKey !== 'body' ? byName.get(pKey) : null;
+        if (par) par.children.push(el);
+        else out.elements.push(el);
+      });
+    }
     out.counter = Math.max(out.counter, used.length);
     return out;
   }
@@ -755,7 +793,7 @@
   function makeElement(x, y, w, hh) {
     const p = P(); p.counter++;
     return {
-      id: 'e' + uid(), name: uniqueName('element-' + p.counter, allElements()), tag: 'div', text: '', classes: [],
+      id: 'e' + uid(), name: uniqueName('element-' + p.counter, allElements()), tag: 'div', text: '', onclick: '', onfocus: '', classes: [],
       groups: rulesToGroups([
         { p: 'position', v: 'absolute' },
         { p: 'left', v: Math.round(x) + 'px' }, { p: 'top', v: Math.round(y) + 'px' },
@@ -789,7 +827,7 @@
   function cloneEl(src, made, baseName) {
     const rawName = baseName !== undefined ? baseName : cleanName(src.name + '-copy');
     const copy = { id: 'e' + uid(), name: uniqueName(rawName, [...allElements(), ...made]),
-                   tag: src.tag, text: src.text, classes: src.classes.slice(),
+                   tag: src.tag, text: src.text, onclick: src.onclick || '', onfocus: src.onfocus || '', classes: src.classes.slice(),
                    groups: cloneGroups(src.groups), children: [] };
     made.push(copy);
     copy.children = src.children.map(c => cloneEl(c, made));
@@ -797,7 +835,7 @@
   }
   function snapshotRawEl(e) {
     return {
-      name: e.name, tag: e.tag, text: e.text, classes: e.classes.slice(),
+      name: e.name, tag: e.tag, text: e.text, onclick: e.onclick || '', onfocus: e.onfocus || '', classes: e.classes.slice(),
       groups: cloneGroups(e.groups),
       children: e.children.map(snapshotRawEl)
     };
@@ -1832,7 +1870,7 @@
     const n = countDesc(e);
     props.append(h('div', { class: 'sub' }, `Element #${e.name}` + (n ? ` · ${n} nested element${n > 1 ? 's' : ''}` : '')));
 
-    // type (tag, default div) + text
+    // type (tag, default div) + innerHTML/text + onclick/onfocus
     const typeSel = h('select', { 'aria-label': 'Type' }, ...TAGS.map(t => h('option', { value: t, selected: t === e.tag }, t)));
     typeSel.addEventListener('change', () => { e.tag = typeSel.value; persist(); recordHistory(); renderStage(); });
     const textIn = h('input', { type: 'text', value: e.text, placeholder: 'optional', spellcheck: false });
@@ -1844,7 +1882,17 @@
     textIn.addEventListener('blur', flushHistory);
     props.append(h('div', { class: 'row2' },
       h('label', { class: 'field' }, h('span', {}, 'Type'), typeSel),
-      h('label', { class: 'field' }, h('span', {}, 'Text'), textIn)));
+      h('label', { class: 'field' }, h('span', {}, 'innerHTML / Text'), textIn)));
+
+    const onclickIn = h('input', { type: 'text', value: e.onclick || '', placeholder: 'optional', spellcheck: false });
+    onclickIn.addEventListener('input', () => { e.onclick = onclickIn.value; persist(); scheduleHistory(); });
+    onclickIn.addEventListener('blur', flushHistory);
+    const onfocusIn = h('input', { type: 'text', value: e.onfocus || '', placeholder: 'optional', spellcheck: false });
+    onfocusIn.addEventListener('input', () => { e.onfocus = onfocusIn.value; persist(); scheduleHistory(); });
+    onfocusIn.addEventListener('blur', flushHistory);
+    props.append(h('div', { class: 'grid2' },
+      h('label', { class: 'field' }, h('span', {}, 'onclick'), onclickIn),
+      h('label', { class: 'field' }, h('span', {}, 'onfocus'), onfocusIn)));
 
     // applied saved CSS
     props.append(h('div', { class: 'section' }, 'Applied CSS (saved classes)'));
@@ -2002,8 +2050,60 @@
     state.project = p; resetView(); state.expanded.project = true;
     persist(); renderAll(); resetHistory(); say('Loaded ' + label);
   }
+  function activeRulesCss(t) {
+    const map = new Map();
+    (t.groups || []).forEach(g => {
+      if (g.disabled) return;
+      (g.rules || []).forEach(r => {
+        if (r.p && r.v !== '') map.set(r.p, r.v);
+      });
+    });
+    return [...map.entries()].map(([p, v]) => `${p}: ${v};`).join(' ');
+  }
+
+  function buildExportJson(p) {
+    const classMap = new Map((p.classes || []).map(c => [c.id, c.name]));
+    const items = [];
+    const walk = (list, parentName) => {
+      list.forEach(e => {
+        items.push({
+          type: e.tag || 'div',
+          id: e.name,
+          class: (e.classes || []).map(cid => classMap.get(cid)).filter(Boolean).join(' '),
+          onclick: e.onclick || '',
+          onfocus: e.onfocus || '',
+          css: activeRulesCss(e),
+          innerHTML: e.text || '',
+          parent: parentName ? '#' + parentName : ''
+        });
+        walk(e.children || [], e.name);
+      });
+    };
+    walk(p.elements || [], null);
+
+    const cssBlocks = [];
+    if (localFontsStyle.textContent.trim()) cssBlocks.push(localFontsStyle.textContent.trim());
+    (p.classes || []).forEach(c => {
+      const body = activeRulesCss(c);
+      if (body) cssBlocks.push(`.${c.name} { ${body} }`);
+    });
+
+    return {
+      name: p.name,
+      counter: p.counter,
+      screen: p.screen,
+      common: p.common,
+      fonts: p.fonts,
+      savedGroups: p.savedGroups,
+      classes: (p.classes || []).map(c => ({ ...c, css: activeRulesCss(c) })),
+      css: cssBlocks.join('\n'),
+      items,
+      elements: p.elements
+    };
+  }
+
   async function saveProject() {
-    const text = JSON.stringify(P(), null, 2), fname = slug(P().name) + '.json';
+    const text = JSON.stringify(buildExportJson(P()), null, 2), fname = slug(P().name) + '.json';
     if (window.showSaveFilePicker) {
       try {
         const handle = await window.showSaveFilePicker({
