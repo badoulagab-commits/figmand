@@ -54,7 +54,7 @@
            box-shadow:0 10px 30px rgba(0,0,0,.3); }
   .modal.modal-wide { width:min(760px,94vw); max-height:88vh; display:flex; flex-direction:column; }
   .modal p { margin-bottom:12px; line-height:1.4; }
-  .modal input { width:100%; font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--line);
+  .modal input, .modal select { width:100%; font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--line);
                  border-radius:6px; padding:6px 8px; margin-bottom:12px; }
   .modal textarea { width:100%; flex:1; min-height:340px; font:13px/1.45 ui-monospace,Consolas,monospace; color:var(--text);
                     background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:10px; margin-bottom:10px; resize:vertical; }
@@ -496,14 +496,19 @@
       common: Array.isArray(p.common) ? [...new Set(p.common.map(s => String(s).trim()).filter(Boolean))] : DEFAULT_COMMON.slice(),
       fonts: [], savedGroups: [], classes: [], elements: []
     };
-    const VALID_FORMATS = ['opentype', 'woff', 'woff2', 'truetype'];
+    const VALID_FORMATS = ['opentype', 'woff', 'woff2', 'truetype', ''];
     (Array.isArray(p.fonts) ? p.fonts : []).forEach(f => {
-      if (f && f.name && f.dataUrl && VALID_FORMATS.includes(f.format)) {
+      const url = f && f.url ? String(f.url).replace(/["\\\r\n]/g, '').trim() : '';
+      const dataUrl = f && f.dataUrl ? String(f.dataUrl) : '';
+      if (f && f.name && (url || dataUrl) && VALID_FORMATS.includes(f.format ?? '')) {
         out.fonts.push({
           id: String(f.id || 'f' + uid()),
           name: String(f.name).replace(/["'\\]/g, '').trim() || 'LocalFont',
-          format: f.format,
-          dataUrl: String(f.dataUrl),
+          format: f.format || '',
+          weight: String(f.weight || 'normal').replace(/[;"'\\\r\n]/g, '').trim() || 'normal',
+          style: String(f.style || 'normal').replace(/[;"'\\\r\n]/g, '').trim() || 'normal',
+          ...(url ? { url } : {}),
+          ...(dataUrl ? { dataUrl } : {}),
           fileName: String(f.fileName || '')
         });
       }
@@ -623,7 +628,9 @@
   }
   function sameSnap(a, b) {
     return a && b && a.core === b.core && a.fonts.length === b.fonts.length &&
-      a.fonts.every((f, i) => f.id === b.fonts[i].id && f.name === b.fonts[i].name && f.format === b.fonts[i].format);
+      a.fonts.every((f, i) => f.id === b.fonts[i].id && f.name === b.fonts[i].name &&
+        f.format === b.fonts[i].format && (f.weight || 'normal') === (b.fonts[i].weight || 'normal') &&
+        (f.url || '') === (b.fonts[i].url || ''));
   }
   function updateHistoryButtons() {
     if (undoBtn) undoBtn.disabled = history.index <= 0;
@@ -767,31 +774,62 @@
     });
   }
 
-  /* ---------- local fonts ---------- */
-  const FORMAT_ORDER = { woff2: 0, woff: 1, opentype: 2, truetype: 3 };
-  function applyLocalFonts() {
-    const byName = new Map();
-    (P().fonts || []).forEach(f => {
-      if (!byName.has(f.name)) byName.set(f.name, []);
-      byName.get(f.name).push(f);
+  /* ---------- local & URL fonts ---------- */
+  const FORMAT_ORDER = { woff2: 0, woff: 1, opentype: 2, truetype: 3, '': 4 };
+  const EXT_TO_FMT = { otf: 'opentype', woff: 'woff', woff2: 'woff2', ttf: 'truetype' };
+
+  function buildFontFaceCss(p = P()) {
+    const byKey = new Map();
+    (p.fonts || []).forEach(f => {
+      const weight = String(f.weight || 'normal').trim() || 'normal';
+      const style = String(f.style || 'normal').trim() || 'normal';
+      const key = `${f.name}\0${weight}\0${style}`;
+      if (!byKey.has(key)) byKey.set(key, { name: f.name, weight, style, list: [] });
+      byKey.get(key).list.push(f);
     });
     const css = [];
-    byName.forEach((list, name) => {
+    byKey.forEach(({ name, weight, style, list }) => {
       list.sort((a, b) => (FORMAT_ORDER[a.format] ?? 9) - (FORMAT_ORDER[b.format] ?? 9));
-      const src = list.map(f => `url("${f.dataUrl}") format("${f.format}")`).join(', ');
-      css.push(`@font-face { font-family: "${name}"; src: ${src}; font-display: swap; }`);
+      const src = list.map(f => {
+        const loc = f.url || f.dataUrl;
+        if (!loc) return '';
+        return f.format ? `url("${loc}") format("${f.format}")` : `url("${loc}")`;
+      }).filter(Boolean).join(', ');
+      if (!src) return;
+      const props = [
+        `font-family: "${name}"`,
+        `src: ${src}`,
+        `font-weight: ${weight}`,
+        `font-style: ${style}`,
+        `font-display: swap`
+      ];
+      css.push(`@font-face { ${props.join('; ')}; }`);
     });
-    localFontsStyle.textContent = css.join('\n');
-    byName.forEach((_, name) => { try { document.fonts && document.fonts.load(`16px "${name}"`); } catch (e) {} });
+    return css.join('\n');
   }
+
+  function applyLocalFonts() {
+    localFontsStyle.textContent = buildFontFaceCss(P());
+    (P().fonts || []).forEach(f => {
+      try {
+        if (document.fonts) {
+          const w = f.weight && f.weight !== 'normal' ? f.weight.split(/\s+/)[0] : '';
+          document.fonts.load(`${w ? w + ' ' : ''}16px "${f.name}"`);
+        }
+      } catch (e) {}
+    });
+  }
+
   function uniqueFontFamilies() {
     const map = new Map();
     (P().fonts || []).forEach(f => {
-      if (!map.has(f.name)) map.set(f.name, []);
-      const ext = f.format === 'opentype' ? 'otf' : f.format === 'truetype' ? 'ttf' : f.format;
-      if (!map.get(f.name).includes(ext)) map.get(f.name).push(ext);
+      if (!map.has(f.name)) map.set(f.name, { tags: [] });
+      const ext = f.format === 'opentype' ? 'otf' : f.format === 'truetype' ? 'ttf' : (f.format || 'url');
+      const w = f.weight && f.weight !== 'normal' ? ` ${f.weight}` : '';
+      const tag = (f.url ? 'url:' : '') + ext + w;
+      if (!map.get(f.name).tags.includes(tag)) map.get(f.name).tags.push(tag);
     });
-    return [...map.entries()].map(([name, exts]) => ({ name, exts }));
+    return [...map.entries()].map(([name, info]) => ({ name, exts: info.tags }));
   }
 
   let pendingFontCallback = null;
@@ -803,12 +841,11 @@
     const files = Array.from(fontInput.files || []);
     fontInput.value = '';
     if (!files.length) { pendingFontCallback = null; return; }
-    const extToFmt = { otf: 'opentype', woff: 'woff', woff2: 'woff2', ttf: 'truetype' };
     const loadedNames = [];
     for (const f of files) {
       const m = f.name.match(/\.(otf|woff2?|ttf)$/i);
       if (!m) continue;
-      const fmt = extToFmt[m[1].toLowerCase()];
+      const fmt = EXT_TO_FMT[m[1].toLowerCase()];
       const name = (f.name.slice(0, m.index).replace(/["'\\]/g, '').trim()) || 'LocalFont';
       const dataUrl = await new Promise((res, rej) => {
         const rd = new FileReader();
@@ -817,9 +854,9 @@
         rd.readAsDataURL(f);
       }).catch(() => null);
       if (!dataUrl) continue;
-      const existing = P().fonts.find(x => x.name === name && x.format === fmt);
+      const existing = P().fonts.find(x => x.name === name && x.format === fmt && (x.weight || 'normal') === 'normal' && !x.url);
       if (existing) { existing.dataUrl = dataUrl; existing.fileName = f.name; }
-      else P().fonts.push({ id: 'f' + uid(), name, format: fmt, dataUrl, fileName: f.name });
+      else P().fonts.push({ id: 'f' + uid(), name, format: fmt, weight: 'normal', style: 'normal', dataUrl, fileName: f.name });
       loadedNames.push(name);
     }
     if (!loadedNames.length) { say('Select .otf, .woff, .woff2, or .ttf font files'); pendingFontCallback = null; return; }
@@ -831,6 +868,128 @@
     else { recordHistory(); renderProps(); }
     say((saved ? 'Loaded font: ' : 'Loaded font (session only — storage full): ') + [...new Set(loadedNames)].join(', '));
   });
+
+  function inferFontFromUrl(rawUrl) {
+    const clean = String(rawUrl || '').trim().split(/[?#]/)[0];
+    const seg = clean.split('/').pop() || '';
+    const m = seg.match(/\.(otf|woff2?|ttf)$/i);
+    const fmt = m ? EXT_TO_FMT[m[1].toLowerCase()] : '';
+    const base = m ? seg.slice(0, m.index) : seg;
+    const name = base.replace(/["'\\]/g, '').trim();
+    return { fmt, name };
+  }
+
+  function promptLoadUrlFont(onLoaded = null) {
+    closeMenu();
+    closeColorPop();
+    const prev = document.activeElement;
+    const errEl = h('div', { class: 'err', hidden: true });
+    const urlIn = h('input', { type: 'url', placeholder: 'https://example.com/fonts/MyFont.otf', spellcheck: false, 'aria-label': 'Font URL' });
+    const nameIn = h('input', { type: 'text', placeholder: 'e.g. MyFont', spellcheck: false, 'aria-label': 'Font family name' });
+    const fmtSel = h('select', { 'aria-label': 'Font format' },
+      h('option', { value: 'auto' }, 'Auto (detect from URL)'),
+      h('option', { value: 'opentype' }, 'OTF (opentype)'),
+      h('option', { value: 'woff2' }, 'WOFF2 (woff2)'),
+      h('option', { value: 'woff' }, 'WOFF (woff)'),
+      h('option', { value: 'truetype' }, 'TTF (truetype)')
+    );
+    const weightOptions = [
+      ['normal', 'normal (default)'],
+      ['100', '100 (Thin)'],
+      ['200', '200 (Extra Light)'],
+      ['300', '300 (Light)'],
+      ['400', '400 (Regular)'],
+      ['500', '500 (Medium)'],
+      ['600', '600 (Semi Bold)'],
+      ['700', '700 (Bold)'],
+      ['800', '800 (Extra Bold)'],
+      ['900', '900 (Black)'],
+      ['bold', 'bold'],
+      ['100 900', '100 900 (Variable range)']
+    ];
+    const weightSel = h('select', { 'aria-label': 'Default font weight' },
+      ...weightOptions.map(([v, l]) => h('option', { value: v }, l))
+    );
+    weightSel.value = '400';
+
+    let userEditedName = false;
+    nameIn.addEventListener('input', () => { userEditedName = nameIn.value.trim() !== ''; });
+    urlIn.addEventListener('input', () => {
+      const info = inferFontFromUrl(urlIn.value);
+      if (!userEditedName && info.name) nameIn.value = info.name;
+    });
+
+    let back;
+    const close = () => {
+      document.removeEventListener('keydown', onKey, true);
+      back.remove();
+      try { prev && prev.focus && prev.focus(); } catch (e) {}
+    };
+    const submit = () => {
+      errEl.hidden = true;
+      errEl.textContent = '';
+      const rawUrl = urlIn.value.trim().replace(/["\\\r\n]/g, '');
+      if (!rawUrl || /^(javascript|data:text\/html):/i.test(rawUrl)) {
+        errEl.textContent = 'Enter a valid font URL (e.g. https://.../font.otf).';
+        errEl.hidden = false;
+        urlIn.focus();
+        return;
+      }
+      const inferred = inferFontFromUrl(rawUrl);
+      const name = (nameIn.value.replace(/["'\\]/g, '').trim()) || inferred.name || 'CustomFont';
+      const fmt = fmtSel.value === 'auto' ? inferred.fmt : fmtSel.value;
+      const weight = weightSel.value || 'normal';
+
+      const existing = P().fonts.find(x => x.name === name && x.format === fmt && (x.weight || 'normal') === weight && x.url === rawUrl);
+      if (!existing) {
+        P().fonts.push({
+          id: 'f' + uid(),
+          name,
+          format: fmt,
+          weight,
+          style: 'normal',
+          url: rawUrl,
+          fileName: rawUrl
+        });
+      }
+      applyLocalFonts();
+      persist();
+      if (onLoaded) {
+        onLoaded(`'${name}'`, { name, format: fmt, weight });
+      } else {
+        recordHistory();
+        renderProps();
+      }
+      say(`Added URL font "${name}" (${weight})`);
+      close();
+    };
+    const onKey = ev => {
+      if (ev.key === 'Escape') { ev.stopPropagation(); close(); }
+      if (ev.key === 'Enter' && document.activeElement !== cancelBtn) { ev.preventDefault(); ev.stopPropagation(); submit(); }
+    };
+
+    const cancelBtn = h('button', { type: 'button', onclick: close }, 'Cancel');
+    const addBtn = h('button', {
+      type: 'button', onclick: submit,
+      style: 'background:var(--accent); color:var(--surface); border-color:var(--accent);'
+    }, 'Add Font');
+    back = h('div', { class: 'modal-back', onclick: ev => { if (ev.target === back) close(); } },
+      h('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Load font from URL' },
+        h('p', { style: 'font-weight:600; margin-bottom:10px;' }, 'Add Font from URL'),
+        h('label', { class: 'field' }, h('span', {}, 'Font URL (.otf, .woff2, .woff, .ttf)'), urlIn),
+        h('label', { class: 'field' }, h('span', {}, 'Font family name'), nameIn),
+        h('div', { class: 'grid2' },
+          h('label', { class: 'field' }, h('span', {}, 'Format'), fmtSel),
+          h('label', { class: 'field' }, h('span', {}, 'Default font-weight'), weightSel)
+        ),
+        errEl,
+        h('div', { class: 'actions' }, cancelBtn, addBtn)
+      )
+    );
+    document.addEventListener('keydown', onKey, true);
+    document.body.append(back);
+    urlIn.focus();
+  }
 
   /* ---------- selection ---------- */
   function expandAncestors(id) {
@@ -1585,7 +1744,7 @@
     const i = props.querySelector('.rule input.val, .rule select.val'); if (i) i.focus();
   }
 
-  function buildFontSelect(curVal, onChange) {
+  function buildFontSelect(curVal, onChange, onFontMeta) {
     const sel = h('select', { class: 'val', 'aria-label': 'Font family' });
     sel.append(h('option', { value: '' }, '(default)'));
     let matched = curVal === '';
@@ -1599,7 +1758,7 @@
     });
     const locals = uniqueFontFamilies();
     if (locals.length) {
-      const og = h('optgroup', { label: 'Local Fonts' });
+      const og = h('optgroup', { label: 'Project Fonts' });
       locals.forEach(f => {
         const val = `'${f.name}'`;
         if (val === curVal || f.name === curVal || `"${f.name}"` === curVal) matched = true;
@@ -1613,16 +1772,28 @@
       sel.append(og);
     }
     sel.append(h('option', { value: '__load_local__' }, '+ Load local font (.otf, .woff)…'));
+    sel.append(h('option', { value: '__load_url__' }, '+ Add font from URL…'));
     sel.value = curVal;
     if (sel.value !== curVal) {
       const matchLocal = locals.find(f => f.name === curVal || `"${f.name}"` === curVal);
       if (matchLocal) sel.value = `'${matchLocal.name}'`;
     }
 
+    const handleLoadedUrl = (fontVal, meta) => {
+      onChange(fontVal, true);
+      if (onFontMeta) onFontMeta(meta);
+      renderProps();
+    };
+
     sel.addEventListener('change', () => {
       if (sel.value === '__load_local__') {
         sel.value = curVal;
         promptLoadLocalFont(fontVal => { onChange(fontVal, true); renderProps(); });
+        return;
+      }
+      if (sel.value === '__load_url__') {
+        sel.value = curVal;
+        promptLoadUrlFont(handleLoadedUrl);
         return;
       }
       curVal = sel.value;
@@ -1632,9 +1803,13 @@
     const loadBtn = h('button', {
       type: 'button', class: 'font-btn', title: 'Load local font (.otf, .woff, .woff2, .ttf)',
       onclick: () => promptLoadLocalFont(fontVal => { onChange(fontVal, true); renderProps(); })
-    }, 'Load');
+    }, 'File');
+    const urlBtn = h('button', {
+      type: 'button', class: 'font-btn', title: 'Add font from URL',
+      onclick: () => promptLoadUrlFont(handleLoadedUrl)
+    }, 'URL');
 
-    return { wrapEl: h('div', { class: 'val-wrap' }, sel, loadBtn), focusEl: sel };
+    return { wrapEl: h('div', { class: 'val-wrap' }, sel, loadBtn, urlBtn), focusEl: sel };
   }
 
   function ruleRow(t, g, p, rule, after) {
@@ -1667,7 +1842,13 @@
 
     let valCtrl, valNode;
     if (p === 'font-family') {
-      const fs = buildFontSelect(rule ? rule.v : '', applyVal);
+      const fs = buildFontSelect(rule ? rule.v : '', applyVal, meta => {
+        if (meta && meta.weight && meta.weight !== 'normal' && !meta.weight.includes(' ') && !getActiveRuleVal(t, 'font-weight')) {
+          setRule(t, 'font-weight', meta.weight);
+          after();
+          recordHistory();
+        }
+      });
       valCtrl = fs.focusEl;
       valNode = fs.wrapEl;
     } else {
@@ -2093,7 +2274,7 @@
     add.addEventListener('keydown', ev => { if (ev.key === 'Enter') doAdd(); });
     props.append(h('div', { class: 'addrow' }, add, h('button', { onclick: doAdd }, 'Add')));
 
-    props.append(h('div', { class: 'section' }, 'Local fonts (.otf, .woff, .woff2, .ttf)'));
+    props.append(h('div', { class: 'section' }, 'Fonts (.otf, .woff, .woff2, .ttf — file or URL)'));
     const fontChips = h('div', { class: 'chips' });
     const locals = uniqueFontFamilies();
     locals.forEach(f => fontChips.append(h('span', { class: 'chip' }, `${f.name} (${f.exts.join(', ')})`,
@@ -2104,7 +2285,10 @@
         } }, '×'))));
     if (!locals.length) fontChips.append(h('span', { class: 'muted' }, 'None loaded'));
     props.append(fontChips);
-    props.append(h('button', { onclick: () => promptLoadLocalFont() }, '+ Load font file…'));
+    props.append(h('div', { class: 'prop-actions' },
+      h('button', { type: 'button', onclick: () => promptLoadLocalFont() }, '+ Load font file…'),
+      h('button', { type: 'button', onclick: () => promptLoadUrlFont() }, '+ Add font from URL…')
+    ));
 
     if (p.savedGroups.length) {
       props.append(h('div', { class: 'section' }, 'Saved rule groups'));
@@ -2174,7 +2358,8 @@
 
   function buildGeneralCss(p) {
     const cssBlocks = [];
-    if (localFontsStyle.textContent.trim()) cssBlocks.push(localFontsStyle.textContent.trim());
+    const fontCss = buildFontFaceCss(p);
+    if (fontCss) cssBlocks.push(fontCss);
     (p.classes || []).forEach(c => {
       const body = activeRulesCss(c);
       if (body) cssBlocks.push(`.${c.name} { ${body} }`);
