@@ -91,13 +91,33 @@
   .row2 { display:grid; grid-template-columns:110px 1fr; gap:0 10px; }
   .muted { color:var(--muted); font-size:.9rem; line-height:1.5; }
   .section { font-size:.8rem; color:var(--muted); margin:14px 0 6px; }
-  .rules { margin-bottom:10px; }
-  .rule { display:grid; grid-template-columns:118px 1fr 26px; gap:4px; margin-bottom:4px; align-items:center; }
+  .rules-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:14px 0 8px; }
+  .rules-head .section { margin:0; }
+  .rules-head button { padding:3px 9px; font-size:.8rem; }
+  .rgroup { border:1px solid var(--line); border-radius:7px; margin-bottom:8px; overflow:hidden; background:var(--surface); }
+  .rgroup.disabled { border-style:dashed; }
+  .rgroup-head { display:flex; align-items:center; gap:4px; padding:5px 6px; background:var(--bg); cursor:pointer; user-select:none; }
+  .rgroup-head:hover { background:var(--hover); }
+  .rgroup-head .chev { width:16px; height:20px; line-height:20px; flex:none; text-align:center; color:var(--muted); font-size:.75rem; transition:transform .12s; }
+  .rgroup-head .chev.open { transform:rotate(90deg); }
+  .rgroup-title { flex:1; min-width:0; font-size:.83rem; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .rgroup-meta { font-size:.75rem; color:var(--muted); font-weight:400; margin-left:4px; }
+  .rgroup-head .opt2 { padding:1px 6px; border:0; background:none; line-height:1.2; opacity:.75; }
+  .rgroup-head .opt2:hover { opacity:1; }
+  .rgroup-body { padding:8px; }
+  .rgroup.disabled .rgroup-body { opacity:.55; }
+  .rgroup-add { padding:3px 8px; font-size:.78rem; margin-top:2px; }
+  .rules { margin-bottom:6px; }
+  .rule { display:grid; grid-template-columns:112px 1fr 24px; gap:4px; margin-bottom:4px; align-items:center; }
   .rule.head { font-size:.78rem; color:var(--muted); }
-  .rule input { width:100%; min-width:0; font:13px ui-monospace,Consolas,monospace; color:var(--text);
+  .rule input, .rule select { width:100%; min-width:0; font:13px ui-monospace,Consolas,monospace; color:var(--text);
                 background:var(--bg); border:1px solid var(--line); border-radius:5px; padding:5px 6px; }
+  .rule select { padding:4px 5px; }
   .rule input[readonly] { background:transparent; border-color:transparent; color:var(--muted); padding-left:0; }
   .rule .opt2 { padding:2px 0; border:0; background:none; }
+  .val-wrap { display:flex; gap:4px; align-items:center; min-width:0; }
+  .val-wrap select { flex:1; min-width:0; }
+  .val-wrap .font-btn { padding:4px 6px; font-size:.75rem; flex:none; white-space:nowrap; }
   .chips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
   .chip { display:inline-flex; align-items:center; gap:2px; padding:2px 4px 2px 6px; border:1px solid var(--line);
           border-radius:12px; font:12px ui-monospace,Consolas,monospace; }
@@ -141,6 +161,7 @@
     header { height:auto; padding:8px 12px; flex-wrap:wrap; }
   }
 </style>
+<style id="localFontsStyle"></style>
 </head>
 <body>
 
@@ -151,6 +172,7 @@
   <span class="spacer"></span>
   <button id="toggleRight" aria-pressed="true" title="Show/hide right sidebar">Right ☰</button>
   <input type="file" id="fileInput" accept=".json,application/json" hidden>
+  <input type="file" id="fontInput" accept=".otf,.woff,.woff2,.ttf,font/otf,font/woff,font/woff2,font/ttf" multiple hidden>
 </header>
 
 <aside class="left">
@@ -184,20 +206,82 @@
 (() => {
   const $ = id => document.getElementById(id);
   const tree = $('tree'), screen = $('screen'), fitBox = $('fit'), wrap = $('stageWrap'),
-        props = $('props'), status = $('status'), fileInput = $('fileInput'),
-        guides = $('guides'), selbox = $('selbox');
+        props = $('props'), status = $('status'), fileInput = $('fileInput'), fontInput = $('fontInput'),
+        localFontsStyle = $('localFontsStyle'), guides = $('guides'), selbox = $('selbox');
 
   const TAGS = ['div','span','p','h1','h2','h3','button','a','section','header','footer','nav','ul','li','label'];
+  const DEFAULT_GROUPS = [
+    {
+      key: 'size_pos',
+      name: 'Size & Position',
+      props: ['position','left','top','right','bottom','width','height','z-index','margin','padding']
+    },
+    {
+      key: 'layout',
+      name: 'Layout & View',
+      props: ['display','overflow','flex-direction','justify-content','align-items','flex-wrap','align-content','gap','flex','visibility','opacity']
+    },
+    {
+      key: 'text',
+      name: 'Text & Font',
+      props: ['font-family','font-size','font-weight','line-height','letter-spacing','text-align','color','text-shadow']
+    },
+    {
+      key: 'appearance',
+      name: 'Background & Border',
+      props: ['background-color','background-image','background-size','background-position','background-repeat','background','border','border-radius','box-shadow','outline','filter','cursor']
+    },
+    {
+      key: 'transform',
+      name: 'Transform & Animation',
+      props: ['transform','translate','scale','rotate','transition','animation','object-fit']
+    }
+  ];
   const DEFAULT_COMMON = [
     'position','left','top','width','height','display','opacity','scale','transform','translate',
-    'flex-direction','font-size','font-weight','color',
+    'flex-direction','font-family','font-size','font-weight','color',
     'background-color','background-image','background-size','background-position','background-repeat',
     'animation','transition'
   ];
   const EXTRA_PROPS = ['right','bottom','z-index','margin','padding','border','border-radius','box-shadow','overflow',
-    'justify-content','align-items','gap','flex','font-family','text-align','line-height','filter','cursor','rotate',
-    'object-fit','visibility','background','outline','text-shadow','letter-spacing'];
-  $('cssprops').append(...[...new Set([...DEFAULT_COMMON, ...EXTRA_PROPS])].map(p => { const o = document.createElement('option'); o.value = p; return o; }));
+    'justify-content','align-items','flex-wrap','align-content','gap','flex','text-align','line-height','filter','cursor','rotate',
+    'object-fit','visibility','background','outline','text-shadow','letter-spacing','min-width','max-width','min-height','max-height'];
+  $('cssprops').append(...[...new Set([...DEFAULT_GROUPS.flatMap(g => g.props), ...DEFAULT_COMMON, ...EXTRA_PROPS])].map(p => { const o = document.createElement('option'); o.value = p; return o; }));
+
+  const KNOWN_FONTS = [
+    { group: 'Sans-Serif', items: [
+      { label: 'System UI', value: 'system-ui, -apple-system, sans-serif' },
+      { label: 'Arial', value: 'Arial, Helvetica, sans-serif' },
+      { label: 'Helvetica', value: 'Helvetica, Arial, sans-serif' },
+      { label: 'Segoe UI', value: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif" },
+      { label: 'Verdana', value: 'Verdana, Geneva, sans-serif' },
+      { label: 'Tahoma', value: 'Tahoma, Geneva, sans-serif' },
+      { label: 'Trebuchet MS', value: "'Trebuchet MS', Helvetica, sans-serif" },
+      { label: 'Gill Sans', value: "'Gill Sans', sans-serif" },
+      { label: 'Inter', value: 'Inter, system-ui, sans-serif' },
+      { label: 'Roboto', value: 'Roboto, Arial, sans-serif' },
+      { label: 'Open Sans', value: "'Open Sans', Arial, sans-serif" }
+    ]},
+    { group: 'Serif', items: [
+      { label: 'Georgia', value: 'Georgia, serif' },
+      { label: 'Times New Roman', value: "'Times New Roman', Times, serif" },
+      { label: 'Palatino', value: "'Palatino Linotype', 'Book Antiqua', Palatino, serif" },
+      { label: 'Garamond', value: 'Garamond, serif' }
+    ]},
+    { group: 'Monospace', items: [
+      { label: 'System Monospace', value: 'ui-monospace, Consolas, monospace' },
+      { label: 'Consolas', value: "Consolas, 'Courier New', monospace" },
+      { label: 'Courier New', value: "'Courier New', Courier, monospace" },
+      { label: 'Monaco', value: 'Monaco, monospace' },
+      { label: 'Fira Code', value: "'Fira Code', monospace" }
+    ]},
+    { group: 'Display & Cursive', items: [
+      { label: 'Impact', value: 'Impact, Charcoal, sans-serif' },
+      { label: 'Comic Sans MS', value: "'Comic Sans MS', cursive, sans-serif" },
+      { label: 'Cursive', value: 'cursive' },
+      { label: 'Fantasy', value: 'fantasy' }
+    ]}
+  ];
   const COLORS = ['#4c7ef3','#e5604d','#3fb27f','#e0a92e','#8a63d2','#2aa5b5'];
 
   /* ---------- helpers ---------- */
@@ -262,12 +346,44 @@
   }
 
   /* ---------- project model ---------- */
+  const cloneGroups = (groups = []) => groups.map(g => ({
+    id: String(g.id || 'g' + uid()),
+    name: String(g.name || 'Group'),
+    disabled: !!g.disabled,
+    expanded: g.expanded !== false,
+    props: Array.isArray(g.props) ? [...new Set(g.props.map(s => String(s).trim()).filter(Boolean))] : [],
+    rules: cleanRules(g.rules)
+  }));
+
+  function rulesToGroups(rules = [], commonProps = DEFAULT_COMMON) {
+    const cleaned = cleanRules(rules);
+    const groups = DEFAULT_GROUPS.map((dg, idx) => ({
+      id: 'g' + uid(),
+      name: dg.name,
+      disabled: false,
+      expanded: idx === 0,
+      props: dg.props.slice(),
+      rules: []
+    }));
+    const extraCommon = (Array.isArray(commonProps) ? commonProps : []).filter(p => !DEFAULT_GROUPS.some(dg => dg.props.includes(p)));
+    const other = { id: 'g' + uid(), name: 'Other', disabled: false, expanded: false, props: extraCommon, rules: [] };
+    cleaned.forEach(r => {
+      const target = groups.find(g => g.props.includes(r.p)) || other;
+      target.rules.push({ p: r.p, v: r.v });
+      target.expanded = true;
+    });
+    if (other.rules.length || other.props.length) groups.push(other);
+    return groups;
+  }
+
   const freshProject = () => ({
     name: 'Untitled project', counter: 0,
     screen: { w: 960, h: 540, bg: '' },
     common: DEFAULT_COMMON.slice(),
-    classes: [],            // saved CSS for general use: {id, name, rules}
-    elements: []            // tree: {id, name(=css id), tag, text, classes:[classId], rules, children}
+    fonts: [],              // local fonts: {id, name, format, dataUrl, fileName}
+    savedGroups: [],        // saved rule groups: {id, name, props, rules}
+    classes: [],            // saved CSS for general use: {id, name, groups}
+    elements: []            // tree: {id, name(=css id), tag, text, classes:[classId], groups, children}
   });
 
   function parseCssText(txt) {
@@ -285,24 +401,52 @@
       counter: Math.max(0, parseInt(p.counter, 10) || 0),
       screen: { w: toInt(scr.w, 100, 4000, 960), h: toInt(scr.h, 100, 4000, 540), bg: String(scr.bg || '') },
       common: Array.isArray(p.common) ? [...new Set(p.common.map(s => String(s).trim()).filter(Boolean))] : DEFAULT_COMMON.slice(),
-      classes: [], elements: []
+      fonts: [], savedGroups: [], classes: [], elements: []
     };
+    const VALID_FORMATS = ['opentype', 'woff', 'woff2', 'truetype'];
+    (Array.isArray(p.fonts) ? p.fonts : []).forEach(f => {
+      if (f && f.name && f.dataUrl && VALID_FORMATS.includes(f.format)) {
+        out.fonts.push({
+          id: String(f.id || 'f' + uid()),
+          name: String(f.name).replace(/["'\\]/g, '').trim() || 'LocalFont',
+          format: f.format,
+          dataUrl: String(f.dataUrl),
+          fileName: String(f.fileName || '')
+        });
+      }
+    });
+    (Array.isArray(p.savedGroups) ? p.savedGroups : []).forEach(sg => {
+      if (sg && sg.name) {
+        out.savedGroups.push({
+          id: String(sg.id || 'sg' + uid()),
+          name: String(sg.name).trim() || 'Group',
+          props: Array.isArray(sg.props) ? [...new Set(sg.props.map(s => String(s).trim()).filter(Boolean))] : [],
+          rules: cleanRules(sg.rules)
+        });
+      }
+    });
     (Array.isArray(p.classes) ? p.classes : []).forEach((c, i) => {
-      out.classes.push({ id: String(c.id || 'c' + uid()), name: uniqueName(cleanName(c.name, 'class'), out.classes), rules: cleanRules(c.rules) });
+      const groups = Array.isArray(c.groups) ? cloneGroups(c.groups) : rulesToGroups(c.rules, out.common);
+      out.classes.push({ id: String(c.id || 'c' + uid()), name: uniqueName(cleanName(c.name, 'class'), out.classes), groups });
     });
     const ids = new Set(out.classes.map(c => c.id)), used = [];
     const san = (e, i) => {
-      let rules;
-      if (Array.isArray(e.rules)) rules = cleanRules(e.rules);
-      else rules = [{ p: 'position', v: 'absolute' },
-                    { p: 'left', v: (Math.round(+e.x) || 0) + 'px' }, { p: 'top', v: (Math.round(+e.y) || 0) + 'px' },
-                    { p: 'width', v: (Math.round(+e.w) || 100) + 'px' }, { p: 'height', v: (Math.round(+e.h) || 60) + 'px' },
-                    ...parseCssText(e.css)];
+      let groups;
+      if (Array.isArray(e.groups)) groups = cloneGroups(e.groups);
+      else {
+        const rules = Array.isArray(e.rules) ? cleanRules(e.rules) : [
+          { p: 'position', v: 'absolute' },
+          { p: 'left', v: (Math.round(+e.x) || 0) + 'px' }, { p: 'top', v: (Math.round(+e.y) || 0) + 'px' },
+          { p: 'width', v: (Math.round(+e.w) || 100) + 'px' }, { p: 'height', v: (Math.round(+e.h) || 60) + 'px' },
+          ...parseCssText(e.css)
+        ];
+        groups = rulesToGroups(rules, out.common);
+      }
       const el = {
         id: String(e.id || 'e' + uid()), name: uniqueName(cleanName(e.name || 'element-' + (i + 1)), used),
         tag: TAGS.includes(e.tag) ? e.tag : 'div', text: String(e.text || ''),
         classes: (Array.isArray(e.classes) ? e.classes.map(String) : []).filter(id => ids.has(id)),
-        rules, children: []
+        groups, children: []
       };
       used.push(el);
       el.children = (Array.isArray(e.children) ? e.children : []).map(san);
@@ -342,12 +486,100 @@
   const getClass = id => P().classes.find(c => c.id === id);
   const countDesc = e => e.children.reduce((n, c) => n + 1 + countDesc(c), 0);
 
-  const getRule = (t, p) => t.rules.find(r => r.p === p);
-  function setRule(t, p, v) { const r = getRule(t, p); if (r) r.v = v; else t.rules.push({ p, v }); }
+  function getRule(t, p) {
+    const groups = t.groups || [];
+    for (let i = groups.length - 1; i >= 0; i--) {
+      const r = groups[i].rules.find(x => x.p === p);
+      if (r) return r;
+    }
+    return null;
+  }
+  function setRule(t, p, v) {
+    const groups = t.groups || (t.groups = []);
+    for (let i = groups.length - 1; i >= 0; i--) {
+      const r = groups[i].rules.find(x => x.p === p);
+      if (r) { r.v = v; return; }
+    }
+    let target = groups.find(g => g.props.includes(p));
+    if (!target) {
+      const dg = DEFAULT_GROUPS.find(d => d.props.includes(p));
+      if (dg) target = groups.find(g => g.name === dg.name);
+      if (!target) {
+        target = { id: 'g' + uid(), name: dg ? dg.name : 'Other', disabled: false, expanded: true, props: dg ? dg.props.slice() : [p], rules: [] };
+        groups.push(target);
+      }
+    }
+    target.rules.push({ p, v });
+  }
   function getPx(t, p) {
     const r = getRule(t, p);
     return r && /^-?[\d.]+px$/.test(r.v.trim()) ? parseFloat(r.v) : null;
   }
+
+  /* ---------- local fonts ---------- */
+  const FORMAT_ORDER = { woff2: 0, woff: 1, opentype: 2, truetype: 3 };
+  function applyLocalFonts() {
+    const byName = new Map();
+    (P().fonts || []).forEach(f => {
+      if (!byName.has(f.name)) byName.set(f.name, []);
+      byName.get(f.name).push(f);
+    });
+    const css = [];
+    byName.forEach((list, name) => {
+      list.sort((a, b) => (FORMAT_ORDER[a.format] ?? 9) - (FORMAT_ORDER[b.format] ?? 9));
+      const src = list.map(f => `url("${f.dataUrl}") format("${f.format}")`).join(', ');
+      css.push(`@font-face { font-family: "${name}"; src: ${src}; font-display: swap; }`);
+    });
+    localFontsStyle.textContent = css.join('\n');
+    byName.forEach((_, name) => { try { document.fonts && document.fonts.load(`16px "${name}"`); } catch (e) {} });
+  }
+  function uniqueFontFamilies() {
+    const map = new Map();
+    (P().fonts || []).forEach(f => {
+      if (!map.has(f.name)) map.set(f.name, []);
+      const ext = f.format === 'opentype' ? 'otf' : f.format === 'truetype' ? 'ttf' : f.format;
+      if (!map.get(f.name).includes(ext)) map.get(f.name).push(ext);
+    });
+    return [...map.entries()].map(([name, exts]) => ({ name, exts }));
+  }
+
+  let pendingFontCallback = null;
+  function promptLoadLocalFont(onLoaded = null) {
+    pendingFontCallback = onLoaded;
+    fontInput.click();
+  }
+  fontInput.addEventListener('change', async () => {
+    const files = Array.from(fontInput.files || []);
+    fontInput.value = '';
+    if (!files.length) { pendingFontCallback = null; return; }
+    const extToFmt = { otf: 'opentype', woff: 'woff', woff2: 'woff2', ttf: 'truetype' };
+    const loadedNames = [];
+    for (const f of files) {
+      const m = f.name.match(/\.(otf|woff2?|ttf)$/i);
+      if (!m) continue;
+      const fmt = extToFmt[m[1].toLowerCase()];
+      const name = (f.name.slice(0, m.index).replace(/["'\\]/g, '').trim()) || 'LocalFont';
+      const dataUrl = await new Promise((res, rej) => {
+        const rd = new FileReader();
+        rd.onload = () => res(rd.result);
+        rd.onerror = rej;
+        rd.readAsDataURL(f);
+      }).catch(() => null);
+      if (!dataUrl) continue;
+      const existing = P().fonts.find(x => x.name === name && x.format === fmt);
+      if (existing) { existing.dataUrl = dataUrl; existing.fileName = f.name; }
+      else P().fonts.push({ id: 'f' + uid(), name, format: fmt, dataUrl, fileName: f.name });
+      loadedNames.push(name);
+    }
+    if (!loadedNames.length) { say('Select .otf, .woff, .woff2, or .ttf font files'); pendingFontCallback = null; return; }
+    applyLocalFonts();
+    const saved = persist();
+    const last = loadedNames[loadedNames.length - 1];
+    const cb = pendingFontCallback; pendingFontCallback = null;
+    if (cb) cb(`'${last}'`);
+    else renderProps();
+    say((saved ? 'Loaded font: ' : 'Loaded font (session only — storage full): ') + [...new Set(loadedNames)].join(', '));
+  });
 
   /* ---------- selection ---------- */
   function expandAncestors(id) {
@@ -370,13 +602,13 @@
     const p = P(); p.counter++;
     return {
       id: 'e' + uid(), name: uniqueName('element-' + p.counter, allElements()), tag: 'div', text: '', classes: [],
-      rules: [
+      groups: rulesToGroups([
         { p: 'position', v: 'absolute' },
         { p: 'left', v: Math.round(x) + 'px' }, { p: 'top', v: Math.round(y) + 'px' },
         { p: 'width', v: Math.round(w) + 'px' }, { p: 'height', v: Math.round(hh) + 'px' },
         { p: 'background-color', v: COLORS[p.counter % COLORS.length] },
         { p: 'border-radius', v: '8px' }
-      ],
+      ], p.common),
       children: []
     };
   }
@@ -402,7 +634,7 @@
   function cloneEl(src, made) {
     const copy = { id: 'e' + uid(), name: uniqueName(cleanName(src.name + '-copy'), [...allElements(), ...made]),
                    tag: src.tag, text: src.text, classes: src.classes.slice(),
-                   rules: src.rules.map(r => ({ ...r })), children: [] };
+                   groups: cloneGroups(src.groups), children: [] };
     made.push(copy);
     copy.children = src.children.map(c => cloneEl(c, made));
     return copy;
@@ -438,8 +670,11 @@
   }
 
   /* ---------- saved CSS (classes) ---------- */
-  function createClass(rules = [], name = 'class') {
-    const c = { id: 'c' + uid(), name: uniqueName(cleanName(name, 'class'), P().classes), rules };
+  function createClass(groupsOrRules = [], name = 'class') {
+    const groups = groupsOrRules.length && groupsOrRules[0] && Array.isArray(groupsOrRules[0].rules)
+      ? cloneGroups(groupsOrRules)
+      : rulesToGroups(groupsOrRules, P().common);
+    const c = { id: 'c' + uid(), name: uniqueName(cleanName(name, 'class'), P().classes), groups };
     P().classes.push(c);
     state.expanded.css = true;
     persist();
@@ -450,7 +685,7 @@
     applyClass(c); persist();
   }
   function duplicateClass(c) {
-    const copy = createClass(c.rules.map(r => ({ ...r })), c.name + '-copy');
+    const copy = createClass(cloneGroups(c.groups), c.name + '-copy');
     selectClass(copy.id); say('Duplicated .' + c.name);
   }
   async function removeClass(c) {
@@ -468,10 +703,13 @@
     const raw = await modal({ message: 'Save this element\'s CSS as a class (left, top are not saved):', input: e.name, okLabel: 'Save CSS' });
     if (raw === null) return;
     const name = cleanName(raw, 'class');
-    const rules = e.rules.filter(r => r.p && r.v !== '' && r.p !== 'left' && r.p !== 'top').map(r => ({ ...r }));
+    const groups = cloneGroups(e.groups).filter(g => !g.disabled).map(g => ({
+      ...g,
+      rules: g.rules.filter(r => r.p && r.v !== '' && r.p !== 'left' && r.p !== 'top').map(r => ({ ...r }))
+    }));
     let c = P().classes.find(x => x.name === name);
-    if (c) { c.rules = rules; applyClass(c); say('Updated .' + name); }
-    else { c = createClass(rules, name); say('Saved .' + c.name); }
+    if (c) { c.groups = groups; applyClass(c); say('Updated .' + name); }
+    else { c = createClass(groups, name); say('Saved .' + c.name); }
     state.expanded.css = true; persist(); renderTree(); renderProps();
   }
   function loadCssItems(e) {
@@ -656,8 +894,14 @@
     d.removeAttribute('style');
     const put = r => { if (r.p && r.v !== '') d.style.setProperty(r.p, r.v); };
     let cls = '';
-    e.classes.forEach(cid => { const c = getClass(cid); if (c) { c.rules.forEach(put); cls += '.' + c.name; } });
-    e.rules.forEach(put);
+    e.classes.forEach(cid => {
+      const c = getClass(cid);
+      if (c) {
+        (c.groups || []).forEach(g => { if (!g.disabled) g.rules.forEach(put); });
+        cls += '.' + c.name;
+      }
+    });
+    (e.groups || []).forEach(g => { if (!g.disabled) g.rules.forEach(put); });
     d.title = '#' + e.name + cls;
     if (!quiet) updateOverlay();
   }
@@ -814,9 +1058,11 @@
   });
   function endDrag() {
     if (!drag) return;
+    const e = drag.e;
     drag = null;
     screen.classList.remove('dragging');
     guides.replaceChildren();
+    if (e) applyEl(e, true);
     persist(); updateOverlay();
   }
   screen.addEventListener('pointerup', endDrag);
@@ -833,73 +1079,304 @@
   }
   function focusRules() {
     if (document.body.classList.contains('hide-right')) $('toggleRight').click();
-    const i = props.querySelector('.rule input.val'); if (i) i.focus();
+    const c = getClass(state.selectedClassId);
+    if (c && c.groups && c.groups.length && !c.groups.some(g => g.expanded)) {
+      c.groups[0].expanded = true;
+      renderProps();
+    }
+    const i = props.querySelector('.rule input.val, .rule select.val'); if (i) i.focus();
   }
 
-  // t = element or saved class (anything with .rules); after() applies + saves
-  function ruleRow(t, p, rule, after) {
-    const common = isCommon(p);
-    const propIn = h('input', { class: 'prop', type: 'text', value: p, readOnly: common, 'aria-label': 'Property', placeholder: 'property' });
-    propIn.setAttribute('list', 'cssprops');
-    const valIn = h('input', { class: 'val', type: 'text', value: rule ? rule.v : '', 'aria-label': 'Value', placeholder: common ? '' : 'value', spellcheck: false });
-    const curRule = () => common ? getRule(t, p) : rule;
-    if (p) pf[p] = valIn;
+  function buildFontSelect(curVal, onChange) {
+    const sel = h('select', { class: 'val', 'aria-label': 'Font family' });
+    sel.append(h('option', { value: '' }, '(default)'));
+    let matched = curVal === '';
+    KNOWN_FONTS.forEach(cat => {
+      const og = h('optgroup', { label: cat.group });
+      cat.items.forEach(f => {
+        if (f.value === curVal) matched = true;
+        og.append(h('option', { value: f.value }, f.label));
+      });
+      sel.append(og);
+    });
+    const locals = uniqueFontFamilies();
+    if (locals.length) {
+      const og = h('optgroup', { label: 'Local Fonts' });
+      locals.forEach(f => {
+        const val = `'${f.name}'`;
+        if (val === curVal || f.name === curVal || `"${f.name}"` === curVal) matched = true;
+        og.append(h('option', { value: val }, `${f.name} (${f.exts.join(', ')})`));
+      });
+      sel.append(og);
+    }
+    if (!matched && curVal) {
+      const og = h('optgroup', { label: 'Custom' });
+      og.append(h('option', { value: curVal }, curVal));
+      sel.append(og);
+    }
+    sel.append(h('option', { value: '__load_local__' }, '+ Load local font (.otf, .woff)…'));
+    sel.value = curVal;
+    if (sel.value !== curVal) {
+      const matchLocal = locals.find(f => f.name === curVal || `"${f.name}"` === curVal);
+      if (matchLocal) sel.value = `'${matchLocal.name}'`;
+    }
 
-    valIn.addEventListener('input', () => {
-      const v = valIn.value;
-      let r = curRule();
-      if (!r) { if (v.trim() === '') return; r = { p, v }; t.rules.push(r); }
-      else r.v = v;
-      if (common && v.trim() === '') t.rules = t.rules.filter(x => x !== r);
-      after();
+    sel.addEventListener('change', () => {
+      if (sel.value === '__load_local__') {
+        sel.value = curVal;
+        promptLoadLocalFont(fontVal => { onChange(fontVal); renderProps(); });
+        return;
+      }
+      curVal = sel.value;
+      onChange(curVal);
     });
 
-    if (!common) {
+    const loadBtn = h('button', {
+      type: 'button', class: 'font-btn', title: 'Load local font (.otf, .woff, .woff2, .ttf)',
+      onclick: () => promptLoadLocalFont(fontVal => { onChange(fontVal); renderProps(); })
+    }, 'Load');
+
+    return { wrapEl: h('div', { class: 'val-wrap' }, sel, loadBtn), focusEl: sel };
+  }
+
+  // g = group object ({id, name, disabled, expanded, props, rules}); after() applies + saves
+  function ruleRow(g, p, rule, after) {
+    const preset = g.props.includes(p);
+    const propIn = h('input', { class: 'prop', type: 'text', value: p, readOnly: preset, 'aria-label': 'Property', placeholder: 'property' });
+    propIn.setAttribute('list', 'cssprops');
+    const getRuleInGroup = () => preset ? g.rules.find(r => r.p === p) : rule;
+
+    const applyVal = v => {
+      let r = getRuleInGroup();
+      if (!r) { if (v.trim() === '') return; r = { p, v }; g.rules.push(r); }
+      else r.v = v;
+      if (preset && v.trim() === '') g.rules = g.rules.filter(x => x !== r);
+      after();
+    };
+
+    let valCtrl, valNode;
+    if (p === 'font-family') {
+      const fs = buildFontSelect(rule ? rule.v : '', applyVal);
+      valCtrl = fs.focusEl;
+      valNode = fs.wrapEl;
+    } else {
+      valCtrl = h('input', { class: 'val', type: 'text', value: rule ? rule.v : '', 'aria-label': 'Value', placeholder: preset ? '' : 'value', spellcheck: false });
+      valCtrl.addEventListener('input', () => applyVal(valCtrl.value));
+      valNode = valCtrl;
+    }
+    if (p) pf[p] = valCtrl;
+
+    if (!preset) {
+      const wasFont = p === 'font-family';
       propIn.addEventListener('input', () => {
-        if (pf[rule.p] === valIn) delete pf[rule.p];
+        if (pf[rule.p] === valCtrl) delete pf[rule.p];
         rule.p = propIn.value.trim();
-        if (rule.p) pf[rule.p] = valIn;
+        if (rule.p) pf[rule.p] = valCtrl;
         after();
       });
       propIn.addEventListener('change', () => {
         const np = rule.p;
-        const dup = np && t.rules.find(r => r !== rule && r.p === np);
-        if (dup) t.rules = t.rules.filter(r => r !== dup);
-        if (dup || (np && isCommon(np))) { after(); renderProps(); }
+        const dup = np && g.rules.find(r => r !== rule && r.p === np);
+        if (dup) g.rules = g.rules.filter(r => r !== dup);
+        if (dup || np === 'font-family' || wasFont || (np && g.props.includes(np))) { after(); renderProps(); }
       });
     }
 
     const opt = h('button', {
-      class: 'opt2', title: 'Options', 'aria-label': 'Rule options', 'aria-haspopup': 'menu', 'aria-expanded': 'false',
+      class: 'opt2', title: 'Rule options', 'aria-label': 'Rule options', 'aria-haspopup': 'menu', 'aria-expanded': 'false',
       onclick: ev => {
         ev.stopPropagation();
         const cp = propIn.value.trim();
-        openMenu(ev.currentTarget, [
+        const items = [];
+        if (preset) {
+          items.push({
+            label: 'Clear value',
+            disabled: !getRuleInGroup(),
+            action: () => { g.rules = g.rules.filter(r => r.p !== p); after(); renderProps(); }
+          });
+          items.push({
+            label: 'Remove from group',
+            action: () => {
+              g.props = g.props.filter(x => x !== p);
+              g.rules = g.rules.filter(r => r.p !== p);
+              after(); renderProps();
+            }
+          });
+        } else {
+          items.push({
+            label: 'Pin to group',
+            disabled: !cp || g.props.includes(cp),
+            action: () => { g.props.push(cp); after(); renderProps(); }
+          });
+          items.push({
+            label: 'Remove rule',
+            action: () => { g.rules = g.rules.filter(x => x !== rule); after(); renderProps(); }
+          });
+        }
+        items.push({ sep: true },
           { label: 'Add to common rules', disabled: !cp || isCommon(cp),
             action: () => { P().common.push(cp); persist(); renderProps(); say(`Added "${cp}" to common rules`); } },
           { label: 'Remove from common rules', disabled: !isCommon(cp),
             action: () => { P().common = P().common.filter(x => x !== cp); persist(); renderProps(); say(`Removed "${cp}" from common rules`); } }
-        ]);
+        );
+        openMenu(ev.currentTarget, items);
       }
     }, '⋯');
 
-    const row = h('div', { class: 'rule' }, propIn, valIn, opt);
+    const row = h('div', { class: 'rule' }, propIn, valNode, opt);
     if (rule && rule === state.lastAdded && !p) setTimeout(() => propIn.focus(), 0);
     return row;
   }
 
+  async function saveGroupPrompt(g) {
+    const raw = await modal({ message: 'Save this group of CSS rules as a reusable group:', input: g.name, okLabel: 'Save group' });
+    if (raw === null) return;
+    const name = raw.trim() || g.name || 'Group';
+    const propsCopy = g.props.slice();
+    const rulesCopy = cleanRules(g.rules).map(r => ({ ...r }));
+    const existing = P().savedGroups.find(sg => sg.name.toLowerCase() === name.toLowerCase());
+    if (existing) {
+      existing.name = name; existing.props = propsCopy; existing.rules = rulesCopy;
+      say(`Updated saved group "${name}"`);
+    } else {
+      P().savedGroups.push({ id: 'sg' + uid(), name, props: propsCopy, rules: rulesCopy });
+      say(`Saved group "${name}"`);
+    }
+    persist();
+  }
+
+  function loadGroupItems(t, after) {
+    const groups = t.groups || (t.groups = []);
+    const items = [{ heading: 'Saved groups' }];
+    if (!P().savedGroups.length) {
+      items.push({ label: 'No saved groups yet', disabled: true, action() {} });
+    } else {
+      P().savedGroups.forEach(sg => {
+        items.push({
+          label: sg.name,
+          action: () => {
+            const existing = groups.find(g => g.name.toLowerCase() === sg.name.toLowerCase());
+            if (existing) {
+              existing.props = [...new Set([...existing.props, ...sg.props])];
+              sg.rules.forEach(r => {
+                const cur = existing.rules.find(x => x.p === r.p);
+                if (cur) cur.v = r.v; else existing.rules.push({ ...r });
+              });
+              existing.disabled = false;
+              existing.expanded = true;
+            } else {
+              groups.push({
+                id: 'g' + uid(),
+                name: sg.name,
+                disabled: false,
+                expanded: true,
+                props: sg.props.slice(),
+                rules: sg.rules.map(r => ({ ...r }))
+              });
+            }
+            after(); renderProps(); say(`Loaded group "${sg.name}"`);
+          }
+        });
+      });
+    }
+    items.push({ sep: true }, { heading: 'Preset groups' });
+    DEFAULT_GROUPS.forEach(dg => {
+      const present = groups.some(g => g.name === dg.name);
+      items.push({
+        label: dg.name + (present ? ' (added)' : ''),
+        disabled: present,
+        action: () => {
+          groups.push({ id: 'g' + uid(), name: dg.name, disabled: false, expanded: true, props: dg.props.slice(), rules: [] });
+          after(); renderProps(); say(`Added group "${dg.name}"`);
+        }
+      });
+    });
+    items.push({ sep: true }, {
+      label: '+ New custom group…',
+      action: async () => {
+        const raw = await modal({ message: 'New CSS rule group name:', input: 'Custom Group', okLabel: 'Add group' });
+        if (raw === null) return;
+        const name = raw.trim() || 'Custom Group';
+        groups.push({ id: 'g' + uid(), name, disabled: false, expanded: true, props: [], rules: [] });
+        after(); renderProps(); say(`Added group "${name}"`);
+      }
+    });
+    return items;
+  }
+
   function rulesEditor(t, after) {
     const frag = document.createDocumentFragment();
-    t.rules = t.rules.filter(r => r.p && (r.v !== '' || r === state.lastAdded));
-    frag.append(h('div', { class: 'section' }, 'CSS rules'));
-    const box = h('div', { class: 'rules' });
-    box.append(h('div', { class: 'rule head' }, h('span', {}, 'Property'), h('span', {}, 'Value'), h('span')));
-    const common = P().common;
-    common.forEach(p => box.append(ruleRow(t, p, getRule(t, p), after)));
-    t.rules.filter(r => !common.includes(r.p)).forEach(r => box.append(ruleRow(t, r.p, r, after)));
-    frag.append(box, h('button', {
-      onclick: () => { const r = { p: '', v: '' }; t.rules.push(r); state.lastAdded = r; renderProps(); }
-    }, '+ Add rule'));
+    if (!Array.isArray(t.groups)) t.groups = rulesToGroups(t.rules || [], P().common);
+
+    const loadBtn = h('button', {
+      'aria-haspopup': 'menu', 'aria-expanded': 'false',
+      onclick: ev => openMenu(ev.currentTarget, loadGroupItems(t, after))
+    }, 'Load group');
+    frag.append(h('div', { class: 'rules-head' }, h('div', { class: 'section' }, 'CSS rules'), loadBtn));
+
+    if (!t.groups.length) {
+      frag.append(h('div', { class: 'muted' }, 'No rule groups — use Load group'));
+      return frag;
+    }
+
+    t.groups.forEach(g => {
+      g.rules = g.rules.filter(r => r.p && (r.v !== '' || r === state.lastAdded));
+      const activeCount = g.rules.filter(r => r.v !== '').length;
+      const box = h('div', { class: 'rgroup' + (g.disabled ? ' disabled' : '') });
+
+      const chev = h('span', { class: 'chev' + (g.expanded ? ' open' : '') }, '▸');
+      const meta = [];
+      if (activeCount) meta.push(`${activeCount}`);
+      if (g.disabled) meta.push('disabled');
+      const title = h('span', { class: 'rgroup-title' },
+        g.name,
+        meta.length ? h('span', { class: 'rgroup-meta' }, `(${meta.join(' · ')})`) : ''
+      );
+      const optBtn = h('button', {
+        class: 'opt2', title: 'Group options', 'aria-label': `Options for ${g.name}`, 'aria-haspopup': 'menu', 'aria-expanded': 'false',
+        onclick: ev => {
+          ev.stopPropagation();
+          openMenu(ev.currentTarget, [
+            { label: g.disabled ? 'Enable group' : 'Disable group',
+              action: () => { g.disabled = !g.disabled; after(); renderProps(); say(`${g.disabled ? 'Disabled' : 'Enabled'} ${g.name}`); } },
+            { label: 'Save group',
+              action: () => saveGroupPrompt(g) },
+            { sep: true },
+            { label: 'Remove group',
+              action: () => { t.groups = t.groups.filter(x => x !== g); after(); renderProps(); say(`Removed group "${g.name}"`); } }
+          ]);
+        }
+      }, '⋯');
+
+      const head = h('div', {
+        class: 'rgroup-head',
+        role: 'button',
+        tabindex: '0',
+        'aria-expanded': String(!!g.expanded),
+        onclick: () => { g.expanded = !g.expanded; persist(); renderProps(); },
+        onkeydown: ev => {
+          if (ev.target !== head) return;
+          if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); g.expanded = !g.expanded; persist(); renderProps(); }
+        }
+      }, chev, title, optBtn);
+      box.append(head);
+
+      if (g.expanded) {
+        const body = h('div', { class: 'rgroup-body' });
+        const list = h('div', { class: 'rules' });
+        list.append(h('div', { class: 'rule head' }, h('span', {}, 'Property'), h('span', {}, 'Value'), h('span')));
+        g.props.forEach(p => list.append(ruleRow(g, p, g.rules.find(r => r.p === p), after)));
+        g.rules.filter(r => !g.props.includes(r.p)).forEach(r => list.append(ruleRow(g, r.p, r, after)));
+        body.append(list, h('button', {
+          class: 'rgroup-add',
+          onclick: () => { const r = { p: '', v: '' }; g.rules.push(r); g.expanded = true; state.lastAdded = r; renderProps(); }
+        }, '+ Add rule'));
+        box.append(body);
+      }
+
+      frag.append(box);
+    });
+
     return frag;
   }
 
@@ -1004,13 +1481,38 @@
     };
     add.addEventListener('keydown', ev => { if (ev.key === 'Enter') doAdd(); });
     props.append(h('div', { class: 'addrow' }, add, h('button', { onclick: doAdd }, 'Add')));
+
+    props.append(h('div', { class: 'section' }, 'Local fonts (.otf, .woff, .woff2, .ttf)'));
+    const fontChips = h('div', { class: 'chips' });
+    const locals = uniqueFontFamilies();
+    locals.forEach(f => fontChips.append(h('span', { class: 'chip' }, `${f.name} (${f.exts.join(', ')})`,
+      h('button', { title: 'Remove ' + f.name, 'aria-label': 'Remove ' + f.name,
+        onclick: () => {
+          p.fonts = p.fonts.filter(x => x.name !== f.name);
+          applyLocalFonts(); persist(); renderProps(); say('Removed font ' + f.name);
+        } }, '×'))));
+    if (!locals.length) fontChips.append(h('span', { class: 'muted' }, 'None loaded'));
+    props.append(fontChips);
+    props.append(h('button', { onclick: () => promptLoadLocalFont() }, '+ Load font file…'));
+
+    if (p.savedGroups.length) {
+      props.append(h('div', { class: 'section' }, 'Saved rule groups'));
+      const gChips = h('div', { class: 'chips' });
+      p.savedGroups.forEach(sg => gChips.append(h('span', { class: 'chip' }, sg.name,
+        h('button', { title: 'Remove ' + sg.name, 'aria-label': 'Remove ' + sg.name,
+          onclick: () => {
+            p.savedGroups = p.savedGroups.filter(x => x.id !== sg.id);
+            persist(); renderProps(); say('Removed saved group ' + sg.name);
+          } }, '×'))));
+      props.append(gChips);
+    }
   }
   function renderTreeKeepFocus() {
     const a = document.activeElement; renderTree();
     if (a && document.body.contains(a)) a.focus();
   }
 
-  function renderAll() { applyScreen(); fit(); renderTree(); renderStage(); renderProps(); }
+  function renderAll() { applyLocalFonts(); applyScreen(); fit(); renderTree(); renderStage(); renderProps(); }
 
   /* ---------- sidebars toggle ---------- */
   function bindToggle(btnId, cls, key) {
