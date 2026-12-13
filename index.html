@@ -6,13 +6,22 @@
 <title>Figmand</title>
 <style>
   :root {
+    color-scheme: light;
     --bg:#f5f6f8; --surface:#fff; --text:#1d2430; --muted:#5b6678;
     --line:#dde1e8; --accent:#2457c5; --hover:#eceff4; --sel:#dfe8fb; --guide:#ff2d7a;
     --header-h:52px; --footer-h:40px; --side-l:250px; --side-r:340px;
   }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg:#14171c; --surface:#1c2027; --text:#e6e9ef; --muted:#98a2b3;
+    --line:#2c323c; --accent:#7ea6ff; --hover:#262b34; --sel:#26364f; --guide:#ff5c97;
+  }
   @media (prefers-color-scheme: dark) {
-    :root { --bg:#14171c; --surface:#1c2027; --text:#e6e9ef; --muted:#98a2b3;
-            --line:#2c323c; --accent:#7ea6ff; --hover:#262b34; --sel:#26364f; --guide:#ff5c97; }
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg:#14171c; --surface:#1c2027; --text:#e6e9ef; --muted:#98a2b3;
+      --line:#2c323c; --accent:#7ea6ff; --hover:#262b34; --sel:#26364f; --guide:#ff5c97;
+    }
   }
   * { box-sizing:border-box; margin:0; padding:0; }
   body {
@@ -107,6 +116,7 @@
   .section { font-size:.8rem; color:var(--muted); margin:14px 0 6px; }
   .rules-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:14px 0 8px; }
   .rules-head .section { margin:0; }
+  .rules-head-btns { display:flex; gap:6px; align-items:center; }
   .rules-head button { padding:3px 9px; font-size:.8rem; }
   .rgroup { border:1px solid var(--line); border-radius:7px; margin-bottom:8px; overflow:hidden; background:var(--surface); }
   .rgroup.disabled { border-style:dashed; }
@@ -116,6 +126,7 @@
   .rgroup-head .chev.open { transform:rotate(90deg); }
   .rgroup-title { flex:1; min-width:0; font-size:.83rem; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .rgroup-meta { font-size:.75rem; color:var(--muted); font-weight:400; margin-left:4px; }
+  .rgroup-head .rgroup-clear { padding:1px 6px; font-size:.73rem; line-height:1.3; opacity:.85; }
   .rgroup-head .opt2 { padding:1px 6px; border:0; background:none; line-height:1.2; opacity:.75; }
   .rgroup-head .opt2:hover { opacity:1; }
   .rgroup-body { padding:8px; }
@@ -159,8 +170,19 @@
 
   /* stage */
   main { grid-area:main; display:flex; flex-direction:column; padding:16px; min-width:0; min-height:0; }
-  .stage-title { font-size:.85rem; color:var(--muted); margin-bottom:8px; }
+  .stage-bar { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; }
+  .stage-title { font-size:.85rem; color:var(--muted); }
+  .stage-bar button { padding:4px 10px; font-size:.8rem; white-space:nowrap; }
   .stage-wrap { flex:1; min-height:0; position:relative; overflow:hidden; }
+  .preview-back { position:fixed; inset:0; z-index:300; background:#000; display:grid; place-items:center; overflow:hidden; }
+  .preview-fit { position:relative; overflow:hidden; }
+  .preview-screen { position:relative; transform-origin:0 0; overflow:hidden; background:var(--surface); }
+  .preview-screen .el { position:absolute; }
+  .preview-bar { position:fixed; top:12px; right:12px; z-index:310; display:flex; align-items:center; gap:6px;
+                 background:rgba(20,23,28,.82); color:#e6e9ef; border:1px solid rgba(255,255,255,.16);
+                 backdrop-filter:blur(6px); border-radius:8px; padding:6px 8px; font-size:.8rem; }
+  .preview-bar button { padding:4px 9px; font-size:.78rem; background:#262b34; color:#e6e9ef; border-color:#3a414d; }
+  .preview-bar button:hover:not(:disabled) { border-color:#7ea6ff; color:#7ea6ff; }
   .fit { position:absolute; inset:0; margin:auto; border:1px solid var(--line); box-sizing:content-box; overflow:hidden; contain:paint; background:var(--surface); }
   #screen {
     position:absolute; left:0; top:0; transform-origin:0 0; touch-action:none; cursor:crosshair;
@@ -214,6 +236,7 @@
   <button id="showOutputBtn" title="Show and edit App / Editor JSON outputs">Show Output</button>
   <button id="infoBtn" title="How to use &amp; renderFromJson reference">Info</button>
   <span class="spacer"></span>
+  <button id="themeBtn" type="button" title="Toggle dark / light theme">🌙 Dark</button>
   <button id="toggleRight" aria-pressed="true" title="Show/hide right sidebar (Ctrl+])">Right ☰</button>
   <input type="file" id="fileInput" accept=".json,application/json" hidden>
   <input type="file" id="fontInput" accept=".otf,.woff,.woff2,.ttf,font/otf,font/woff,font/woff2,font/ttf" multiple hidden>
@@ -224,7 +247,10 @@
 </aside>
 
 <main>
-  <div class="stage-title" id="stageTitle"></div>
+  <div class="stage-bar">
+    <div class="stage-title" id="stageTitle"></div>
+    <button id="previewBtn" type="button" title="Fullscreen preview">⛶ Fullscreen Preview</button>
+  </div>
   <div class="stage-wrap" id="stageWrap">
     <div class="fit" id="fit">
       <div id="screen">
@@ -547,6 +573,8 @@
           text: String(e.text ?? e.innerHTML ?? ''),
           onclick: String(e.onclick || ''),
           onfocus: String(e.onfocus || ''),
+          onCreate: String(e.onCreate || ''),
+          parent: String(e.parent || ''),
           classes: (Array.isArray(e.classes) ? e.classes.map(String) : []).filter(id => ids.has(id)),
           groups, children: []
         };
@@ -576,6 +604,9 @@
         if (it.y !== undefined && !hasProp('top')) itemRules.unshift({ p: 'top', v: (Math.round(+it.y) || 0) + 'px' });
         if (it.w !== undefined && !hasProp('width')) itemRules.push({ p: 'width', v: (Math.round(+it.w) || 100) + 'px' });
         if (it.h !== undefined && !hasProp('height')) itemRules.push({ p: 'height', v: (Math.round(+it.h) || 60) + 'px' });
+        const pRaw = String(it.parent || '').trim();
+        const pKey = pRaw.replace(/^#/, '');
+        const par = pKey && pKey !== 'body' ? byName.get(pKey) : null;
         const el = {
           id: 'e' + uid(),
           name: uniqueName(cleanName(it.id || 'element-' + (i + 1)), used),
@@ -583,14 +614,14 @@
           text: String(it.innerHTML ?? it.text ?? ''),
           onclick: String(it.onclick || ''),
           onfocus: String(it.onfocus || ''),
+          onCreate: String(it.onCreate || ''),
+          parent: par ? '' : (pRaw && pRaw !== 'body' ? pRaw : ''),
           classes: [...new Set(clsIds)],
           groups: rulesToGroups(itemRules, out.common),
           children: []
         };
         used.push(el);
         byName.set(el.name, el);
-        const pKey = String(it.parent || '').trim().replace(/^#/, '');
-        const par = pKey && pKey !== 'body' ? byName.get(pKey) : null;
         if (par) par.children.push(el);
         else out.elements.push(el);
       });
@@ -1013,7 +1044,8 @@
   function makeElement(x, y, w, hh) {
     const p = P(); p.counter++;
     return {
-      id: 'e' + uid(), name: uniqueName('element-' + p.counter, allElements()), tag: 'div', text: '', onclick: '', onfocus: '', classes: [],
+      id: 'e' + uid(), name: uniqueName('element-' + p.counter, allElements()), tag: 'div', text: '',
+      onclick: '', onfocus: '', onCreate: '', parent: '', classes: [],
       groups: rulesToGroups([
         { p: 'position', v: 'absolute' },
         { p: 'left', v: Math.round(x) + 'px' }, { p: 'top', v: Math.round(y) + 'px' },
@@ -1047,7 +1079,8 @@
   function cloneEl(src, made, baseName) {
     const rawName = baseName !== undefined ? baseName : cleanName(src.name + '-copy');
     const copy = { id: 'e' + uid(), name: uniqueName(rawName, [...allElements(), ...made]),
-                   tag: src.tag, text: src.text, onclick: src.onclick || '', onfocus: src.onfocus || '', classes: src.classes.slice(),
+                   tag: src.tag, text: src.text, onclick: src.onclick || '', onfocus: src.onfocus || '',
+                   onCreate: src.onCreate || '', parent: src.parent || '', classes: src.classes.slice(),
                    groups: cloneGroups(src.groups), children: [] };
     made.push(copy);
     copy.children = src.children.map(c => cloneEl(c, made));
@@ -1055,7 +1088,8 @@
   }
   function snapshotRawEl(e) {
     return {
-      name: e.name, tag: e.tag, text: e.text, onclick: e.onclick || '', onfocus: e.onfocus || '', classes: e.classes.slice(),
+      name: e.name, tag: e.tag, text: e.text, onclick: e.onclick || '', onfocus: e.onfocus || '',
+      onCreate: e.onCreate || '', parent: e.parent || '', classes: e.classes.slice(),
       groups: cloneGroups(e.groups),
       children: e.children.map(snapshotRawEl)
     };
@@ -2060,11 +2094,25 @@
     const frag = document.createDocumentFragment();
     if (!Array.isArray(t.groups)) t.groups = rulesToGroups(t.rules || [], P().common);
 
+    const hasAnyRules = t.groups.some(g => g.rules && g.rules.some(r => r.v !== ''));
+    const clearAllBtn = h('button', {
+      type: 'button',
+      disabled: !hasAnyRules,
+      title: 'Clear all CSS values',
+      onclick: () => {
+        t.groups.forEach(g => { g.rules = []; });
+        after(); recordHistory(); renderProps();
+        say('Cleared all CSS values');
+      }
+    }, 'Clear all');
     const loadBtn = h('button', {
-      'aria-haspopup': 'menu', 'aria-expanded': 'false',
+      type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': 'false',
       onclick: ev => openMenu(ev.currentTarget, loadGroupItems(t, after))
     }, 'Load group');
-    frag.append(h('div', { class: 'rules-head' }, h('div', { class: 'section' }, 'CSS rules'), loadBtn));
+    frag.append(h('div', { class: 'rules-head' },
+      h('div', { class: 'section' }, 'CSS rules'),
+      h('div', { class: 'rules-head-btns' }, clearAllBtn, loadBtn)
+    ));
 
     if (!t.groups.length) {
       frag.append(h('div', { class: 'muted' }, 'No rule groups — use Load group'));
@@ -2084,6 +2132,18 @@
         g.name,
         meta.length ? h('span', { class: 'rgroup-meta' }, `(${meta.join(' · ')})`) : ''
       );
+      const clearGrpBtn = h('button', {
+        type: 'button',
+        class: 'rgroup-clear',
+        title: `Clear all values in ${g.name}`,
+        disabled: !activeCount,
+        onclick: ev => {
+          ev.stopPropagation();
+          g.rules = [];
+          after(); recordHistory(); renderProps();
+          say(`Cleared ${g.name}`);
+        }
+      }, 'Clear');
       const optBtn = h('button', {
         class: 'opt2', title: 'Group options', 'aria-label': `Options for ${g.name}`, 'aria-haspopup': 'menu', 'aria-expanded': 'false',
         onclick: ev => {
@@ -2091,6 +2151,8 @@
           openMenu(ev.currentTarget, [
             { label: g.disabled ? 'Enable group' : 'Disable group',
               action: () => { g.disabled = !g.disabled; after(); recordHistory(); renderProps(); say(`${g.disabled ? 'Disabled' : 'Enabled'} ${g.name}`); } },
+            { label: 'Clear group values', disabled: !activeCount,
+              action: () => { g.rules = []; after(); recordHistory(); renderProps(); say(`Cleared ${g.name}`); } },
             { label: 'Save group',
               action: () => saveGroupPrompt(g) },
             { sep: true },
@@ -2110,7 +2172,7 @@
           if (ev.target !== head) return;
           if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); g.expanded = !g.expanded; persist(); renderProps(); }
         }
-      }, chev, title, optBtn);
+      }, chev, title, clearGrpBtn, optBtn);
       box.append(head);
 
       if (g.expanded) {
@@ -2185,6 +2247,18 @@
     props.append(h('div', { class: 'grid2' },
       h('label', { class: 'field' }, h('span', {}, 'onclick'), onclickIn),
       h('label', { class: 'field' }, h('span', {}, 'onfocus'), onfocusIn)));
+
+    const onCreateIn = h('input', { type: 'text', value: e.onCreate || '', placeholder: '() => true', spellcheck: false });
+    onCreateIn.addEventListener('input', () => { e.onCreate = onCreateIn.value; persist(); scheduleHistory(); });
+    onCreateIn.addEventListener('blur', flushHistory);
+    const info = findEl(e.id);
+    const treeParPh = info && info.parent ? `#${info.parent.name} (from tree)` : 'body or #existingId';
+    const parentIn = h('input', { type: 'text', value: e.parent || '', placeholder: treeParPh, spellcheck: false, title: 'Custom parent CSS selector (e.g. #container from another JSON)' });
+    parentIn.addEventListener('input', () => { e.parent = parentIn.value; persist(); scheduleHistory(); });
+    parentIn.addEventListener('blur', flushHistory);
+    props.append(h('div', { class: 'grid2' },
+      h('label', { class: 'field' }, h('span', {}, 'onCreate'), onCreateIn),
+      h('label', { class: 'field' }, h('span', {}, 'Parent selector'), parentIn)));
 
     // applied saved CSS
     props.append(h('div', { class: 'section' }, 'Applied CSS (saved classes)'));
@@ -2372,14 +2446,16 @@
     const items = [];
     const walk = (list, parentName) => {
       list.forEach(e => {
+        const customParent = (e.parent || '').trim();
         const item = {
           type: e.tag || 'div',
           id: e.name,
           class: (e.classes || []).map(cid => classMap.get(cid)).filter(Boolean).join(' '),
           onclick: e.onclick || '',
           onfocus: e.onfocus || '',
+          onCreate: e.onCreate || '',
           innerHTML: e.text || '',
-          parent: parentName ? '#' + parentName : ''
+          parent: customParent || (parentName ? '#' + parentName : '')
         };
         const ownCss = activeRulesCss(e);
         if (ownCss) item.css = ownCss;
@@ -2659,22 +2735,31 @@
 
   // 2. Render each structured element in order
   for (const item of (json.items || [])) {
-    const el = doc.createElement(item.type || 'div');
-    if (item.id) el.id = item.id;
-
-    if (item.class) {
-      el.classList.add(...item.class.trim().split(/\\s+/));
+    let create = true;
+    if (item.onCreate) {
+      const fn = typeof item.onCreate === 'function'
+        ? item.onCreate
+        : new Function('item', 'return (' + item.onCreate + ')')();
+      create = typeof fn === 'function' ? fn(item) : Boolean(fn);
     }
-    if (item.onclick) el.setAttribute('onclick', item.onclick);
-    if (item.onfocus) el.setAttribute('onfocus', item.onfocus);
-    if (item.css) {
-      el.style.cssText = item.css; // or setStyle(el, item.css)
-    }
-    el.innerHTML = item.innerHTML || '';
+    if (create) {
+      const el = doc.createElement(item.type || 'div');
+      if (item.id) el.id = item.id;
 
-    const parentStr = item.parent || 'body';
-    const parent = doc.querySelector(parentStr) || doc.body;
-    parent.appendChild(el);
+      if (item.class) {
+        el.classList.add(...item.class.trim().split(/\\s+/));
+      }
+      if (item.onclick) el.setAttribute('onclick', item.onclick);
+      if (item.onfocus) el.setAttribute('onfocus', item.onfocus);
+      if (item.css) {
+        el.style.cssText = item.css; // or setStyle(el, item.css)
+      }
+      el.innerHTML = item.innerHTML || '';
+
+      const parentStr = item.parent || 'body';
+      const parent = doc.querySelector(parentStr) || doc.body;
+      parent.appendChild(el);
+    }
   }
 }`;
     let back;
@@ -2695,11 +2780,11 @@
           h('div', { class: 'hint-line' },
             '1. Set your target screen size (e.g. 1920 × 1080) in Project Properties. Units like 100vw / 100vh scale directly to this screen size.'),
           h('div', { class: 'hint-line' },
-            '2. Draw or create elements, nest children in the left tree, and save reusable CSS classes via Save CSS / Load CSS.'),
+            '2. Draw or create elements, set optional Parent selectors (to append into elements from another JSON file) or onCreate functions, and save reusable classes via Save CSS / Load CSS.'),
           h('div', { class: 'hint-line' },
-            '3. Use Editor Output (File → Save Project) to reopen and edit in this tool. Use App Output (Show Output → App Output or File → Export App JSON) for your TV app.'),
+            '3. Use Editor Output (File → Save Editor JSON) to reopen and edit in this tool. Use App Output (Show Output → App Output or File → Export App JSON) for your TV app.'),
           h('div', { class: 'hint-line', style: 'margin-bottom:6px;' },
-            '4. In your TV app, pass the App Output JSON into renderFromJson(json) below — it injects json.css into a <style> tag and builds every item:'),
+            '4. In your TV app, pass the App Output JSON into renderFromJson(json) below — it injects json.css, evaluates onCreate, and builds every item:'),
           h('pre', {}, h('code', {}, sampleFn))
         ),
         h('div', { class: 'actions' },
@@ -2711,6 +2796,97 @@
     document.addEventListener('keydown', onKey, true);
     document.body.append(back);
   }
+
+  function openFullscreenPreview() {
+    flushHistory();
+    closeMenu();
+    closeColorPop();
+    const prev = document.activeElement;
+    const s = P().screen;
+
+    const buildPreviewNode = e => {
+      const d = document.createElement(e.tag || 'div');
+      d.className = 'el';
+      d.dataset.previewId = e.name;
+      const put = r => { if (r.p && r.v !== '') d.style.setProperty(r.p, resolveViewportUnits(r.v)); };
+      (e.classes || []).forEach(cid => {
+        const c = getClass(cid);
+        if (c) (c.groups || []).forEach(g => { if (!g.disabled) g.rules.forEach(put); });
+      });
+      (e.groups || []).forEach(g => { if (!g.disabled) g.rules.forEach(put); });
+      if (e.text) d.append(document.createTextNode(e.text));
+      (e.children || []).forEach(c => d.append(buildPreviewNode(c)));
+      return d;
+    };
+
+    const pvScreen = h('div', {
+      class: 'preview-screen',
+      style: `width:${s.w}px; height:${s.h}px;${s.bg ? ` background-color:${s.bg};` : ''}`
+    });
+    P().elements.forEach(e => pvScreen.append(buildPreviewNode(e)));
+
+    const pvFit = h('div', { class: 'preview-fit' }, pvScreen);
+    const fitPreview = () => {
+      const sc = Math.max(0.05, Math.min(window.innerWidth / s.w, window.innerHeight / s.h));
+      pvFit.style.width = (s.w * sc) + 'px';
+      pvFit.style.height = (s.h * sc) + 'px';
+      pvScreen.style.transform = `scale(${sc})`;
+    };
+
+    let back;
+    const fsBtn = h('button', {
+      type: 'button',
+      onclick: () => {
+        if (document.fullscreenElement === back) document.exitFullscreen && document.exitFullscreen().catch(() => {});
+        else if (back.requestFullscreen) back.requestFullscreen().catch(() => {});
+      }
+    }, '⛶ Fullscreen');
+    const closeBtn = h('button', { type: 'button', onclick: () => close() }, '✕ Close (Esc)');
+    const bar = h('div', { class: 'preview-bar' },
+      h('span', {}, `${s.w} × ${s.h}`),
+      fsBtn,
+      closeBtn
+    );
+
+    const close = () => {
+      window.removeEventListener('resize', fitPreview);
+      document.removeEventListener('keydown', onKey, true);
+      if (document.fullscreenElement === back && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+      back.remove();
+      try { prev && prev.focus && prev.focus(); } catch (e) {}
+    };
+    const onKey = ev => { if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); close(); } };
+
+    back = h('div', { class: 'preview-back', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Fullscreen preview' },
+      pvFit, bar
+    );
+    window.addEventListener('resize', fitPreview);
+    document.addEventListener('keydown', onKey, true);
+    document.body.append(back);
+    fitPreview();
+    if (back.requestFullscreen) back.requestFullscreen().catch(() => {});
+    closeBtn.focus();
+  }
+
+  /* ---------- editor theme ---------- */
+  const themeBtn = $('themeBtn');
+  function applyTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    themeBtn.textContent = t === 'dark' ? '☀ Light' : '🌙 Dark';
+    themeBtn.title = t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
+  }
+  const initTheme = store.get('sd.theme', null) ||
+    (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  applyTheme(initTheme);
+  themeBtn.addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    store.set('sd.theme', next);
+    applyTheme(next);
+  });
+
+  $('previewBtn').addEventListener('click', openFullscreenPreview);
   $('showOutputBtn').addEventListener('click', showOutputModal);
   $('infoBtn').addEventListener('click', showInfoModal);
   $('fileBtn').addEventListener('click', ev => {
