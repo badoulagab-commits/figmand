@@ -140,6 +140,11 @@
   .rule select { padding:4px 5px; }
   .rule input[readonly] { background:transparent; border-color:transparent; color:var(--muted); padding-left:0; }
   .rule .opt2 { padding:2px 0; border:0; background:none; }
+  .ckeys { margin-bottom:8px; }
+  .ckey { display:grid; grid-template-columns:1fr 1fr 24px; gap:4px; margin-bottom:4px; align-items:center; }
+  .ckey input { width:100%; min-width:0; font:13px ui-monospace,Consolas,monospace; color:var(--text);
+                background:var(--bg); border:1px solid var(--line); border-radius:5px; padding:5px 6px; }
+  .ckey .opt2 { padding:2px 0; border:0; background:none; }
   .val-wrap { display:flex; gap:4px; align-items:center; min-width:0; }
   .val-wrap input.val, .val-wrap select { flex:1; min-width:0; }
   .val-wrap .font-btn, .val-wrap .pick-btn { padding:4px 6px; font-size:.75rem; flex:none; white-space:nowrap; line-height:1.2; }
@@ -511,6 +516,16 @@
   }
   const cleanRules = arr => (Array.isArray(arr) ? arr : [])
     .map(r => ({ p: String(r.p || '').trim(), v: String(r.v ?? '') })).filter(r => r.p && r.v !== '');
+  function cleanCustomKeys(obj) {
+    const out = {};
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return out;
+    for (const [k, v] of Object.entries(obj)) {
+      const key = String(k || '').trim();
+      if (!key) continue;
+      out[key] = (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean') ? v : (v == null ? '' : String(v));
+    }
+    return out;
+  }
 
   function sanitize(p) {
     if (!p || typeof p !== 'object' || (!Array.isArray(p.elements) && !Array.isArray(p.items))) return null;
@@ -575,6 +590,7 @@
           onfocus: String(e.onfocus || ''),
           onCreate: String(e.onCreate || ''),
           parent: String(e.parent || ''),
+          customKeys: cleanCustomKeys(e.customKeys),
           classes: (Array.isArray(e.classes) ? e.classes.map(String) : []).filter(id => ids.has(id)),
           groups, children: []
         };
@@ -616,6 +632,7 @@
           onfocus: String(it.onfocus || ''),
           onCreate: String(it.onCreate || ''),
           parent: par ? '' : (pRaw && pRaw !== 'body' ? pRaw : ''),
+          customKeys: cleanCustomKeys(it.customKeys),
           classes: [...new Set(clsIds)],
           groups: rulesToGroups(itemRules, out.common),
           children: []
@@ -1045,7 +1062,7 @@
     const p = P(); p.counter++;
     return {
       id: 'e' + uid(), name: uniqueName('element-' + p.counter, allElements()), tag: 'div', text: '',
-      onclick: '', onfocus: '', onCreate: '', parent: '', classes: [],
+      onclick: '', onfocus: '', onCreate: '', parent: '', customKeys: {}, classes: [],
       groups: rulesToGroups([
         { p: 'position', v: 'absolute' },
         { p: 'left', v: Math.round(x) + 'px' }, { p: 'top', v: Math.round(y) + 'px' },
@@ -1080,7 +1097,7 @@
     const rawName = baseName !== undefined ? baseName : cleanName(src.name + '-copy');
     const copy = { id: 'e' + uid(), name: uniqueName(rawName, [...allElements(), ...made]),
                    tag: src.tag, text: src.text, onclick: src.onclick || '', onfocus: src.onfocus || '',
-                   onCreate: src.onCreate || '', parent: src.parent || '', classes: src.classes.slice(),
+                   onCreate: src.onCreate || '', parent: src.parent || '', customKeys: cleanCustomKeys(src.customKeys), classes: src.classes.slice(),
                    groups: cloneGroups(src.groups), children: [] };
     made.push(copy);
     copy.children = src.children.map(c => cloneEl(c, made));
@@ -1089,7 +1106,7 @@
   function snapshotRawEl(e) {
     return {
       name: e.name, tag: e.tag, text: e.text, onclick: e.onclick || '', onfocus: e.onfocus || '',
-      onCreate: e.onCreate || '', parent: e.parent || '', classes: e.classes.slice(),
+      onCreate: e.onCreate || '', parent: e.parent || '', customKeys: cleanCustomKeys(e.customKeys), classes: e.classes.slice(),
       groups: cloneGroups(e.groups),
       children: e.children.map(snapshotRawEl)
     };
@@ -2260,6 +2277,47 @@
       h('label', { class: 'field' }, h('span', {}, 'onCreate'), onCreateIn),
       h('label', { class: 'field' }, h('span', {}, 'Parent selector'), parentIn)));
 
+    // custom keys (key: value pairs exported as item.customKeys)
+    props.append(h('div', { class: 'section' }, 'Custom keys'));
+    const ckWrap = h('div', { class: 'ckeys' });
+    const syncCustomKeys = () => {
+      const next = {};
+      ckWrap.querySelectorAll('.ckey').forEach(row => {
+        const k = row.querySelector('.ck-k').value.trim();
+        const v = row.querySelector('.ck-v').value;
+        if (k) next[k] = v;
+      });
+      e.customKeys = next;
+      persist();
+      scheduleHistory();
+    };
+    const addCkRow = (k = '', v = '') => {
+      const empty = ckWrap.querySelector('.ck-empty');
+      if (empty) empty.remove();
+      const kIn = h('input', { type: 'text', class: 'ck-k', value: k, placeholder: 'key', spellcheck: false, 'aria-label': 'Custom key' });
+      const vIn = h('input', { type: 'text', class: 'ck-v', value: String(v ?? ''), placeholder: 'value', spellcheck: false, 'aria-label': 'Custom value' });
+      let row;
+      const del = h('button', { type: 'button', class: 'opt2', title: 'Remove custom key', 'aria-label': 'Remove custom key',
+        onclick: () => {
+          row.remove();
+          syncCustomKeys();
+          flushHistory();
+          if (!ckWrap.children.length) ckWrap.append(h('div', { class: 'muted ck-empty' }, 'None'));
+        } }, '×');
+      row = h('div', { class: 'ckey' }, kIn, vIn, del);
+      kIn.addEventListener('input', syncCustomKeys);
+      vIn.addEventListener('input', syncCustomKeys);
+      kIn.addEventListener('blur', flushHistory);
+      vIn.addEventListener('blur', flushHistory);
+      ckWrap.append(row);
+      return kIn;
+    };
+    const ckEntries = Object.entries(cleanCustomKeys(e.customKeys));
+    if (ckEntries.length) ckEntries.forEach(([k, v]) => addCkRow(k, v));
+    else ckWrap.append(h('div', { class: 'muted ck-empty' }, 'None'));
+    props.append(ckWrap, h('button', { type: 'button', class: 'rgroup-add', style: 'margin-bottom:6px;',
+      onclick: () => { const kIn = addCkRow('', ''); kIn.focus(); } }, '+ Add custom key'));
+
     // applied saved CSS
     props.append(h('div', { class: 'section' }, 'Applied CSS (saved classes)'));
     const chips = h('div', { class: 'chips' });
@@ -2457,6 +2515,8 @@
           innerHTML: e.text || '',
           parent: customParent || (parentName ? '#' + parentName : '')
         };
+        const ck = cleanCustomKeys(e.customKeys);
+        if (Object.keys(ck).length) item.customKeys = ck;
         const ownCss = activeRulesCss(e);
         if (ownCss) item.css = ownCss;
         items.push(item);
@@ -2755,6 +2815,11 @@
         el.style.cssText = item.css; // or setStyle(el, item.css)
       }
       el.innerHTML = item.innerHTML || '';
+      if (item.customKeys) {
+        for (const [k, v] of Object.entries(item.customKeys)) {
+          el.setAttribute(k, v);
+        }
+      }
 
       const parentStr = item.parent || 'body';
       const parent = doc.querySelector(parentStr) || doc.body;
