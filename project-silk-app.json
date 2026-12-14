@@ -1,0 +1,70 @@
+{
+  "css": "@font-face { font-family: \"SCE-RDC-R-JPN\"; src: url(\"https://github.com/badoulagab-commits/silk-os/blob/85499f8872f32c277f609961cc819fffd2d02a64/app/fonts/SCE-RDC-R-JPN.otf\") format(\"opentype\"); font-weight: 400; font-style: normal; font-display: swap; }\n@font-face { font-family: \"sst-medium\"; src: url(\"https://github.com/badoulagab-commits/silk-os/blob/85499f8872f32c277f609961cc819fffd2d02a64/app/fonts/sst-medium.woff\") format(\"woff\"); font-weight: 600; font-style: normal; font-display: swap; }\n.background { position: fixed; width: 100vw; height: 100vh; }\n.title0 { color: rgba(255, 255, 255, 1); font-family: 'SCE-RDC-R-JPN'; font-size: 10vh; text-align: center; font-weight: 400; line-height: normal; background-color: #8a63d200; border-radius: 8px; }",
+  "items": [
+    {
+      "type": "div",
+      "id": "app",
+      "class": "background",
+      "onclick": "",
+      "onfocus": "",
+      "onCreate": "",
+      "innerHTML": "",
+      "parent": "",
+      "css": {
+        "default": "background-color: #000000;"
+      }
+    },
+    {
+      "type": "div",
+      "id": "bg0",
+      "class": "background",
+      "onclick": "",
+      "onfocus": "",
+      "onCreate": "",
+      "innerHTML": "",
+      "parent": "#app",
+      "css": {
+        "default": "z-index: -1; left: 0px; top: 0px;"
+      }
+    },
+    {
+      "type": "div",
+      "id": "bg",
+      "class": "background",
+      "onclick": "",
+      "onfocus": "",
+      "onCreate": "",
+      "innerHTML": "",
+      "parent": "#bg0",
+      "css": {
+        "default": "z-index: 0;"
+      }
+    },
+    {
+      "type": "div",
+      "id": "render",
+      "class": "background",
+      "onclick": "",
+      "onfocus": "",
+      "onCreate": "",
+      "innerHTML": "",
+      "parent": "#app",
+      "css": {
+        "default": "z-index: 1;"
+      }
+    },
+    {
+      "type": "div",
+      "id": "element-21",
+      "class": "",
+      "onclick": "",
+      "onfocus": "",
+      "onCreate": "",
+      "innerHTML": "",
+      "parent": "#render",
+      "css": {
+        "default": "position: relative; left: 0px; top: 0px; width: 100vw; height: 80vh; z-index: 0;"
+      }
+    }
+  ]
+}
