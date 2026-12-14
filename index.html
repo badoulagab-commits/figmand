@@ -205,6 +205,17 @@
   .kf-head .opt2 { padding:1px 6px; border:0; background:none; line-height:1.2; opacity:.75; }
   .kf-head .opt2:hover { opacity:1; }
   .kf-body { padding:8px; }
+  .custom-css-builder { border:1px solid var(--line); border-radius:7px; padding:8px; margin-bottom:10px; background:var(--bg);
+                        display:flex; flex-direction:column; gap:6px; }
+  .custom-css-builder-row { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+  .custom-css-builder-row select,
+  .custom-css-builder-row input { flex:1; min-width:90px; font:12.5px ui-monospace,Consolas,monospace; color:var(--text);
+                                  background:var(--surface); border:1px solid var(--line); border-radius:5px; padding:5px 7px; }
+  .custom-css-builder-row button { padding:4px 8px; font-size:.76rem; white-space:nowrap; }
+  .custom-css-ta { width:100%; min-height:240px; font:12.5px/1.45 ui-monospace,Consolas,monospace; color:var(--text);
+                   background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:9px; resize:vertical; tab-size:2; }
+  .custom-css-ta:focus { outline:none; border-color:var(--accent); }
+  .row .badge { font-size:.7rem; color:var(--accent); font-weight:600; flex:none; }
 
   /* stage */
   main { grid-area:main; display:flex; flex-direction:column; padding:16px; min-width:0; min-height:0; }
@@ -264,6 +275,7 @@
 </style>
 <style id="localFontsStyle"></style>
 <style id="projectKeyframesStyle"></style>
+<style id="projectCustomCssStyle"></style>
 <style id="stageStatePreviewStyle"></style>
 </head>
 <body>
@@ -321,7 +333,8 @@
   const $ = id => document.getElementById(id);
   const tree = $('tree'), screen = $('screen'), fitBox = $('fit'), wrap = $('stageWrap'),
         props = $('props'), status = $('status'), fileInput = $('fileInput'), fontInput = $('fontInput'),
-        localFontsStyle = $('localFontsStyle'), projectKeyframesStyle = $('projectKeyframesStyle'), stageStatePreviewStyle = $('stageStatePreviewStyle'),
+        localFontsStyle = $('localFontsStyle'), projectKeyframesStyle = $('projectKeyframesStyle'),
+        projectCustomCssStyle = $('projectCustomCssStyle'), stageStatePreviewStyle = $('stageStatePreviewStyle'),
         guides = $('guides'), selbox = $('selbox'),
         undoBtn = $('undoBtn'), redoBtn = $('redoBtn');
 
@@ -374,7 +387,9 @@
   const EXTRA_PROPS = ['right','bottom','z-index','margin','padding','border','border-radius','box-shadow','overflow',
     'justify-content','align-items','flex-wrap','align-content','gap','flex','text-align','line-height','filter','cursor','rotate',
     'object-fit','visibility','background','outline','text-shadow','letter-spacing','min-width','max-width','min-height','max-height','content',
-    'animation-name','animation-duration','animation-timing-function','animation-delay','animation-iteration-count','animation-direction','animation-fill-mode','animation-play-state'];
+    'animation-name','animation-duration','animation-timing-function','animation-delay','animation-iteration-count','animation-direction','animation-fill-mode','animation-play-state',
+    'box-sizing','scrollbar-width','scrollbar-color','scroll-behavior','overscroll-behavior',
+    '-webkit-line-clamp','-webkit-box-orient','-webkit-text-stroke','-webkit-text-fill-color','-webkit-backdrop-filter','-webkit-user-select','-webkit-overflow-scrolling','-webkit-appearance','-webkit-mask-image'];
   $('cssprops').append(...[...new Set([...DEFAULT_GROUPS.flatMap(g => g.props), ...DEFAULT_COMMON, ...EXTRA_PROPS])].map(p => { const o = document.createElement('option'); o.value = p; return o; }));
 
   const KNOWN_FONTS = [
@@ -465,8 +480,66 @@
     'animation-direction': ['normal','reverse','alternate','alternate-reverse'],
     'animation-fill-mode': ['none','forwards','backwards','both'],
     'animation-play-state': ['running','paused'],
-    content: ['""','" "','"\u2022"','"\u2192"','"\u2605"']
+    content: ['""','" "','"\u2022"','"\u2192"','"\u2605"'],
+    'box-sizing': ['border-box','content-box'],
+    'scrollbar-width': ['auto','thin','none'],
+    'scroll-behavior': ['auto','smooth'],
+    '-webkit-appearance': ['none','auto'],
+    '-webkit-user-select': ['none','text','auto','all'],
+    '-webkit-overflow-scrolling': ['touch','auto']
   };
+  const CUSTOM_CSS_PRESETS = [
+    {
+      label: 'WebKit Scrollbar (Styled)',
+      targetable: true,
+      code: '{{T}}::-webkit-scrollbar {\n  width: 8px;\n  height: 8px;\n}\n{{T}}::-webkit-scrollbar-track {\n  background: rgba(255, 255, 255, 0.06);\n  border-radius: 4px;\n}\n{{T}}::-webkit-scrollbar-thumb {\n  background: rgba(255, 255, 255, 0.3);\n  border-radius: 4px;\n}\n{{T}}::-webkit-scrollbar-thumb:hover {\n  background: rgba(255, 255, 255, 0.5);\n}'
+    },
+    {
+      label: 'Hide Scrollbar (::-webkit-scrollbar)',
+      targetable: true,
+      code: '{{T}}::-webkit-scrollbar {\n  display: none;\n}'
+    },
+    {
+      label: '::-webkit-scrollbar-thumb',
+      targetable: true,
+      code: '{{T}}::-webkit-scrollbar-thumb {\n  background: rgba(255, 255, 255, 0.35);\n  border-radius: 6px;\n}'
+    },
+    {
+      label: '::-webkit-scrollbar-track',
+      targetable: true,
+      code: '{{T}}::-webkit-scrollbar-track {\n  background: rgba(0, 0, 0, 0.25);\n}'
+    },
+    {
+      label: '::-webkit-scrollbar-corner',
+      targetable: true,
+      code: '{{T}}::-webkit-scrollbar-corner {\n  background: transparent;\n}'
+    },
+    {
+      label: '::-webkit-input-placeholder',
+      targetable: true,
+      code: '{{T}}::-webkit-input-placeholder {\n  color: rgba(255, 255, 255, 0.45);\n}'
+    },
+    {
+      label: '::selection',
+      targetable: true,
+      code: '{{T}}::selection {\n  background: rgba(76, 126, 243, 0.35);\n  color: #ffffff;\n}'
+    },
+    {
+      label: '* { box-sizing: border-box }',
+      targetable: false,
+      code: '* {\n  box-sizing: border-box;\n}'
+    },
+    {
+      label: ':root { CSS variables }',
+      targetable: false,
+      code: ':root {\n  --accent-color: #4c7ef3;\n}'
+    },
+    {
+      label: '@media (max-width: 1280px)',
+      targetable: false,
+      code: '@media (max-width: 1280px) {\n  /* custom responsive rules */\n}'
+    }
+  ];
   const ANIMATION_PRESETS = {
     fadeIn: [
       { offset: '0%', rules: [{ p: 'opacity', v: '0' }] },
@@ -608,6 +681,7 @@
     savedGroups: [],        // saved rule groups: {id, name, props, rules}
     animations: [],         // @keyframes animations: {id, name, steps:[{id, offset, rules:[{p,v}]}]}
     classes: [],            // saved CSS for general use: {id, name, groups}
+    customCss: '',          // custom general CSS (::-webkit-scrollbar, *, :root, @media, etc.)
     elements: []            // tree: {id, name(=css id), tag, text, classes:[classId], groups, children}
   });
 
@@ -675,7 +749,9 @@
       counter: Math.max(0, parseInt(p.counter, 10) || 0),
       screen: { w: toInt(scr.w, 100, 4000, 960), h: toInt(scr.h, 100, 4000, 540), bg: String(scr.bg || '') },
       common: Array.isArray(p.common) ? [...new Set(p.common.map(s => String(s).trim()).filter(Boolean))] : DEFAULT_COMMON.slice(),
-      fonts: [], savedGroups: [], animations: [], classes: [], elements: []
+      fonts: [], savedGroups: [], animations: [], classes: [],
+      customCss: typeof p.customCss === 'string' ? p.customCss.trim() : (typeof p.css === 'string' && !Array.isArray(p.classes) ? parseCustomGeneralCss(p.css) : ''),
+      elements: []
     };
     const VALID_FORMATS = ['opentype', 'woff', 'woff2', 'truetype', ''];
     (Array.isArray(p.fonts) ? p.fonts : []).forEach(f => {
@@ -704,7 +780,8 @@
         });
       }
     });
-    (Array.isArray(p.animations) ? p.animations : []).forEach(a => {
+    const rawAnims = Array.isArray(p.animations) ? p.animations : (typeof p.css === 'string' ? parseCssKeyframes(p.css) : []);
+    rawAnims.forEach(a => {
       if (a && a.name) {
         const steps = cloneKeyframeSteps(a.steps);
         out.animations.push({
@@ -714,7 +791,8 @@
         });
       }
     });
-    (Array.isArray(p.classes) ? p.classes : []).forEach((c, i) => {
+    const rawClasses = Array.isArray(p.classes) ? p.classes : (typeof p.css === 'string' ? parseCssClasses(p.css, [], out.common) : []);
+    rawClasses.forEach((c, i) => {
       const groups = Array.isArray(c.groups) ? cloneGroups(c.groups) : rulesToGroups(c.rules || parseCssText(c.css), out.common);
       out.classes.push({ id: String(c.id || 'c' + uid()), name: uniqueName(cleanName(c.name, 'class'), out.classes), groups });
     });
@@ -817,8 +895,9 @@
   const state = {
     project: sanitize(store.get('sd.current', null)) || freshProject(),
     selectedId: null,           // element id
-    selectedClassId: null,      // saved-CSS class id   (all null = project)
+    selectedClassId: null,      // saved-CSS class id   (all false/null = project)
     selectedAnimId: null,       // @keyframes animation id
+    selectedCustomCss: false,   // custom general CSS editor
     activeState: 'default',     // selected state key on element ('default', 'focus', 'hover', etc.)
     expanded: { css: true, anim: true, project: true },
     expandedEls: new Set(),
@@ -842,7 +921,8 @@
       fonts: (p.fonts || []).map(f => ({ ...f })),
       selectedId: state.selectedId,
       selectedClassId: state.selectedClassId,
-      selectedAnimId: state.selectedAnimId
+      selectedAnimId: state.selectedAnimId,
+      selectedCustomCss: state.selectedCustomCss
     };
   }
   function sameSnap(a, b) {
@@ -885,6 +965,7 @@
     state.selectedId = snap.selectedId;
     state.selectedClassId = snap.selectedClassId;
     state.selectedAnimId = snap.selectedAnimId || null;
+    state.selectedCustomCss = !!snap.selectedCustomCss;
     state.activeState = 'default';
     state.renaming = null;
     state.lastAdded = null;
@@ -1085,6 +1166,142 @@
     projectKeyframesStyle.textContent = buildKeyframesCss(P(), true);
   }
 
+  function splitCssBlocks(cssText) {
+    const s = String(cssText || '');
+    const blocks = [];
+    let i = 0, start = 0, inStr = null, depth = 0, headerEnd = -1;
+    while (i < s.length) {
+      const ch = s[i];
+      if (inStr) {
+        if (ch === '\\') { i += 2; continue; }
+        if (ch === inStr) inStr = null;
+        i++; continue;
+      }
+      if (ch === '"' || ch === "'") { inStr = ch; i++; continue; }
+      if (ch === '/' && s[i + 1] === '*') {
+        const end = s.indexOf('*/', i + 2);
+        i = end === -1 ? s.length : end + 2;
+        continue;
+      }
+      if (ch === '{') {
+        if (depth === 0) headerEnd = i;
+        depth++;
+      } else if (ch === '}') {
+        if (depth > 0) depth--;
+        if (depth === 0 && headerEnd !== -1) {
+          const header = s.slice(start, headerEnd).replace(/\/\*[\s\S]*?\*\//g, '').trim();
+          const body = s.slice(headerEnd + 1, i);
+          const raw = s.slice(start, i + 1).trim();
+          if (header) blocks.push({ header, body, raw });
+          start = i + 1;
+          headerEnd = -1;
+        }
+      } else if (ch === ';' && depth === 0) {
+        const stmt = s.slice(start, i + 1).replace(/\/\*[\s\S]*?\*\//g, '').trim();
+        if (stmt) blocks.push({ header: stmt, body: null, raw: stmt });
+        start = i + 1;
+      }
+      i++;
+    }
+    return blocks;
+  }
+
+  function splitSelectorCommas(header) {
+    const out = [];
+    let cur = '', paren = 0, bracket = 0, inStr = null;
+    for (let i = 0; i < header.length; i++) {
+      const ch = header[i];
+      if (inStr) {
+        cur += ch;
+        if (ch === '\\' && i + 1 < header.length) { cur += header[++i]; continue; }
+        if (ch === inStr) inStr = null;
+        continue;
+      }
+      if (ch === '"' || ch === "'") { inStr = ch; cur += ch; continue; }
+      if (ch === '(') paren++;
+      else if (ch === ')' && paren > 0) paren--;
+      else if (ch === '[') bracket++;
+      else if (ch === ']' && bracket > 0) bracket--;
+      else if (ch === ',' && paren === 0 && bracket === 0) {
+        if (cur.trim()) out.push(cur.trim());
+        cur = '';
+        continue;
+      }
+      cur += ch;
+    }
+    if (cur.trim()) out.push(cur.trim());
+    return out;
+  }
+
+  function mapSingleSelector(sel, rootSel, idAttr) {
+    let out = '', bracket = 0, inStr = null;
+    for (let i = 0; i < sel.length; i++) {
+      const ch = sel[i];
+      if (inStr) {
+        out += ch;
+        if (ch === '\\' && i + 1 < sel.length) { out += sel[++i]; continue; }
+        if (ch === inStr) inStr = null;
+        continue;
+      }
+      if (ch === '"' || ch === "'") { inStr = ch; out += ch; continue; }
+      if (ch === '[') { bracket++; out += ch; continue; }
+      if (ch === ']' && bracket > 0) { bracket--; out += ch; continue; }
+      if (bracket === 0 && (ch === '#' || ch === '.')) {
+        const rest = sel.slice(i + 1);
+        const m = rest.match(/^([A-Za-z_-][A-Za-z0-9_-]*)/);
+        if (m) {
+          out += ch === '#' ? `[${idAttr}="${m[1]}"]` : `[data-classes~="${m[1]}"]`;
+          i += m[1].length;
+          continue;
+        }
+      }
+      out += ch;
+    }
+    out = out.trim();
+    if (!out) return '';
+    if (out === '*') return `${rootSel}, ${rootSel} *`;
+    if (/^(?:html|body|:root)(?=$|[\s>+~:\[.#])/i.test(out)) {
+      return out.replace(/^(?:html|body|:root)(?=$|[\s>+~:\[.#])/i, rootSel);
+    }
+    if (out.startsWith('::')) return `${rootSel} ${out}, ${rootSel}${out}`;
+    if (out.startsWith(':')) return `${rootSel} *${out}, ${rootSel}${out}`;
+    return `${rootSel} ${out}`;
+  }
+
+  function scopeCustomCss(cssText, rootSel, idAttr, resolveUnits = false) {
+    const blocks = splitCssBlocks(cssText);
+    const out = [];
+    blocks.forEach(b => {
+      if (b.body === null) {
+        out.push(b.raw);
+        return;
+      }
+      const h = b.header;
+      if (/^@(?:font-face|import|charset|namespace)\b/i.test(h)) {
+        out.push(b.raw);
+        return;
+      }
+      if (/^@(?:-\w+-)?keyframes\b/i.test(h)) {
+        out.push(`${h} { ${resolveUnits ? resolveViewportUnits(b.body) : b.body} }`);
+        return;
+      }
+      if (h.startsWith('@')) {
+        const inner = scopeCustomCss(b.body, rootSel, idAttr, resolveUnits);
+        if (inner) out.push(`${h} {\n${inner}\n}`);
+        return;
+      }
+      const mapped = splitSelectorCommas(h).map(s => mapSingleSelector(s, rootSel, idAttr)).filter(Boolean).join(', ');
+      if (!mapped) return;
+      const body = resolveUnits ? resolveViewportUnits(b.body) : b.body;
+      out.push(`${mapped} { ${body.trim()} }`);
+    });
+    return out.join('\n');
+  }
+
+  function applyProjectCustomCss() {
+    projectCustomCssStyle.textContent = scopeCustomCss(P().customCss || '', '#screen', 'data-name', true);
+  }
+
   function uniqueFontFamilies() {
     const map = new Map();
     (P().fonts || []).forEach(f => {
@@ -1265,7 +1482,7 @@
     flushHistory();
     const prevId = state.selectedId;
     if (prevId !== id) state.activeState = 'default';
-    state.selectedId = id; state.selectedClassId = null; state.selectedAnimId = null;
+    state.selectedId = id; state.selectedClassId = null; state.selectedAnimId = null; state.selectedCustomCss = false;
     if (id) expandAncestors(id);
     if (prevId && prevId !== id) { const pe = getEl(prevId); if (pe) applyEl(pe, true); }
     const ce = getEl(id); if (ce) applyEl(ce, true);
@@ -1276,7 +1493,7 @@
     flushHistory();
     const prevId = state.selectedId;
     state.activeState = 'default';
-    state.selectedClassId = id; state.selectedId = null; state.selectedAnimId = null;
+    state.selectedClassId = id; state.selectedId = null; state.selectedAnimId = null; state.selectedCustomCss = false;
     if (prevId) { const pe = getEl(prevId); if (pe) applyEl(pe, true); }
     syncStageStatePreviewStyle();
     renderTree(); renderProps(); updateOverlay();
@@ -1285,7 +1502,17 @@
     flushHistory();
     const prevId = state.selectedId;
     state.activeState = 'default';
-    state.selectedAnimId = id; state.selectedId = null; state.selectedClassId = null;
+    state.selectedAnimId = id; state.selectedId = null; state.selectedClassId = null; state.selectedCustomCss = false;
+    if (prevId) { const pe = getEl(prevId); if (pe) applyEl(pe, true); }
+    syncStageStatePreviewStyle();
+    renderTree(); renderProps(); updateOverlay();
+  }
+  function selectCustomCss() {
+    flushHistory();
+    const prevId = state.selectedId;
+    state.activeState = 'default';
+    state.selectedCustomCss = true; state.selectedId = null; state.selectedClassId = null; state.selectedAnimId = null;
+    state.expanded.css = true;
     if (prevId) { const pe = getEl(prevId); if (pe) applyEl(pe, true); }
     syncStageStatePreviewStyle();
     renderTree(); renderProps(); updateOverlay();
@@ -1294,7 +1521,7 @@
     flushHistory();
     const prevId = state.selectedId;
     state.activeState = 'default';
-    state.selectedId = null; state.selectedClassId = null; state.selectedAnimId = null;
+    state.selectedId = null; state.selectedClassId = null; state.selectedAnimId = null; state.selectedCustomCss = false;
     if (prevId) { const pe = getEl(prevId); if (pe) applyEl(pe, true); }
     syncStageStatePreviewStyle();
     renderTree(); renderProps(); updateOverlay();
@@ -1785,14 +2012,36 @@
     const p = P(), rn = state.renaming;
     tree.replaceChildren();
 
-    // Entry 1: CSS — saved CSS (classes) for general use
+    // Entry 1: CSS — saved CSS (classes) & custom general CSS
     tree.append(treeRow({
       depth: 0, label: 'CSS', root: true, expandable: true, expanded: state.expanded.css,
       onActivate: () => { state.expanded.css = !state.expanded.css; renderTree(); },
-      menuItems: () => [{ label: 'New class', action: () => { const c = createClass([], 'class'); selectClass(c.id); startRename('class', c.id); } }]
+      menuItems: () => [
+        { label: 'New class', action: () => { const c = createClass([], 'class'); selectClass(c.id); startRename('class', c.id); } },
+        { label: 'Custom general CSS (WebKit…)', action: () => selectCustomCss() }
+      ]
     }));
     if (state.expanded.css) {
-      if (!p.classes.length) tree.append(h('div', { class: 'hint' }, 'No saved CSS yet'));
+      const hasCustom = !!(p.customCss && p.customCss.trim());
+      tree.append(treeRow({
+        depth: 1,
+        label: hasCustom ? 'Custom CSS (active)' : 'Custom CSS (WebKit…)',
+        selected: !!state.selectedCustomCss,
+        onActivate: () => selectCustomCss(),
+        menuItems: () => [
+          { label: 'Edit custom general CSS', action: () => selectCustomCss() },
+          { label: 'Add ::-webkit-scrollbar preset', action: () => {
+            const preset = CUSTOM_CSS_PRESETS[0].code.replace(/\{\{T\}\}/g, '');
+            p.customCss = (p.customCss && p.customCss.trim()) ? `${p.customCss.trim()}\n\n${preset}` : preset;
+            applyProjectCustomCss(); persist(); recordHistory(); selectCustomCss(); say('Added ::-webkit-scrollbar preset');
+          } },
+          { label: 'Clear custom CSS', disabled: !hasCustom, action: () => {
+            p.customCss = '';
+            applyProjectCustomCss(); persist(); recordHistory(); renderTree(); if (state.selectedCustomCss) renderProps(); say('Cleared custom general CSS');
+          } }
+        ]
+      }));
+      if (!p.classes.length) tree.append(h('div', { class: 'hint' }, 'No saved CSS classes yet'));
       p.classes.forEach(c => tree.append(treeRow({
         depth: 1, label: '.' + c.name, renameValue: c.name, selected: c.id === state.selectedClassId,
         rename: rn && rn.kind === 'class' && rn.id === c.id ? v => renameClass(c, v) : null,
@@ -1837,7 +2086,7 @@
     // Entry 3: project (elements tree)
     tree.append(treeRow({
       depth: 0, label: p.name, root: true, expandable: true, expanded: state.expanded.project,
-      selected: !state.selectedId && !state.selectedClassId && !state.selectedAnimId,
+      selected: !state.selectedId && !state.selectedClassId && !state.selectedAnimId && !state.selectedCustomCss,
       rename: rn && rn.kind === 'project' ? v => { p.name = v; persist(); recordHistory(); } : null,
       onActivate: () => {
         state.expanded.project = !state.expanded.project;
@@ -1936,6 +2185,7 @@
     const st = isPreviewState ? getElState(e, state.activeState) : null;
     const activePseudo = st && st.enabled && state.activeState !== 'before' && state.activeState !== 'after';
     let cls = '';
+    const classNames = [];
     e.classes.forEach(cid => {
       const c = getClass(cid);
       if (c) {
@@ -1943,6 +2193,7 @@
           (c.groups || []).forEach(g => { if (!g.disabled) g.rules.forEach(put); });
         }
         cls += '.' + c.name;
+        classNames.push(c.name);
       }
     });
     if (!activePseudo || st.inherit !== false) {
@@ -1951,12 +2202,15 @@
     if (activePseudo) {
       (st.groups || []).forEach(g => { if (!g.disabled) g.rules.forEach(put); });
     }
+    d.dataset.name = e.name;
+    if (classNames.length) d.dataset.classes = classNames.join(' ');
+    else d.removeAttribute('data-classes');
     d.title = '#' + e.name + cls;
     if (!quiet) { syncStageStatePreviewStyle(); updateOverlay(); }
   }
   function buildDom(e) {
     const d = document.createElement(e.tag || 'div');
-    d.className = 'el'; d.dataset.id = e.id;
+    d.className = 'el'; d.dataset.id = e.id; d.dataset.name = e.name;
     d.append(document.createTextNode(e.text || ''));          // first child = text node
     e.children.forEach(c => d.append(buildDom(c)));
     return d;
@@ -2699,6 +2953,7 @@
     if (c) return renderClassProps(c);
     const a = getAnim(state.selectedAnimId);
     if (a) return renderAnimProps(a);
+    if (state.selectedCustomCss) return renderCustomCssProps();
     renderProjectProps();
   }
 
@@ -3133,6 +3388,140 @@
     });
   }
 
+  function renderCustomCssProps() {
+    const p = P();
+    const ta = h('textarea', {
+      class: 'custom-css-ta',
+      spellcheck: false,
+      value: p.customCss || '',
+      placeholder: '/* Add any custom general CSS, e.g. */\n::-webkit-scrollbar {\n  width: 8px;\n}\n::-webkit-scrollbar-thumb {\n  background: rgba(255,255,255,0.3);\n  border-radius: 4px;\n}',
+      'aria-label': 'Custom general CSS'
+    });
+
+    const targetSel = h('select', { 'aria-label': 'Target selector for preset' },
+      h('option', { value: '' }, 'Global (all elements)'),
+      ...(p.classes || []).map(c => h('option', { value: '.' + c.name }, '.' + c.name)),
+      ...allElements().map(el => h('option', { value: '#' + el.name }, '#' + el.name))
+    );
+
+    const insertCode = snippet => {
+      const t = targetSel.value;
+      const code = snippet.replace(/\{\{T\}\}/g, t).trim();
+      const cur = ta.value.trim();
+      ta.value = cur ? `${cur}\n\n${code}` : code;
+      p.customCss = ta.value;
+      applyProjectCustomCss(); persist(); recordHistory(); renderTreeKeepFocus();
+    };
+
+    const presetsBtn = h('button', {
+      type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': 'false',
+      onclick: ev => openMenu(ev.currentTarget, CUSTOM_CSS_PRESETS.map(pr => ({
+        label: pr.label,
+        action: () => { insertCode(pr.code); say('Inserted ' + pr.label); }
+      })))
+    }, '+ Presets ▾');
+
+    const clearBtn = h('button', {
+      type: 'button', class: 'danger',
+      onclick: () => {
+        if (!ta.value.trim()) return;
+        ta.value = '';
+        p.customCss = '';
+        applyProjectCustomCss(); persist(); recordHistory(); renderTreeKeepFocus();
+        say('Cleared custom general CSS');
+      }
+    }, 'Clear');
+
+    props.append(h('div', { class: 'phead' },
+      h('div', { style: 'flex:1; font-weight:600; font-size:.95rem;' }, 'Custom General CSS'),
+      presetsBtn,
+      clearBtn
+    ));
+    props.append(h('div', { class: 'sub' }, 'Exported inside general css — supports ::-webkit-scrollbar, ::selection, *, :root, @media, etc.'));
+
+    // Quick builder: target + common webkit presets OR custom selector + property + value
+    const selListId = 'customSelSuggestions';
+    const selList = h('datalist', { id: selListId },
+      ...[
+        '::-webkit-scrollbar',
+        '::-webkit-scrollbar-track',
+        '::-webkit-scrollbar-thumb',
+        '::-webkit-scrollbar-thumb:hover',
+        '::-webkit-scrollbar-button',
+        '::-webkit-scrollbar-corner',
+        '::-webkit-input-placeholder',
+        '::selection',
+        '*',
+        ':root',
+        ...(p.classes || []).flatMap(c => [`.${c.name}`, `.${c.name}::-webkit-scrollbar`, `.${c.name}::-webkit-scrollbar-thumb`]),
+        ...allElements().flatMap(el => [`#${el.name}`, `#${el.name}::-webkit-scrollbar`, `#${el.name}::-webkit-scrollbar-thumb`])
+      ].map(s => h('option', { value: s }))
+    );
+
+    const selIn = h('input', { type: 'text', placeholder: 'selector (e.g. ::-webkit-scrollbar)', spellcheck: false, 'aria-label': 'Custom CSS selector' });
+    selIn.setAttribute('list', selListId);
+    const propIn = h('input', { type: 'text', placeholder: 'property (e.g. width)', spellcheck: false, 'aria-label': 'Custom CSS property' });
+    propIn.setAttribute('list', 'cssprops');
+    const valIn = h('input', { type: 'text', placeholder: 'value (e.g. 8px)', spellcheck: false, 'aria-label': 'Custom CSS value' });
+
+    const appendRuleBlock = () => {
+      const sel = selIn.value.trim();
+      const prop = propIn.value.trim();
+      const val = valIn.value.trim();
+      if (!sel) { selIn.focus(); return; }
+      if (!prop || !val) { (!prop ? propIn : valIn).focus(); return; }
+      const blocks = splitCssBlocks(ta.value);
+      let merged = false;
+      const rebuilt = blocks.map(b => {
+        if (!merged && b.body !== null && b.header === sel) {
+          merged = true;
+          const cleanBody = b.body.trim().replace(/;?\s*$/, '');
+          const nextBody = cleanBody ? `${cleanBody};\n  ${prop}: ${val};` : `${prop}: ${val};`;
+          return `${b.header} {\n  ${nextBody}\n}`;
+        }
+        return b.raw;
+      });
+      if (!merged) rebuilt.push(`${sel} {\n  ${prop}: ${val};\n}`);
+      ta.value = rebuilt.join('\n\n');
+      p.customCss = ta.value;
+      valIn.value = '';
+      applyProjectCustomCss(); persist(); recordHistory(); renderTreeKeepFocus();
+      say(`Added ${prop}: ${val} to ${sel}`);
+    };
+    [selIn, propIn, valIn].forEach(inp => inp.addEventListener('keydown', ev => {
+      if (ev.key === 'Enter') { ev.preventDefault(); appendRuleBlock(); }
+    }));
+
+    props.append(h('div', { class: 'custom-css-builder' },
+      selList,
+      h('div', { class: 'custom-css-builder-row' },
+        targetSel,
+        h('button', { type: 'button', onclick: () => { insertCode(CUSTOM_CSS_PRESETS[0].code); say('Added styled scrollbar'); } }, '+ Scrollbar'),
+        h('button', { type: 'button', onclick: () => { insertCode(CUSTOM_CSS_PRESETS[1].code); say('Added hide scrollbar'); } }, '+ Hide')
+      ),
+      h('div', { class: 'custom-css-builder-row' }, selIn),
+      h('div', { class: 'custom-css-builder-row' },
+        propIn,
+        valIn,
+        h('button', { type: 'button', onclick: appendRuleBlock }, 'Add')
+      )
+    ));
+
+    ta.addEventListener('input', () => {
+      p.customCss = ta.value;
+      applyProjectCustomCss();
+      persist();
+      scheduleHistory();
+    });
+    ta.addEventListener('blur', () => {
+      flushHistory();
+      renderTreeKeepFocus();
+    });
+
+    props.append(h('div', { class: 'section' }, 'Raw CSS rules'));
+    props.append(ta);
+  }
+
   function renderProjectProps() {
     const p = P(), s = p.screen, n = allElements().length;
     const nameIn = h('input', { type: 'text', value: p.name, 'aria-label': 'Project name' });
@@ -3223,6 +3612,19 @@
       h('button', { type: 'button', onclick: () => { const a = createAnimation('fadeIn', 'anim'); selectAnim(a.id); startRename('anim', a.id); } }, '+ New animation…')
     ));
 
+    const customBlocksCount = splitCssBlocks(p.customCss || '').length;
+    props.append(h('div', { class: 'section' }, 'Custom general CSS (::-webkit-scrollbar, :root, @media…)'));
+    props.append(h('div', { class: 'muted', style: 'margin-bottom:6px;' },
+      customBlocksCount ? `${customBlocksCount} custom CSS block${customBlocksCount === 1 ? '' : 's'} active` : 'None set'));
+    props.append(h('div', { class: 'prop-actions' },
+      h('button', { type: 'button', onclick: () => selectCustomCss() }, 'Edit Custom CSS…'),
+      h('button', { type: 'button', onclick: () => {
+        const preset = CUSTOM_CSS_PRESETS[0].code.replace(/\{\{T\}\}/g, '');
+        p.customCss = (p.customCss && p.customCss.trim()) ? `${p.customCss.trim()}\n\n${preset}` : preset;
+        applyProjectCustomCss(); persist(); recordHistory(); selectCustomCss(); say('Added ::-webkit-scrollbar preset');
+      } }, '+ ::-webkit-scrollbar')
+    ));
+
     if (p.savedGroups.length) {
       props.append(h('div', { class: 'section' }, 'Saved rule groups'));
       const gChips = h('div', { class: 'chips' });
@@ -3240,7 +3642,7 @@
     if (a && document.body.contains(a)) a.focus();
   }
 
-  function renderAll() { applyLocalFonts(); applyProjectKeyframes(); applyScreen(); fit(); renderTree(); renderStage(); renderProps(); }
+  function renderAll() { applyLocalFonts(); applyProjectKeyframes(); applyProjectCustomCss(); applyScreen(); fit(); renderTree(); renderStage(); renderProps(); }
 
   /* ---------- sidebars toggle ---------- */
   function bindToggle(btnId, cls, key) {
@@ -3265,9 +3667,9 @@
     list.unshift({ time: Date.now(), project: JSON.parse(JSON.stringify(project)) });
     if (!store.set('sd.recent', list.slice(0, MAX_RECENT))) say('Could not store recent project (storage full?)');
   }
-  function resetView() { state.selectedId = null; state.selectedClassId = null; state.selectedAnimId = null; state.activeState = 'default'; state.renaming = null; state.lastAdded = null; state.focusProp = null; state.expandedEls = new Set(); }
+  function resetView() { state.selectedId = null; state.selectedClassId = null; state.selectedAnimId = null; state.selectedCustomCss = false; state.activeState = 'default'; state.renaming = null; state.lastAdded = null; state.focusProp = null; state.expandedEls = new Set(); }
   async function newProject() {
-    if (allElements().length || P().classes.length || (P().animations || []).length) {
+    if (allElements().length || P().classes.length || (P().animations || []).length || (P().customCss || '').trim()) {
       const ok = await modal({ message: 'Discard the current project and start a new one?', okLabel: 'Discard' });
       if (!ok) return;
     }
@@ -3299,6 +3701,8 @@
       const body = activeRulesCss(c);
       if (body) cssBlocks.push(`.${c.name} { ${body} }`);
     });
+    const custom = String(p.customCss || '').trim();
+    if (custom) cssBlocks.push(custom);
     return cssBlocks.join('\n');
   }
 
@@ -3370,6 +3774,7 @@
       savedGroups: p.savedGroups,
       animations: p.animations || [],
       classes: (p.classes || []).map(c => ({ ...c, css: activeRulesCss(c) })),
+      customCss: p.customCss || '',
       css: buildGeneralCss(p),
       items: buildAppItems(p),
       elements: p.elements
@@ -3427,21 +3832,29 @@
 
   function parseCssClasses(cssText, baseClasses = [], commonProps = DEFAULT_COMMON) {
     const byName = new Map(baseClasses.map(c => [c.name, c]));
-    let stripped = String(cssText || '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/@font-face\s*\{[^}]*\}/gi, '');
-    stripped = stripAtBlocks(stripped, '(?:-\\w+-)?keyframes');
     const out = [];
-    const re = /\.([A-Za-z_-][A-Za-z0-9_-]*)\s*\{([^}]*)\}/g;
-    let m;
-    while ((m = re.exec(stripped)) !== null) {
+    splitCssBlocks(cssText).forEach(b => {
+      if (b.body === null) return;
+      const m = b.header.match(/^\.([A-Za-z_-][A-Za-z0-9_-]*)$/);
+      if (!m) return;
       const name = cleanName(m[1], 'class');
       const prev = byName.get(name);
       out.push({
         id: prev ? prev.id : 'c' + uid(),
         name,
-        rules: parseCssText(m[2])
+        rules: parseCssText(b.body)
       });
-    }
+    });
     return out;
+  }
+
+  function parseCustomGeneralCss(cssText) {
+    return splitCssBlocks(cssText).filter(b => {
+      if (b.body === null) return true;
+      if (/^@(?:font-face|(?:-?\w+-)?keyframes)\b/i.test(b.header)) return false;
+      if (/^\.([A-Za-z_-][A-Za-z0-9_-]*)$/.test(b.header)) return false;
+      return true;
+    }).map(b => b.raw).join('\n');
   }
 
   async function downloadJson(obj, suffix, label) {
@@ -3604,6 +4017,7 @@
           savedGroups: cur.savedGroups,
           animations: cssChanged ? parseCssKeyframes(candidate.css, cur.animations) : (cur.animations || []),
           classes: cssChanged ? parseCssClasses(candidate.css, cur.classes, cur.common) : cur.classes,
+          customCss: cssChanged ? parseCustomGeneralCss(candidate.css) : (cur.customCss || ''),
           items: candidate.items
         };
       } else {
@@ -3767,6 +4181,8 @@
     const previewCss = [];
     const animCss = buildKeyframesCss(P(), true);
     if (animCss) previewCss.push(animCss);
+    const customScopedCss = scopeCustomCss(P().customCss || '', ':where(.preview-screen)', 'data-preview-id', true);
+    if (customScopedCss) previewCss.push(customScopedCss);
     const walkCss = e => {
       const sel = `[data-preview-uid="${e.id}"]`;
       const defaultProps = [];
@@ -3825,6 +4241,8 @@
       d.className = 'el';
       d.dataset.previewUid = e.id;
       d.dataset.previewId = e.name;
+      const pvClassNames = (e.classes || []).map(cid => (getClass(cid) || {}).name).filter(Boolean);
+      if (pvClassNames.length) d.dataset.classes = pvClassNames.join(' ');
       const ck = cleanCustomKeys(e.customKeys);
       for (const [k, v] of Object.entries(ck)) {
         if (/^(style|class|data-preview-uid|data-preview-id)$/i.test(k)) continue;
@@ -3981,7 +4399,7 @@
       if (colorPopEl) { closeColorPop(); return; }
       if (menuEl) { closeMenu(); return; }
       if (drag) { endDrag(); return; }
-      if (state.selectedId || state.selectedClassId || state.selectedAnimId) { selectProject(); return; }
+      if (state.selectedId || state.selectedClassId || state.selectedAnimId || state.selectedCustomCss) { selectProject(); return; }
       return;
     }
 
