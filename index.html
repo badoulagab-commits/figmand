@@ -4083,9 +4083,12 @@
   const MAX_RECENT = 8;
   const getRecent = () => store.get('sd.recent', []);
   function addRecent(project) {
-    const list = getRecent().filter(f => f.project.name !== project.name);
-    list.unshift({ time: Date.now(), project: JSON.parse(JSON.stringify(project)) });
-    if (!store.set('sd.recent', list.slice(0, MAX_RECENT))) say('Could not store recent project (storage full?)');
+    const list = getRecent().filter(f => f && f.project && f.project.name !== project.name);
+    list.unshift({ time: Date.now(), project });
+    for (let cap = Math.min(list.length, MAX_RECENT); cap >= 1; cap--) {
+      if (store.set('sd.recent', list.slice(0, cap))) return true;
+    }
+    return false;
   }
   function resetView() { state.selectedId = null; state.selectedClassId = null; state.selectedAnimId = null; state.selectedCustomCss = false; state.activeState = 'default'; state.stagePreviewHook = null; state.renaming = null; state.lastAdded = null; state.focusProp = null; state.expandedEls = new Set(); }
   async function newProject() {
@@ -4278,27 +4281,34 @@
     }).map(b => b.raw).join('\n');
   }
 
-  async function downloadJson(obj, suffix, label) {
-    const text = JSON.stringify(obj, null, 2), fname = slug(P().name) + suffix + '.json';
-    if (window.showSaveFilePicker) {
-      try {
-        const handle = await window.showSaveFilePicker({
-          suggestedName: fname, types: [{ description: label, accept: { 'application/json': ['.json'] } }]
-        });
-        const w = await handle.createWritable(); await w.write(text); await w.close();
-        say('Saved ' + handle.name); return true;
-      } catch (e) { if (e.name === 'AbortError') return false; }
+  function downloadJson(obj, suffix, label) {
+    const fname = slug(P().name) + suffix + '.json';
+    let text;
+    try {
+      text = JSON.stringify(obj, null, 2);
+    } catch (e) {
+      text = JSON.stringify(obj);
     }
-    const a = h('a', { href: URL.createObjectURL(new Blob([text], { type: 'application/json' })), download: fname });
-    a.click(); URL.revokeObjectURL(a.href);
-    say('Saved ' + fname);
+    const a = h('a', { download: fname, style: 'display:none;' });
+    let objUrl = null;
+    try {
+      objUrl = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+      a.href = objUrl;
+    } catch (e) {
+      a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(text);
+    }
+    document.body.append(a);
+    a.click();
+    a.remove();
+    if (objUrl) setTimeout(() => URL.revokeObjectURL(objUrl), 10000);
+    say('Downloaded ' + fname);
     return true;
   }
-  async function saveProject() {
-    if (await downloadJson(buildEditorJson(P()), '', 'Editor Project')) addRecent(P());
+  function saveProject() {
+    if (downloadJson(buildEditorJson(P()), '', 'Editor Project')) addRecent(P());
   }
-  async function exportAppJson() {
-    await downloadJson(buildAppJson(P()), '-app', 'App JSON');
+  function exportAppJson() {
+    downloadJson(buildAppJson(P()), '-app', 'App JSON');
   }
   fileInput.addEventListener('change', () => {
     const f = fileInput.files[0]; if (!f) return;
@@ -4707,7 +4717,7 @@
           h('div', { class: 'hint-line' },
             '2. Draw or create elements, set optional Parent selectors (to append into elements from another JSON file) or onCreate functions, and save reusable classes via Save CSS / Load CSS.'),
           h('div', { class: 'hint-line' },
-            '3. Use Editor Output (File → Save Editor JSON) to reopen and edit in this tool. Use App Output (Show Output → App Output or File → Export App JSON) for your TV app.'),
+            '3. Use Editor Output (File → Download Editor JSON) to reopen and edit in this tool. Use App Output (Show Output → App Output or File → Download App JSON) for your TV app.'),
           h('div', { class: 'hint-line', style: 'margin-bottom:6px;' },
             '4. In your TV app, pass the App Output JSON into renderFromJson(json) below — it injects json.css, evaluates onCreate, and builds every item:'),
           h('pre', {}, h('code', {}, sampleFn))
@@ -5041,8 +5051,8 @@
       { label: 'New project', action: newProject },
       { label: 'Load file… (Ctrl+O)', action: () => fileInput.click() },
       { label: 'Load from URL… (Ctrl+Shift+O)', action: promptLoadProjectUrl },
-      { label: 'Save Editor JSON (Ctrl+S)', action: saveProject },
-      { label: 'Export App JSON', action: exportAppJson },
+      { label: 'Download Editor JSON (Ctrl+S)', action: saveProject },
+      { label: 'Download App JSON', action: exportAppJson },
       { label: 'Keyboard shortcuts…', action: showShortcutsModal },
       { sep: true }, { heading: 'Recent' }
     ];
