@@ -215,7 +215,7 @@
   .preview-back { position:fixed; inset:0; z-index:300; background:#000; display:grid; place-items:center; overflow:hidden; }
   .preview-fit { position:relative; overflow:hidden; }
   .preview-screen { position:relative; transform-origin:0 0; overflow:hidden; background:var(--surface); }
-  .preview-screen .el { position:absolute; }
+  :where(.preview-screen .el) { position:absolute; }
   .preview-bar { position:fixed; top:12px; right:12px; z-index:310; display:flex; align-items:center; gap:6px;
                  background:rgba(20,23,28,.82); color:#e6e9ef; border:1px solid rgba(255,255,255,.16);
                  backdrop-filter:blur(6px); border-radius:8px; padding:6px 8px; font-size:.8rem; }
@@ -228,7 +228,8 @@
     background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
     background-size:40px 40px; background-color:var(--surface);
   }
-  #screen .el { position:absolute; cursor:move; -webkit-user-drag:none; user-select:none; -webkit-user-select:none; }
+  :where(#screen .el) { position:absolute; }
+  #screen .el { cursor:move; -webkit-user-drag:none; user-select:none; -webkit-user-select:none; }
   #screen.dragging .el { transition:none !important; animation:none !important; }
   #empty { position:absolute; inset:0; display:grid; place-items:center; color:var(--muted); pointer-events:none; font-size:20px; }
   #overlay { position:absolute; inset:0; pointer-events:none; z-index:100000; }
