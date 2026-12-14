@@ -3893,6 +3893,134 @@
     rd.readAsText(f);
     fileInput.value = '';
   });
+
+  function normalizeProjectUrl(rawUrl) {
+    const trimmed = String(rawUrl || '').trim();
+    if (!trimmed) throw new Error('Enter a project JSON URL.');
+    let u;
+    try { u = new URL(trimmed, location.href); }
+    catch { throw new Error('Invalid URL format.'); }
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') {
+      throw new Error('Only http:// and https:// URLs are supported.');
+    }
+    // Auto-convert github.com/owner/repo/blob|raw/branch/path -> raw.githubusercontent.com/...
+    if (u.hostname === 'github.com' || u.hostname === 'www.github.com') {
+      const m = u.pathname.match(/^\/([^/]+)\/([^/]+)\/(?:blob|raw)\/(.+)$/);
+      if (m) return `https://raw.githubusercontent.com/${m[1]}/${m[2]}/${m[3]}`;
+    }
+    if (u.hostname === 'gist.github.com') {
+      const m = u.pathname.match(/^\/([^/]+)\/([a-f0-9]+)\/?$/i);
+      if (m) return `https://gist.githubusercontent.com/${m[1]}/${m[2]}/raw`;
+    }
+    return u.href;
+  }
+
+  async function fetchJsonFromUrl(rawUrl) {
+    const targetUrl = normalizeProjectUrl(rawUrl);
+    let resp;
+    try {
+      resp = await fetch(targetUrl);
+    } catch {
+      throw new Error('Could not fetch URL (network error or server does not allow browser CORS — use a GitHub Raw URL or CORS-enabled URL).');
+    }
+    if (!resp.ok) throw new Error(`HTTP ${resp.status} while fetching URL`);
+    const text = await resp.text();
+    try { return JSON.parse(text); }
+    catch { throw new Error('URL did not return valid JSON.'); }
+  }
+
+  async function loadProjectFromUrl(rawUrl) {
+    const data = await fetchJsonFromUrl(rawUrl);
+    const p = sanitize(data);
+    if (!p) throw new Error('JSON must contain a valid "elements" or "items" array.');
+    const cleanPath = String(rawUrl || '').trim().split(/[?#]/)[0];
+    const fileLabel = (cleanPath.split('/').pop() || '').trim() || 'remote.json';
+    if (!data.name && fileLabel) {
+      p.name = fileLabel.replace(/\.json$/i, '') || p.name;
+    }
+    store.set('sd.lastUrl', String(rawUrl || '').trim());
+    addRecent(p);
+    openProject(p, fileLabel);
+    return p;
+  }
+
+  function promptLoadProjectUrl() {
+    closeMenu();
+    closeColorPop();
+    const prev = document.activeElement;
+    const errEl = h('div', { class: 'err', hidden: true });
+    const urlIn = h('input', {
+      type: 'url',
+      value: store.get('sd.lastUrl', ''),
+      placeholder: 'https://raw.githubusercontent.com/user/repo/main/project.json',
+      spellcheck: false,
+      'aria-label': 'Project JSON URL'
+    });
+    let back, loading = false;
+    const close = () => {
+      if (loading) return;
+      document.removeEventListener('keydown', onKey, true);
+      back.remove();
+      try { prev && prev.focus && prev.focus(); } catch (e) {}
+    };
+    const loadBtn = h('button', {
+      type: 'button',
+      style: 'background:var(--accent); color:var(--surface); border-color:var(--accent);'
+    }, 'Load');
+    const cancelBtn = h('button', { type: 'button', onclick: close }, 'Cancel');
+
+    const submit = async () => {
+      if (loading) return;
+      errEl.hidden = true;
+      errEl.textContent = '';
+      const raw = urlIn.value.trim();
+      if (!raw) {
+        errEl.textContent = 'Enter a project JSON URL.';
+        errEl.hidden = false;
+        urlIn.focus();
+        return;
+      }
+      loading = true;
+      loadBtn.disabled = true;
+      cancelBtn.disabled = true;
+      urlIn.disabled = true;
+      loadBtn.textContent = 'Loading…';
+      try {
+        await loadProjectFromUrl(raw);
+        loading = false;
+        close();
+      } catch (err) {
+        loading = false;
+        loadBtn.disabled = false;
+        cancelBtn.disabled = false;
+        urlIn.disabled = false;
+        loadBtn.textContent = 'Load';
+        errEl.textContent = err && err.message ? err.message : 'Failed to load project JSON from URL.';
+        errEl.hidden = false;
+        urlIn.focus();
+      }
+    };
+    loadBtn.addEventListener('click', submit);
+    const onKey = ev => {
+      if (ev.key === 'Escape') { ev.stopPropagation(); close(); }
+      if (ev.key === 'Enter') { ev.preventDefault(); ev.stopPropagation(); submit(); }
+    };
+
+    back = h('div', { class: 'modal-back', onclick: ev => { if (ev.target === back) close(); } },
+      h('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Load project from URL' },
+        h('p', {}, 'Load project JSON from URL'),
+        h('div', { class: 'hint-line' }, 'Paste a GitHub Raw URL (or github.com blob link) for Editor JSON or TV App JSON.'),
+        h('label', { class: 'field' }, h('span', {}, 'JSON URL'), urlIn),
+        errEl,
+        h('div', { class: 'actions' }, cancelBtn, loadBtn)
+      )
+    );
+    document.addEventListener('keydown', onKey, true);
+    document.body.append(back);
+    urlIn.focus();
+    urlIn.select();
+  }
+
   function showShortcutsModal() {
     const shortcuts = [
       ['Ctrl/Cmd + Z', 'Undo'],
@@ -3900,6 +4028,7 @@
       ['Ctrl/Cmd + C / X / V', 'Copy / Cut / Paste element'],
       ['Ctrl/Cmd + D', 'Duplicate selected element or class'],
       ['Ctrl/Cmd + S / O', 'Save / Load project file'],
+      ['Ctrl/Cmd + Shift + O', 'Load project from URL'],
       ['N', 'Create new element'],
       ['F2', 'Rename selected item'],
       ['Delete / Backspace', 'Remove selected element or class'],
@@ -4354,6 +4483,7 @@
     const items = [
       { label: 'New project', action: newProject },
       { label: 'Load file… (Ctrl+O)', action: () => fileInput.click() },
+      { label: 'Load from URL… (Ctrl+Shift+O)', action: promptLoadProjectUrl },
       { label: 'Save Editor JSON (Ctrl+S)', action: saveProject },
       { label: 'Export App JSON', action: exportAppJson },
       { label: 'Keyboard shortcuts…', action: showShortcutsModal },
@@ -4393,6 +4523,7 @@
     const inSelect = tag === 'SELECT';
 
     if (mod && key === 's') { e.preventDefault(); flushHistory(); saveProject(); return; }
+    if (mod && key === 'o' && e.shiftKey) { e.preventDefault(); promptLoadProjectUrl(); return; }
     if (mod && key === 'o') { e.preventDefault(); fileInput.click(); return; }
 
     if (e.key === 'Escape') {
@@ -4451,6 +4582,11 @@
 
   renderAll();
   resetHistory();
+
+  const initialUrlParam = new URLSearchParams(location.search).get('projectUrl') || new URLSearchParams(location.search).get('url');
+  if (initialUrlParam) {
+    loadProjectFromUrl(initialUrlParam).catch(err => say('URL load failed: ' + (err && err.message ? err.message : 'error')));
+  }
 })();
 </script>
 </body>
