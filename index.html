@@ -232,6 +232,31 @@
                         background:var(--bg); border:1px solid var(--line); border-radius:5px; padding:4px 6px; }
   .pv-act-line .opt2 { padding:1px 6px; border:0; background:none; line-height:1.2; opacity:.75; flex:none; }
   .pv-act-line .opt2:hover { opacity:1; }
+  #githubBtn { display:inline-flex; align-items:center; gap:6px; }
+  .gh-dot { width:8px; height:8px; border-radius:50%; background:var(--muted); opacity:.5; flex:none; }
+  #githubBtn[data-gh="synced"] .gh-dot { background:#22c55e; opacity:1; }
+  #githubBtn[data-gh="dirty"] .gh-dot { background:#f59e0b; opacity:1; }
+  #githubBtn[data-gh="syncing"] .gh-dot { background:var(--accent); opacity:1; }
+  #githubBtn[data-gh="error"] .gh-dot { background:#ef4444; opacity:1; }
+  .gh-grid { display:grid; grid-template-columns:1fr 150px; gap:0 10px; }
+  .gh-token-row { display:flex; gap:6px; align-items:center; }
+  .gh-token-row input { flex:1; min-width:0; margin-bottom:0 !important; }
+  .gh-token-row button { flex:none; padding:6px 9px; font-size:.8rem; }
+  .gh-chk-row { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin:6px 0 10px; font-size:.82rem; }
+  .gh-chk-row label { display:inline-flex; align-items:center; gap:6px; cursor:pointer; user-select:none; }
+  .gh-chk-row input[type="checkbox"] { width:auto; margin:0; cursor:pointer; }
+  .gh-file-list { max-height:175px; overflow-y:auto; border:1px solid var(--line); border-radius:6px; background:var(--bg); margin-bottom:10px; }
+  .gh-file-row { display:flex; align-items:center; gap:8px; padding:5px 8px; border-bottom:1px solid var(--line); font-size:.82rem; cursor:pointer; }
+  .gh-file-row:last-child { border-bottom:0; }
+  .gh-file-row:hover { background:var(--hover); }
+  .gh-file-row.active { background:var(--sel); font-weight:600; }
+  .gh-file-path { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-family:ui-monospace,Consolas,monospace; }
+  .gh-file-row button { padding:2px 8px; font-size:.75rem; flex:none; }
+  .gh-status-pill { font-size:.76rem; padding:2px 8px; border-radius:999px; border:1px solid var(--line); color:var(--muted); }
+  .gh-status-pill[data-gh="synced"] { color:#22c55e; border-color:rgba(34,197,94,.45); }
+  .gh-status-pill[data-gh="dirty"] { color:#f59e0b; border-color:rgba(245,158,11,.45); }
+  .gh-status-pill[data-gh="error"] { color:#ef4444; border-color:rgba(239,68,68,.45); }
+  @media (max-width:600px) { .gh-grid { grid-template-columns:1fr; } }
   .row .badge { font-size:.7rem; color:var(--accent); font-weight:600; flex:none; }
 
   /* stage */
@@ -304,6 +329,7 @@
   <button id="undoBtn" title="Undo (Ctrl+Z)" disabled>↶ Undo</button>
   <button id="redoBtn" title="Redo (Ctrl+Y / Ctrl+Shift+Z)" disabled>↷ Redo</button>
   <button id="showOutputBtn" title="Show and edit App / Editor JSON outputs">Show Output</button>
+  <button id="githubBtn" type="button" title="GitHub Repo Sync (Pull / Push / Auto-sync)"><span class="gh-dot"></span><span id="githubBtnLabel">GitHub</span></button>
   <button id="infoBtn" title="How to use &amp; renderFromJson reference">Info</button>
   <span class="spacer"></span>
   <button id="themeBtn" type="button" title="Toggle dark / light theme">🌙 Dark</button>
@@ -970,7 +996,51 @@
     clipboard: null             // { mode: 'copy' | 'cut', data }
   };
   const P = () => state.project;
-  const persist = () => store.set('sd.current', P());
+  const GH_SYNC_KEY = 'sd.ghSync';
+  const defaultGhConfig = () => ({
+    repo: '', branch: 'main', path: '', appPath: '', syncAppJson: false,
+    autoSync: false, rememberToken: true, token: '', lastSha: '', lastAppSha: '', lastSyncedAt: 0
+  });
+  const ghConfig = Object.assign(defaultGhConfig(), store.get(GH_SYNC_KEY, {}) || {});
+  let ghSessionToken = ghConfig.token || '';
+  const ghState = { dirty: false, syncing: false, error: '', branches: [], files: [], repoInfo: null, autoTimer: null };
+  const getGhToken = () => (ghSessionToken || ghConfig.token || '').trim();
+  const isGhConnected = () => !!(ghConfig.repo && ghConfig.path);
+  function saveGhConfig() {
+    const toStore = { ...ghConfig, token: ghConfig.rememberToken ? getGhToken() : '' };
+    store.set(GH_SYNC_KEY, toStore);
+  }
+  function updateGhButtonUI() {
+    const btn = $('githubBtn');
+    const lbl = $('githubBtnLabel');
+    if (!btn || !lbl) return;
+    let mode = 'idle', text = 'GitHub';
+    if (ghState.syncing) { mode = 'syncing'; text = 'Syncing…'; }
+    else if (ghState.error) { mode = 'error'; text = 'GitHub !'; }
+    else if (isGhConnected()) {
+      if (ghState.dirty) { mode = 'dirty'; text = 'GitHub •'; }
+      else if (ghConfig.lastSha) { mode = 'synced'; text = 'GitHub ✓'; }
+      else { mode = 'dirty'; text = 'GitHub'; }
+    }
+    btn.dataset.gh = mode;
+    lbl.textContent = text;
+    btn.title = ghState.error
+      ? `GitHub Sync error: ${ghState.error}`
+      : (isGhConnected() ? `GitHub: ${ghConfig.repo} (${ghConfig.branch || 'main'}) → ${ghConfig.path}` : 'GitHub Repo Sync (Pull / Push / Auto-sync)');
+  }
+  function persist(markGhDirty = true) {
+    const savedLocal = store.set('sd.current', P());
+    if (markGhDirty) {
+      ghState.dirty = true;
+      ghState.error = '';
+      updateGhButtonUI();
+      if (ghConfig.autoSync && isGhConnected() && getGhToken()) scheduleGitHubAutoSync();
+    }
+    if (!savedLocal && !(isGhConnected() && ghConfig.autoSync && getGhToken())) {
+      say('Local storage full — use GitHub Sync to save your work safely');
+    }
+    return savedLocal;
+  }
   const isCommon = p => P().common.includes(p);
 
   /* ---------- undo / redo history ---------- */
@@ -4096,12 +4166,21 @@
       const ok = await modal({ message: 'Discard the current project and start a new one?', okLabel: 'Discard' });
       if (!ok) return;
     }
+    clearTimeout(ghState.autoTimer); ghState.autoTimer = null;
+    ghConfig.lastSha = ''; ghConfig.lastAppSha = ''; saveGhConfig();
+    ghState.dirty = false; ghState.error = '';
     state.project = freshProject(); resetView();
-    persist(); renderAll(); resetHistory(); say('New project');
+    persist(false); renderAll(); resetHistory(); updateGhButtonUI(); say('New project');
   }
-  function openProject(p, label) {
+  function openProject(p, label, opts = {}) {
+    clearTimeout(ghState.autoTimer); ghState.autoTimer = null;
+    if (!opts.fromGitHub) {
+      ghConfig.lastSha = ''; ghConfig.lastAppSha = ''; saveGhConfig();
+      ghState.dirty = false;
+    }
+    ghState.error = '';
     state.project = p; resetView(); state.expanded.project = true;
-    persist(); renderAll(); resetHistory(); say('Loaded ' + label);
+    persist(false); renderAll(); resetHistory(); updateGhButtonUI(); say('Loaded ' + label);
   }
   function activeRulesCss(t) {
     const map = new Map();
@@ -4452,13 +4531,630 @@
     urlIn.select();
   }
 
+  function parseGitHubInput(raw) {
+    const val = String(raw || '').trim();
+    if (!val) return { repo: '' };
+    const cleanSlug = s => s.replace(/\.git$/i, '').replace(/^\/+|\/+$/g, '');
+    if (/^https?:\/\//i.test(val)) {
+      let u;
+      try { u = new URL(val); } catch { return { repo: '' }; }
+      if (u.hostname === 'github.com' || u.hostname === 'www.github.com') {
+        const parts = u.pathname.split('/').filter(Boolean);
+        if (parts.length >= 2) {
+          const repo = `${parts[0]}/${cleanSlug(parts[1])}`;
+          if (parts[2] === 'blob' || parts[2] === 'raw' || parts[2] === 'tree') {
+            return { repo, branch: decodeURIComponent(parts[3] || ''), path: parts.slice(4).map(decodeURIComponent).join('/') };
+          }
+          return { repo };
+        }
+      }
+      if (u.hostname === 'raw.githubusercontent.com') {
+        const parts = u.pathname.split('/').filter(Boolean);
+        if (parts.length >= 4) {
+          return { repo: `${parts[0]}/${parts[1]}`, branch: decodeURIComponent(parts[2]), path: parts.slice(3).map(decodeURIComponent).join('/') };
+        }
+      }
+      return { repo: '' };
+    }
+    const cleaned = cleanSlug(val);
+    if (/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(cleaned)) return { repo: cleaned };
+    return { repo: '' };
+  }
+
+  const encodeGitHubPath = p => String(p || '').trim().replace(/^\/+/, '').split('/').filter(Boolean).map(encodeURIComponent).join('/');
+  const defaultAppJsonPath = p => {
+    const clean = String(p || '').trim().replace(/^\/+/, '');
+    if (!clean) return '';
+    return /\.json$/i.test(clean) ? clean.replace(/\.json$/i, '-app.json') : clean + '-app.json';
+  };
+  function encodeUtf8Base64(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+      bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    }
+    return btoa(bin);
+  }
+  function decodeBase64Utf8(b64) {
+    const bin = atob(String(b64 || '').replace(/\s+/g, ''));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  async function ghApi(endpoint, opts = {}) {
+    const token = getGhToken();
+    const headers = {
+      Accept: opts.raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
+      ...(opts.headers || {})
+    };
+    if (token) headers.Authorization = 'Bearer ' + token;
+    if (opts.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
+    let resp;
+    try {
+      resp = await fetch('https://api.github.com' + endpoint, {
+        method: opts.method || 'GET',
+        cache: 'no-store',
+        headers,
+        body: opts.body
+      });
+    } catch {
+      throw new Error('Network error reaching GitHub API. Check your internet connection.');
+    }
+    const text = await resp.text();
+    if (opts.raw) {
+      if (!resp.ok) {
+        const err = new Error(`GitHub HTTP ${resp.status}`);
+        err.status = resp.status;
+        throw err;
+      }
+      return text;
+    }
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch {}
+    if (!resp.ok) {
+      let msg = (data && data.message) ? data.message : `GitHub HTTP ${resp.status}`;
+      if (resp.status === 401) msg = 'Invalid or expired GitHub token.';
+      else if (resp.status === 403 && /rate limit/i.test(msg)) msg = 'GitHub API rate limit reached — add a GitHub Token.';
+      else if (resp.status === 403) msg = `Access denied (${msg}). Ensure token has Contents: Read & write.`;
+      else if (resp.status === 404 && !opts.allow404Msg) msg = `Not found on GitHub (${msg}). Check repo, branch, or file path.`;
+      const err = new Error(msg);
+      err.status = resp.status;
+      err.data = data;
+      throw err;
+    }
+    return data;
+  }
+
+  async function ghConnectAndList() {
+    const parsed = parseGitHubInput(ghConfig.repo);
+    if (!parsed.repo) throw new Error('Enter repository as owner/repo (or paste a GitHub URL).');
+    ghConfig.repo = parsed.repo;
+    if (parsed.branch && !ghConfig.branch) ghConfig.branch = parsed.branch;
+    if (parsed.path && !ghConfig.path) ghConfig.path = parsed.path;
+
+    const repoData = await ghApi(`/repos/${ghConfig.repo}`);
+    ghState.repoInfo = repoData;
+    if (!ghConfig.branch) ghConfig.branch = repoData.default_branch || 'main';
+
+    try {
+      const branches = await ghApi(`/repos/${ghConfig.repo}/branches?per_page=100`);
+      ghState.branches = Array.isArray(branches) ? branches.map(b => b.name) : [];
+      if (ghState.branches.length && !ghState.branches.includes(ghConfig.branch)) {
+        ghConfig.branch = repoData.default_branch || ghState.branches[0];
+      }
+    } catch {
+      ghState.branches = ghConfig.branch ? [ghConfig.branch] : [];
+    }
+
+    try {
+      const treeResp = await ghApi(`/repos/${ghConfig.repo}/git/trees/${encodeURIComponent(ghConfig.branch)}?recursive=1`);
+      const items = Array.isArray(treeResp && treeResp.tree) ? treeResp.tree : [];
+      ghState.files = items
+        .filter(it => it && it.type === 'blob' && /\.json$/i.test(it.path))
+        .map(it => ({ path: it.path, sha: it.sha, size: it.size || 0 }))
+        .sort((a, b) => a.path.localeCompare(b.path));
+    } catch (err) {
+      if (err && err.status === 409) ghState.files = [];
+      else throw err;
+    }
+    saveGhConfig();
+    updateGhButtonUI();
+    return ghState.files;
+  }
+
+  async function ghPullFile(targetPath) {
+    const parsed = parseGitHubInput(ghConfig.repo);
+    if (!parsed.repo) throw new Error('Enter a GitHub repository first.');
+    ghConfig.repo = parsed.repo;
+    const branch = (ghConfig.branch || 'main').trim();
+    const path = encodeGitHubPath(targetPath || ghConfig.path).split('/').map(decodeURIComponent).join('/');
+    if (!path) throw new Error('Select or enter a JSON file path.');
+
+    ghState.syncing = true;
+    ghState.error = '';
+    updateGhButtonUI();
+    try {
+      const encoded = encodeGitHubPath(path);
+      const fileData = await ghApi(`/repos/${ghConfig.repo}/contents/${encoded}?ref=${encodeURIComponent(branch)}`);
+      if (!fileData || fileData.type !== 'file') throw new Error('Target path is not a file.');
+      let rawText = '';
+      if (fileData.content && fileData.encoding === 'base64') {
+        rawText = decodeBase64Utf8(fileData.content);
+      } else if (fileData.sha) {
+        rawText = await ghApi(`/repos/${ghConfig.repo}/git/blobs/${fileData.sha}`, { raw: true });
+      }
+      let json;
+      try { json = JSON.parse(rawText); }
+      catch { throw new Error(`"${path}" is not valid JSON.`); }
+      const p = sanitize(json);
+      if (!p) throw new Error(`"${path}" does not contain a valid "elements" or "items" array.`);
+      const fileLabel = path.split('/').pop() || 'project.json';
+      if (!json.name) p.name = fileLabel.replace(/\.json$/i, '') || p.name;
+
+      ghConfig.path = path;
+      ghConfig.branch = branch;
+      ghConfig.lastSha = fileData.sha || '';
+      ghConfig.lastSyncedAt = Date.now();
+      ghState.dirty = false;
+      saveGhConfig();
+      openProject(p, fileLabel, { fromGitHub: true });
+      addRecent(p);
+      say(`Pulled ${path} from GitHub`);
+      return p;
+    } catch (err) {
+      ghState.error = err && err.message ? err.message : 'GitHub pull failed';
+      throw err;
+    } finally {
+      ghState.syncing = false;
+      updateGhButtonUI();
+    }
+  }
+
+  async function ghLookupRemoteSha(repo, path, branch) {
+    try {
+      const d = await ghApi(`/repos/${repo}/contents/${encodeGitHubPath(path)}?ref=${encodeURIComponent(branch)}`, { allow404Msg: true });
+      return d && d.sha ? d.sha : '';
+    } catch (err) {
+      if (err && err.status === 404) return '';
+      throw err;
+    }
+  }
+
+  async function ghCommitSingleFile(repo, path, branch, text, message, knownSha, confirmOverwriteFn) {
+    let shaToUse = knownSha || '';
+    if (!shaToUse) {
+      const existingSha = await ghLookupRemoteSha(repo, path, branch);
+      if (existingSha) {
+        if (confirmOverwriteFn) {
+          const ok = await confirmOverwriteFn(`Remote file "${path}" already exists on GitHub. Overwrite it with your current project?`);
+          if (!ok) return { cancelled: true };
+        }
+        shaToUse = existingSha;
+      }
+    }
+    const content = encodeUtf8Base64(text);
+    const putPayload = () => ({
+      message,
+      content,
+      branch,
+      ...(shaToUse ? { sha: shaToUse } : {})
+    });
+    try {
+      const res = await ghApi(`/repos/${repo}/contents/${encodeGitHubPath(path)}`, {
+        method: 'PUT',
+        body: JSON.stringify(putPayload())
+      });
+      return { sha: res && res.content ? res.content.sha : '' };
+    } catch (err) {
+      if (err && (err.status === 409 || err.status === 422)) {
+        const latestSha = await ghLookupRemoteSha(repo, path, branch);
+        if (!confirmOverwriteFn) {
+          const conflictErr = new Error(`Conflict: "${path}" changed remotely on GitHub.`);
+          conflictErr.isConflict = true;
+          throw conflictErr;
+        }
+        const ok = await confirmOverwriteFn(`"${path}" was updated on GitHub since your last sync. Overwrite the remote version with your local changes?`);
+        if (!ok) return { cancelled: true };
+        shaToUse = latestSha;
+        const res = await ghApi(`/repos/${repo}/contents/${encodeGitHubPath(path)}`, {
+          method: 'PUT',
+          body: JSON.stringify(putPayload())
+        });
+        return { sha: res && res.content ? res.content.sha : '' };
+      }
+      throw err;
+    }
+  }
+
+  async function ghPushProject({ commitMessage = '', isAuto = false } = {}) {
+    clearTimeout(ghState.autoTimer); ghState.autoTimer = null;
+    if (ghState.syncing) return false;
+    const parsed = parseGitHubInput(ghConfig.repo);
+    if (!parsed.repo) throw new Error('Enter a GitHub repository (owner/repo).');
+    ghConfig.repo = parsed.repo;
+    const token = getGhToken();
+    if (!token) throw new Error('Enter a GitHub Personal Access Token (with Contents: Read & write) to commit.');
+    const branch = (ghConfig.branch || 'main').trim();
+    const path = encodeGitHubPath(ghConfig.path || `${slug(P().name)}.json`).split('/').map(decodeURIComponent).join('/');
+    if (!path) throw new Error('Enter a file path in the repo (e.g. projects/screen.json).');
+    ghConfig.path = path;
+    ghConfig.branch = branch;
+
+    ghState.syncing = true;
+    ghState.error = '';
+    updateGhButtonUI();
+
+    try {
+      let editorText;
+      try { editorText = JSON.stringify(buildEditorJson(P()), null, 2); }
+      catch { editorText = JSON.stringify(buildEditorJson(P())); }
+      const msg = (commitMessage || '').trim() || `Update ${P().name || path} via Screen Designer`;
+
+      const confirmOverwrite = isAuto ? null : (message => modal({ message, okLabel: 'Overwrite remote' }));
+      const edRes = await ghCommitSingleFile(ghConfig.repo, path, branch, editorText, msg, ghConfig.lastSha, confirmOverwrite);
+      if (edRes.cancelled) return false;
+      ghConfig.lastSha = edRes.sha || ghConfig.lastSha;
+
+      if (ghConfig.syncAppJson) {
+        const appPath = (ghConfig.appPath || '').trim() || defaultAppJsonPath(path);
+        if (appPath && appPath !== path) {
+          let appText;
+          try { appText = JSON.stringify(buildAppJson(P()), null, 2); }
+          catch { appText = JSON.stringify(buildAppJson(P())); }
+          const appRes = await ghCommitSingleFile(ghConfig.repo, appPath, branch, appText, `${msg} (App JSON)`, ghConfig.lastAppSha, null)
+            .catch(async err => {
+              if (err && err.isConflict) {
+                const latest = await ghLookupRemoteSha(ghConfig.repo, appPath, branch);
+                return ghCommitSingleFile(ghConfig.repo, appPath, branch, appText, `${msg} (App JSON)`, latest, null);
+              }
+              throw err;
+            });
+          if (appRes && appRes.sha) ghConfig.lastAppSha = appRes.sha;
+        }
+      }
+
+      ghConfig.lastSyncedAt = Date.now();
+      ghState.dirty = false;
+      ghState.error = '';
+      if (!ghState.files.some(f => f.path === path)) {
+        ghState.files.push({ path, sha: ghConfig.lastSha, size: editorText.length });
+        ghState.files.sort((a, b) => a.path.localeCompare(b.path));
+      }
+      saveGhConfig();
+      say(`Committed ${path} to ${ghConfig.repo}`);
+      return true;
+    } catch (err) {
+      ghState.error = err && err.message ? err.message : 'GitHub push failed';
+      if (isAuto) say('GitHub auto-sync paused: ' + ghState.error);
+      throw err;
+    } finally {
+      ghState.syncing = false;
+      updateGhButtonUI();
+    }
+  }
+
+  function scheduleGitHubAutoSync() {
+    clearTimeout(ghState.autoTimer);
+    if (!ghConfig.autoSync || !isGhConnected() || !getGhToken()) return;
+    ghState.autoTimer = setTimeout(() => {
+      if (!ghState.dirty || ghState.syncing) return;
+      ghPushProject({ isAuto: true }).catch(() => {});
+    }, 2500);
+  }
+
+  function openGitHubModal() {
+    closeMenu();
+    closeColorPop();
+    const prev = document.activeElement;
+    const errEl = h('div', { class: 'err', hidden: true });
+    const pillEl = h('span', { class: 'gh-status-pill' });
+
+    const repoIn = h('input', { type: 'text', value: ghConfig.repo || '', placeholder: 'username/repo or GitHub URL', spellcheck: false, 'aria-label': 'GitHub Repository' });
+    const branchIn = h('input', { type: 'text', value: ghConfig.branch || 'main', placeholder: 'main', spellcheck: false, 'aria-label': 'Branch', list: 'ghBranchList' });
+    const branchList = h('datalist', { id: 'ghBranchList' });
+    const tokenIn = h('input', { type: 'password', value: getGhToken(), placeholder: 'ghp_... or github_pat_... (Contents: Read & write)', spellcheck: false, autocomplete: 'off', 'aria-label': 'GitHub Personal Access Token' });
+    let tokenShown = false;
+    const showTokBtn = h('button', {
+      type: 'button',
+      onclick: () => {
+        tokenShown = !tokenShown;
+        tokenIn.type = tokenShown ? 'text' : 'password';
+        showTokBtn.textContent = tokenShown ? 'Hide' : 'Show';
+      }
+    }, 'Show');
+    const remTokChk = h('input', { type: 'checkbox', checked: !!ghConfig.rememberToken });
+
+    const pathIn = h('input', { type: 'text', value: ghConfig.path || '', placeholder: 'projects/my-screen.json', spellcheck: false, 'aria-label': 'File path in repo' });
+    const useProjNameBtn = h('button', {
+      type: 'button', style: 'flex:none; padding:6px 9px; font-size:.78rem;',
+      onclick: () => {
+        const curDir = pathIn.value.includes('/') ? pathIn.value.slice(0, pathIn.value.lastIndexOf('/') + 1) : '';
+        pathIn.value = curDir + slug(P().name) + '.json';
+        syncInputsToConfig();
+      }
+    }, 'Use project name');
+    const appJsonChk = h('input', { type: 'checkbox', checked: !!ghConfig.syncAppJson });
+    const appPathIn = h('input', { type: 'text', value: ghConfig.appPath || '', placeholder: 'auto: <file>-app.json', spellcheck: false, 'aria-label': 'App JSON path' });
+    const appPathWrap = h('label', { class: 'field', style: ghConfig.syncAppJson ? 'margin-bottom:8px;' : 'display:none; margin-bottom:8px;' },
+      h('span', {}, 'App JSON path (optional)'), appPathIn);
+    const autoChk = h('input', { type: 'checkbox', checked: !!ghConfig.autoSync });
+    const msgIn = h('input', { type: 'text', value: '', placeholder: `Update ${P().name || 'screen'} via Screen Designer`, spellcheck: false, 'aria-label': 'Commit message' });
+
+    const filterIn = h('input', { type: 'search', value: '', placeholder: 'Filter JSON files in repo…', style: 'margin-bottom:6px;' });
+    const fileListEl = h('div', { class: 'gh-file-list' });
+
+    let back, busy = false;
+    const connectBtn = h('button', { type: 'button' }, 'Connect / Refresh');
+    const pullBtn = h('button', { type: 'button' }, 'Pull from GitHub');
+    const pushBtn = h('button', { type: 'button', style: 'background:var(--accent); color:var(--surface); border-color:var(--accent);' }, 'Push (Commit)');
+    const disconnectBtn = h('button', { type: 'button', title: 'Clear saved GitHub repo link' }, 'Disconnect');
+    const closeBtn = h('button', { type: 'button' }, 'Close');
+
+    const syncInputsToConfig = () => {
+      const parsed = parseGitHubInput(repoIn.value);
+      if (parsed.repo && parsed.repo !== repoIn.value.trim()) {
+        repoIn.value = parsed.repo;
+        if (parsed.branch) branchIn.value = parsed.branch;
+        if (parsed.path) pathIn.value = parsed.path;
+      }
+      const nextRepo = parsed.repo || repoIn.value.trim();
+      const nextBranch = branchIn.value.trim() || 'main';
+      const nextPath = pathIn.value.trim().replace(/^\/+/, '');
+      if (nextRepo !== ghConfig.repo || nextBranch !== ghConfig.branch || nextPath !== ghConfig.path) {
+        ghConfig.lastSha = '';
+        ghConfig.lastAppSha = '';
+      }
+      ghConfig.repo = nextRepo;
+      ghConfig.branch = nextBranch;
+      ghConfig.path = nextPath;
+      ghConfig.syncAppJson = appJsonChk.checked;
+      ghConfig.appPath = appPathIn.value.trim().replace(/^\/+/, '');
+      ghConfig.autoSync = autoChk.checked;
+      ghConfig.rememberToken = remTokChk.checked;
+      ghSessionToken = tokenIn.value.trim();
+      if (ghConfig.rememberToken) ghConfig.token = ghSessionToken;
+      else ghConfig.token = '';
+      saveGhConfig();
+      updateGhButtonUI();
+      refreshStatusPill();
+    };
+
+    const refreshStatusPill = () => {
+      if (busy) { pillEl.textContent = 'Working…'; pillEl.dataset.gh = 'syncing'; }
+      else if (ghState.error) { pillEl.textContent = 'Sync error'; pillEl.dataset.gh = 'error'; }
+      else if (!ghConfig.repo) { pillEl.textContent = 'Not connected'; pillEl.dataset.gh = 'idle'; }
+      else if (ghState.dirty) { pillEl.textContent = 'Local changes not pushed'; pillEl.dataset.gh = 'dirty'; }
+      else if (ghConfig.lastSha && ghConfig.lastSyncedAt) {
+        const t = new Date(ghConfig.lastSyncedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        pillEl.textContent = `Synced at ${t}`; pillEl.dataset.gh = 'synced';
+      } else {
+        pillEl.textContent = `${ghConfig.repo} @ ${ghConfig.branch || 'main'}`; pillEl.dataset.gh = 'idle';
+      }
+      pullBtn.disabled = busy || !ghConfig.repo || !(pathIn.value.trim());
+      pushBtn.disabled = busy || !ghConfig.repo || !getGhToken();
+    };
+
+    const renderBranches = () => {
+      branchList.replaceChildren(...ghState.branches.map(b => h('option', { value: b })));
+    };
+
+    const renderFiles = () => {
+      fileListEl.replaceChildren();
+      const q = filterIn.value.trim().toLowerCase();
+      const filtered = ghState.files.filter(f => !q || f.path.toLowerCase().includes(q));
+      if (!ghState.files.length) {
+        fileListEl.append(h('div', { class: 'muted', style: 'padding:10px; font-size:.8rem;' },
+          ghState.repoInfo ? 'No .json files in this branch yet — enter a path below and Push to create one.' : 'Click "Connect / Refresh" to list JSON files from your repo.'));
+        return;
+      }
+      if (!filtered.length) {
+        fileListEl.append(h('div', { class: 'muted', style: 'padding:10px; font-size:.8rem;' }, 'No matching .json files.'));
+        return;
+      }
+      filtered.forEach(f => {
+        const active = pathIn.value.trim() === f.path;
+        const rowPull = h('button', {
+          type: 'button',
+          onclick: ev => {
+            ev.stopPropagation();
+            pathIn.value = f.path;
+            syncInputsToConfig();
+            doPull(f.path);
+          }
+        }, 'Pull');
+        const row = h('div', {
+          class: 'gh-file-row' + (active ? ' active' : ''),
+          onclick: () => {
+            pathIn.value = f.path;
+            syncInputsToConfig();
+            renderFiles();
+          }
+        }, h('span', { class: 'gh-file-path', title: f.path }, f.path), rowPull);
+        fileListEl.append(row);
+      });
+    };
+
+    const setBusy = flag => {
+      busy = flag;
+      connectBtn.disabled = flag;
+      disconnectBtn.disabled = flag;
+      closeBtn.disabled = flag;
+      refreshStatusPill();
+    };
+
+    const showErr = msg => {
+      errEl.textContent = msg || '';
+      errEl.hidden = !msg;
+    };
+
+    const doConnect = async () => {
+      if (busy) return;
+      showErr('');
+      syncInputsToConfig();
+      setBusy(true);
+      connectBtn.textContent = 'Connecting…';
+      try {
+        await ghConnectAndList();
+        branchIn.value = ghConfig.branch;
+        renderBranches();
+        renderFiles();
+      } catch (err) {
+        showErr(err && err.message ? err.message : 'Failed to connect to GitHub repository.');
+      } finally {
+        connectBtn.textContent = 'Connect / Refresh';
+        setBusy(false);
+      }
+    };
+
+    const doPull = async (overridePath) => {
+      if (busy) return;
+      showErr('');
+      syncInputsToConfig();
+      const target = overridePath || pathIn.value.trim();
+      if (!target) { showErr('Select or enter a JSON file path.'); return; }
+      if (ghState.dirty && allElements().length) {
+        const ok = await modal({ message: `Replace your unsaved local changes with "${target}" from GitHub?`, okLabel: 'Pull & Replace' });
+        if (!ok) return;
+      }
+      setBusy(true);
+      pullBtn.textContent = 'Pulling…';
+      try {
+        await ghPullFile(target);
+        pathIn.value = ghConfig.path;
+        renderFiles();
+        refreshStatusPill();
+        close();
+      } catch (err) {
+        showErr(err && err.message ? err.message : 'Failed to pull file from GitHub.');
+      } finally {
+        pullBtn.textContent = 'Pull from GitHub';
+        setBusy(false);
+      }
+    };
+
+    const doPush = async () => {
+      if (busy) return;
+      showErr('');
+      syncInputsToConfig();
+      if (!pathIn.value.trim()) {
+        pathIn.value = slug(P().name) + '.json';
+        syncInputsToConfig();
+      }
+      setBusy(true);
+      pushBtn.textContent = 'Pushing…';
+      try {
+        const ok = await ghPushProject({ commitMessage: msgIn.value });
+        if (ok) {
+          msgIn.value = '';
+          renderFiles();
+          refreshStatusPill();
+        }
+      } catch (err) {
+        showErr(err && err.message ? err.message : 'Failed to commit to GitHub.');
+      } finally {
+        pushBtn.textContent = 'Push (Commit)';
+        setBusy(false);
+      }
+    };
+
+    [repoIn, branchIn, tokenIn, pathIn, appPathIn].forEach(inp => inp.addEventListener('change', syncInputsToConfig));
+    remTokChk.addEventListener('change', syncInputsToConfig);
+    autoChk.addEventListener('change', syncInputsToConfig);
+    appJsonChk.addEventListener('change', () => {
+      appPathWrap.style.display = appJsonChk.checked ? 'block' : 'none';
+      syncInputsToConfig();
+    });
+    filterIn.addEventListener('input', renderFiles);
+    connectBtn.addEventListener('click', doConnect);
+    pullBtn.addEventListener('click', () => doPull());
+    pushBtn.addEventListener('click', doPush);
+    disconnectBtn.addEventListener('click', () => {
+      clearTimeout(ghState.autoTimer); ghState.autoTimer = null;
+      Object.assign(ghConfig, defaultGhConfig());
+      ghSessionToken = '';
+      ghState.branches = []; ghState.files = []; ghState.repoInfo = null; ghState.error = ''; ghState.dirty = false;
+      saveGhConfig(); updateGhButtonUI();
+      repoIn.value = ''; branchIn.value = 'main'; tokenIn.value = ''; pathIn.value = ''; appPathIn.value = '';
+      appJsonChk.checked = false; autoChk.checked = false; appPathWrap.style.display = 'none';
+      renderBranches(); renderFiles(); refreshStatusPill(); showErr('');
+      say('Disconnected from GitHub');
+    });
+
+    const close = () => {
+      if (busy) return;
+      document.removeEventListener('keydown', onKey, true);
+      back.remove();
+      try { prev && prev.focus && prev.focus(); } catch {}
+    };
+    closeBtn.addEventListener('click', close);
+    const onKey = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); close(); } };
+
+    back = h('div', { class: 'modal-back', onclick: ev => { if (ev.target === back) close(); } },
+      h('div', { class: 'modal modal-wide', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'GitHub Repo Sync' },
+        h('div', { style: 'display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; flex-wrap:wrap;' },
+          h('span', { style: 'font-weight:600; font-size:1rem;' }, 'GitHub Repo Sync'),
+          pillEl
+        ),
+        h('div', { class: 'modal-scroll' },
+          h('div', { class: 'gh-grid' },
+            h('label', { class: 'field' }, h('span', {}, 'Repository (owner/repo or URL)'), repoIn),
+            h('label', { class: 'field' }, h('span', {}, 'Branch'), branchIn, branchList)
+          ),
+          h('div', { class: 'field' },
+            h('span', {}, 'GitHub Token (PAT — required for commits & private repos)'),
+            h('div', { class: 'gh-token-row' }, tokenIn, showTokBtn, connectBtn)
+          ),
+          h('div', { class: 'gh-chk-row' },
+            h('label', {}, remTokChk, 'Remember token on this device'),
+            h('a', {
+              href: 'https://github.com/settings/personal-access-tokens/new',
+              target: '_blank', rel: 'noopener noreferrer',
+              style: 'color:var(--accent); text-decoration:none; font-size:.8rem;'
+            }, 'Create fine-grained token (Contents: Read & write) ↗')
+          ),
+          h('div', { class: 'section', style: 'margin-top:6px;' }, 'JSON files in repository'),
+          filterIn,
+          fileListEl,
+          h('div', { class: 'field', style: 'margin-bottom:8px;' },
+            h('span', {}, 'File path (Editor JSON in repo)'),
+            h('div', { class: 'gh-token-row' }, pathIn, useProjNameBtn)
+          ),
+          h('div', { class: 'gh-chk-row' },
+            h('label', {}, appJsonChk, 'Also commit App JSON (-app.json)'),
+            h('label', {}, autoChk, 'Auto-commit on changes')
+          ),
+          appPathWrap,
+          h('label', { class: 'field', style: 'margin-bottom:8px;' }, h('span', {}, 'Commit message (optional)'), msgIn),
+          errEl
+        ),
+        h('div', { class: 'actions', style: 'margin-top:8px;' },
+          pullBtn,
+          disconnectBtn,
+          h('span', { class: 'spacer' }),
+          closeBtn,
+          pushBtn
+        )
+      )
+    );
+    renderBranches();
+    renderFiles();
+    refreshStatusPill();
+    document.addEventListener('keydown', onKey, true);
+    document.body.append(back);
+    if (ghConfig.repo && !ghState.repoInfo) doConnect();
+    repoIn.focus();
+  }
+
   function showShortcutsModal() {
     const shortcuts = [
       ['Ctrl/Cmd + Z', 'Undo'],
       ['Ctrl/Cmd + Y / Ctrl+Shift+Z', 'Redo'],
       ['Ctrl/Cmd + C / X / V', 'Copy / Cut / Paste element'],
       ['Ctrl/Cmd + D', 'Duplicate selected element or class'],
-      ['Ctrl/Cmd + S / O', 'Save / Load project file'],
+      ['Ctrl/Cmd + S / O', 'Download / Load project file'],
+      ['Ctrl/Cmd + Shift + S', 'Push project to GitHub'],
       ['Ctrl/Cmd + Shift + O', 'Load project from URL'],
       ['N', 'Create new element'],
       ['F2', 'Rename selected item'],
@@ -5044,6 +5740,7 @@
 
   $('previewBtn').addEventListener('click', openFullscreenPreview);
   $('showOutputBtn').addEventListener('click', showOutputModal);
+  $('githubBtn').addEventListener('click', openGitHubModal);
   $('infoBtn').addEventListener('click', showInfoModal);
   $('fileBtn').addEventListener('click', ev => {
     const recent = getRecent();
@@ -5051,6 +5748,13 @@
       { label: 'New project', action: newProject },
       { label: 'Load file… (Ctrl+O)', action: () => fileInput.click() },
       { label: 'Load from URL… (Ctrl+Shift+O)', action: promptLoadProjectUrl },
+      { sep: true },
+      { label: 'GitHub Repo Sync…', action: openGitHubModal },
+      ...(isGhConnected() ? [
+        { label: 'GitHub: Push commit (Ctrl+Shift+S)', disabled: !getGhToken() || ghState.syncing, action: () => { ghPushProject().catch(err => say(err.message)); } },
+        { label: 'GitHub: Pull latest', disabled: ghState.syncing, action: () => { ghPullFile().catch(err => say(err.message)); } }
+      ] : []),
+      { sep: true },
       { label: 'Download Editor JSON (Ctrl+S)', action: saveProject },
       { label: 'Download App JSON', action: exportAppJson },
       { label: 'Keyboard shortcuts…', action: showShortcutsModal },
@@ -5089,6 +5793,12 @@
     const inText = /^(INPUT|TEXTAREA)$/.test(tag) && !['button','checkbox','radio','color','range','file'].includes((active.type || '').toLowerCase());
     const inSelect = tag === 'SELECT';
 
+    if (mod && key === 's' && e.shiftKey) {
+      e.preventDefault(); flushHistory();
+      if (isGhConnected() && getGhToken()) ghPushProject().catch(err => say(err.message));
+      else openGitHubModal();
+      return;
+    }
     if (mod && key === 's') { e.preventDefault(); flushHistory(); saveProject(); return; }
     if (mod && key === 'o' && e.shiftKey) { e.preventDefault(); promptLoadProjectUrl(); return; }
     if (mod && key === 'o') { e.preventDefault(); fileInput.click(); return; }
@@ -5149,6 +5859,7 @@
 
   renderAll();
   resetHistory();
+  updateGhButtonUI();
 
   const initialUrlParam = new URLSearchParams(location.search).get('projectUrl') || new URLSearchParams(location.search).get('url');
   if (initialUrlParam) {
