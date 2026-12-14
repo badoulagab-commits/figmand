@@ -189,6 +189,22 @@
   .state-bar-actions { display:flex; gap:4px; margin-left:auto; }
   .state-bar-actions button { padding:2px 7px; font-size:.73rem; }
   .state-hint { width:100%; color:var(--muted); font-size:.74rem; line-height:1.3; }
+  .anim-preview-card { border:1px solid var(--line); border-radius:7px; padding:10px; margin-bottom:12px; background:var(--bg); }
+  .anim-preview-stage { height:92px; display:grid; place-items:center; overflow:hidden; border:1px dashed var(--line); border-radius:6px; background:var(--surface); margin-bottom:8px; }
+  .anim-preview-box { width:58px; height:38px; border-radius:7px; background:var(--accent); color:#fff; font-size:.75rem; font-weight:600;
+                      display:grid; place-items:center; }
+  .anim-preview-ctrl { display:flex; gap:6px; align-items:center; }
+  .anim-preview-ctrl select { flex:1; min-width:0; font:inherit; font-size:.78rem; color:var(--text); background:var(--surface);
+                              border:1px solid var(--line); border-radius:5px; padding:4px 6px; }
+  .anim-preview-ctrl button { padding:4px 8px; font-size:.78rem; white-space:nowrap; }
+  .kf-step { border:1px solid var(--line); border-radius:7px; margin-bottom:8px; background:var(--surface); overflow:hidden; }
+  .kf-head { display:flex; align-items:center; gap:6px; padding:5px 8px; background:var(--bg); border-bottom:1px solid var(--line); }
+  .kf-off { width:94px; font:13px ui-monospace,Consolas,monospace; font-weight:600; color:var(--text);
+            background:var(--surface); border:1px solid var(--line); border-radius:5px; padding:3px 6px; }
+  .kf-head .spacer { flex:1; }
+  .kf-head .opt2 { padding:1px 6px; border:0; background:none; line-height:1.2; opacity:.75; }
+  .kf-head .opt2:hover { opacity:1; }
+  .kf-body { padding:8px; }
 
   /* stage */
   main { grid-area:main; display:flex; flex-direction:column; padding:16px; min-width:0; min-height:0; }
@@ -246,6 +262,7 @@
   }
 </style>
 <style id="localFontsStyle"></style>
+<style id="projectKeyframesStyle"></style>
 <style id="stageStatePreviewStyle"></style>
 </head>
 <body>
@@ -303,7 +320,7 @@
   const $ = id => document.getElementById(id);
   const tree = $('tree'), screen = $('screen'), fitBox = $('fit'), wrap = $('stageWrap'),
         props = $('props'), status = $('status'), fileInput = $('fileInput'), fontInput = $('fontInput'),
-        localFontsStyle = $('localFontsStyle'), stageStatePreviewStyle = $('stageStatePreviewStyle'),
+        localFontsStyle = $('localFontsStyle'), projectKeyframesStyle = $('projectKeyframesStyle'), stageStatePreviewStyle = $('stageStatePreviewStyle'),
         guides = $('guides'), selbox = $('selbox'),
         undoBtn = $('undoBtn'), redoBtn = $('redoBtn');
 
@@ -355,7 +372,8 @@
   ];
   const EXTRA_PROPS = ['right','bottom','z-index','margin','padding','border','border-radius','box-shadow','overflow',
     'justify-content','align-items','flex-wrap','align-content','gap','flex','text-align','line-height','filter','cursor','rotate',
-    'object-fit','visibility','background','outline','text-shadow','letter-spacing','min-width','max-width','min-height','max-height','content'];
+    'object-fit','visibility','background','outline','text-shadow','letter-spacing','min-width','max-width','min-height','max-height','content',
+    'animation-name','animation-duration','animation-timing-function','animation-delay','animation-iteration-count','animation-direction','animation-fill-mode','animation-play-state'];
   $('cssprops').append(...[...new Set([...DEFAULT_GROUPS.flatMap(g => g.props), ...DEFAULT_COMMON, ...EXTRA_PROPS])].map(p => { const o = document.createElement('option'); o.value = p; return o; }));
 
   const KNOWN_FONTS = [
@@ -437,7 +455,56 @@
     bottom: ['0px','auto','50%','100%','10vh','50vh'],
     transition: ['none','all 0.2s ease','all 0.3s ease-in-out','transform 0.2s ease, opacity 0.2s ease'],
     transform: ['none','translate(-50%, -50%)','scale(1.05)','rotate(45deg)'],
+    animation: ['none'],
+    'animation-name': ['none'],
+    'animation-duration': ['0.2s','0.3s','0.5s','0.8s','1s','1.5s','2s'],
+    'animation-timing-function': ['ease','linear','ease-in','ease-out','ease-in-out','cubic-bezier(0.22, 1, 0.36, 1)'],
+    'animation-delay': ['0s','0.1s','0.2s','0.5s','1s'],
+    'animation-iteration-count': ['1','2','3','infinite'],
+    'animation-direction': ['normal','reverse','alternate','alternate-reverse'],
+    'animation-fill-mode': ['none','forwards','backwards','both'],
+    'animation-play-state': ['running','paused'],
     content: ['""','" "','"\u2022"','"\u2192"','"\u2605"']
+  };
+  const ANIMATION_PRESETS = {
+    fadeIn: [
+      { offset: '0%', rules: [{ p: 'opacity', v: '0' }] },
+      { offset: '100%', rules: [{ p: 'opacity', v: '1' }] }
+    ],
+    fadeOut: [
+      { offset: '0%', rules: [{ p: 'opacity', v: '1' }] },
+      { offset: '100%', rules: [{ p: 'opacity', v: '0' }] }
+    ],
+    slideUp: [
+      { offset: '0%', rules: [{ p: 'opacity', v: '0' }, { p: 'transform', v: 'translateY(24px)' }] },
+      { offset: '100%', rules: [{ p: 'opacity', v: '1' }, { p: 'transform', v: 'translateY(0px)' }] }
+    ],
+    slideLeft: [
+      { offset: '0%', rules: [{ p: 'opacity', v: '0' }, { p: 'transform', v: 'translateX(32px)' }] },
+      { offset: '100%', rules: [{ p: 'opacity', v: '1' }, { p: 'transform', v: 'translateX(0px)' }] }
+    ],
+    zoomIn: [
+      { offset: '0%', rules: [{ p: 'opacity', v: '0' }, { p: 'transform', v: 'scale(0.85)' }] },
+      { offset: '100%', rules: [{ p: 'opacity', v: '1' }, { p: 'transform', v: 'scale(1)' }] }
+    ],
+    pulse: [
+      { offset: '0%', rules: [{ p: 'transform', v: 'scale(1)' }] },
+      { offset: '50%', rules: [{ p: 'transform', v: 'scale(1.08)' }] },
+      { offset: '100%', rules: [{ p: 'transform', v: 'scale(1)' }] }
+    ],
+    bounce: [
+      { offset: '0%, 100%', rules: [{ p: 'transform', v: 'translateY(0px)' }] },
+      { offset: '50%', rules: [{ p: 'transform', v: 'translateY(-14px)' }] }
+    ],
+    spin: [
+      { offset: '0%', rules: [{ p: 'transform', v: 'rotate(0deg)' }] },
+      { offset: '100%', rules: [{ p: 'transform', v: 'rotate(360deg)' }] }
+    ],
+    shake: [
+      { offset: '0%, 100%', rules: [{ p: 'transform', v: 'translateX(0px)' }] },
+      { offset: '25%', rules: [{ p: 'transform', v: 'translateX(-8px)' }] },
+      { offset: '75%', rules: [{ p: 'transform', v: 'translateX(8px)' }] }
+    ]
   };
 
   /* ---------- helpers ---------- */
@@ -538,6 +605,7 @@
     common: DEFAULT_COMMON.slice(),
     fonts: [],              // local fonts: {id, name, format, dataUrl, fileName}
     savedGroups: [],        // saved rule groups: {id, name, props, rules}
+    animations: [],         // @keyframes animations: {id, name, steps:[{id, offset, rules:[{p,v}]}]}
     classes: [],            // saved CSS for general use: {id, name, groups}
     elements: []            // tree: {id, name(=css id), tag, text, classes:[classId], groups, children}
   });
@@ -589,6 +657,15 @@
     return out;
   }
 
+  function cloneKeyframeSteps(steps) {
+    if (!Array.isArray(steps)) return [];
+    return steps.map(st => ({
+      id: String(st && st.id ? st.id : 'k' + uid()),
+      offset: String(st && st.offset !== undefined ? st.offset : '0%').trim() || '0%',
+      rules: cleanRules(st && st.rules ? st.rules : parseCssText(st && st.css))
+    }));
+  }
+
   function sanitize(p) {
     if (!p || typeof p !== 'object' || (!Array.isArray(p.elements) && !Array.isArray(p.items))) return null;
     const scr = p.screen || {};
@@ -597,7 +674,7 @@
       counter: Math.max(0, parseInt(p.counter, 10) || 0),
       screen: { w: toInt(scr.w, 100, 4000, 960), h: toInt(scr.h, 100, 4000, 540), bg: String(scr.bg || '') },
       common: Array.isArray(p.common) ? [...new Set(p.common.map(s => String(s).trim()).filter(Boolean))] : DEFAULT_COMMON.slice(),
-      fonts: [], savedGroups: [], classes: [], elements: []
+      fonts: [], savedGroups: [], animations: [], classes: [], elements: []
     };
     const VALID_FORMATS = ['opentype', 'woff', 'woff2', 'truetype', ''];
     (Array.isArray(p.fonts) ? p.fonts : []).forEach(f => {
@@ -623,6 +700,16 @@
           name: String(sg.name).trim() || 'Group',
           props: Array.isArray(sg.props) ? [...new Set(sg.props.map(s => String(s).trim()).filter(Boolean))] : [],
           rules: cleanRules(sg.rules)
+        });
+      }
+    });
+    (Array.isArray(p.animations) ? p.animations : []).forEach(a => {
+      if (a && a.name) {
+        const steps = cloneKeyframeSteps(a.steps);
+        out.animations.push({
+          id: String(a.id || 'a' + uid()),
+          name: uniqueName(cleanName(a.name, 'anim'), out.animations),
+          steps: steps.length ? steps : cloneKeyframeSteps(ANIMATION_PRESETS.fadeIn)
         });
       }
     });
@@ -729,9 +816,10 @@
   const state = {
     project: sanitize(store.get('sd.current', null)) || freshProject(),
     selectedId: null,           // element id
-    selectedClassId: null,      // saved-CSS class id   (both null = project)
+    selectedClassId: null,      // saved-CSS class id   (all null = project)
+    selectedAnimId: null,       // @keyframes animation id
     activeState: 'default',     // selected state key on element ('default', 'focus', 'hover', etc.)
-    expanded: { css: true, project: true },
+    expanded: { css: true, anim: true, project: true },
     expandedEls: new Set(),
     renaming: null,
     lastAdded: null,
@@ -752,7 +840,8 @@
       core: JSON.stringify({ ...p, fonts: undefined }),
       fonts: (p.fonts || []).map(f => ({ ...f })),
       selectedId: state.selectedId,
-      selectedClassId: state.selectedClassId
+      selectedClassId: state.selectedClassId,
+      selectedAnimId: state.selectedAnimId
     };
   }
   function sameSnap(a, b) {
@@ -794,6 +883,7 @@
     state.project = parsed;
     state.selectedId = snap.selectedId;
     state.selectedClassId = snap.selectedClassId;
+    state.selectedAnimId = snap.selectedAnimId || null;
     state.activeState = 'default';
     state.renaming = null;
     state.lastAdded = null;
@@ -834,6 +924,7 @@
   }
   const getEl = id => (findEl(id) || {}).e;
   const getClass = id => P().classes.find(c => c.id === id);
+  const getAnim = id => (P().animations || []).find(a => a.id === id);
   const countDesc = e => e.children.reduce((n, c) => n + 1 + countDesc(c), 0);
 
   function getRule(t, p) {
@@ -973,6 +1064,24 @@
         }
       } catch (e) {}
     });
+  }
+
+  function buildKeyframesCss(p = P(), resolveUnits = false) {
+    const blocks = [];
+    (p.animations || []).forEach(a => {
+      const steps = (a.steps || []).map(st => {
+        const off = String(st.offset || '').trim();
+        const rules = cleanRules(st.rules);
+        if (!off || !rules.length) return '';
+        const body = rules.map(r => `${r.p}: ${resolveUnits ? resolveViewportUnits(r.v) : r.v};`).join(' ');
+        return `  ${off} { ${body} }`;
+      }).filter(Boolean);
+      if (steps.length) blocks.push(`@keyframes ${a.name} {\n${steps.join('\n')}\n}`);
+    });
+    return blocks.join('\n');
+  }
+  function applyProjectKeyframes() {
+    projectKeyframesStyle.textContent = buildKeyframesCss(P(), true);
   }
 
   function uniqueFontFamilies() {
@@ -1155,7 +1264,7 @@
     flushHistory();
     const prevId = state.selectedId;
     if (prevId !== id) state.activeState = 'default';
-    state.selectedId = id; state.selectedClassId = null;
+    state.selectedId = id; state.selectedClassId = null; state.selectedAnimId = null;
     if (id) expandAncestors(id);
     if (prevId && prevId !== id) { const pe = getEl(prevId); if (pe) applyEl(pe, true); }
     const ce = getEl(id); if (ce) applyEl(ce, true);
@@ -1166,7 +1275,16 @@
     flushHistory();
     const prevId = state.selectedId;
     state.activeState = 'default';
-    state.selectedClassId = id; state.selectedId = null;
+    state.selectedClassId = id; state.selectedId = null; state.selectedAnimId = null;
+    if (prevId) { const pe = getEl(prevId); if (pe) applyEl(pe, true); }
+    syncStageStatePreviewStyle();
+    renderTree(); renderProps(); updateOverlay();
+  }
+  function selectAnim(id) {
+    flushHistory();
+    const prevId = state.selectedId;
+    state.activeState = 'default';
+    state.selectedAnimId = id; state.selectedId = null; state.selectedClassId = null;
     if (prevId) { const pe = getEl(prevId); if (pe) applyEl(pe, true); }
     syncStageStatePreviewStyle();
     renderTree(); renderProps(); updateOverlay();
@@ -1175,7 +1293,7 @@
     flushHistory();
     const prevId = state.selectedId;
     state.activeState = 'default';
-    state.selectedId = null; state.selectedClassId = null;
+    state.selectedId = null; state.selectedClassId = null; state.selectedAnimId = null;
     if (prevId) { const pe = getEl(prevId); if (pe) applyEl(pe, true); }
     syncStageStatePreviewStyle();
     renderTree(); renderProps(); updateOverlay();
@@ -1306,6 +1424,7 @@
   function startRename(kind, id) {
     if (kind === 'element') state.expanded.project = true;
     if (kind === 'class') state.expanded.css = true;
+    if (kind === 'anim') state.expanded.anim = true;
     state.renaming = { kind, id };
     renderTree();
   }
@@ -1362,6 +1481,75 @@
       return { label: '.' + c.name + (applied ? '  (applied)' : ''), disabled: applied,
                action: () => { e.classes.push(c.id); applyEl(e); persist(); recordHistory(); renderProps(); say(`Applied .${c.name} to #${e.name}`); } };
     });
+  }
+
+  /* ---------- animations (@keyframes) ---------- */
+  function createAnimation(presetKey = 'fadeIn', baseName = 'anim') {
+    const anims = P().animations || (P().animations = []);
+    const preset = ANIMATION_PRESETS[presetKey] || ANIMATION_PRESETS.fadeIn;
+    const a = {
+      id: 'a' + uid(),
+      name: uniqueName(cleanName(baseName, 'anim'), anims),
+      steps: cloneKeyframeSteps(preset)
+    };
+    anims.push(a);
+    state.expanded.anim = true;
+    applyProjectKeyframes();
+    persist(); recordHistory();
+    say(`Created @keyframes ${a.name}`);
+    return a;
+  }
+  function countAnimUsage(animName) {
+    let count = 0;
+    const checkGroups = groups => (groups || []).forEach(g => {
+      if (g.disabled) return;
+      (g.rules || []).forEach(r => {
+        if ((r.p === 'animation' || r.p === 'animation-name') && r.v) {
+          if (r.v.trim().split(/[\s,]+/).includes(animName)) count++;
+        }
+      });
+    });
+    (P().classes || []).forEach(c => checkGroups(c.groups));
+    allElements().forEach(e => {
+      checkGroups(e.groups);
+      if (e.states) Object.values(e.states).forEach(st => { if (st && st.enabled) checkGroups(st.groups); });
+    });
+    return count;
+  }
+  function renameAnim(a, v) {
+    const anims = P().animations || (P().animations = []);
+    a.name = uniqueName(cleanName(v, 'anim'), anims, a.id);
+    applyProjectKeyframes();
+    persist(); recordHistory();
+    say(`Renamed @keyframes ${a.name}`);
+  }
+  function duplicateAnim(a) {
+    const anims = P().animations || (P().animations = []);
+    const copy = {
+      id: 'a' + uid(),
+      name: uniqueName(cleanName(a.name + '-copy', 'anim'), anims),
+      steps: cloneKeyframeSteps(a.steps)
+    };
+    anims.push(copy);
+    state.expanded.anim = true;
+    applyProjectKeyframes();
+    persist(); recordHistory();
+    selectAnim(copy.id);
+    say(`Duplicated @keyframes ${a.name}`);
+  }
+  async function removeAnim(a) {
+    const used = countAnimUsage(a.name);
+    const ok = await modal({
+      message: `Remove animation "@keyframes ${a.name}"${used ? ` (referenced ${used} time${used > 1 ? 's' : ''})` : ''}?`,
+      okLabel: 'Remove'
+    });
+    if (!ok) return;
+    flushHistory();
+    P().animations = (P().animations || []).filter(x => x.id !== a.id);
+    if (state.selectedAnimId === a.id) state.selectedAnimId = null;
+    applyProjectKeyframes();
+    persist(); renderAll(); recordHistory();
+    say(`Removed @keyframes ${a.name}`);
   }
 
   /* ---------- popup menu & color picker ---------- */
@@ -1616,15 +1804,43 @@
       })));
     }
 
-    // Entry 2: project (elements tree)
+    // Entry 2: Animations (@keyframes) for general use
+    const anims = p.animations || (p.animations = []);
+    tree.append(treeRow({
+      depth: 0, label: 'Animations', root: true, expandable: true, expanded: state.expanded.anim,
+      onActivate: () => { state.expanded.anim = !state.expanded.anim; renderTree(); },
+      menuItems: () => [
+        { label: 'New animation (@keyframes)', action: () => { const a = createAnimation('fadeIn', 'anim'); selectAnim(a.id); startRename('anim', a.id); } },
+        { sep: true },
+        { heading: 'From preset' },
+        ...Object.keys(ANIMATION_PRESETS).map(k => ({
+          label: `@keyframes ${k}`,
+          action: () => { const a = createAnimation(k, k); selectAnim(a.id); }
+        }))
+      ]
+    }));
+    if (state.expanded.anim) {
+      if (!anims.length) tree.append(h('div', { class: 'hint' }, 'No @keyframes yet'));
+      anims.forEach(a => tree.append(treeRow({
+        depth: 1, label: '@keyframes ' + a.name, renameValue: a.name, selected: a.id === state.selectedAnimId,
+        rename: rn && rn.kind === 'anim' && rn.id === a.id ? v => renameAnim(a, v) : null,
+        onActivate: () => selectAnim(a.id),
+        menuItems: () => [
+          { label: 'Rename animation', action: () => startRename('anim', a.id) },
+          { label: 'Duplicate animation', action: () => duplicateAnim(a) },
+          { label: 'Remove animation', action: () => removeAnim(a) }
+        ]
+      })));
+    }
+
+    // Entry 3: project (elements tree)
     tree.append(treeRow({
       depth: 0, label: p.name, root: true, expandable: true, expanded: state.expanded.project,
-      selected: !state.selectedId && !state.selectedClassId,
+      selected: !state.selectedId && !state.selectedClassId && !state.selectedAnimId,
       rename: rn && rn.kind === 'project' ? v => { p.name = v; persist(); recordHistory(); } : null,
       onActivate: () => {
         state.expanded.project = !state.expanded.project;
-        state.selectedId = null; state.selectedClassId = null;
-        renderTree(); renderProps(); updateOverlay();
+        selectProject();
       },
       menuItems: () => [
         { label: 'Rename project', action: () => startRename('project') },
@@ -2102,7 +2318,8 @@
       });
       valCtrl.addEventListener('blur', flushHistory);
 
-      if (hasColor || commonVals) {
+      const isAnimProp = curProp === 'animation' || curProp === 'animation-name';
+      if (hasColor || commonVals || isAnimProp) {
         const extras = [];
         if (hasColor) {
           swatchSpan = h('span');
@@ -2121,14 +2338,51 @@
           }, swatchSpan);
           extras.push(colorBtn);
         }
-        if (commonVals) {
+        if (commonVals || isAnimProp) {
           const pickBtn = h('button', {
-            type: 'button', class: 'pick-btn', title: `Select common ${curProp} value`,
-            'aria-label': `Common values for ${curProp}`, 'aria-haspopup': 'menu', 'aria-expanded': 'false',
+            type: 'button', class: 'pick-btn', title: isAnimProp ? 'Select @keyframes animation or common value' : `Select common ${curProp} value`,
+            'aria-label': `Values for ${curProp}`, 'aria-haspopup': 'menu', 'aria-expanded': 'false',
             onclick: ev => {
               ev.stopPropagation();
               const cur = valCtrl.value.trim();
-              const items = commonVals.map(v => ({
+              const items = [];
+              if (isAnimProp) {
+                const anims = P().animations || [];
+                items.push({ heading: 'Project @keyframes' });
+                if (!anims.length) {
+                  items.push({ label: 'No @keyframes created yet', disabled: true, action() {} });
+                } else {
+                  anims.forEach(a => {
+                    if (curProp === 'animation-name') {
+                      items.push({
+                        label: (cur === a.name ? '✓ ' : '') + `@keyframes ${a.name}`,
+                        action: () => { valCtrl.value = a.name; syncSwatch(a.name); applyVal(a.name, true); }
+                      });
+                    } else {
+                      const vOnce = `${a.name} 0.6s ease forwards`;
+                      const vLoop = `${a.name} 1.2s ease-in-out infinite`;
+                      items.push({
+                        label: (cur.startsWith(a.name + ' ') || cur === a.name ? '✓ ' : '') + `${a.name} (0.6s ease forwards)`,
+                        action: () => { valCtrl.value = vOnce; syncSwatch(vOnce); applyVal(vOnce, true); }
+                      });
+                      items.push({
+                        label: `   ${a.name} (1.2s infinite)`,
+                        action: () => { valCtrl.value = vLoop; syncSwatch(vLoop); applyVal(vLoop, true); }
+                      });
+                    }
+                  });
+                }
+                items.push({
+                  label: '+ New @keyframes animation…',
+                  action: () => {
+                    const na = createAnimation('fadeIn', 'anim');
+                    selectAnim(na.id);
+                    startRename('anim', na.id);
+                  }
+                });
+                if (commonVals && commonVals.length) items.push({ sep: true }, { heading: 'Common values' });
+              }
+              (commonVals || []).forEach(v => items.push({
                 label: (cur === v ? '✓ ' : '') + v,
                 action: () => {
                   valCtrl.value = v;
@@ -2442,6 +2696,8 @@
     if (e) return renderElementProps(e);
     const c = getClass(state.selectedClassId);
     if (c) return renderClassProps(c);
+    const a = getAnim(state.selectedAnimId);
+    if (a) return renderAnimProps(a);
     renderProjectProps();
   }
 
@@ -2663,6 +2919,219 @@
     props.append(rulesEditor(c, after));
   }
 
+  function renderAnimProps(a) {
+    if (!Array.isArray(a.steps)) a.steps = [];
+    const syncAnim = () => { applyProjectKeyframes(); persist(); };
+
+    const nameIn = h('input', { type: 'text', value: a.name, spellcheck: false, 'aria-label': 'Animation name' });
+    nameIn.addEventListener('change', () => { renameAnim(a, nameIn.value); renderTree(); renderProps(); });
+    const presetBtn = h('button', {
+      type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': 'false',
+      onclick: ev => openMenu(ev.currentTarget, Object.keys(ANIMATION_PRESETS).map(k => ({
+        label: k,
+        action: () => {
+          a.steps = cloneKeyframeSteps(ANIMATION_PRESETS[k]);
+          syncAnim(); recordHistory(); renderProps();
+          say(`Loaded "${k}" preset into @keyframes ${a.name}`);
+        }
+      })))
+    }, 'Presets');
+    props.append(h('div', { class: 'phead' }, nameIn, presetBtn));
+
+    const used = countAnimUsage(a.name);
+    props.append(h('div', { class: 'sub' }, `@keyframes ${a.name} · used in ${used} rule${used === 1 ? '' : 's'}`));
+    props.append(h('div', { class: 'prop-actions' },
+      h('button', { type: 'button', title: 'Duplicate animation (Ctrl+D)', onclick: () => duplicateAnim(a) }, 'Duplicate'),
+      h('button', { type: 'button', class: 'danger', title: 'Remove animation (Delete)', onclick: () => removeAnim(a) }, 'Remove')
+    ));
+
+    // Live animation preview box
+    const pvBox = h('div', { class: 'anim-preview-box' }, 'Preview');
+    const pvTimingSel = h('select', { 'aria-label': 'Preview timing' },
+      h('option', { value: '1.2s ease-in-out infinite' }, '1.2s ease-in-out infinite'),
+      h('option', { value: '0.6s ease forwards' }, '0.6s ease forwards'),
+      h('option', { value: '2s linear infinite' }, '2s linear infinite'),
+      h('option', { value: '1s ease alternate infinite' }, '1s ease alternate infinite')
+    );
+    const replayPreview = () => {
+      pvBox.style.animation = 'none';
+      void pvBox.offsetWidth;
+      pvBox.style.animation = `${a.name} ${pvTimingSel.value}`;
+    };
+    pvTimingSel.addEventListener('change', replayPreview);
+    setTimeout(replayPreview, 0);
+    props.append(h('div', { class: 'anim-preview-card' },
+      h('div', { class: 'anim-preview-stage' }, pvBox),
+      h('div', { class: 'anim-preview-ctrl' },
+        pvTimingSel,
+        h('button', { type: 'button', onclick: replayPreview }, '↻ Replay')
+      )
+    ));
+
+    // Keyframe steps list
+    const nextSuggestedOffset = () => {
+      const offs = a.steps.map(s => String(s.offset || '').trim());
+      if (!offs.includes('0%') && !offs.includes('from')) return '0%';
+      if (!offs.includes('100%') && !offs.includes('to')) return '100%';
+      if (!offs.includes('50%')) return '50%';
+      if (!offs.includes('25%')) return '25%';
+      if (!offs.includes('75%')) return '75%';
+      return '80%';
+    };
+    const addStepBtn = h('button', {
+      type: 'button',
+      onclick: () => {
+        a.steps.push({ id: 'k' + uid(), offset: nextSuggestedOffset(), rules: [{ p: 'opacity', v: '1' }] });
+        syncAnim(); recordHistory(); renderProps();
+      }
+    }, '+ Add step');
+    props.append(h('div', { class: 'rules-head' },
+      h('div', { class: 'section' }, 'Keyframes'),
+      h('div', { class: 'rules-head-btns' }, addStepBtn)
+    ));
+
+    if (!a.steps.length) {
+      props.append(h('div', { class: 'muted' }, 'No keyframe steps — click + Add step'));
+      return;
+    }
+
+    const kfRuleRow = (step, r) => {
+      const propIn = h('input', { class: 'prop', type: 'text', value: r.p || '', placeholder: 'property', 'aria-label': 'CSS property' });
+      propIn.setAttribute('list', 'cssprops');
+      const valIn = h('input', { class: 'val', type: 'text', value: r.v ?? '', placeholder: 'value', spellcheck: false, 'aria-label': 'CSS value' });
+      let swatchSpan = null;
+      const syncSwatch = val => {
+        if (!swatchSpan) return;
+        swatchSpan.style.background = String(val || '').trim() || 'transparent';
+      };
+
+      const commitRule = (commit = false) => {
+        r.p = propIn.value.trim();
+        r.v = valIn.value;
+        syncAnim();
+        if (commit) recordHistory(); else scheduleHistory();
+      };
+      propIn.addEventListener('input', () => commitRule(false));
+      propIn.addEventListener('change', () => {
+        commitRule(true);
+        const np = r.p;
+        if (COLOR_PROPS.has(np) || COMMON_VALUES[np]) renderProps();
+      });
+      valIn.addEventListener('input', () => { commitRule(false); syncSwatch(valIn.value); });
+      valIn.addEventListener('blur', flushHistory);
+
+      const extras = [];
+      if (COLOR_PROPS.has(r.p)) {
+        swatchSpan = h('span');
+        syncSwatch(r.v);
+        extras.push(h('button', {
+          type: 'button', class: 'color-btn', title: 'Open color palette',
+          'aria-label': `Color palette for ${r.p}`, 'aria-haspopup': 'dialog', 'aria-expanded': 'false',
+          onclick: ev => {
+            ev.stopPropagation();
+            openColorPicker(ev.currentTarget, valIn.value, (picked, commit) => {
+              valIn.value = picked; syncSwatch(picked); commitRule(commit);
+            });
+          }
+        }, swatchSpan));
+      }
+      const commonVals = COMMON_VALUES[r.p];
+      if (commonVals) {
+        extras.push(h('button', {
+          type: 'button', class: 'pick-btn', title: `Select common ${r.p} value`,
+          'aria-label': `Common values for ${r.p}`, 'aria-haspopup': 'menu', 'aria-expanded': 'false',
+          onclick: ev => {
+            ev.stopPropagation();
+            const cur = valIn.value.trim();
+            openMenu(ev.currentTarget, commonVals.map(v => ({
+              label: (cur === v ? '✓ ' : '') + v,
+              action: () => { valIn.value = v; syncSwatch(v); commitRule(true); }
+            })));
+          }
+        }, '▾'));
+      }
+      const valNode = extras.length ? h('div', { class: 'val-wrap' }, valIn, ...extras) : valIn;
+      const delBtn = h('button', {
+        type: 'button', class: 'opt2', title: 'Remove property', 'aria-label': 'Remove property',
+        onclick: () => {
+          step.rules = step.rules.filter(x => x !== r);
+          syncAnim(); recordHistory(); renderProps();
+        }
+      }, '×');
+      return { row: h('div', { class: 'rule' }, propIn, valNode, delBtn), valIn };
+    };
+
+    a.steps.forEach((step, idx) => {
+      if (!Array.isArray(step.rules)) step.rules = [];
+      const offIn = h('input', {
+        type: 'text', class: 'kf-off', value: step.offset || '0%',
+        placeholder: '0% / 50% / to', spellcheck: false, 'aria-label': 'Keyframe offset'
+      });
+      offIn.addEventListener('input', () => {
+        step.offset = offIn.value.trim();
+        syncAnim(); scheduleHistory();
+      });
+      offIn.addEventListener('blur', flushHistory);
+
+      const delStepBtn = h('button', {
+        type: 'button', class: 'opt2', title: 'Remove keyframe step', 'aria-label': 'Remove keyframe step',
+        onclick: () => {
+          a.steps = a.steps.filter(s => s !== step);
+          syncAnim(); recordHistory(); renderProps();
+        }
+      }, '×');
+
+      const rulesList = h('div', { class: 'rules' });
+      rulesList.append(h('div', { class: 'rule head' }, h('span', {}, 'Property'), h('span', {}, 'Value'), h('span')));
+      let focusVal = null;
+      step.rules.forEach(r => {
+        const { row, valIn } = kfRuleRow(step, r);
+        rulesList.append(row);
+        if (state.focusProp && state.focusProp.stepId === step.id && state.focusProp.rule === r) {
+          state.focusProp = null;
+          focusVal = valIn;
+        }
+      });
+      if (focusVal) setTimeout(() => focusVal.focus(), 0);
+
+      const addSlot = h('div', { class: 'rgroup-add-row' });
+      const showAddPropBtn = () => {
+        addSlot.replaceChildren(h('button', {
+          type: 'button', class: 'rgroup-add',
+          onclick: () => openAddProp()
+        }, '+ Add new property'));
+      };
+      const openAddProp = () => {
+        const pIn = h('input', { type: 'text', placeholder: 'property (e.g. transform, opacity)', spellcheck: false, 'aria-label': 'New CSS property name' });
+        pIn.setAttribute('list', 'cssprops');
+        const commitProp = () => {
+          const np = pIn.value.trim();
+          if (!np) { pIn.focus(); return; }
+          const nr = { p: np, v: '' };
+          step.rules.push(nr);
+          state.focusProp = { stepId: step.id, rule: nr };
+          syncAnim(); recordHistory(); renderProps();
+        };
+        pIn.addEventListener('keydown', ev => {
+          if (ev.key === 'Enter') { ev.preventDefault(); commitProp(); }
+          if (ev.key === 'Escape') { ev.preventDefault(); showAddPropBtn(); }
+        });
+        addSlot.replaceChildren(h('div', { class: 'addrow' },
+          pIn,
+          h('button', { type: 'button', onclick: commitProp }, 'Add'),
+          h('button', { type: 'button', title: 'Cancel', 'aria-label': 'Cancel', onclick: showAddPropBtn }, '×')
+        ));
+        pIn.focus();
+      };
+      showAddPropBtn();
+
+      props.append(h('div', { class: 'kf-step' },
+        h('div', { class: 'kf-head' }, offIn, h('span', { class: 'spacer' }), delStepBtn),
+        h('div', { class: 'kf-body' }, rulesList, addSlot)
+      ));
+    });
+  }
+
   function renderProjectProps() {
     const p = P(), s = p.screen, n = allElements().length;
     const nameIn = h('input', { type: 'text', value: p.name, 'aria-label': 'Project name' });
@@ -2741,6 +3210,18 @@
       h('button', { type: 'button', onclick: () => promptLoadUrlFont() }, '+ Add font from URL…')
     ));
 
+    props.append(h('div', { class: 'section' }, 'Animations (@keyframes)'));
+    const animChips = h('div', { class: 'chips' });
+    (p.animations || []).forEach(a => animChips.append(h('span', { class: 'chip' },
+      h('button', { title: 'Edit @keyframes ' + a.name, onclick: () => selectAnim(a.id) }, '@keyframes ' + a.name),
+      h('button', { title: 'Remove ' + a.name, 'aria-label': 'Remove ' + a.name, onclick: () => removeAnim(a) }, '×')
+    )));
+    if (!animChips.children.length) animChips.append(h('span', { class: 'muted' }, 'None created'));
+    props.append(animChips);
+    props.append(h('div', { class: 'prop-actions' },
+      h('button', { type: 'button', onclick: () => { const a = createAnimation('fadeIn', 'anim'); selectAnim(a.id); startRename('anim', a.id); } }, '+ New animation…')
+    ));
+
     if (p.savedGroups.length) {
       props.append(h('div', { class: 'section' }, 'Saved rule groups'));
       const gChips = h('div', { class: 'chips' });
@@ -2758,7 +3239,7 @@
     if (a && document.body.contains(a)) a.focus();
   }
 
-  function renderAll() { applyLocalFonts(); applyScreen(); fit(); renderTree(); renderStage(); renderProps(); }
+  function renderAll() { applyLocalFonts(); applyProjectKeyframes(); applyScreen(); fit(); renderTree(); renderStage(); renderProps(); }
 
   /* ---------- sidebars toggle ---------- */
   function bindToggle(btnId, cls, key) {
@@ -2783,9 +3264,9 @@
     list.unshift({ time: Date.now(), project: JSON.parse(JSON.stringify(project)) });
     if (!store.set('sd.recent', list.slice(0, MAX_RECENT))) say('Could not store recent project (storage full?)');
   }
-  function resetView() { state.selectedId = null; state.selectedClassId = null; state.renaming = null; state.lastAdded = null; state.expandedEls = new Set(); }
+  function resetView() { state.selectedId = null; state.selectedClassId = null; state.selectedAnimId = null; state.activeState = 'default'; state.renaming = null; state.lastAdded = null; state.focusProp = null; state.expandedEls = new Set(); }
   async function newProject() {
-    if (allElements().length || P().classes.length) {
+    if (allElements().length || P().classes.length || (P().animations || []).length) {
       const ok = await modal({ message: 'Discard the current project and start a new one?', okLabel: 'Discard' });
       if (!ok) return;
     }
@@ -2811,6 +3292,8 @@
     const cssBlocks = [];
     const fontCss = buildFontFaceCss(p);
     if (fontCss) cssBlocks.push(fontCss);
+    const animCss = buildKeyframesCss(p, false);
+    if (animCss) cssBlocks.push(animCss);
     (p.classes || []).forEach(c => {
       const body = activeRulesCss(c);
       if (body) cssBlocks.push(`.${c.name} { ${body} }`);
@@ -2875,7 +3358,7 @@
     };
   }
 
-  // Full Editor JSON output: preserves groups, disabled flags, savedGroups, common, fonts, screen, etc.
+  // Full Editor JSON output: preserves groups, disabled flags, savedGroups, animations, common, fonts, screen, etc.
   function buildEditorJson(p) {
     return {
       name: p.name,
@@ -2884,6 +3367,7 @@
       common: p.common,
       fonts: p.fonts,
       savedGroups: p.savedGroups,
+      animations: p.animations || [],
       classes: (p.classes || []).map(c => ({ ...c, css: activeRulesCss(c) })),
       css: buildGeneralCss(p),
       items: buildAppItems(p),
@@ -2891,9 +3375,59 @@
     };
   }
 
+  function stripAtBlocks(cssText, atName) {
+    const s = String(cssText || '');
+    const re = new RegExp(`@${atName}\\b[^{]*\\{`, 'gi');
+    let out = '', last = 0, m;
+    while ((m = re.exec(s)) !== null) {
+      out += s.slice(last, m.index);
+      let i = re.lastIndex, depth = 1;
+      while (i < s.length && depth > 0) {
+        if (s[i] === '{') depth++;
+        else if (s[i] === '}') depth--;
+        i++;
+      }
+      last = i;
+      re.lastIndex = i;
+    }
+    return out + s.slice(last);
+  }
+
+  function parseCssKeyframes(cssText, baseAnims = []) {
+    const byName = new Map((baseAnims || []).map(a => [a.name, a]));
+    const s = String(cssText || '').replace(/\/\*[\s\S]*?\*\//g, '');
+    const re = /@(?:-\w+-)?keyframes\s+([A-Za-z_-][A-Za-z0-9_-]*)\s*\{/gi;
+    const out = [];
+    let m;
+    while ((m = re.exec(s)) !== null) {
+      const name = cleanName(m[1], 'anim');
+      let i = re.lastIndex, depth = 1;
+      const bodyStart = i;
+      while (i < s.length && depth > 0) {
+        if (s[i] === '{') depth++;
+        else if (s[i] === '}') depth--;
+        i++;
+      }
+      const body = s.slice(bodyStart, depth === 0 ? i - 1 : i);
+      re.lastIndex = i;
+      const steps = [];
+      const stepRe = /([^{}]+?)\{([^{}]*)\}/g;
+      let sm;
+      while ((sm = stepRe.exec(body)) !== null) {
+        const offset = sm[1].trim();
+        const rules = parseCssText(sm[2]);
+        if (offset && rules.length) steps.push({ id: 'k' + uid(), offset, rules });
+      }
+      const prev = byName.get(name);
+      if (steps.length) out.push({ id: prev ? prev.id : 'a' + uid(), name, steps });
+    }
+    return out;
+  }
+
   function parseCssClasses(cssText, baseClasses = [], commonProps = DEFAULT_COMMON) {
     const byName = new Map(baseClasses.map(c => [c.name, c]));
-    const stripped = String(cssText || '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/@font-face\s*\{[^}]*\}/gi, '');
+    let stripped = String(cssText || '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/@font-face\s*\{[^}]*\}/gi, '');
+    stripped = stripAtBlocks(stripped, '(?:-\\w+-)?keyframes');
     const out = [];
     const re = /\.([A-Za-z_-][A-Za-z0-9_-]*)\s*\{([^}]*)\}/g;
     let m;
@@ -3067,6 +3601,7 @@
           common: cur.common,
           fonts: cur.fonts,
           savedGroups: cur.savedGroups,
+          animations: cssChanged ? parseCssKeyframes(candidate.css, cur.animations) : (cur.animations || []),
           classes: cssChanged ? parseCssClasses(candidate.css, cur.classes, cur.common) : cur.classes,
           items: candidate.items
         };
@@ -3085,6 +3620,7 @@
       state.project = next;
       if (state.selectedId && !getEl(state.selectedId)) state.selectedId = null;
       if (state.selectedClassId && !getClass(state.selectedClassId)) state.selectedClassId = null;
+      if (state.selectedAnimId && !getAnim(state.selectedAnimId)) state.selectedAnimId = null;
       persist();
       renderAll();
       recordHistory();
@@ -3228,6 +3764,8 @@
     const s = P().screen;
 
     const previewCss = [];
+    const animCss = buildKeyframesCss(P(), true);
+    if (animCss) previewCss.push(animCss);
     const walkCss = e => {
       const sel = `[data-preview-uid="${e.id}"]`;
       const defaultProps = [];
@@ -3442,7 +3980,7 @@
       if (colorPopEl) { closeColorPop(); return; }
       if (menuEl) { closeMenu(); return; }
       if (drag) { endDrag(); return; }
-      if (state.selectedId || state.selectedClassId) { selectProject(); return; }
+      if (state.selectedId || state.selectedClassId || state.selectedAnimId) { selectProject(); return; }
       return;
     }
 
@@ -3456,6 +3994,7 @@
         e.preventDefault();
         if (state.selectedId) duplicateElement(state.selectedId);
         else if (state.selectedClassId) { const c = getClass(state.selectedClassId); if (c) duplicateClass(c); }
+        else if (state.selectedAnimId) { const a = getAnim(state.selectedAnimId); if (a) duplicateAnim(a); }
         return;
       }
       if (mod && e.key === '[') { e.preventDefault(); $('toggleLeft').click(); return; }
@@ -3469,12 +4008,14 @@
         e.preventDefault();
         if (state.selectedId) startRename('element', state.selectedId);
         else if (state.selectedClassId) startRename('class', state.selectedClassId);
+        else if (state.selectedAnimId) startRename('anim', state.selectedAnimId);
         else startRename('project');
         return;
       }
       if ((e.key === 'Delete' || e.key === 'Backspace') && !inSelect) {
         if (state.selectedId) { e.preventDefault(); removeElement(state.selectedId); return; }
         if (state.selectedClassId) { const c = getClass(state.selectedClassId); if (c) { e.preventDefault(); removeClass(c); } return; }
+        if (state.selectedAnimId) { const a = getAnim(state.selectedAnimId); if (a) { e.preventDefault(); removeAnim(a); } return; }
       }
       if (state.selectedId && !inSelect && !(active && active.closest && active.closest('#tree, .rgroup-head'))) {
         const step = e.shiftKey ? 10 : 1;
