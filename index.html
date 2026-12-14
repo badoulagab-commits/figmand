@@ -215,6 +215,23 @@
   .custom-css-ta { width:100%; min-height:240px; font:12.5px/1.45 ui-monospace,Consolas,monospace; color:var(--text);
                    background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:9px; resize:vertical; tab-size:2; }
   .custom-css-ta:focus { outline:none; border-color:var(--accent); }
+  .pv-hook-card { border:1px solid var(--line); border-radius:7px; padding:8px 9px; margin-bottom:9px; background:var(--bg); }
+  .pv-hook-head { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .pv-hook-title { font:600 .84rem ui-monospace,Consolas,monospace; color:var(--text); }
+  .pv-hook-toggle { margin-left:auto; padding:2px 8px; font-size:.73rem; }
+  .pv-hook-toggle[aria-pressed="true"] { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .pv-hook-hint { color:var(--muted); font-size:.74rem; line-height:1.35; margin:4px 0 6px; }
+  .pv-actions { margin:8px 0 6px; display:flex; flex-direction:column; gap:6px; }
+  .pv-actions-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .pv-actions-head > span { font-size:.78rem; color:var(--muted); font-weight:600; }
+  .pv-actions-head button { padding:2px 8px; font-size:.74rem; }
+  .pv-act-row { display:flex; flex-direction:column; gap:5px; padding:6px 7px; border:1px solid var(--line); border-radius:6px; background:var(--surface); }
+  .pv-act-line { display:flex; gap:5px; align-items:center; }
+  .pv-act-line select,
+  .pv-act-line input { flex:1; min-width:0; font:12.5px ui-monospace,Consolas,monospace; color:var(--text);
+                        background:var(--bg); border:1px solid var(--line); border-radius:5px; padding:4px 6px; }
+  .pv-act-line .opt2 { padding:1px 6px; border:0; background:none; line-height:1.2; opacity:.75; flex:none; }
+  .pv-act-line .opt2:hover { opacity:1; }
   .row .badge { font-size:.7rem; color:var(--accent); font-weight:600; flex:none; }
 
   /* stage */
@@ -673,6 +690,40 @@
     return groups;
   }
 
+  const PREVIEW_HOOK_DEFS = [
+    { key: 'onCreate', label: 'onCreate', hint: 'Runs once when preview is created (before onStart).' },
+    { key: 'onStart', label: 'onStart', hint: 'Runs when preview starts (after onCreate).' }
+  ];
+  const PREVIEW_ACTION_OPS = ['addClass', 'removeClass', 'setText'];
+  function cleanPreviewActions(arr) {
+    return (Array.isArray(arr) ? arr : [])
+      .filter(a => a && typeof a === 'object')
+      .map(a => ({
+        id: String(a.id || 'pa' + uid()),
+        targetId: String(a.targetId || ''),
+        op: PREVIEW_ACTION_OPS.includes(a.op) ? a.op : 'addClass',
+        classId: String(a.classId || ''),
+        text: String(a.text ?? '')
+      }));
+  }
+  const freshPreviewStates = () => ({
+    onCreate: { enabled: false, actions: [] },
+    onStart: { enabled: false, actions: [] }
+  });
+  function sanitizePreviewStates(raw) {
+    const out = freshPreviewStates();
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+    PREVIEW_HOOK_DEFS.forEach(({ key }) => {
+      const hObj = raw[key];
+      if (!hObj || typeof hObj !== 'object') return;
+      out[key] = {
+        enabled: !!hObj.enabled,
+        actions: cleanPreviewActions(hObj.actions)
+      };
+    });
+    return out;
+  }
+
   const freshProject = () => ({
     name: 'Untitled project', counter: 0,
     screen: { w: 960, h: 540, bg: '' },
@@ -682,6 +733,7 @@
     animations: [],         // @keyframes animations: {id, name, steps:[{id, offset, rules:[{p,v}]}]}
     classes: [],            // saved CSS for general use: {id, name, groups}
     customCss: '',          // custom general CSS (::-webkit-scrollbar, *, :root, @media, etc.)
+    previewStates: freshPreviewStates(), // editor-only preview hooks (onCreate, onStart)
     elements: []            // tree: {id, name(=css id), tag, text, classes:[classId], groups, children}
   });
 
@@ -704,17 +756,20 @@
   const normalizeStateKey = k => String(k || '').trim().replace(/^:+/, '').toLowerCase();
   const getStateDef = key => ELEMENT_STATES.find(s => s.key === key) || { key, selector: ':' + key, label: ':' + key };
   const hasAnyGroupRules = obj => !!(obj && Array.isArray(obj.groups) && obj.groups.some(g => g.rules && g.rules.some(r => r.p && r.v !== '')));
+  const hasAnyActions = obj => !!(obj && Array.isArray(obj.actions) && obj.actions.length);
   function cloneStates(statesObj) {
     const out = {};
     if (!statesObj || typeof statesObj !== 'object' || Array.isArray(statesObj)) return out;
     for (const [rawKey, st] of Object.entries(statesObj)) {
       const key = normalizeStateKey(rawKey);
       if (!key || key === 'default' || !st || typeof st !== 'object') continue;
-      if (!st.enabled && !hasAnyGroupRules(st)) continue;
+      const actions = cleanPreviewActions(st.actions);
+      if (!st.enabled && !hasAnyGroupRules(st) && !actions.length) continue;
       out[key] = {
         enabled: !!st.enabled,
         inherit: st.inherit !== false,
-        groups: cloneGroups(Array.isArray(st.groups) ? st.groups : [])
+        groups: cloneGroups(Array.isArray(st.groups) ? st.groups : []),
+        ...(actions.length ? { actions } : {})
       };
     }
     return out;
@@ -726,8 +781,14 @@
       const key = normalizeStateKey(rawKey);
       if (!key || key === 'default' || !st || typeof st !== 'object') continue;
       const groups = Array.isArray(st.groups) ? cloneGroups(st.groups) : rulesToGroups(st.rules || parseCssText(st.css), commonProps);
-      if (!st.enabled && !hasAnyGroupRules({ groups })) continue;
-      out[key] = { enabled: !!st.enabled, inherit: st.inherit !== false, groups };
+      const actions = cleanPreviewActions(st.actions);
+      if (!st.enabled && !hasAnyGroupRules({ groups }) && !actions.length) continue;
+      out[key] = {
+        enabled: !!st.enabled,
+        inherit: st.inherit !== false,
+        groups,
+        ...(actions.length ? { actions } : {})
+      };
     }
     return out;
   }
@@ -751,6 +812,7 @@
       common: Array.isArray(p.common) ? [...new Set(p.common.map(s => String(s).trim()).filter(Boolean))] : DEFAULT_COMMON.slice(),
       fonts: [], savedGroups: [], animations: [], classes: [],
       customCss: typeof p.customCss === 'string' ? p.customCss.trim() : (typeof p.css === 'string' && !Array.isArray(p.classes) ? parseCustomGeneralCss(p.css) : ''),
+      previewStates: sanitizePreviewStates(p.previewStates),
       elements: []
     };
     const VALID_FORMATS = ['opentype', 'woff', 'woff2', 'truetype', ''];
@@ -899,6 +961,7 @@
     selectedAnimId: null,       // @keyframes animation id
     selectedCustomCss: false,   // custom general CSS editor
     activeState: 'default',     // selected state key on element ('default', 'focus', 'hover', etc.)
+    stagePreviewHook: null,     // editor-only stage preview for project previewStates ('onCreate' | 'onStart' | null)
     expanded: { css: true, anim: true, project: true },
     expandedEls: new Set(),
     renaming: null,
@@ -967,6 +1030,7 @@
     state.selectedAnimId = snap.selectedAnimId || null;
     state.selectedCustomCss = !!snap.selectedCustomCss;
     state.activeState = 'default';
+    state.stagePreviewHook = null;
     state.renaming = null;
     state.lastAdded = null;
     state.focusProp = null;
@@ -1482,39 +1546,47 @@
     flushHistory();
     const prevId = state.selectedId;
     if (prevId !== id) state.activeState = 'default';
+    state.stagePreviewHook = null;
     state.selectedId = id; state.selectedClassId = null; state.selectedAnimId = null; state.selectedCustomCss = false;
     if (id) expandAncestors(id);
     if (prevId && prevId !== id) { const pe = getEl(prevId); if (pe) applyEl(pe, true); }
     const ce = getEl(id); if (ce) applyEl(ce, true);
     syncStageStatePreviewStyle();
+    syncStagePreviewActions();
     renderTree(); renderProps(); updateOverlay();
   }
   function selectClass(id) {
     flushHistory();
     const prevId = state.selectedId;
     state.activeState = 'default';
+    state.stagePreviewHook = null;
     state.selectedClassId = id; state.selectedId = null; state.selectedAnimId = null; state.selectedCustomCss = false;
     if (prevId) { const pe = getEl(prevId); if (pe) applyEl(pe, true); }
     syncStageStatePreviewStyle();
+    syncStagePreviewActions();
     renderTree(); renderProps(); updateOverlay();
   }
   function selectAnim(id) {
     flushHistory();
     const prevId = state.selectedId;
     state.activeState = 'default';
+    state.stagePreviewHook = null;
     state.selectedAnimId = id; state.selectedId = null; state.selectedClassId = null; state.selectedCustomCss = false;
     if (prevId) { const pe = getEl(prevId); if (pe) applyEl(pe, true); }
     syncStageStatePreviewStyle();
+    syncStagePreviewActions();
     renderTree(); renderProps(); updateOverlay();
   }
   function selectCustomCss() {
     flushHistory();
     const prevId = state.selectedId;
     state.activeState = 'default';
+    state.stagePreviewHook = null;
     state.selectedCustomCss = true; state.selectedId = null; state.selectedClassId = null; state.selectedAnimId = null;
     state.expanded.css = true;
     if (prevId) { const pe = getEl(prevId); if (pe) applyEl(pe, true); }
     syncStageStatePreviewStyle();
+    syncStagePreviewActions();
     renderTree(); renderProps(); updateOverlay();
   }
   const selectProject = () => {
@@ -1524,6 +1596,7 @@
     state.selectedId = null; state.selectedClassId = null; state.selectedAnimId = null; state.selectedCustomCss = false;
     if (prevId) { const pe = getEl(prevId); if (pe) applyEl(pe, true); }
     syncStageStatePreviewStyle();
+    syncStagePreviewActions();
     renderTree(); renderProps(); updateOverlay();
   };
 
@@ -1566,10 +1639,17 @@
   }
   function cloneEl(src, made, baseName) {
     const rawName = baseName !== undefined ? baseName : cleanName(src.name + '-copy');
-    const copy = { id: 'e' + uid(), name: uniqueName(rawName, [...allElements(), ...made]),
+    const newId = 'e' + uid();
+    const clonedStates = cloneStates(src.states);
+    Object.values(clonedStates).forEach(st => {
+      if (Array.isArray(st.actions)) {
+        st.actions.forEach(a => { if (src.id && a.targetId === src.id) a.targetId = newId; });
+      }
+    });
+    const copy = { id: newId, name: uniqueName(rawName, [...allElements(), ...made]),
                    tag: src.tag, text: src.text, onclick: src.onclick || '', onfocus: src.onfocus || '',
                    onCreate: src.onCreate || '', parent: src.parent || '', customKeys: cleanCustomKeys(src.customKeys), classes: src.classes.slice(),
-                   groups: cloneGroups(src.groups), states: cloneStates(src.states), children: [] };
+                   groups: cloneGroups(src.groups), states: clonedStates, children: [] };
     made.push(copy);
     copy.children = src.children.map(c => cloneEl(c, made));
     return copy;
@@ -1686,7 +1766,11 @@
     if (state.selectedClassId === c.id) state.selectedClassId = null;
     persist(); renderAll(); recordHistory(); say('Removed .' + c.name);
   }
-  const applyClass = c => allElements().filter(e => e.classes.includes(c.id)).forEach(e => applyEl(e, true));
+  const applyClass = c => {
+    allElements().filter(e => e.classes.includes(c.id)).forEach(e => applyEl(e, true));
+    syncStagePreviewActions();
+    updateOverlay();
+  };
 
   async function saveCss(e) {
     const raw = await modal({ message: 'Save this element\'s CSS as a class (left, top are not saved):', input: e.name, okLabel: 'Save CSS' });
@@ -2176,6 +2260,133 @@
     stageStatePreviewStyle.textContent = `#screen .el[data-id="${e.id}"]::${key} { ${rules.join(' ')} }`;
   }
 
+  function resolveActionTarget(targetId) {
+    if (!targetId) return null;
+    return getEl(targetId) || allElements().find(e => e.name === String(targetId).replace(/^#/, '')) || null;
+  }
+  function resolveActionClass(classId) {
+    if (!classId) return null;
+    return getClass(classId) || (P().classes || []).find(c => c.name === String(classId).replace(/^\./, '')) || null;
+  }
+  function applyActionBatchesToElements(batches) {
+    const stateMap = new Map();
+    const ensure = el => {
+      let rec = stateMap.get(el.id);
+      if (!rec) {
+        rec = { el, baseClasses: (el.classes || []).slice(), dynClasses: [], text: el.text || '', classChanged: false, textChanged: false };
+        stateMap.set(el.id, rec);
+      }
+      return rec;
+    };
+    batches.forEach(actions => {
+      (actions || []).forEach(act => {
+        const target = resolveActionTarget(act.targetId);
+        if (!target) return;
+        const rec = ensure(target);
+        if (act.op === 'addClass') {
+          const c = resolveActionClass(act.classId);
+          if (!c) return;
+          rec.dynClasses = rec.dynClasses.filter(id => id !== c.id);
+          rec.dynClasses.push(c.id);
+          rec.classChanged = true;
+        } else if (act.op === 'removeClass') {
+          const c = resolveActionClass(act.classId);
+          if (!c) return;
+          rec.baseClasses = rec.baseClasses.filter(id => id !== c.id);
+          rec.dynClasses = rec.dynClasses.filter(id => id !== c.id);
+          rec.classChanged = true;
+        } else if (act.op === 'setText') {
+          rec.text = String(act.text ?? '');
+          rec.textChanged = true;
+        }
+      });
+    });
+    return stateMap;
+  }
+
+  const stagePreviewTouched = new Set();
+  function syncStagePreviewActions() {
+    let restoredAny = false;
+    if (stagePreviewTouched.size) {
+      stagePreviewTouched.forEach(id => {
+        const el = getEl(id);
+        const d = domOf(id);
+        if (el) applyEl(el, true);
+        if (el && d && d.firstChild && d.firstChild.nodeType === 3) d.firstChild.nodeValue = el.text || '';
+      });
+      stagePreviewTouched.clear();
+      restoredAny = true;
+    }
+
+    const batches = [];
+    const ps = P().previewStates;
+    if (ps && state.stagePreviewHook === 'onCreate') {
+      if (ps.onCreate && Array.isArray(ps.onCreate.actions)) batches.push(ps.onCreate.actions);
+    } else if (ps && state.stagePreviewHook === 'onStart') {
+      if (ps.onCreate && ps.onCreate.enabled && Array.isArray(ps.onCreate.actions)) batches.push(ps.onCreate.actions);
+      if (ps.onStart && Array.isArray(ps.onStart.actions)) batches.push(ps.onStart.actions);
+    }
+
+    if (state.selectedId && state.activeState && state.activeState !== 'default') {
+      const selEl = getEl(state.selectedId);
+      const st = selEl ? getElState(selEl, state.activeState) : null;
+      if (st && st.enabled && Array.isArray(st.actions) && st.actions.length) {
+        batches.push(st.actions);
+      }
+    }
+
+    if (!batches.length) {
+      if (restoredAny) updateOverlay();
+      return;
+    }
+
+    const mutated = applyActionBatchesToElements(batches);
+    mutated.forEach(rec => {
+      const e = rec.el;
+      const d = domOf(e.id);
+      if (!d) return;
+      stagePreviewTouched.add(e.id);
+
+      if (rec.classChanged) {
+        d.removeAttribute('style');
+        const put = r => { if (r.p && r.v !== '') d.style.setProperty(r.p, resolveViewportUnits(r.v)); };
+        const isPreviewState = state.selectedId === e.id && state.activeState && state.activeState !== 'default';
+        const st = isPreviewState ? getElState(e, state.activeState) : null;
+        const activePseudo = st && st.enabled && state.activeState !== 'before' && state.activeState !== 'after';
+
+        const applyClassIds = ids => {
+          ids.forEach(cid => {
+            const c = getClass(cid);
+            if (!c) return;
+            (c.groups || []).forEach(g => { if (!g.disabled) g.rules.forEach(put); });
+          });
+        };
+
+        if (!activePseudo || st.inherit !== false) {
+          applyClassIds(rec.baseClasses);
+          (e.groups || []).forEach(g => { if (!g.disabled) g.rules.forEach(put); });
+          applyClassIds(rec.dynClasses);
+        }
+        if (activePseudo) {
+          (st.groups || []).forEach(g => { if (!g.disabled) g.rules.forEach(put); });
+        }
+
+        const allClassNames = [];
+        [...rec.baseClasses, ...rec.dynClasses].forEach(cid => {
+          const c = getClass(cid);
+          if (c && !allClassNames.includes(c.name)) allClassNames.push(c.name);
+        });
+        if (allClassNames.length) d.dataset.classes = allClassNames.join(' ');
+        else d.removeAttribute('data-classes');
+      }
+
+      if (rec.textChanged && d.firstChild && d.firstChild.nodeType === 3) {
+        d.firstChild.nodeValue = rec.text;
+      }
+    });
+    updateOverlay();
+  }
+
   // saved CSS first, then the element's own rules (own rules win)
   function applyEl(e, quiet) {
     const d = domOf(e.id); if (!d) return;
@@ -2206,7 +2417,7 @@
     if (classNames.length) d.dataset.classes = classNames.join(' ');
     else d.removeAttribute('data-classes');
     d.title = '#' + e.name + cls;
-    if (!quiet) { syncStageStatePreviewStyle(); updateOverlay(); }
+    if (!quiet) { syncStageStatePreviewStyle(); syncStagePreviewActions(); updateOverlay(); }
   }
   function buildDom(e) {
     const d = document.createElement(e.tag || 'div');
@@ -2217,10 +2428,12 @@
   }
   function renderStage() {
     [...screen.children].filter(n => n.classList.contains('el')).forEach(n => n.remove());
+    stagePreviewTouched.clear();
     $('empty').style.display = P().elements.length ? 'none' : 'grid';
     P().elements.forEach(e => screen.insertBefore(buildDom(e), $('overlay')));
     allElements().forEach(e => applyEl(e, true));
     syncStageStatePreviewStyle();
+    syncStagePreviewActions();
     updateOverlay();
   }
   function rectOf(d) {
@@ -2985,6 +3198,7 @@
     textIn.addEventListener('input', () => {
       e.text = textIn.value; persist(); scheduleHistory();
       const d = domOf(e.id); if (d && d.firstChild) d.firstChild.nodeValue = e.text;
+      syncStagePreviewActions();
       updateOverlay();
     });
     textIn.addEventListener('blur', flushHistory);
@@ -3160,9 +3374,168 @@
           }
         }
       };
+      statePanel.append(previewActionsEditor(st, {
+        title: `Preview actions (${def.label})`,
+        defaultTargetId: e.id,
+        onBeforeEdit: rulesOpts.onBeforeEdit,
+        onChange: () => { applyEl(e); persist(); },
+        onStructureChange: () => { applyEl(e); persist(); recordHistory(); }
+      }));
     }
     props.append(statePanel);
     props.append(rulesEditor(rulesTarget, after, rulesOpts));
+  }
+
+  function previewActionsEditor(owner, opts = {}) {
+    if (!Array.isArray(owner.actions)) owner.actions = [];
+    const wrap = h('div', { class: 'pv-actions' });
+    const listWrap = h('div', { style: 'display:flex; flex-direction:column; gap:6px;' });
+    const countSpan = h('span', {});
+    const els = allElements();
+    const classes = P().classes || [];
+
+    const syncCount = () => {
+      const n = owner.actions.length;
+      countSpan.textContent = (opts.title || 'Preview actions (editor only)') + (n ? ` (${n})` : '');
+    };
+    const commitChange = isStructural => {
+      if (opts.onChange) opts.onChange();
+      if (isStructural) {
+        if (opts.onStructureChange) opts.onStructureChange();
+        else { persist(); recordHistory(); }
+      } else {
+        persist();
+        scheduleHistory();
+      }
+    };
+
+    const renderList = () => {
+      listWrap.replaceChildren();
+      syncCount();
+      if (!owner.actions.length) {
+        listWrap.append(h('div', { class: 'muted', style: 'font-size:.76rem;' }, 'No preview actions — add class, remove class, or change textContent.'));
+        return;
+      }
+      owner.actions.forEach((act, idx) => {
+        const targetSel = h('select', { 'aria-label': 'Target element', title: 'Target element' });
+        targetSel.append(h('option', { value: '' }, '— Select element —'));
+        let hasTarget = !act.targetId;
+        els.forEach(el => {
+          const opt = h('option', { value: el.id }, `#${el.name}`);
+          if (act.targetId === el.id) { opt.selected = true; hasTarget = true; }
+          targetSel.append(opt);
+        });
+        if (!hasTarget) {
+          const fallback = resolveActionTarget(act.targetId);
+          if (fallback) {
+            act.targetId = fallback.id;
+            targetSel.value = fallback.id;
+          } else {
+            const miss = h('option', { value: act.targetId, selected: true }, `(missing: ${act.targetId})`);
+            targetSel.append(miss);
+          }
+        }
+
+        const opSel = h('select', { 'aria-label': 'Action type', title: 'Preview action', style: 'max-width:130px;' },
+          h('option', { value: 'addClass', selected: act.op === 'addClass' }, 'addClass'),
+          h('option', { value: 'removeClass', selected: act.op === 'removeClass' }, 'removeClass'),
+          h('option', { value: 'setText', selected: act.op === 'setText' }, 'textContent =')
+        );
+
+        const paramHolder = h('div', { class: 'pv-act-line' });
+        const buildParamControl = () => {
+          paramHolder.replaceChildren();
+          if (act.op === 'setText') {
+            const txtIn = h('input', {
+              type: 'text', value: String(act.text ?? ''), placeholder: 'new textContent…',
+              spellcheck: false, 'aria-label': 'New textContent'
+            });
+            txtIn.addEventListener('input', () => {
+              if (opts.onBeforeEdit) opts.onBeforeEdit();
+              act.text = txtIn.value;
+              commitChange(false);
+            });
+            txtIn.addEventListener('blur', flushHistory);
+            paramHolder.append(txtIn);
+          } else {
+            const clsSel = h('select', { 'aria-label': 'Saved CSS class', title: 'Saved CSS class' });
+            clsSel.append(h('option', { value: '' }, classes.length ? '— Select class —' : '— No saved CSS classes —'));
+            let hasCls = !act.classId;
+            classes.forEach(c => {
+              const o = h('option', { value: c.id }, '.' + c.name);
+              if (act.classId === c.id) { o.selected = true; hasCls = true; }
+              clsSel.append(o);
+            });
+            if (!hasCls) {
+              const fb = resolveActionClass(act.classId);
+              if (fb) { act.classId = fb.id; clsSel.value = fb.id; }
+              else clsSel.append(h('option', { value: act.classId, selected: true }, `(missing: ${act.classId})`));
+            }
+            clsSel.addEventListener('change', () => {
+              flushHistory();
+              if (opts.onBeforeEdit) opts.onBeforeEdit();
+              act.classId = clsSel.value;
+              commitChange(true);
+            });
+            paramHolder.append(clsSel);
+          }
+        };
+
+        targetSel.addEventListener('change', () => {
+          flushHistory();
+          if (opts.onBeforeEdit) opts.onBeforeEdit();
+          act.targetId = targetSel.value;
+          commitChange(true);
+        });
+        opSel.addEventListener('change', () => {
+          flushHistory();
+          if (opts.onBeforeEdit) opts.onBeforeEdit();
+          act.op = opSel.value;
+          if (act.op !== 'setText' && !act.classId && classes.length) act.classId = classes[0].id;
+          buildParamControl();
+          commitChange(true);
+        });
+
+        const delBtn = h('button', {
+          type: 'button', class: 'opt2', title: 'Remove action', 'aria-label': 'Remove action',
+          onclick: () => {
+            flushHistory();
+            owner.actions.splice(idx, 1);
+            renderList();
+            commitChange(true);
+          }
+        }, '×');
+
+        buildParamControl();
+        wrapRow = h('div', { class: 'pv-act-row' },
+          h('div', { class: 'pv-act-line' }, targetSel, opSel, delBtn),
+          paramHolder
+        );
+        listWrap.append(wrapRow);
+      });
+    };
+
+    const addBtn = h('button', {
+      type: 'button',
+      onclick: () => {
+        flushHistory();
+        if (opts.onBeforeEdit) opts.onBeforeEdit();
+        owner.actions.push({
+          id: 'pa' + uid(),
+          targetId: opts.defaultTargetId || (els[0] ? els[0].id : ''),
+          op: 'addClass',
+          classId: classes[0] ? classes[0].id : '',
+          text: ''
+        });
+        renderList();
+        commitChange(true);
+      }
+    }, '+ Add action');
+
+    let wrapRow;
+    wrap.append(h('div', { class: 'pv-actions-head' }, countSpan, addBtn), listWrap);
+    renderList();
+    return wrap;
   }
 
   function renderClassProps(c) {
@@ -3625,6 +3998,53 @@
       } }, '+ ::-webkit-scrollbar')
     ));
 
+    props.append(h('div', { class: 'section' }, 'Preview states (editor only — not exported to App JSON)'));
+    if (!p.previewStates || typeof p.previewStates !== 'object') p.previewStates = freshPreviewStates();
+    PREVIEW_HOOK_DEFS.forEach(({ key, label, hint }) => {
+      if (!p.previewStates[key] || typeof p.previewStates[key] !== 'object') {
+        p.previewStates[key] = { enabled: false, actions: [] };
+      }
+      const hook = p.previewStates[key];
+      const enChk = h('input', { type: 'checkbox', checked: !!hook.enabled });
+      enChk.addEventListener('change', () => {
+        hook.enabled = enChk.checked;
+        persist(); recordHistory(); syncStagePreviewActions();
+        say(`${hook.enabled ? 'Enabled' : 'Disabled'} preview ${label}`);
+      });
+      const pvBtn = h('button', {
+        type: 'button', class: 'pv-hook-toggle',
+        'aria-pressed': String(state.stagePreviewHook === key),
+        title: `Preview ${label} actions on the stage`,
+        onclick: () => {
+          state.stagePreviewHook = state.stagePreviewHook === key ? null : key;
+          syncStagePreviewActions();
+          renderProps();
+          say(state.stagePreviewHook ? `Previewing ${label} on stage` : 'Stopped stage preview');
+        }
+      }, state.stagePreviewHook === key ? 'Previewing' : 'Preview on stage');
+
+      const card = h('div', { class: 'pv-hook-card' },
+        h('div', { class: 'pv-hook-head' },
+          h('span', { class: 'pv-hook-title' }, label),
+          h('label', { class: 'state-chk' }, enChk, 'Enabled'),
+          pvBtn
+        ),
+        h('div', { class: 'pv-hook-hint' }, hint),
+        previewActionsEditor(hook, {
+          title: 'Actions',
+          onBeforeEdit: () => {
+            if (!hook.enabled) {
+              hook.enabled = true;
+              enChk.checked = true;
+            }
+          },
+          onChange: () => { syncStagePreviewActions(); },
+          onStructureChange: () => { persist(); recordHistory(); syncStagePreviewActions(); }
+        })
+      );
+      props.append(card);
+    });
+
     if (p.savedGroups.length) {
       props.append(h('div', { class: 'section' }, 'Saved rule groups'));
       const gChips = h('div', { class: 'chips' });
@@ -3667,7 +4087,7 @@
     list.unshift({ time: Date.now(), project: JSON.parse(JSON.stringify(project)) });
     if (!store.set('sd.recent', list.slice(0, MAX_RECENT))) say('Could not store recent project (storage full?)');
   }
-  function resetView() { state.selectedId = null; state.selectedClassId = null; state.selectedAnimId = null; state.selectedCustomCss = false; state.activeState = 'default'; state.renaming = null; state.lastAdded = null; state.focusProp = null; state.expandedEls = new Set(); }
+  function resetView() { state.selectedId = null; state.selectedClassId = null; state.selectedAnimId = null; state.selectedCustomCss = false; state.activeState = 'default'; state.stagePreviewHook = null; state.renaming = null; state.lastAdded = null; state.focusProp = null; state.expandedEls = new Set(); }
   async function newProject() {
     if (allElements().length || P().classes.length || (P().animations || []).length || (P().customCss || '').trim()) {
       const ok = await modal({ message: 'Discard the current project and start a new one?', okLabel: 'Discard' });
@@ -3775,6 +4195,7 @@
       animations: p.animations || [],
       classes: (p.classes || []).map(c => ({ ...c, css: activeRulesCss(c) })),
       customCss: p.customCss || '',
+      previewStates: sanitizePreviewStates(p.previewStates),
       css: buildGeneralCss(p),
       items: buildAppItems(p),
       elements: p.elements
@@ -4147,6 +4568,7 @@
           animations: cssChanged ? parseCssKeyframes(candidate.css, cur.animations) : (cur.animations || []),
           classes: cssChanged ? parseCssClasses(candidate.css, cur.classes, cur.common) : cur.classes,
           customCss: cssChanged ? parseCustomGeneralCss(candidate.css) : (cur.customCss || ''),
+          previewStates: cur.previewStates,
           items: candidate.items
         };
       } else {
@@ -4312,28 +4734,35 @@
     if (animCss) previewCss.push(animCss);
     const customScopedCss = scopeCustomCss(P().customCss || '', ':where(.preview-screen)', 'data-preview-id', true);
     if (customScopedCss) previewCss.push(customScopedCss);
+
+    const buildSavedClassCss = (attrName) => {
+      (P().classes || []).forEach(c => {
+        const rules = [];
+        (c.groups || []).forEach(g => {
+          if (g.disabled) return;
+          (g.rules || []).forEach(r => { if (r.p && r.v !== '') rules.push(`${r.p}: ${resolveViewportUnits(r.v)};`); });
+        });
+        if (rules.length) previewCss.push(`:where(.preview-screen) [${attrName}~="${c.name}"] { ${rules.join(' ')} }`);
+      });
+    };
+    buildSavedClassCss('data-classes');
+
     const walkCss = e => {
       const sel = `[data-preview-uid="${e.id}"]`;
       const defaultProps = [];
       const putDefault = r => { if (r.p && r.v !== '') defaultProps.push(`${r.p}: ${resolveViewportUnits(r.v)};`); };
-      (e.classes || []).forEach(cid => {
-        const c = getClass(cid);
-        if (c) (c.groups || []).forEach(g => { if (!g.disabled) g.rules.forEach(putDefault); });
-      });
       (e.groups || []).forEach(g => { if (!g.disabled) g.rules.forEach(putDefault); });
 
       const enabledStates = getElementStatesList(e).filter(x => x.st && x.st.enabled);
       const nonInherit = enabledStates.filter(x => x.st.inherit === false && x.key !== 'before' && x.key !== 'after');
-      const notSuffix = nonInherit.map(x => `:not(${x.selector})`).join('');
+      const notSuffix = nonInherit.map(x => `:where(:not(${x.selector}))`).join('');
 
       if (defaultProps.length) {
-        if (nonInherit.length) {
-          const forceBlockers = nonInherit.map(x => `.pv-force-${x.key} ${sel}`).join(', ');
-          previewCss.push(`${sel}${notSuffix} { ${defaultProps.join(' ')} }`);
-          previewCss.push(`${forceBlockers} { all: unset; }`);
-        } else {
-          previewCss.push(`${sel} { ${defaultProps.join(' ')} }`);
-        }
+        previewCss.push(`${sel}${notSuffix} { ${defaultProps.join(' ')} }`);
+      }
+      if (nonInherit.length) {
+        const forceBlockers = nonInherit.map(x => `${sel}${x.selector}, .pv-force-${x.key} ${sel}`).join(', ');
+        previewCss.push(`${forceBlockers} { all: unset; }`);
       }
 
       enabledStates.forEach(({ key, selector, st }) => {
@@ -4361,9 +4790,69 @@
       (e.children || []).forEach(walkCss);
     };
     P().elements.forEach(walkCss);
+    buildSavedClassCss('data-dyn-classes');
 
     const pvStyle = document.createElement('style');
     pvStyle.textContent = previewCss.join('\n');
+
+    const pvNodes = new Map();
+    const liveTriggers = new Map(); // elId -> Set<stateKey>
+    const setLiveTrigger = (elId, key, on) => {
+      let set = liveTriggers.get(elId);
+      if (on) {
+        if (!set) { set = new Set(); liveTriggers.set(elId, set); }
+        if (set.has(key)) return false;
+        set.add(key);
+        return true;
+      }
+      if (!set || !set.has(key)) return false;
+      set.delete(key);
+      if (!set.size) liveTriggers.delete(elId);
+      return true;
+    };
+
+    let stateSel;
+    const recomputePreviewActions = () => {
+      const batches = [];
+      const ps = P().previewStates;
+      if (ps && ps.onCreate && ps.onCreate.enabled && Array.isArray(ps.onCreate.actions)) batches.push(ps.onCreate.actions);
+      if (ps && ps.onStart && ps.onStart.enabled && Array.isArray(ps.onStart.actions)) batches.push(ps.onStart.actions);
+
+      const forcedKey = stateSel ? stateSel.value : '';
+      allElements().forEach(el => {
+        const activeKeys = liveTriggers.get(el.id);
+        getElementStatesList(el).forEach(({ key, st }) => {
+          if (!st || !st.enabled || !Array.isArray(st.actions) || !st.actions.length) return;
+          const triggered = (key === 'before' || key === 'after') || (activeKeys && activeKeys.has(key)) || (forcedKey && forcedKey === key);
+          if (triggered) batches.push(st.actions);
+        });
+      });
+
+      const mutated = applyActionBatchesToElements(batches);
+      pvNodes.forEach(({ el, dom }) => {
+        const rec = mutated.get(el.id);
+        const baseIds = rec ? rec.baseClasses : (el.classes || []);
+        const dynIds = rec ? rec.dynClasses : [];
+        const allNames = [];
+        [...baseIds, ...dynIds].forEach(cid => {
+          const c = getClass(cid);
+          if (c && !allNames.includes(c.name)) allNames.push(c.name);
+        });
+        if (allNames.length) dom.dataset.classes = allNames.join(' ');
+        else dom.removeAttribute('data-classes');
+
+        const dynNames = [];
+        dynIds.forEach(cid => {
+          const c = getClass(cid);
+          if (c && !dynNames.includes(c.name)) dynNames.push(c.name);
+        });
+        if (dynNames.length) dom.dataset.dynClasses = dynNames.join(' ');
+        else dom.removeAttribute('data-dyn-classes');
+
+        const nextText = rec ? rec.text : (el.text || '');
+        if (dom.firstChild && dom.firstChild.nodeType === 3) dom.firstChild.nodeValue = nextText;
+      });
+    };
 
     const buildPreviewNode = e => {
       const d = document.createElement(e.tag || 'div');
@@ -4374,7 +4863,7 @@
       if (pvClassNames.length) d.dataset.classes = pvClassNames.join(' ');
       const ck = cleanCustomKeys(e.customKeys);
       for (const [k, v] of Object.entries(ck)) {
-        if (/^(style|class|data-preview-uid|data-preview-id)$/i.test(k)) continue;
+        if (/^(style|class|data-preview-uid|data-preview-id|data-dyn-classes)$/i.test(k)) continue;
         try { d.setAttribute(k, v); } catch (err) {}
       }
       const states = getElementStatesList(e);
@@ -4388,7 +4877,47 @@
           if (hitFocus === d) d.focus();
         });
       }
-      if (e.text) d.append(document.createTextNode(e.text));
+
+      const actionKeys = new Set(states.filter(x => x.st && x.st.enabled && Array.isArray(x.st.actions) && x.st.actions.length).map(x => x.key));
+      if (actionKeys.has('hover')) {
+        d.addEventListener('mouseenter', () => { if (setLiveTrigger(e.id, 'hover', true)) recomputePreviewActions(); });
+        d.addEventListener('mouseleave', () => { if (setLiveTrigger(e.id, 'hover', false)) recomputePreviewActions(); });
+      }
+      if (actionKeys.has('active')) {
+        d.addEventListener('mousedown', () => { if (setLiveTrigger(e.id, 'active', true)) recomputePreviewActions(); });
+        d.addEventListener('mouseup', () => { if (setLiveTrigger(e.id, 'active', false)) recomputePreviewActions(); });
+        d.addEventListener('mouseleave', () => { if (setLiveTrigger(e.id, 'active', false)) recomputePreviewActions(); });
+      }
+      if (actionKeys.has('focus')) {
+        d.addEventListener('focus', () => { if (setLiveTrigger(e.id, 'focus', true)) recomputePreviewActions(); });
+        d.addEventListener('blur', () => { if (setLiveTrigger(e.id, 'focus', false)) recomputePreviewActions(); });
+      }
+      if (actionKeys.has('focus-within')) {
+        d.addEventListener('focusin', () => { if (setLiveTrigger(e.id, 'focus-within', true)) recomputePreviewActions(); });
+        d.addEventListener('focusout', () => {
+          requestAnimationFrame(() => {
+            if (setLiveTrigger(e.id, 'focus-within', d.contains(document.activeElement))) recomputePreviewActions();
+          });
+        });
+      }
+      if (actionKeys.has('focus-visible')) {
+        d.addEventListener('focus', () => {
+          let vis = true;
+          try { vis = d.matches(':focus-visible'); } catch (err) {}
+          if (setLiveTrigger(e.id, 'focus-visible', vis)) recomputePreviewActions();
+        });
+        d.addEventListener('blur', () => { if (setLiveTrigger(e.id, 'focus-visible', false)) recomputePreviewActions(); });
+      }
+      if (actionKeys.has('checked')) {
+        if (d.checked) setLiveTrigger(e.id, 'checked', true);
+        d.addEventListener('change', () => { if (setLiveTrigger(e.id, 'checked', !!d.checked)) recomputePreviewActions(); });
+      }
+      if (actionKeys.has('disabled') && (d.disabled || d.hasAttribute('disabled'))) {
+        setLiveTrigger(e.id, 'disabled', true);
+      }
+
+      d.append(document.createTextNode(e.text || ''));
+      pvNodes.set(e.id, { el: e, dom: d });
       (e.children || []).forEach(c => d.append(buildPreviewNode(c)));
       return d;
     };
@@ -4397,8 +4926,13 @@
       class: 'preview-screen',
       style: `width:${s.w}px; height:${s.h}px;${s.bg ? ` background-color:${s.bg};` : ''}`
     });
-    pvScreen.append(pvStyle);
-    P().elements.forEach(e => pvScreen.append(buildPreviewNode(e)));
+    const mountPreviewNodes = () => {
+      pvNodes.clear();
+      liveTriggers.clear();
+      pvScreen.replaceChildren(pvStyle);
+      P().elements.forEach(e => pvScreen.append(buildPreviewNode(e)));
+      recomputePreviewActions();
+    };
 
     const pvFit = h('div', { class: 'preview-fit' }, pvScreen);
     const fitPreview = () => {
@@ -4408,7 +4942,7 @@
       pvScreen.style.transform = `scale(${sc})`;
     };
 
-    const stateSel = h('select', {
+    stateSel = h('select', {
       'aria-label': 'Preview element state',
       title: 'Test interactive state or force a pseudo-state across elements',
       style: 'padding:3px 6px; font-size:.78rem; background:#262b34; color:#e6e9ef; border:1px solid #3a414d; border-radius:6px;'
@@ -4419,9 +4953,30 @@
     );
     stateSel.addEventListener('change', () => {
       pvScreen.className = 'preview-screen' + (stateSel.value ? ' pv-force-' + stateSel.value : '');
+      recomputePreviewActions();
     });
 
+    const onGlobalMouseUp = () => {
+      let changed = false;
+      liveTriggers.forEach((set, elId) => {
+        if (set.has('active') && setLiveTrigger(elId, 'active', false)) changed = true;
+      });
+      if (changed) recomputePreviewActions();
+    };
+    window.addEventListener('mouseup', onGlobalMouseUp);
+
+    mountPreviewNodes();
+
     let back;
+    const restartBtn = h('button', {
+      type: 'button',
+      title: 'Restart preview (re-run onCreate & onStart)',
+      onclick: () => {
+        stateSel.value = '';
+        pvScreen.className = 'preview-screen';
+        mountPreviewNodes();
+      }
+    }, '↻ Restart');
     const fsBtn = h('button', {
       type: 'button',
       onclick: () => {
@@ -4432,6 +4987,7 @@
     const closeBtn = h('button', { type: 'button', onclick: () => close() }, '✕ Close (Esc)');
     const bar = h('div', { class: 'preview-bar' },
       h('span', {}, `${s.w} × ${s.h}`),
+      restartBtn,
       stateSel,
       fsBtn,
       closeBtn
@@ -4439,6 +4995,7 @@
 
     const close = () => {
       window.removeEventListener('resize', fitPreview);
+      window.removeEventListener('mouseup', onGlobalMouseUp);
       document.removeEventListener('keydown', onKey, true);
       if (document.fullscreenElement === back && document.exitFullscreen) {
         document.exitFullscreen().catch(() => {});
