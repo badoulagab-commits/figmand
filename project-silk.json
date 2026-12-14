@@ -1,0 +1,994 @@
+{
+  "name": "project silk",
+  "counter": 21,
+  "screen": {
+    "w": 1920,
+    "h": 1080,
+    "bg": ""
+  },
+  "common": [
+    "position",
+    "left",
+    "top",
+    "width",
+    "height",
+    "display",
+    "opacity",
+    "scale",
+    "transform",
+    "translate",
+    "flex-direction",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "color",
+    "background-color",
+    "background-image",
+    "background-size",
+    "background-position",
+    "background-repeat",
+    "animation",
+    "transition"
+  ],
+  "fonts": [
+    {
+      "id": "fmxmcyj0n44t8q",
+      "name": "SCE-RDC-R-JPN",
+      "format": "opentype",
+      "weight": "400",
+      "style": "normal",
+      "url": "https://github.com/badoulagab-commits/silk-os/blob/85499f8872f32c277f609961cc819fffd2d02a64/app/fonts/SCE-RDC-R-JPN.otf",
+      "fileName": "https://github.com/badoulagab-commits/silk-os/blob/85499f8872f32c277f609961cc819fffd2d02a64/app/fonts/SCE-RDC-R-JPN.otf"
+    },
+    {
+      "id": "fmxmd146n5o33v",
+      "name": "sst-medium",
+      "format": "woff",
+      "weight": "600",
+      "style": "normal",
+      "url": "https://github.com/badoulagab-commits/silk-os/blob/85499f8872f32c277f609961cc819fffd2d02a64/app/fonts/sst-medium.woff",
+      "fileName": "https://github.com/badoulagab-commits/silk-os/blob/85499f8872f32c277f609961cc819fffd2d02a64/app/fonts/sst-medium.woff"
+    }
+  ],
+  "savedGroups": [],
+  "animations": [],
+  "classes": [
+    {
+      "id": "cmxmd9j9eg6i8a",
+      "name": "background",
+      "groups": [
+        {
+          "id": "gmxmd5waeslh7e",
+          "name": "Size & Position",
+          "disabled": false,
+          "expanded": true,
+          "props": [
+            "position",
+            "left",
+            "top",
+            "right",
+            "bottom",
+            "width",
+            "height",
+            "z-index",
+            "margin",
+            "padding"
+          ],
+          "rules": [
+            {
+              "p": "position",
+              "v": "fixed"
+            },
+            {
+              "p": "width",
+              "v": "100vw"
+            },
+            {
+              "p": "height",
+              "v": "100vh"
+            }
+          ]
+        },
+        {
+          "id": "gmxmd5waepfbv8",
+          "name": "Layout & View",
+          "disabled": false,
+          "expanded": true,
+          "props": [
+            "display",
+            "overflow",
+            "flex-direction",
+            "justify-content",
+            "align-items",
+            "flex-wrap",
+            "align-content",
+            "gap",
+            "flex",
+            "visibility",
+            "opacity"
+          ],
+          "rules": []
+        },
+        {
+          "id": "gmxmd5waejjt5d",
+          "name": "Text & Font",
+          "disabled": false,
+          "expanded": false,
+          "props": [
+            "font-family",
+            "font-size",
+            "font-weight",
+            "line-height",
+            "letter-spacing",
+            "text-align",
+            "color",
+            "text-shadow"
+          ],
+          "rules": []
+        },
+        {
+          "id": "gmxmd5wae23v14",
+          "name": "Background & Border",
+          "disabled": false,
+          "expanded": true,
+          "props": [
+            "background-color",
+            "background-image",
+            "background-size",
+            "background-position",
+            "background-repeat",
+            "background",
+            "border",
+            "border-radius",
+            "box-shadow",
+            "outline",
+            "filter",
+            "cursor"
+          ],
+          "rules": []
+        },
+        {
+          "id": "gmxmd5waemrjkz",
+          "name": "Transform & Animation",
+          "disabled": false,
+          "expanded": false,
+          "props": [
+            "transform",
+            "translate",
+            "scale",
+            "rotate",
+            "transition",
+            "animation",
+            "object-fit"
+          ],
+          "rules": []
+        }
+      ],
+      "css": "position: fixed; width: 100vw; height: 100vh;"
+    },
+    {
+      "id": "cmxmdjxhyvul6v",
+      "name": "title0",
+      "groups": [
+        {
+          "id": "gmxmd1akns7d3z",
+          "name": "Size & Position",
+          "disabled": false,
+          "expanded": true,
+          "props": [
+            "position",
+            "left",
+            "top",
+            "right",
+            "bottom",
+            "width",
+            "height",
+            "z-index",
+            "margin",
+            "padding"
+          ],
+          "rules": []
+        },
+        {
+          "id": "gmxmd1akosoutd",
+          "name": "Layout & View",
+          "disabled": false,
+          "expanded": false,
+          "props": [
+            "display",
+            "overflow",
+            "flex-direction",
+            "justify-content",
+            "align-items",
+            "flex-wrap",
+            "align-content",
+            "gap",
+            "flex",
+            "visibility",
+            "opacity"
+          ],
+          "rules": []
+        },
+        {
+          "id": "gmxmd1akoq3cp0",
+          "name": "Text & Font",
+          "disabled": false,
+          "expanded": true,
+          "props": [
+            "font-family",
+            "font-size",
+            "font-weight",
+            "line-height",
+            "letter-spacing",
+            "text-align",
+            "color",
+            "text-shadow"
+          ],
+          "rules": [
+            {
+              "p": "color",
+              "v": "rgba(255, 255, 255, 1)"
+            },
+            {
+              "p": "font-family",
+              "v": "'SCE-RDC-R-JPN'"
+            },
+            {
+              "p": "font-size",
+              "v": "10vh"
+            },
+            {
+              "p": "text-align",
+              "v": "center"
+            },
+            {
+              "p": "font-weight",
+              "v": "400"
+            },
+            {
+              "p": "line-height",
+              "v": "normal"
+            }
+          ]
+        },
+        {
+          "id": "gmxmd1akofnmfv",
+          "name": "Background & Border",
+          "disabled": false,
+          "expanded": true,
+          "props": [
+            "background-color",
+            "background-image",
+            "background-size",
+            "background-position",
+            "background-repeat",
+            "background",
+            "border",
+            "border-radius",
+            "box-shadow",
+            "outline",
+            "filter",
+            "cursor"
+          ],
+          "rules": [
+            {
+              "p": "background-color",
+              "v": "#8a63d200"
+            },
+            {
+              "p": "border-radius",
+              "v": "8px"
+            }
+          ]
+        },
+        {
+          "id": "gmxmd1akodpx9x",
+          "name": "Transform & Animation",
+          "disabled": false,
+          "expanded": false,
+          "props": [
+            "transform",
+            "translate",
+            "scale",
+            "rotate",
+            "transition",
+            "animation",
+            "object-fit"
+          ],
+          "rules": []
+        }
+      ],
+      "css": "color: rgba(255, 255, 255, 1); font-family: 'SCE-RDC-R-JPN'; font-size: 10vh; text-align: center; font-weight: 400; line-height: normal; background-color: #8a63d200; border-radius: 8px;"
+    }
+  ],
+  "customCss": "",
+  "previewStates": {
+    "onCreate": {
+      "enabled": false,
+      "actions": []
+    },
+    "onStart": {
+      "enabled": false,
+      "actions": []
+    }
+  },
+  "css": "@font-face { font-family: \"SCE-RDC-R-JPN\"; src: url(\"https://github.com/badoulagab-commits/silk-os/blob/85499f8872f32c277f609961cc819fffd2d02a64/app/fonts/SCE-RDC-R-JPN.otf\") format(\"opentype\"); font-weight: 400; font-style: normal; font-display: swap; }\n@font-face { font-family: \"sst-medium\"; src: url(\"https://github.com/badoulagab-commits/silk-os/blob/85499f8872f32c277f609961cc819fffd2d02a64/app/fonts/sst-medium.woff\") format(\"woff\"); font-weight: 600; font-style: normal; font-display: swap; }\n.background { position: fixed; width: 100vw; height: 100vh; }\n.title0 { color: rgba(255, 255, 255, 1); font-family: 'SCE-RDC-R-JPN'; font-size: 10vh; text-align: center; font-weight: 400; line-height: normal; background-color: #8a63d200; border-radius: 8px; }",
+  "items": [
+    {
+      "type": "div",
+      "id": "app",
+      "class": "background",
+      "onclick": "",
+      "onfocus": "",
+      "onCreate": "",
+      "innerHTML": "",
+      "parent": "",
+      "css": {
+        "default": "background-color: #000000;"
+      }
+    },
+    {
+      "type": "div",
+      "id": "bg0",
+      "class": "background",
+      "onclick": "",
+      "onfocus": "",
+      "onCreate": "",
+      "innerHTML": "",
+      "parent": "#app",
+      "css": {
+        "default": "z-index: -1; left: 0px; top: 0px;"
+      }
+    },
+    {
+      "type": "div",
+      "id": "bg",
+      "class": "background",
+      "onclick": "",
+      "onfocus": "",
+      "onCreate": "",
+      "innerHTML": "",
+      "parent": "#bg0",
+      "css": {
+        "default": "z-index: 0;"
+      }
+    },
+    {
+      "type": "div",
+      "id": "render",
+      "class": "background",
+      "onclick": "",
+      "onfocus": "",
+      "onCreate": "",
+      "innerHTML": "",
+      "parent": "#app",
+      "css": {
+        "default": "z-index: 1;"
+      }
+    },
+    {
+      "type": "div",
+      "id": "element-21",
+      "class": "",
+      "onclick": "",
+      "onfocus": "",
+      "onCreate": "",
+      "innerHTML": "",
+      "parent": "#render",
+      "css": {
+        "default": "position: relative; left: 0px; top: 0px; width: 100vw; height: 80vh; z-index: 0;"
+      }
+    }
+  ],
+  "elements": [
+    {
+      "id": "emxmaue98ffly1",
+      "name": "app",
+      "tag": "div",
+      "text": "",
+      "onclick": "",
+      "onfocus": "",
+      "onCreate": "",
+      "parent": "",
+      "customKeys": {},
+      "classes": [
+        "cmxmd9j9eg6i8a"
+      ],
+      "groups": [
+        {
+          "id": "gmxmaue99a16n3",
+          "name": "Size & Position",
+          "disabled": false,
+          "expanded": true,
+          "props": [
+            "position",
+            "left",
+            "top",
+            "right",
+            "bottom",
+            "width",
+            "height",
+            "z-index",
+            "margin",
+            "padding"
+          ],
+          "rules": []
+        },
+        {
+          "id": "gmxmaue990ikss",
+          "name": "Layout & View",
+          "disabled": false,
+          "expanded": false,
+          "props": [
+            "display",
+            "overflow",
+            "flex-direction",
+            "justify-content",
+            "align-items",
+            "flex-wrap",
+            "align-content",
+            "gap",
+            "flex",
+            "visibility",
+            "opacity"
+          ],
+          "rules": []
+        },
+        {
+          "id": "gmxmaue9bvis69",
+          "name": "Text & Font",
+          "disabled": false,
+          "expanded": true,
+          "props": [
+            "font-family",
+            "font-size",
+            "font-weight",
+            "line-height",
+            "letter-spacing",
+            "text-align",
+            "color",
+            "text-shadow"
+          ],
+          "rules": []
+        },
+        {
+          "id": "gmxmaue9bcqifr",
+          "name": "Background & Border",
+          "disabled": false,
+          "expanded": true,
+          "props": [
+            "background-color",
+            "background-image",
+            "background-size",
+            "background-position",
+            "background-repeat",
+            "background",
+            "border",
+            "border-radius",
+            "box-shadow",
+            "outline",
+            "filter",
+            "cursor"
+          ],
+          "rules": [
+            {
+              "p": "background-color",
+              "v": "#000000"
+            }
+          ]
+        },
+        {
+          "id": "gmxmaue9bvoai2",
+          "name": "Transform & Animation",
+          "disabled": false,
+          "expanded": true,
+          "props": [
+            "transform",
+            "translate",
+            "scale",
+            "rotate",
+            "transition",
+            "animation",
+            "object-fit"
+          ],
+          "rules": []
+        }
+      ],
+      "states": {},
+      "children": [
+        {
+          "id": "emxmd5wad3hwn3",
+          "name": "bg0",
+          "tag": "div",
+          "text": "",
+          "onclick": "",
+          "onfocus": "",
+          "onCreate": "",
+          "parent": "",
+          "customKeys": {},
+          "classes": [
+            "cmxmd9j9eg6i8a"
+          ],
+          "groups": [
+            {
+              "id": "gmxmd5waeslh7e",
+              "name": "Size & Position",
+              "disabled": false,
+              "expanded": true,
+              "props": [
+                "position",
+                "left",
+                "top",
+                "right",
+                "bottom",
+                "width",
+                "height",
+                "z-index",
+                "margin",
+                "padding"
+              ],
+              "rules": [
+                {
+                  "p": "z-index",
+                  "v": "-1"
+                },
+                {
+                  "p": "left",
+                  "v": "0px"
+                },
+                {
+                  "p": "top",
+                  "v": "0px"
+                }
+              ]
+            },
+            {
+              "id": "gmxmd5waepfbv8",
+              "name": "Layout & View",
+              "disabled": false,
+              "expanded": true,
+              "props": [
+                "display",
+                "overflow",
+                "flex-direction",
+                "justify-content",
+                "align-items",
+                "flex-wrap",
+                "align-content",
+                "gap",
+                "flex",
+                "visibility",
+                "opacity"
+              ],
+              "rules": []
+            },
+            {
+              "id": "gmxmd5waejjt5d",
+              "name": "Text & Font",
+              "disabled": false,
+              "expanded": false,
+              "props": [
+                "font-family",
+                "font-size",
+                "font-weight",
+                "line-height",
+                "letter-spacing",
+                "text-align",
+                "color",
+                "text-shadow"
+              ],
+              "rules": []
+            },
+            {
+              "id": "gmxmd5wae23v14",
+              "name": "Background & Border",
+              "disabled": false,
+              "expanded": true,
+              "props": [
+                "background-color",
+                "background-image",
+                "background-size",
+                "background-position",
+                "background-repeat",
+                "background",
+                "border",
+                "border-radius",
+                "box-shadow",
+                "outline",
+                "filter",
+                "cursor"
+              ],
+              "rules": []
+            },
+            {
+              "id": "gmxmd5waemrjkz",
+              "name": "Transform & Animation",
+              "disabled": false,
+              "expanded": false,
+              "props": [
+                "transform",
+                "translate",
+                "scale",
+                "rotate",
+                "transition",
+                "animation",
+                "object-fit"
+              ],
+              "rules": []
+            }
+          ],
+          "states": {},
+          "children": [
+            {
+              "id": "emxmdpwl3u8frq",
+              "name": "bg",
+              "tag": "div",
+              "text": "",
+              "onclick": "",
+              "onfocus": "",
+              "onCreate": "",
+              "parent": "",
+              "customKeys": {},
+              "classes": [
+                "cmxmd9j9eg6i8a"
+              ],
+              "groups": [
+                {
+                  "id": "gmxmdpwl3k588k",
+                  "name": "Size & Position",
+                  "disabled": false,
+                  "expanded": true,
+                  "props": [
+                    "position",
+                    "left",
+                    "top",
+                    "right",
+                    "bottom",
+                    "width",
+                    "height",
+                    "z-index",
+                    "margin",
+                    "padding"
+                  ],
+                  "rules": [
+                    {
+                      "p": "z-index",
+                      "v": "0"
+                    }
+                  ]
+                },
+                {
+                  "id": "gmxmdpwl32erjh",
+                  "name": "Layout & View",
+                  "disabled": false,
+                  "expanded": false,
+                  "props": [
+                    "display",
+                    "overflow",
+                    "flex-direction",
+                    "justify-content",
+                    "align-items",
+                    "flex-wrap",
+                    "align-content",
+                    "gap",
+                    "flex",
+                    "visibility",
+                    "opacity"
+                  ],
+                  "rules": []
+                },
+                {
+                  "id": "gmxmdpwl4h6u7j",
+                  "name": "Text & Font",
+                  "disabled": false,
+                  "expanded": false,
+                  "props": [
+                    "font-family",
+                    "font-size",
+                    "font-weight",
+                    "line-height",
+                    "letter-spacing",
+                    "text-align",
+                    "color",
+                    "text-shadow"
+                  ],
+                  "rules": []
+                },
+                {
+                  "id": "gmxmdpwl4zeshw",
+                  "name": "Background & Border",
+                  "disabled": false,
+                  "expanded": true,
+                  "props": [
+                    "background-color",
+                    "background-image",
+                    "background-size",
+                    "background-position",
+                    "background-repeat",
+                    "background",
+                    "border",
+                    "border-radius",
+                    "box-shadow",
+                    "outline",
+                    "filter",
+                    "cursor"
+                  ],
+                  "rules": []
+                },
+                {
+                  "id": "gmxmdpwl4edvd6",
+                  "name": "Transform & Animation",
+                  "disabled": false,
+                  "expanded": false,
+                  "props": [
+                    "transform",
+                    "translate",
+                    "scale",
+                    "rotate",
+                    "transition",
+                    "animation",
+                    "object-fit"
+                  ],
+                  "rules": []
+                }
+              ],
+              "states": {},
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "emxmdlwx50ijgm",
+          "name": "render",
+          "tag": "div",
+          "text": "",
+          "onclick": "",
+          "onfocus": "",
+          "onCreate": "",
+          "parent": "",
+          "customKeys": {},
+          "classes": [
+            "cmxmd9j9eg6i8a"
+          ],
+          "groups": [
+            {
+              "id": "gmxmdlwx6gcndy",
+              "name": "Size & Position",
+              "disabled": false,
+              "expanded": true,
+              "props": [
+                "position",
+                "left",
+                "top",
+                "right",
+                "bottom",
+                "width",
+                "height",
+                "z-index",
+                "margin",
+                "padding"
+              ],
+              "rules": [
+                {
+                  "p": "z-index",
+                  "v": "1"
+                }
+              ]
+            },
+            {
+              "id": "gmxmdlwx6z9k7g",
+              "name": "Layout & View",
+              "disabled": false,
+              "expanded": false,
+              "props": [
+                "display",
+                "overflow",
+                "flex-direction",
+                "justify-content",
+                "align-items",
+                "flex-wrap",
+                "align-content",
+                "gap",
+                "flex",
+                "visibility",
+                "opacity"
+              ],
+              "rules": []
+            },
+            {
+              "id": "gmxmdlwx6hit49",
+              "name": "Text & Font",
+              "disabled": false,
+              "expanded": false,
+              "props": [
+                "font-family",
+                "font-size",
+                "font-weight",
+                "line-height",
+                "letter-spacing",
+                "text-align",
+                "color",
+                "text-shadow"
+              ],
+              "rules": []
+            },
+            {
+              "id": "gmxmdlwx6dyn5i",
+              "name": "Background & Border",
+              "disabled": false,
+              "expanded": true,
+              "props": [
+                "background-color",
+                "background-image",
+                "background-size",
+                "background-position",
+                "background-repeat",
+                "background",
+                "border",
+                "border-radius",
+                "box-shadow",
+                "outline",
+                "filter",
+                "cursor"
+              ],
+              "rules": []
+            },
+            {
+              "id": "gmxmdlwx6xys2c",
+              "name": "Transform & Animation",
+              "disabled": false,
+              "expanded": false,
+              "props": [
+                "transform",
+                "translate",
+                "scale",
+                "rotate",
+                "transition",
+                "animation",
+                "object-fit"
+              ],
+              "rules": []
+            }
+          ],
+          "states": {},
+          "children": [
+            {
+              "id": "emxmdrld4j9xnm",
+              "name": "element-21",
+              "tag": "div",
+              "text": "",
+              "onclick": "",
+              "onfocus": "",
+              "onCreate": "",
+              "parent": "",
+              "customKeys": {},
+              "classes": [],
+              "groups": [
+                {
+                  "id": "gmxmdrld50n82l",
+                  "name": "Size & Position",
+                  "disabled": false,
+                  "expanded": true,
+                  "props": [
+                    "position",
+                    "left",
+                    "top",
+                    "right",
+                    "bottom",
+                    "width",
+                    "height",
+                    "z-index",
+                    "margin",
+                    "padding"
+                  ],
+                  "rules": [
+                    {
+                      "p": "position",
+                      "v": "relative"
+                    },
+                    {
+                      "p": "left",
+                      "v": "0px"
+                    },
+                    {
+                      "p": "top",
+                      "v": "0px"
+                    },
+                    {
+                      "p": "width",
+                      "v": "100vw"
+                    },
+                    {
+                      "p": "height",
+                      "v": "80vh"
+                    },
+                    {
+                      "p": "z-index",
+                      "v": "0"
+                    }
+                  ]
+                },
+                {
+                  "id": "gmxmdrld58qfm5",
+                  "name": "Layout & View",
+                  "disabled": false,
+                  "expanded": false,
+                  "props": [
+                    "display",
+                    "overflow",
+                    "flex-direction",
+                    "justify-content",
+                    "align-items",
+                    "flex-wrap",
+                    "align-content",
+                    "gap",
+                    "flex",
+                    "visibility",
+                    "opacity"
+                  ],
+                  "rules": []
+                },
+                {
+                  "id": "gmxmdrld5h4kq4",
+                  "name": "Text & Font",
+                  "disabled": false,
+                  "expanded": false,
+                  "props": [
+                    "font-family",
+                    "font-size",
+                    "font-weight",
+                    "line-height",
+                    "letter-spacing",
+                    "text-align",
+                    "color",
+                    "text-shadow"
+                  ],
+                  "rules": []
+                },
+                {
+                  "id": "gmxmdrld51tkbp",
+                  "name": "Background & Border",
+                  "disabled": false,
+                  "expanded": true,
+                  "props": [
+                    "background-color",
+                    "background-image",
+                    "background-size",
+                    "background-position",
+                    "background-repeat",
+                    "background",
+                    "border",
+                    "border-radius",
+                    "box-shadow",
+                    "outline",
+                    "filter",
+                    "cursor"
+                  ],
+                  "rules": []
+                },
+                {
+                  "id": "gmxmdrld5l9lb2",
+                  "name": "Transform & Animation",
+                  "disabled": false,
+                  "expanded": false,
+                  "props": [
+                    "transform",
+                    "translate",
+                    "scale",
+                    "rotate",
+                    "transition",
+                    "animation",
+                    "object-fit"
+                  ],
+                  "rules": []
+                }
+              ],
+              "states": {},
+              "children": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
