@@ -510,7 +510,7 @@
           "id": "gmxn8khxeqyjd1",
           "name": "Background & Border",
           "disabled": false,
-          "expanded": true,
+          "expanded": false,
           "props": [
             "background-color",
             "background-image",
