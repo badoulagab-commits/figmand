@@ -999,14 +999,15 @@
   const GH_SYNC_KEY = 'sd.ghSync';
   const defaultGhConfig = () => ({
     repo: '', branch: 'main', path: '', appPath: '', syncAppJson: false,
-    autoSync: false, rememberToken: true, token: '', lastSha: '', lastAppSha: '', lastSyncedAt: 0
+    autoSync: false, rememberToken: true, token: '', lastSha: '', lastAppSha: '', lastSyncedAt: 0, dirty: false
   });
   const ghConfig = Object.assign(defaultGhConfig(), store.get(GH_SYNC_KEY, {}) || {});
   let ghSessionToken = ghConfig.token || '';
-  const ghState = { dirty: false, syncing: false, error: '', branches: [], files: [], repoInfo: null, autoTimer: null };
+  const ghState = { dirty: !!ghConfig.dirty, syncing: false, error: '', branches: [], files: [], repoInfo: null, autoTimer: null };
   const getGhToken = () => (ghSessionToken || ghConfig.token || '').trim();
   const isGhConnected = () => !!(ghConfig.repo && ghConfig.path);
   function saveGhConfig() {
+    ghConfig.dirty = !!ghState.dirty;
     const toStore = { ...ghConfig, token: ghConfig.rememberToken ? getGhToken() : '' };
     store.set(GH_SYNC_KEY, toStore);
   }
@@ -1028,11 +1029,27 @@
       ? `GitHub Sync error: ${ghState.error}`
       : (isGhConnected() ? `GitHub: ${ghConfig.repo} (${ghConfig.branch || 'main'}) → ${ghConfig.path}` : 'GitHub Repo Sync (Pull / Push / Auto-sync)');
   }
+  function saveCurrentWithQuotaFallback() {
+    const proj = P();
+    if (store.set('sd.current', proj)) return true;
+    const rec = getRecent();
+    for (let cap = Math.max(0, rec.length - 1); cap >= 0; cap--) {
+      if (cap === 0) {
+        try { localStorage.removeItem('sd.recent'); } catch {}
+      } else {
+        store.set('sd.recent', rec.slice(0, cap));
+      }
+      if (store.set('sd.current', proj)) return true;
+    }
+    return false;
+  }
   function persist(markGhDirty = true) {
-    const savedLocal = store.set('sd.current', P());
+    const savedLocal = saveCurrentWithQuotaFallback();
     if (markGhDirty) {
+      const wasDirty = ghState.dirty;
       ghState.dirty = true;
       ghState.error = '';
+      if (!wasDirty) saveGhConfig();
       updateGhButtonUI();
       if (ghConfig.autoSync && isGhConnected() && getGhToken()) scheduleGitHubAutoSync();
     }
@@ -4396,7 +4413,8 @@
       try {
         const p = sanitize(JSON.parse(rd.result));
         if (!p) throw new Error('bad');
-        addRecent(p); openProject(p, f.name);
+        openProject(p, f.name);
+        addRecent(p);
       } catch (e) { say('Not a valid project file'); }
     };
     rd.onerror = () => say('Could not read file');
@@ -4429,7 +4447,7 @@
     const targetUrl = normalizeProjectUrl(rawUrl);
     let resp;
     try {
-      resp = await fetch(targetUrl);
+      resp = await fetch(targetUrl, { cache: 'no-store' });
     } catch {
       throw new Error('Could not fetch URL (network error or server does not allow browser CORS — use a GitHub Raw URL or CORS-enabled URL).');
     }
@@ -4440,17 +4458,55 @@
   }
 
   async function loadProjectFromUrl(rawUrl) {
-    const data = await fetchJsonFromUrl(rawUrl);
+    const trimmedUrl = String(rawUrl || '').trim();
+    const ghParsed = parseGitHubInput(trimmedUrl);
+    const hasGhFile = !!(ghParsed.repo && ghParsed.path);
+
+    let data = null;
+    if (hasGhFile && getGhToken()) {
+      ghConfig.repo = ghParsed.repo;
+      ghConfig.branch = ghParsed.branch || ghConfig.branch || 'main';
+      ghConfig.path = ghParsed.path;
+      ghState.repoInfo = null;
+      ghState.files = [];
+      store.set('sd.lastUrl', trimmedUrl);
+      return await ghPullFile(ghParsed.path);
+    }
+
+    data = await fetchJsonFromUrl(trimmedUrl);
     const p = sanitize(data);
     if (!p) throw new Error('JSON must contain a valid "elements" or "items" array.');
-    const cleanPath = String(rawUrl || '').trim().split(/[?#]/)[0];
+    const cleanPath = trimmedUrl.split(/[?#]/)[0];
     const fileLabel = (cleanPath.split('/').pop() || '').trim() || 'remote.json';
     if (!data.name && fileLabel) {
       p.name = fileLabel.replace(/\.json$/i, '') || p.name;
     }
-    store.set('sd.lastUrl', String(rawUrl || '').trim());
-    addRecent(p);
-    openProject(p, fileLabel);
+    store.set('sd.lastUrl', trimmedUrl);
+
+    if (hasGhFile) {
+      ghConfig.repo = ghParsed.repo;
+      ghConfig.branch = ghParsed.branch || ghConfig.branch || 'main';
+      ghConfig.path = ghParsed.path;
+      ghConfig.lastSha = '';
+      ghConfig.lastAppSha = '';
+      ghConfig.lastSyncedAt = Date.now();
+      ghState.repoInfo = null;
+      ghState.files = [];
+      ghState.dirty = false;
+      openProject(p, fileLabel, { fromGitHub: true });
+      saveGhConfig();
+      addRecent(p);
+      ghLookupRemoteSha(ghConfig.repo, ghConfig.path, ghConfig.branch).then(sha => {
+        if (sha && ghConfig.repo === ghParsed.repo && ghConfig.path === ghParsed.path) {
+          ghConfig.lastSha = sha;
+          saveGhConfig();
+          updateGhButtonUI();
+        }
+      }).catch(() => {});
+    } else {
+      openProject(p, fileLabel);
+      addRecent(p);
+    }
     return p;
   }
 
@@ -4641,7 +4697,7 @@
     try {
       const branches = await ghApi(`/repos/${ghConfig.repo}/branches?per_page=100`);
       ghState.branches = Array.isArray(branches) ? branches.map(b => b.name) : [];
-      if (ghState.branches.length && !ghState.branches.includes(ghConfig.branch)) {
+      if (ghState.branches.length && ghState.branches.length < 100 && !ghState.branches.includes(ghConfig.branch)) {
         ghConfig.branch = repoData.default_branch || ghState.branches[0];
       }
     } catch {
@@ -5861,9 +5917,22 @@
   resetHistory();
   updateGhButtonUI();
 
-  const initialUrlParam = new URLSearchParams(location.search).get('projectUrl') || new URLSearchParams(location.search).get('url');
+  const urlParams = new URLSearchParams(location.search);
+  const initialUrlParam = urlParams.get('projectUrl') || urlParams.get('url');
   if (initialUrlParam) {
-    loadProjectFromUrl(initialUrlParam).catch(err => say('URL load failed: ' + (err && err.message ? err.message : 'error')));
+    let alreadyLoadedInTab = false;
+    try { alreadyLoadedInTab = sessionStorage.getItem('sd.initUrlLoaded') === initialUrlParam && !!store.get('sd.current', null); } catch {}
+    if (!alreadyLoadedInTab) {
+      loadProjectFromUrl(initialUrlParam).then(() => {
+        try { sessionStorage.setItem('sd.initUrlLoaded', initialUrlParam); } catch {}
+        try {
+          urlParams.delete('projectUrl');
+          urlParams.delete('url');
+          const qs = urlParams.toString();
+          history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+        } catch {}
+      }).catch(err => say('URL load failed: ' + (err && err.message ? err.message : 'error')));
+    }
   }
 })();
 </script>
