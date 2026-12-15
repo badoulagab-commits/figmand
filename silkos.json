@@ -733,7 +733,7 @@
       "innerHTML": "",
       "parent": "#bg",
       "css": {
-        "default": "background: background: linear-gradient(90deg,   rgba(255,220,100,0) 0%,   rgba(255,220,100,0.8) 30%,   rgba(255,220,100,0.8) 70%,   rgba(255,220,100,0) 100%);;"
+        "default": "background: linear-gradient(90deg,   rgba(255,220,100,0) 0%,   rgba(12, 14, 27,1) 30%,   rgba(12, 14, 27, 1) 70%,   rgba(255,220,100,0) 100%);"
       }
     },
     {
@@ -1593,7 +1593,7 @@
                   "rules": [
                     {
                       "p": "background",
-                      "v": "background: linear-gradient(90deg,   rgba(255,220,100,0) 0%,   rgba(255,220,100,0.8) 30%,   rgba(255,220,100,0.8) 70%,   rgba(255,220,100,0) 100%);"
+                      "v": "linear-gradient(90deg,   rgba(255,220,100,0) 0%,   rgba(12, 14, 27,1) 30%,   rgba(12, 14, 27, 1) 70%,   rgba(255,220,100,0) 100%)"
                     }
                   ]
                 },
