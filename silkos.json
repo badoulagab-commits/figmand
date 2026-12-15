@@ -1015,7 +1015,7 @@
       "innerHTML": "",
       "parent": "#state",
       "css": {
-        "default": "height: 1vh; width: 10vw; position: relative; left: 0px; top: 0px; overflow: hidden; display: block; border: 1px solid; background: rgba(255, 255, 255, 1);"
+        "default": "height: 1vh; width: 10vw; position: relative; left: 0px; top: 0px; overflow: hidden; display: block; border: 1px solid; background: rgba(255, 255, 255, .1);"
       }
     },
     {
@@ -4627,7 +4627,7 @@
                                 },
                                 {
                                   "p": "background",
-                                  "v": "rgba(255, 255, 255, 1)"
+                                  "v": "rgba(255, 255, 255, .1)"
                                 }
                               ]
                             },
