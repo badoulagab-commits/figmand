@@ -886,7 +886,7 @@
       "innerHTML": "",
       "parent": "#smain",
       "css": {
-        "default": "position: relative; left: 0; top: 11vh; width: 92vw; height: 70vh; display: flex; flex-direction: column; justify-content: center; align-items: center;"
+        "default": "position: relative; left: 0px; top: 11vh; width: 92vw; height: 70vh; display: flex; flex-direction: column; justify-content: center; align-items: center;"
       }
     },
     {
@@ -3081,7 +3081,7 @@
                         },
                         {
                           "p": "left",
-                          "v": "0"
+                          "v": "0px"
                         },
                         {
                           "p": "top",
@@ -3292,7 +3292,8 @@
                             }
                           ]
                         }
-                      ]
+                      ],
+                      "actions": []
                     }
                   },
                   "children": [
