@@ -720,7 +720,7 @@
       "innerHTML": "",
       "parent": "#bg",
       "css": {
-        "default": "height: 100vw; width: 100vh; left: 22vw; top: -39vh; background-size: cover; background-position: center; background-repeat: no-repeat;"
+        "default": "height: 100vw; width: 100vh; top: -39vh; background-size: cover; background-position: center; background-repeat: no-repeat;"
       }
     },
     {
@@ -1416,10 +1416,6 @@
                     {
                       "p": "width",
                       "v": "100vh"
-                    },
-                    {
-                      "p": "left",
-                      "v": "22vw"
                     },
                     {
                       "p": "top",
