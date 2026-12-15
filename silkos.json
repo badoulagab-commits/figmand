@@ -1,6 +1,6 @@
 {
   "name": "silkos",
-  "counter": 43,
+  "counter": 44,
   "screen": {
     "w": 1920,
     "h": 1080,
@@ -817,7 +817,7 @@
     },
     {
       "id": "cmxp0ib5gcack0",
-      "name": "wave-c",
+      "name": "wave-c-l",
       "groups": [
         {
           "id": "gmxoz1sfcfoqzy",
@@ -913,7 +913,7 @@
           "rules": [
             {
               "p": "animation",
-              "v": "wave_c .6s ease-in forwards"
+              "v": "wave_c_l .6s ease-in forwards"
             }
           ]
         },
@@ -928,11 +928,11 @@
           "rules": []
         }
       ],
-      "css": "animation: wave_c .6s ease-in forwards;"
+      "css": "animation: wave_c_l .6s ease-in forwards;"
     },
     {
       "id": "cmxp0ixpr0uysj",
-      "name": "wave",
+      "name": "wave-lr",
       "groups": [
         {
           "id": "gmxoz2t2a5gxym",
@@ -1030,7 +1030,7 @@
           "rules": [
             {
               "p": "animation",
-              "v": "wave_left .6s ease-in forwards"
+              "v": "wave_lr .6s ease-in forwards"
             }
           ]
         },
@@ -1045,7 +1045,122 @@
           "rules": []
         }
       ],
-      "css": "animation: wave_left .6s ease-in forwards;"
+      "css": "animation: wave_lr .6s ease-in forwards;"
+    },
+    {
+      "id": "cmxp2jd2ymm2pv",
+      "name": "wave-c-r",
+      "groups": [
+        {
+          "id": "gmxoz1sfcfoqzy",
+          "name": "Size & Position",
+          "disabled": false,
+          "expanded": true,
+          "props": [
+            "position",
+            "left",
+            "top",
+            "right",
+            "bottom",
+            "width",
+            "height",
+            "z-index",
+            "margin",
+            "padding"
+          ],
+          "rules": []
+        },
+        {
+          "id": "gmxoz1sfdh3lb7",
+          "name": "Layout & View",
+          "disabled": false,
+          "expanded": true,
+          "props": [
+            "display",
+            "overflow",
+            "flex-direction",
+            "justify-content",
+            "align-items",
+            "flex-wrap",
+            "align-content",
+            "gap",
+            "flex",
+            "visibility",
+            "opacity"
+          ],
+          "rules": []
+        },
+        {
+          "id": "gmxoz1sfdw57ii",
+          "name": "Text & Font",
+          "disabled": false,
+          "expanded": false,
+          "props": [
+            "font-family",
+            "font-size",
+            "font-weight",
+            "line-height",
+            "letter-spacing",
+            "text-align",
+            "color",
+            "text-shadow"
+          ],
+          "rules": []
+        },
+        {
+          "id": "gmxoz1sfdeo7na",
+          "name": "Background & Border",
+          "disabled": false,
+          "expanded": true,
+          "props": [
+            "background-color",
+            "background-image",
+            "background-size",
+            "background-position",
+            "background-repeat",
+            "background",
+            "border",
+            "border-radius",
+            "box-shadow",
+            "outline",
+            "filter",
+            "cursor"
+          ],
+          "rules": []
+        },
+        {
+          "id": "gmxoz1sfdcbo33",
+          "name": "Transform & Animation",
+          "disabled": false,
+          "expanded": true,
+          "props": [
+            "transform",
+            "translate",
+            "scale",
+            "rotate",
+            "transition",
+            "animation",
+            "object-fit"
+          ],
+          "rules": [
+            {
+              "p": "animation",
+              "v": "wave_c_r .6s ease-in forwards"
+            }
+          ]
+        },
+        {
+          "id": "gmxoz1sfecn4hc",
+          "name": "Other",
+          "disabled": false,
+          "expanded": false,
+          "props": [
+            "-webkit-text-stroke"
+          ],
+          "rules": []
+        }
+      ],
+      "css": "animation: wave_c_r .6s ease-in forwards;"
     }
   ],
   "customCss": "::-webkit-scrollbar {\n  width: 1.2vw;            \n}\n\n::-webkit-scrollbar-track {\n  background: transparent;\n}\n\n::-webkit-scrollbar-thumb {\n  background: rgba(255, 255, 255, 0.5);\n  border: .5vw solid transparent;  \n  background-clip: padding-box;\n}\n\n::-webkit-scrollbar-thumb:hover {\n  background: rgba(255, 255, 255, 0.8);\n  background-clip: padding-box;\n}\n*{\nflex-shrink:0;\n}",
@@ -1059,7 +1174,7 @@
       "actions": []
     }
   },
-  "css": "@font-face { font-family: \"SCE-RDC-R-JPN\"; src: url(\"./fonts/SCE-RDC-R-JPN.otf\") format(\"opentype\"); font-weight: 100 900; font-style: normal; font-display: swap; }\n@font-face { font-family: \"sst-light\"; src: url(\"./fonts/sst-light.woff\") format(\"woff\"); font-weight: 100 900; font-style: normal; font-display: swap; }\n@font-face { font-family: \"sst-medium\"; src: url(\"./fonts/sst-medium.woff\") format(\"woff\"); font-weight: 100 900; font-style: normal; font-display: swap; }\n@font-face { font-family: \"sst-roman\"; src: url(\"./fonts/sst-roman.woff\") format(\"woff\"); font-weight: 100 900; font-style: normal; font-display: swap; }\n@font-face { font-family: \"sst-ultralight\"; src: url(\"./fonts/sst-ultralight.woff\") format(\"woff\"); font-weight: 100 900; font-style: normal; font-display: swap; }\n@keyframes ray_anim {\n  0% { transform: scaleX(1); opacity: .5; }\n  100% { transform: scaleX(1.2); opacity: .3; }\n}\n@keyframes sun {\n  0% { transform: translateY(5vh); }\n  100% { transform: translateY(-10vh); }\n}\n@keyframes wave_lr {\n  0% { opacity: 0; transform: scaleX(0); }\n  10% { opacity: .1; transform: scaleX(.3); }\n  40% { opacity: 0.2; transform: scaleX(.4); }\n  80% { opacity: 0.04; transform: scaleX(1); }\n  100% { opacity: 0; transform: scaleX(1); }\n}\n@keyframes wave_c_r {\n  0% { border-radius: 50%; transform: rotate(180deg); }\n  100% { border-radius: 0%; transform: rotate(180deg); }\n}\n@keyframes wave_c_l {\n  0% { border-radius: 50%; }\n  100% { border-radius: 0%; }\n}\n.background { position: fixed; width: 100vw; height: 100vh; top: 0px; left: 0px; }\n.ray { position: absolute; left: 0; top: 20vw; width: 5vw; height: 200vh; background: linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(12, 14, 27,0.8) 50%, rgba(0,0,0,0) 100%); }\n.footerstate { width: 10vw; height: 100%; position: relative; margin-right: 1vw; left: 0px; top: 0px; display: flex; overflow: visible; justify-content: flex-end; align-items: center; flex-direction: column; flex: 1 1 auto; }\n.footerStates { height: 100%; position: relative; display: flex; justify-content: flex-start; align-items: center; font-family: 'sst-medium'; font-size: 2.5vh; letter-spacing: -0.05em; }\n.wave-c { animation: wave_c .6s ease-in forwards; }\n.wave { animation: wave_left .6s ease-in forwards; }\n::-webkit-scrollbar {\n  width: 1.2vw;            \n}\n\n::-webkit-scrollbar-track {\n  background: transparent;\n}\n\n::-webkit-scrollbar-thumb {\n  background: rgba(255, 255, 255, 0.5);\n  border: .5vw solid transparent;  \n  background-clip: padding-box;\n}\n\n::-webkit-scrollbar-thumb:hover {\n  background: rgba(255, 255, 255, 0.8);\n  background-clip: padding-box;\n}\n*{\nflex-shrink:0;\n}",
+  "css": "@font-face { font-family: \"SCE-RDC-R-JPN\"; src: url(\"./fonts/SCE-RDC-R-JPN.otf\") format(\"opentype\"); font-weight: 100 900; font-style: normal; font-display: swap; }\n@font-face { font-family: \"sst-light\"; src: url(\"./fonts/sst-light.woff\") format(\"woff\"); font-weight: 100 900; font-style: normal; font-display: swap; }\n@font-face { font-family: \"sst-medium\"; src: url(\"./fonts/sst-medium.woff\") format(\"woff\"); font-weight: 100 900; font-style: normal; font-display: swap; }\n@font-face { font-family: \"sst-roman\"; src: url(\"./fonts/sst-roman.woff\") format(\"woff\"); font-weight: 100 900; font-style: normal; font-display: swap; }\n@font-face { font-family: \"sst-ultralight\"; src: url(\"./fonts/sst-ultralight.woff\") format(\"woff\"); font-weight: 100 900; font-style: normal; font-display: swap; }\n@keyframes ray_anim {\n  0% { transform: scaleX(1); opacity: .5; }\n  100% { transform: scaleX(1.2); opacity: .3; }\n}\n@keyframes sun {\n  0% { transform: translateY(5vh); }\n  100% { transform: translateY(-10vh); }\n}\n@keyframes wave_lr {\n  0% { opacity: 0; transform: scaleX(0); }\n  10% { opacity: .1; transform: scaleX(.3); }\n  40% { opacity: 0.2; transform: scaleX(.4); }\n  80% { opacity: 0.04; transform: scaleX(1); }\n  100% { opacity: 0; transform: scaleX(1); }\n}\n@keyframes wave_c_r {\n  0% { border-radius: 50%; transform: rotate(180deg); }\n  100% { border-radius: 0%; transform: rotate(180deg); }\n}\n@keyframes wave_c_l {\n  0% { border-radius: 50%; }\n  100% { border-radius: 0%; }\n}\n.background { position: fixed; width: 100vw; height: 100vh; top: 0px; left: 0px; }\n.ray { position: absolute; left: 0; top: 20vw; width: 5vw; height: 200vh; background: linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(12, 14, 27,0.8) 50%, rgba(0,0,0,0) 100%); }\n.footerstate { width: 10vw; height: 100%; position: relative; margin-right: 1vw; left: 0px; top: 0px; display: flex; overflow: visible; justify-content: flex-end; align-items: center; flex-direction: column; flex: 1 1 auto; }\n.footerStates { height: 100%; position: relative; display: flex; justify-content: flex-start; align-items: center; font-family: 'sst-medium'; font-size: 2.5vh; letter-spacing: -0.05em; }\n.wave-c-l { animation: wave_c_l .6s ease-in forwards; }\n.wave-lr { animation: wave_lr .6s ease-in forwards; }\n.wave-c-r { animation: wave_c_r .6s ease-in forwards; }\n::-webkit-scrollbar {\n  width: 1.2vw;            \n}\n\n::-webkit-scrollbar-track {\n  background: transparent;\n}\n\n::-webkit-scrollbar-thumb {\n  background: rgba(255, 255, 255, 0.5);\n  border: .5vw solid transparent;  \n  background-clip: padding-box;\n}\n\n::-webkit-scrollbar-thumb:hover {\n  background: rgba(255, 255, 255, 0.8);\n  background-clip: padding-box;\n}\n*{\nflex-shrink:0;\n}",
   "items": [
     {
       "type": "div",
@@ -1336,7 +1451,7 @@
       "innerHTML": "",
       "parent": "#li",
       "css": {
-        "default": "position: absolute; width: 100%; height: 100%; z-index: 9; display: block; overflow: hidden; border: 2px solid;"
+        "default": "position: absolute; width: 100%; height: 100%; z-index: 9; display: block; overflow: hidden;"
       }
     },
     {
@@ -1539,6 +1654,19 @@
       "parent": "#sheader",
       "css": {
         "default": "position: relative; font-size: 6vh; font-family: 'sst-ultralight'; font-weight: 100; text-shadow: .5px 0 white, -.5px 0 white ;"
+      }
+    },
+    {
+      "type": "div",
+      "id": "element-44",
+      "class": "",
+      "onclick": "",
+      "onfocus": "",
+      "onCreate": "",
+      "innerHTML": "",
+      "parent": "#silk",
+      "css": {
+        "default": "position: absolute; left: 0px; top: 0px; width: 100%; height: 100%; border: 5px solid; border-radius: 10% 10% 10% 10% / 100% 100% 100% 100%;"
       }
     }
   ],
@@ -4674,12 +4802,7 @@
                                         "filter",
                                         "cursor"
                                       ],
-                                      "rules": [
-                                        {
-                                          "p": "border",
-                                          "v": "2px solid"
-                                        }
-                                      ]
+                                      "rules": []
                                     },
                                     {
                                       "id": "gmxoz1sfdcbo33",
@@ -6931,6 +7054,156 @@
               ]
             }
           ]
+        },
+        {
+          "id": "emxp2on9ico27z",
+          "name": "element-44",
+          "tag": "div",
+          "text": "",
+          "onclick": "",
+          "onfocus": "",
+          "onCreate": "",
+          "parent": "",
+          "customKeys": {},
+          "classes": [],
+          "groups": [
+            {
+              "id": "gmxp2on9kwqsyb",
+              "name": "Size & Position",
+              "disabled": false,
+              "expanded": true,
+              "props": [
+                "position",
+                "left",
+                "top",
+                "right",
+                "bottom",
+                "width",
+                "height",
+                "z-index",
+                "margin",
+                "padding"
+              ],
+              "rules": [
+                {
+                  "p": "position",
+                  "v": "absolute"
+                },
+                {
+                  "p": "left",
+                  "v": "0px"
+                },
+                {
+                  "p": "top",
+                  "v": "0px"
+                },
+                {
+                  "p": "width",
+                  "v": "100%"
+                },
+                {
+                  "p": "height",
+                  "v": "100%"
+                }
+              ]
+            },
+            {
+              "id": "gmxp2on9l6gkiv",
+              "name": "Layout & View",
+              "disabled": false,
+              "expanded": false,
+              "props": [
+                "display",
+                "overflow",
+                "flex-direction",
+                "justify-content",
+                "align-items",
+                "flex-wrap",
+                "align-content",
+                "gap",
+                "flex",
+                "visibility",
+                "opacity"
+              ],
+              "rules": []
+            },
+            {
+              "id": "gmxp2on9lx5e31",
+              "name": "Text & Font",
+              "disabled": false,
+              "expanded": false,
+              "props": [
+                "font-family",
+                "font-size",
+                "font-weight",
+                "line-height",
+                "letter-spacing",
+                "text-align",
+                "color",
+                "text-shadow"
+              ],
+              "rules": []
+            },
+            {
+              "id": "gmxp2on9lo1fg3",
+              "name": "Background & Border",
+              "disabled": false,
+              "expanded": true,
+              "props": [
+                "background-color",
+                "background-image",
+                "background-size",
+                "background-position",
+                "background-repeat",
+                "background",
+                "border",
+                "border-radius",
+                "box-shadow",
+                "outline",
+                "filter",
+                "cursor"
+              ],
+              "rules": [
+                {
+                  "p": "border",
+                  "v": "5px solid"
+                },
+                {
+                  "p": "border-radius",
+                  "v": "10% 10% 10% 10% / 100% 100% 100% 100%"
+                }
+              ]
+            },
+            {
+              "id": "gmxp2on9lbj8hr",
+              "name": "Transform & Animation",
+              "disabled": false,
+              "expanded": false,
+              "props": [
+                "transform",
+                "translate",
+                "scale",
+                "rotate",
+                "transition",
+                "animation",
+                "object-fit"
+              ],
+              "rules": []
+            },
+            {
+              "id": "gmxp2on9m6532q",
+              "name": "Other",
+              "disabled": false,
+              "expanded": false,
+              "props": [
+                "-webkit-text-stroke",
+                "transform-origin"
+              ],
+              "rules": []
+            }
+          ],
+          "states": {},
+          "children": []
         }
       ]
     }
