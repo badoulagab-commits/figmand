@@ -994,7 +994,7 @@
       "onclick": "",
       "onfocus": "",
       "onCreate": "",
-      "innerHTML": "English (United States)",
+      "innerHTML": "French",
       "parent": "#li-copy",
       "css": {
         "default": "position: relative;"
@@ -4332,7 +4332,7 @@
                                   "id": "emxos52rdio5hr",
                                   "name": "txt-copy",
                                   "tag": "div",
-                                  "text": "English (United States)",
+                                  "text": "French",
                                   "onclick": "",
                                   "onfocus": "",
                                   "onCreate": "",
