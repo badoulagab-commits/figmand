@@ -1002,7 +1002,7 @@
       "innerHTML": "",
       "parent": "#state",
       "css": {
-        "default": "height: 0.5vh; width: 100%; overflow: hidden; display: flex; justify-content: flex-start; align-items: flex-start; background-color: rgba(255, 255, 255, 0.2);"
+        "default": "height: 0.5vh; width: 100%; position: relative; overflow: hidden; display: flex; justify-content: flex-start; align-items: flex-start; background-color: rgba(255, 255, 255, 0.2);"
       }
     },
     {
@@ -4413,6 +4413,10 @@
                                 {
                                   "p": "width",
                                   "v": "100%"
+                                },
+                                {
+                                  "p": "position",
+                                  "v": "relative"
                                 }
                               ]
                             },
