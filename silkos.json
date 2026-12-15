@@ -969,7 +969,7 @@
       "innerHTML": "",
       "parent": "#sapp",
       "css": {
-        "default": "position: absolute; left: 0px; width: 100vw; height: 15vh; bottom: 0px; padding-bottom: 3vh; margin-left: 4vw; margin-right: 4vw; display: flex; justify-content: space-between; align-items: flex-end;"
+        "default": "position: absolute; left: 0px; width: 100vw; height: 15vh; bottom: 0px; padding-bottom: 3vh; display: flex; justify-content: space-between; align-items: flex-end;"
       }
     },
     {
@@ -4042,9 +4042,9 @@
                     "z-index",
                     "margin",
                     "padding",
-                    "padding-bottom",
-                    "margin-left",
-                    "margin-right"
+                    "padding-left",
+                    "padding-right",
+                    "padding-bottom"
                   ],
                   "rules": [
                     {
@@ -4070,14 +4070,6 @@
                     {
                       "p": "padding-bottom",
                       "v": "3vh"
-                    },
-                    {
-                      "p": "margin-left",
-                      "v": "4vw"
-                    },
-                    {
-                      "p": "margin-right",
-                      "v": "4vw"
                     }
                   ]
                 },
