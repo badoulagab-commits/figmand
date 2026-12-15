@@ -932,7 +932,7 @@
       "innerHTML": "",
       "parent": "#list",
       "css": {
-        "default": "position: relative; width: 100%; height: 10vh; display: flex; justify-content: flex-start; align-items: center; opacity: .6; font-family: 'sst-light'; font-size: 3vh; color: rgba(255, 255, 255, 1); font-weight: normal; border: 2px solid none; border-bottom: 1px solid rgba(255,255,255,.3);"
+        "default": "position: relative; width: 100%; height: 10vh; display: flex; justify-content: flex-start; align-items: center; opacity: .6; font-family: 'sst-ultralight'; font-size: 3vh; color: rgba(255, 255, 255, 1); font-weight: normal; border: 2px solid none; border-bottom: 1px solid rgba(255,255,255,.3);"
       }
     },
     {
@@ -3678,7 +3678,7 @@
                                   "rules": [
                                     {
                                       "p": "font-family",
-                                      "v": "'sst-light'"
+                                      "v": "'sst-ultralight'"
                                     },
                                     {
                                       "p": "font-size",
