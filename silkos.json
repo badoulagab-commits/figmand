@@ -893,7 +893,7 @@
       "innerHTML": "",
       "parent": "#smain",
       "css": {
-        "default": "left: 4vw; top: 19vh; width: 92vw; height: 70vh; position: absolute; display: flex; justify-content: center; align-items: center;"
+        "default": "left: 4vw; top: 19vh; width: 92vw; height: 70vh; position: fixed; display: flex; justify-content: center; align-items: center; overflow: scroll;"
       }
     },
     {
@@ -3090,7 +3090,7 @@
                         },
                         {
                           "p": "position",
-                          "v": "absolute"
+                          "v": "fixed"
                         }
                       ]
                     },
@@ -3124,6 +3124,10 @@
                         {
                           "p": "align-items",
                           "v": "center"
+                        },
+                        {
+                          "p": "overflow",
+                          "v": "scroll"
                         }
                       ]
                     },
