@@ -872,7 +872,7 @@
     {
       "type": "div",
       "id": "smain",
-      "class": "",
+      "class": "background",
       "onclick": "",
       "onfocus": "",
       "onCreate": "",
@@ -2929,7 +2929,9 @@
               "onCreate": "",
               "parent": "",
               "customKeys": {},
-              "classes": [],
+              "classes": [
+                "cmxn048usiqeke"
+              ],
               "groups": [
                 {
                   "id": "gmxnfc6z6xrhw6",
