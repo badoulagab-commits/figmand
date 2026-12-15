@@ -990,7 +990,10 @@
       "onfocus": "",
       "onCreate": "",
       "innerHTML": "",
-      "parent": "#States"
+      "parent": "#States",
+      "css": {
+        "default": "width: 10vw;"
+      }
     },
     {
       "type": "div",
@@ -4297,7 +4300,12 @@
                             "margin",
                             "padding"
                           ],
-                          "rules": []
+                          "rules": [
+                            {
+                              "p": "width",
+                              "v": "10vw"
+                            }
+                          ]
                         },
                         {
                           "id": "gmxnfc6z710ffy",
