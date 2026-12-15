@@ -892,7 +892,7 @@
       "innerHTML": "",
       "parent": "#smain",
       "css": {
-        "default": "position: relative; left: 0px; top: 11vh; width: 92vw; height: 70vh; display: block; flex-direction: column; justify-content: center; align-items: center;"
+        "default": "left: 0px; top: 11vh; width: 92vw; height: 70vh; display: block; flex-direction: column; justify-content: center; align-items: center;"
       }
     },
     {
@@ -3071,10 +3071,6 @@
                         "padding-right"
                       ],
                       "rules": [
-                        {
-                          "p": "position",
-                          "v": "relative"
-                        },
                         {
                           "p": "left",
                           "v": "0px"
