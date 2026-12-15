@@ -4041,7 +4041,8 @@
                     "height",
                     "z-index",
                     "margin",
-                    "padding"
+                    "padding",
+                    "padding-left"
                   ],
                   "rules": [
                     {
