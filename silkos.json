@@ -992,7 +992,7 @@
       "innerHTML": "",
       "parent": "#States",
       "css": {
-        "default": "width: 10vw; display: flex; flex-direction: column; justify-content: flex-start; border: 1px solid;"
+        "default": "width: 10vw; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; border: 1px solid;"
       }
     },
     {
@@ -4336,7 +4336,11 @@
                             },
                             {
                               "p": "justify-content",
-                              "v": "flex-start"
+                              "v": "flex-end"
+                            },
+                            {
+                              "p": "align-items",
+                              "v": "center"
                             }
                           ]
                         },
