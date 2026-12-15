@@ -1018,7 +1018,7 @@
       "innerHTML": "",
       "parent": "#state",
       "css": {
-        "default": "height: 1vh; width: 10vw; position: relative; bottom: 0px; left: 0px; overflow: hidden; display: flex; justify-content: flex-start; align-items: flex-start; background-color: rgba(255, 255, 255, 1); border: 1px solid;"
+        "default": "height: 1vh; width: 100px; position: relative; bottom: 0px; left: 0px; overflow: hidden; display: flex; justify-content: flex-start; align-items: flex-start; background-color: rgba(255, 255, 255, 1); border: 1px solid;"
       }
     },
     {
@@ -4547,7 +4547,7 @@
                                 },
                                 {
                                   "p": "width",
-                                  "v": "10vw"
+                                  "v": "100px"
                                 },
                                 {
                                   "p": "position",
