@@ -720,7 +720,7 @@
       "innerHTML": "",
       "parent": "#bg",
       "css": {
-        "default": "height: 100vw; width: 100vh; left: 22vw; top: -39vh; background-size: cover; background-position: center; background-repeat: no-repeat; transform: rotate(-90deg);"
+        "default": "height: 100vw; width: 100vh; left: 22vw; top: -39vh; background-size: cover; background-position: center; background-repeat: no-repeat;"
       }
     },
     {
@@ -1512,12 +1512,7 @@
                     "animation",
                     "object-fit"
                   ],
-                  "rules": [
-                    {
-                      "p": "transform",
-                      "v": "rotate(-90deg)"
-                    }
-                  ]
+                  "rules": []
                 }
               ],
               "states": {},
