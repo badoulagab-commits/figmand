@@ -906,7 +906,7 @@
       "innerHTML": "",
       "parent": "#scene0",
       "css": {
-        "default": "position: relative; width: 100%; height: 100%; display: flex; justify-content: center; align-items: flex-start; overflow-y: scroll;"
+        "default": "position: relative; width: 50vw; height: 100%; display: flex; justify-content: center; align-items: flex-start; overflow-y: scroll;"
       }
     },
     {
@@ -3326,7 +3326,7 @@
                             },
                             {
                               "p": "width",
-                              "v": "100%"
+                              "v": "50vw"
                             },
                             {
                               "p": "height",
