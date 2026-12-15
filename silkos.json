@@ -682,7 +682,7 @@
       "css": "height: 100%; position: relative; display: flex; justify-content: flex-start; align-items: center; align-content: flex-start; font-family: 'sst-medium'; font-size: 2.5vh; letter-spacing: -0.05em;"
     }
   ],
-  "customCss": "::-webkit-scrollbar {\n  width: 1.2vw;                 /* total track width */\n}\n\n::-webkit-scrollbar-track {\n  background: transparent;\n}\n\n::-webkit-scrollbar-thumb {\n  background: rgba(255, 255, 255, 0.1);\n  border: .5vw solid transparent;  \n  background-clip: padding-box;\n}\n\n::-webkit-scrollbar-thumb:hover {\n  background: rgba(255, 255, 255, 0.8);\n  background-clip: padding-box;\n}",
+  "customCss": "::-webkit-scrollbar {\n  width: 1.2vw;                 /* total track width */\n}\n\n::-webkit-scrollbar-track {\n  background: transparent;\n}\n\n::-webkit-scrollbar-thumb {\n  background: rgba(255, 255, 255, 0.1);\n  border: .5vw solid transparent;  \n  background-clip: padding-box;\n}\n\n::-webkit-scrollbar-thumb:hover {\n  background: rgba(255, 255, 255, 0.8);\n  background-clip: padding-box;\n}\n\n",
   "previewStates": {
     "onCreate": {
       "enabled": false,
