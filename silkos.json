@@ -1106,7 +1106,7 @@
       "innerHTML": "Select Your Language",
       "parent": "#sheader",
       "css": {
-        "default": "position: relative; font-size: 6vh; font-family: 'SCE-RDC-R-JPN'; font-weight: 100;"
+        "default": "position: relative; font-size: 6vh; font-family: 'SCE-RDC-R-JPN'; font-weight: normal;"
       }
     }
   ],
@@ -5590,7 +5590,8 @@
                         "letter-spacing",
                         "text-align",
                         "color",
-                        "text-shadow"
+                        "text-shadow",
+                        "-webkit-text-stroke"
                       ],
                       "rules": [
                         {
@@ -5603,7 +5604,7 @@
                         },
                         {
                           "p": "font-weight",
-                          "v": "100"
+                          "v": "normal"
                         }
                       ]
                     },
