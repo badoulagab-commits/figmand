@@ -1106,7 +1106,7 @@
       "innerHTML": "Select Your Language",
       "parent": "#sheader",
       "css": {
-        "default": "position: relative; font-size: 6vh; font-family: 'sst-medium'; font-weight: 400;"
+        "default": "position: relative; font-size: 6vh; font-family: 'SCE-RDC-R-JPN'; font-weight: 100;"
       }
     }
   ],
@@ -5599,11 +5599,11 @@
                         },
                         {
                           "p": "font-family",
-                          "v": "'sst-medium'"
+                          "v": "'SCE-RDC-R-JPN'"
                         },
                         {
                           "p": "font-weight",
-                          "v": "400"
+                          "v": "100"
                         }
                       ]
                     },
