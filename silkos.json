@@ -1028,7 +1028,7 @@
       "innerHTML": "Console",
       "parent": "#state",
       "css": {
-        "default": "margin-bottom: 2vh;"
+        "default": "position: relative; margin-bottom: 2vh;"
       }
     },
     {
@@ -4695,7 +4695,12 @@
                                 "margin",
                                 "padding"
                               ],
-                              "rules": []
+                              "rules": [
+                                {
+                                  "p": "position",
+                                  "v": "relative"
+                                }
+                              ]
                             },
                             {
                               "id": "gmxnfc6z7hemft",
