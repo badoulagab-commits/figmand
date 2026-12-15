@@ -1106,7 +1106,7 @@
       "innerHTML": "Select Your Language",
       "parent": "#sheader",
       "css": {
-        "default": "position: relative; font-size: 6vh; font-family: 'sst-ultralight'; font-weight: 100;"
+        "default": "position: relative; font-size: 6vh; font-family: 'sst-roman'; font-weight: 100;"
       }
     }
   ],
@@ -5599,7 +5599,7 @@
                         },
                         {
                           "p": "font-family",
-                          "v": "'sst-ultralight'"
+                          "v": "'sst-roman'"
                         },
                         {
                           "p": "font-weight",
