@@ -1018,7 +1018,7 @@
       "innerHTML": "",
       "parent": "#state",
       "css": {
-        "default": "height: 1vh; width: 10vw; position: relative; bottom: 0; overflow: hidden; display: flex; justify-content: flex-start; align-items: flex-start; background-color: rgba(255, 255, 255, 1); border: 1px solid;"
+        "default": "height: 1vh; width: 10vw; position: relative; bottom: 0px; left: 0px; overflow: hidden; display: flex; justify-content: flex-start; align-items: flex-start; background-color: rgba(255, 255, 255, 1); border: 1px solid;"
       }
     },
     {
@@ -4555,7 +4555,11 @@
                                 },
                                 {
                                   "p": "bottom",
-                                  "v": "0"
+                                  "v": "0px"
+                                },
+                                {
+                                  "p": "left",
+                                  "v": "0px"
                                 }
                               ]
                             },
