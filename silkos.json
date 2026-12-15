@@ -850,7 +850,7 @@
       "innerHTML": "",
       "parent": "#bg1",
       "css": {
-        "default": "position: absolute; left: 15vw; width: 80vw; bottom: 0; opacity: .2; box-shadow: 0px 0px 10vw 10vh rgb(235, 205, 205);"
+        "default": "position: absolute; left: 15vw; width: 80vw; bottom: 0; opacity: .1; box-shadow: 0px 0px 10vw 10vh rgb(235, 205, 205);"
       }
     },
     {
@@ -2728,7 +2728,7 @@
                       "rules": [
                         {
                           "p": "opacity",
-                          "v": ".2"
+                          "v": ".1"
                         }
                       ]
                     },
