@@ -1106,7 +1106,7 @@
       "innerHTML": "Select Your Language",
       "parent": "#sheader",
       "css": {
-        "default": "position: relative; font-size: 6vh; font-family: 'SCE-RDC-R-JPN'; font-weight: normal; -webkit-text-stroke:  0.05em currentColor; ;"
+        "default": "position: relative; font-size: 6vh; font-family: 'SCE-RDC-R-JPN'; font-weight: normal; -webkit-text-stroke:  0.05em white ;"
       }
     }
   ],
@@ -5608,7 +5608,7 @@
                         },
                         {
                           "p": "-webkit-text-stroke",
-                          "v": " 0.05em currentColor; "
+                          "v": " 0.05em white "
                         }
                       ]
                     },
