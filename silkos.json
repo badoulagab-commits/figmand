@@ -3569,7 +3569,7 @@
                               "id": "gmxnfc6z6lvg2g",
                               "name": "Text & Font",
                               "disabled": false,
-                              "expanded": false,
+                              "expanded": true,
                               "props": [
                                 "font-family",
                                 "font-size",
