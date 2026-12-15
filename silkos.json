@@ -27,7 +27,8 @@
     "background-position",
     "background-repeat",
     "animation",
-    "transition"
+    "transition",
+    "-webkit-text-stroke"
   ],
   "fonts": [
     {
