@@ -906,7 +906,7 @@
       "innerHTML": "",
       "parent": "#scene0",
       "css": {
-        "default": "position: relative; width: 50vw; height: 100%; display: flex; justify-content: center; align-items: flex-start; overflow-y: scroll;"
+        "default": "position: relative; width: 50vw; height: 100%; display: flex; justify-content: center; align-items: flex-start; border: 1px solid; overflow-y: scroll;"
       }
     },
     {
@@ -3388,7 +3388,7 @@
                           "id": "gmxnfc6z65tiya",
                           "name": "Background & Border",
                           "disabled": false,
-                          "expanded": false,
+                          "expanded": true,
                           "props": [
                             "background-color",
                             "background-image",
@@ -3403,7 +3403,12 @@
                             "filter",
                             "cursor"
                           ],
-                          "rules": []
+                          "rules": [
+                            {
+                              "p": "border",
+                              "v": "1px solid"
+                            }
+                          ]
                         },
                         {
                           "id": "gmxnfc6z6dc14b",
