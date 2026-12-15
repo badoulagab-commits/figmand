@@ -69,6 +69,16 @@
       "url": "./fonts/sst-roman.woff",
       "outputUrl": "http://127.0.0.1:8765/app/fonts/sst-roman.woff",
       "fileName": "./fonts/sst-roman.woff"
+    },
+    {
+      "id": "fmxoohrcwkkk8r",
+      "name": "sst-ultralight",
+      "format": "woff",
+      "weight": "100 900",
+      "style": "normal",
+      "url": "./fonts/sst-ultralight.woff",
+      "outputUrl": "http://127.0.0.1:8765/app/fonts/sst-ultralight.woff",
+      "fileName": "./fonts/sst-ultralight.woff"
     }
   ],
   "savedGroups": [],
@@ -667,7 +677,7 @@
       "actions": []
     }
   },
-  "css": "@font-face { font-family: \"SCE-RDC-R-JPN\"; src: url(\"http://127.0.0.1:8765/app\") format(\"opentype\"); font-weight: 100 900; font-style: normal; font-display: swap; }\n@font-face { font-family: \"sst-light\"; src: url(\"http://127.0.0.1:8765/app/fonts/sst-light.woff\") format(\"woff\"); font-weight: 100 900; font-style: normal; font-display: swap; }\n@font-face { font-family: \"sst-medium\"; src: url(\"http://127.0.0.1:8765/app/fonts/sst-light.woff\") format(\"woff\"); font-weight: 100 900; font-style: normal; font-display: swap; }\n@font-face { font-family: \"sst-roman\"; src: url(\"http://127.0.0.1:8765/app/fonts/sst-roman.woff\") format(\"woff\"); font-weight: 100 900; font-style: normal; font-display: swap; }\n@keyframes ray_anim {\n  0% { transform: scaleX(1); opacity: .5; }\n  100% { transform: scaleX(1.2); opacity: .3; }\n}\n@keyframes sun {\n  0% { transform: translateY(5vh); }\n  100% { transform: translateY(-10vh); }\n}\n.background { position: fixed; width: 100vw; height: 100vh; }\n.ray { position: absolute; left: 0; top: 20vw; width: 5vw; height: 200vh; background: linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(12, 14, 27,0.8) 50%, rgba(0,0,0,0) 100%); }\n.footerstate { width: 10vw; height: 100%; position: relative; margin-right: 1vw; display: flex; overflow: hidden; justify-content: flex-end; align-items: center; flex-direction: column; }\n.footerStates { height: 100%; position: relative; display: flex; justify-content: flex-start; align-items: center; align-content: flex-start; font-family: 'sst-medium'; font-size: 2.5vh; letter-spacing: -0.05em; }\n::-webkit-scrollbar {\n  width: 1.2vw;                 /* total track width */\n}\n\n::-webkit-scrollbar-track {\n  background: transparent;\n}\n\n::-webkit-scrollbar-thumb {\n  background: rgba(255, 255, 255, 0.1);\n  border: .5vw solid transparent;  \n  background-clip: padding-box;\n}\n\n::-webkit-scrollbar-thumb:hover {\n  background: rgba(255, 255, 255, 0.8);\n  background-clip: padding-box;\n}",
+  "css": "@font-face { font-family: \"SCE-RDC-R-JPN\"; src: url(\"http://127.0.0.1:8765/app\") format(\"opentype\"); font-weight: 100 900; font-style: normal; font-display: swap; }\n@font-face { font-family: \"sst-light\"; src: url(\"http://127.0.0.1:8765/app/fonts/sst-light.woff\") format(\"woff\"); font-weight: 100 900; font-style: normal; font-display: swap; }\n@font-face { font-family: \"sst-medium\"; src: url(\"http://127.0.0.1:8765/app/fonts/sst-light.woff\") format(\"woff\"); font-weight: 100 900; font-style: normal; font-display: swap; }\n@font-face { font-family: \"sst-roman\"; src: url(\"http://127.0.0.1:8765/app/fonts/sst-roman.woff\") format(\"woff\"); font-weight: 100 900; font-style: normal; font-display: swap; }\n@font-face { font-family: \"sst-ultralight\"; src: url(\"http://127.0.0.1:8765/app/fonts/sst-ultralight.woff\") format(\"woff\"); font-weight: 100 900; font-style: normal; font-display: swap; }\n@keyframes ray_anim {\n  0% { transform: scaleX(1); opacity: .5; }\n  100% { transform: scaleX(1.2); opacity: .3; }\n}\n@keyframes sun {\n  0% { transform: translateY(5vh); }\n  100% { transform: translateY(-10vh); }\n}\n.background { position: fixed; width: 100vw; height: 100vh; }\n.ray { position: absolute; left: 0; top: 20vw; width: 5vw; height: 200vh; background: linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(12, 14, 27,0.8) 50%, rgba(0,0,0,0) 100%); }\n.footerstate { width: 10vw; height: 100%; position: relative; margin-right: 1vw; display: flex; overflow: hidden; justify-content: flex-end; align-items: center; flex-direction: column; }\n.footerStates { height: 100%; position: relative; display: flex; justify-content: flex-start; align-items: center; align-content: flex-start; font-family: 'sst-medium'; font-size: 2.5vh; letter-spacing: -0.05em; }\n::-webkit-scrollbar {\n  width: 1.2vw;                 /* total track width */\n}\n\n::-webkit-scrollbar-track {\n  background: transparent;\n}\n\n::-webkit-scrollbar-thumb {\n  background: rgba(255, 255, 255, 0.1);\n  border: .5vw solid transparent;  \n  background-clip: padding-box;\n}\n\n::-webkit-scrollbar-thumb:hover {\n  background: rgba(255, 255, 255, 0.8);\n  background-clip: padding-box;\n}",
   "items": [
     {
       "type": "div",
