@@ -919,7 +919,7 @@
       "innerHTML": "",
       "parent": "#scroll",
       "css": {
-        "default": "height: 250vh; width: 100%; left: 0; top: 0; position: relative; display: block; overflow: hidden; justify-content: center; align-items: flex-start;"
+        "default": "height: 250vh; width: 100%; left: 0; top: 0; position: relative; display: block; overflow: hidden; justify-content: center; align-items: flex-start; font-family: 'sst-ultralight'; font-size: 4vh;"
       }
     },
     {
@@ -3580,7 +3580,16 @@
                                 "color",
                                 "text-shadow"
                               ],
-                              "rules": []
+                              "rules": [
+                                {
+                                  "p": "font-family",
+                                  "v": "'sst-ultralight'"
+                                },
+                                {
+                                  "p": "font-size",
+                                  "v": "4vh"
+                                }
+                              ]
                             },
                             {
                               "id": "gmxnfc6z604qt2",
