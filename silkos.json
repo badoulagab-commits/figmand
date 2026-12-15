@@ -850,7 +850,7 @@
       "innerHTML": "",
       "parent": "#bg1",
       "css": {
-        "default": "position: absolute; left: 15vw; width: 80vw; bottom: 0; height: 0; opacity: .2; box-shadow: 0 0vh 10vw 10vh rgba(235, 205, 205);"
+        "default": "position: absolute; left: 15vw; width: 80vw; bottom: 0; height: 0; opacity: .2; box-shadow: 0 0vh 10vw 10vh rgb(235, 205, 205);"
       }
     },
     {
@@ -2775,7 +2775,7 @@
                       "rules": [
                         {
                           "p": "box-shadow",
-                          "v": "0 0vh 10vw 10vh rgba(235, 205, 205)"
+                          "v": "0 0vh 10vw 10vh rgb(235, 205, 205)"
                         }
                       ]
                     },
