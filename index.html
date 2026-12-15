@@ -258,6 +258,21 @@
   .gh-status-pill[data-gh="error"] { color:#ef4444; border-color:rgba(239,68,68,.45); }
   @media (max-width:600px) { .gh-grid { grid-template-columns:1fr; } }
   .row .badge { font-size:.7rem; color:var(--accent); font-weight:600; flex:none; }
+  .row .kind-tag { font-size:.68rem; color:var(--muted); border:1px solid var(--line); border-radius:4px; padding:0 4px; line-height:1.4; flex:none; font-family:ui-monospace,Consolas,monospace; }
+  .row.sel .kind-tag { border-color:var(--accent); color:var(--accent); }
+  .row.folder .label { font-weight:500; }
+  .stage-bar-actions { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .stage-bar select { font:inherit; font-size:.8rem; color:var(--text); background:var(--surface); border:1px solid var(--line); border-radius:6px; padding:4px 8px; }
+  .inst-child-card { border:1px solid var(--line); border-radius:7px; margin-bottom:8px; background:var(--surface); overflow:hidden; }
+  .inst-child-head { display:flex; align-items:center; gap:6px; padding:6px 8px; background:var(--bg); cursor:pointer; user-select:none; font-size:.82rem; font-weight:600; }
+  .inst-child-head:hover { background:var(--hover); }
+  .inst-child-head .chev { width:16px; text-align:center; color:var(--muted); font-size:.75rem; transition:transform .12s; }
+  .inst-child-head .chev.open { transform:rotate(90deg); }
+  .inst-child-body { padding:8px; border-top:1px solid var(--line); }
+  .ov-badge { font-size:.68rem; color:var(--accent); border:1px solid var(--accent); border-radius:4px; padding:0 4px; margin-left:auto; }
+  .ov-row-head { display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:3px; }
+  .ov-row-head span { font-size:.8rem; color:var(--muted); }
+  .ov-reset { padding:1px 6px; font-size:.7rem; }
 
   /* stage */
   main { grid-area:main; display:flex; flex-direction:column; padding:16px; min-width:0; min-height:0; }
@@ -345,7 +360,11 @@
 <main>
   <div class="stage-bar">
     <div class="stage-title" id="stageTitle"></div>
-    <button id="previewBtn" type="button" title="Fullscreen preview">⛶ Fullscreen Preview</button>
+    <div class="stage-bar-actions">
+      <select id="stageCtxSel" aria-label="Active scenario" title="Switch active scenario"></select>
+      <button id="stageAddModelBtn" type="button" title="Implement a Model into the active scenario">+ Model</button>
+      <button id="previewBtn" type="button" title="Fullscreen preview of scenario">⛶ Preview</button>
+    </div>
   </div>
   <div class="stage-wrap" id="stageWrap">
     <div class="fit" id="fit">
@@ -769,18 +788,35 @@
     return out;
   }
 
-  const freshProject = () => ({
-    name: 'Untitled project', counter: 0,
-    screen: { w: 960, h: 540, bg: '' },
-    common: DEFAULT_COMMON.slice(),
-    fonts: [],              // local fonts: {id, name, format, dataUrl, fileName}
-    savedGroups: [],        // saved rule groups: {id, name, props, rules}
-    animations: [],         // @keyframes animations: {id, name, steps:[{id, offset, rules:[{p,v}]}]}
-    classes: [],            // saved CSS for general use: {id, name, groups}
-    customCss: '',          // custom general CSS (::-webkit-scrollbar, *, :root, @media, etc.)
-    previewStates: freshPreviewStates(), // editor-only preview hooks (onCreate, onStart)
-    elements: []            // tree: {id, name(=css id), tag, text, classes:[classId], groups, children}
+  const freshScenario = (name = 'Main', id = null) => ({
+    id: id || 'sc_' + uid(),
+    name,
+    bg: '',
+    customCss: '',
+    previewStates: freshPreviewStates(),
+    nodes: []
   });
+
+  const freshProject = () => {
+    const firstSc = freshScenario('Main', 'sc_main');
+    return {
+      schemaVersion: 2,
+      name: 'Untitled project', counter: 0,
+      screen: { w: 960, h: 540, bg: '' },
+      common: DEFAULT_COMMON.slice(),
+      fonts: [],              // local fonts / URL fonts
+      savedGroups: [],        // saved rule groups: {id, name, props, rules}
+      cssFolders: [],         // [{id, name, parentId, expanded}]
+      animFolders: [],        // [{id, name, parentId, expanded}]
+      modelFolders: [],       // [{id, name, parentId, expanded}]
+      animations: [],         // @keyframes animations: {id, name, folderId, steps:[{id, offset, rules:[{p,v}]}]}
+      classes: [],            // saved CSS for general use: {id, name, folderId, groups}
+      customCss: '',          // custom general CSS (::-webkit-scrollbar, *, :root, @media, etc.)
+      models: [],             // [{id, name, folderId, elements:[...]}]
+      scenarios: [firstSc],   // [{id, name, bg, customCss, previewStates, nodes:[...]}]
+      activeScenarioId: firstSc.id
+    };
+  };
 
   function parseCssText(txt) {
     return String(txt || '').split(';').map(s => s.split(/:(.*)/s)).filter(a => a[0] && a[1] !== undefined)
@@ -847,19 +883,174 @@
     }));
   }
 
+  function sanitizeFolders(raw) {
+    const list = (Array.isArray(raw) ? raw : [])
+      .filter(f => f && typeof f === 'object')
+      .map(f => ({
+        id: String(f.id || 'fld_' + uid()),
+        name: String(f.name || 'Folder').trim() || 'Folder',
+        parentId: f.parentId ? String(f.parentId) : null,
+        expanded: f.expanded !== false
+      }));
+    const byId = new Map();
+    list.forEach(f => { if (!byId.has(f.id)) byId.set(f.id, f); });
+    const clean = [...byId.values()];
+    clean.forEach(f => {
+      if (!f.parentId || !byId.has(f.parentId) || f.parentId === f.id) { f.parentId = null; return; }
+      const seen = new Set([f.id]);
+      let cur = byId.get(f.parentId);
+      while (cur) {
+        if (seen.has(cur.id)) { f.parentId = null; break; }
+        seen.add(cur.id);
+        cur = cur.parentId ? byId.get(cur.parentId) : null;
+      }
+    });
+    return clean;
+  }
+
+  function sanitizeElementNode(e, i, commonProps, classIds, used, legacyKeepParent = true) {
+    let groups;
+    if (Array.isArray(e.groups)) groups = cloneGroups(e.groups);
+    else {
+      const rules = Array.isArray(e.rules) ? cleanRules(e.rules) : [
+        { p: 'position', v: 'absolute' },
+        { p: 'left', v: (Math.round(+e.x) || 0) + 'px' }, { p: 'top', v: (Math.round(+e.y) || 0) + 'px' },
+        { p: 'width', v: (Math.round(+e.w) || 100) + 'px' }, { p: 'height', v: (Math.round(+e.h) || 60) + 'px' },
+        ...parseCssText(e.css)
+      ];
+      groups = rulesToGroups(rules, commonProps);
+    }
+    const el = {
+      id: String(e.id || 'e' + uid()),
+      name: uniqueName(cleanName(e.name || 'element-' + (i + 1)), used),
+      tag: TAGS.includes(e.tag) ? e.tag : 'div',
+      text: String(e.text ?? e.innerHTML ?? ''),
+      onclick: String(e.onclick || ''),
+      onfocus: String(e.onfocus || ''),
+      onCreate: String(e.onCreate || ''),
+      parent: legacyKeepParent ? String(e.parent || '') : '',
+      customKeys: cleanCustomKeys(e.customKeys),
+      classes: (Array.isArray(e.classes) ? e.classes.map(String) : []).filter(id => classIds.has(id)),
+      groups,
+      states: sanitizeStates(e.states, commonProps),
+      children: []
+    };
+    used.push(el);
+    el.children = (Array.isArray(e.children) ? e.children : []).map((c, ci) => sanitizeElementNode(c, ci, commonProps, classIds, used, legacyKeepParent));
+    return el;
+  }
+
+  function sanitizeChildOverride(ov, commonProps, classIds) {
+    if (!ov || typeof ov !== 'object') return null;
+    const out = {};
+    if (ov.tag !== null && ov.tag !== undefined && TAGS.includes(ov.tag)) out.tag = ov.tag;
+    if (ov.text !== null && ov.text !== undefined) out.text = String(ov.text);
+    else if (ov.innerHTML !== null && ov.innerHTML !== undefined) out.text = String(ov.innerHTML);
+    if (ov.onclick !== null && ov.onclick !== undefined) out.onclick = String(ov.onclick);
+    if (ov.onfocus !== null && ov.onfocus !== undefined) out.onfocus = String(ov.onfocus);
+    if (ov.onCreate !== null && ov.onCreate !== undefined) out.onCreate = String(ov.onCreate);
+    if (Array.isArray(ov.addClasses)) {
+      const ac = [...new Set(ov.addClasses.map(String))].filter(id => classIds.has(id));
+      if (ac.length) out.addClasses = ac;
+    }
+    if (Array.isArray(ov.removeClasses)) {
+      const rc = [...new Set(ov.removeClasses.map(String))].filter(id => classIds.has(id));
+      if (rc.length) out.removeClasses = rc;
+    }
+    if (ov.customKeys && typeof ov.customKeys === 'object') {
+      const ck = cleanCustomKeys(ov.customKeys);
+      if (Object.keys(ck).length) out.customKeys = ck;
+    }
+    if (Array.isArray(ov.groups) && ov.groups.length) {
+      const cg = cloneGroups(ov.groups);
+      if (cg.some(g => g.rules && g.rules.length)) out.groups = cg;
+    }
+    if (ov.states && typeof ov.states === 'object') {
+      const cs = sanitizeStates(ov.states, commonProps);
+      if (Object.keys(cs).length) out.states = cs;
+    }
+    return Object.keys(out).length ? out : null;
+  }
+
+  function sanitizeScenarioNodes(rawNodes, out, modelById, used) {
+    const result = [];
+    (Array.isArray(rawNodes) ? rawNodes : []).forEach((n, i) => {
+      if (!n || typeof n !== 'object') return;
+      const classIds = new Set(out.classes.map(c => c.id));
+      if (n.kind === 'instance' || n.modelId) {
+        const model = n.modelId ? modelById.get(String(n.modelId)) : null;
+        const rawChildOv = {};
+        if (n.childOverrides && typeof n.childOverrides === 'object') {
+          for (const [ck, cv] of Object.entries(n.childOverrides)) {
+            const cleaned = sanitizeChildOverride(cv, out.common, classIds);
+            if (cleaned) rawChildOv[String(ck)] = cleaned;
+          }
+        }
+        const inst = {
+          id: String(n.id || 'inst_' + uid()),
+          kind: 'instance',
+          modelId: String(n.modelId || ''),
+          name: uniqueName(cleanName(n.name || (model ? model.name : 'instance-' + (i + 1))), used),
+          parent: String(n.parent || ''),
+          tag: (n.tag !== null && n.tag !== undefined && TAGS.includes(n.tag)) ? n.tag : null,
+          text: (n.text !== null && n.text !== undefined) ? String(n.text) : (n.innerHTML !== null && n.innerHTML !== undefined ? String(n.innerHTML) : null),
+          onclick: (n.onclick !== null && n.onclick !== undefined) ? String(n.onclick) : null,
+          onfocus: (n.onfocus !== null && n.onfocus !== undefined) ? String(n.onfocus) : null,
+          onCreate: (n.onCreate !== null && n.onCreate !== undefined) ? String(n.onCreate) : null,
+          addClasses: [...new Set((Array.isArray(n.addClasses) ? n.addClasses.map(String) : []).filter(id => classIds.has(id)))],
+          removeClasses: [...new Set((Array.isArray(n.removeClasses) ? n.removeClasses.map(String) : []).filter(id => classIds.has(id)))],
+          customKeys: cleanCustomKeys(n.customKeys),
+          groups: Array.isArray(n.groups) ? cloneGroups(n.groups) : [],
+          states: sanitizeStates(n.states, out.common),
+          childOverrides: rawChildOv,
+          children: []
+        };
+        used.push(inst);
+        inst.children = sanitizeScenarioNodes(n.children, out, modelById, used);
+        result.push(inst);
+      } else {
+        const el = sanitizeElementNode(n, i, out.common, classIds, used, true);
+        el.kind = 'element';
+        // re-sanitize children as scenario nodes in case a local element contains model instances
+        if (Array.isArray(n.children) && n.children.some(c => c && (c.kind === 'instance' || c.modelId))) {
+          el.children = sanitizeScenarioNodes(n.children, out, modelById, used);
+        } else {
+          const markKind = list => list.forEach(c => { c.kind = 'element'; markKind(c.children); });
+          markKind(el.children);
+        }
+        result.push(el);
+      }
+    });
+    return result;
+  }
+
   function sanitize(p) {
-    if (!p || typeof p !== 'object' || (!Array.isArray(p.elements) && !Array.isArray(p.items))) return null;
+    if (!p || typeof p !== 'object') return null;
+    const isV2 = Array.isArray(p.models) || Array.isArray(p.scenarios) || p.schemaVersion >= 2;
+    const isV1 = Array.isArray(p.elements) || Array.isArray(p.items);
+    if (!isV2 && !isV1) return null;
+
     const scr = p.screen || {};
     const out = {
+      schemaVersion: 2,
       name: String(p.name || 'Untitled project'),
       counter: Math.max(0, parseInt(p.counter, 10) || 0),
       screen: { w: toInt(scr.w, 100, 4000, 960), h: toInt(scr.h, 100, 4000, 540), bg: String(scr.bg || '') },
       common: Array.isArray(p.common) ? [...new Set(p.common.map(s => String(s).trim()).filter(Boolean))] : DEFAULT_COMMON.slice(),
-      fonts: [], savedGroups: [], animations: [], classes: [],
+      fonts: [], savedGroups: [],
+      cssFolders: sanitizeFolders(p.cssFolders),
+      animFolders: sanitizeFolders(p.animFolders),
+      modelFolders: sanitizeFolders(p.modelFolders),
+      animations: [], classes: [],
       customCss: typeof p.customCss === 'string' ? p.customCss.trim() : (typeof p.css === 'string' && !Array.isArray(p.classes) ? parseCustomGeneralCss(p.css) : ''),
-      previewStates: sanitizePreviewStates(p.previewStates),
-      elements: []
+      models: [],
+      scenarios: [],
+      activeScenarioId: ''
     };
+    const cssFolderIds = new Set(out.cssFolders.map(f => f.id));
+    const animFolderIds = new Set(out.animFolders.map(f => f.id));
+    const modelFolderIds = new Set(out.modelFolders.map(f => f.id));
+
     const VALID_FORMATS = ['opentype', 'woff', 'woff2', 'truetype', ''];
     (Array.isArray(p.fonts) ? p.fonts : []).forEach(f => {
       const rawUrl = f && f.url ? String(f.url).replace(/["\\\r\n]/g, '').trim() : '';
@@ -895,124 +1086,178 @@
     rawAnims.forEach(a => {
       if (a && a.name) {
         const steps = cloneKeyframeSteps(a.steps);
+        const fid = a.folderId && animFolderIds.has(String(a.folderId)) ? String(a.folderId) : null;
         out.animations.push({
           id: String(a.id || 'a' + uid()),
           name: uniqueName(cleanName(a.name, 'anim'), out.animations),
+          folderId: fid,
           steps: steps.length ? steps : cloneKeyframeSteps(ANIMATION_PRESETS.fadeIn)
         });
       }
     });
     const rawClasses = Array.isArray(p.classes) ? p.classes : (typeof p.css === 'string' ? parseCssClasses(p.css, [], out.common) : []);
-    rawClasses.forEach((c, i) => {
+    rawClasses.forEach(c => {
       const groups = Array.isArray(c.groups) ? cloneGroups(c.groups) : rulesToGroups(c.rules || parseCssText(c.css), out.common);
-      out.classes.push({ id: String(c.id || 'c' + uid()), name: uniqueName(cleanName(c.name, 'class'), out.classes), groups });
+      const fid = c.folderId && cssFolderIds.has(String(c.folderId)) ? String(c.folderId) : null;
+      out.classes.push({ id: String(c.id || 'c' + uid()), name: uniqueName(cleanName(c.name, 'class'), out.classes), folderId: fid, groups });
     });
-    const ids = new Set(out.classes.map(c => c.id)), used = [];
-    if (Array.isArray(p.elements)) {
-      const san = (e, i) => {
-        let groups;
-        if (Array.isArray(e.groups)) groups = cloneGroups(e.groups);
-        else {
-          const rules = Array.isArray(e.rules) ? cleanRules(e.rules) : [
-            { p: 'position', v: 'absolute' },
-            { p: 'left', v: (Math.round(+e.x) || 0) + 'px' }, { p: 'top', v: (Math.round(+e.y) || 0) + 'px' },
-            { p: 'width', v: (Math.round(+e.w) || 100) + 'px' }, { p: 'height', v: (Math.round(+e.h) || 60) + 'px' },
-            ...parseCssText(e.css)
-          ];
-          groups = rulesToGroups(rules, out.common);
-        }
-        const el = {
-          id: String(e.id || 'e' + uid()), name: uniqueName(cleanName(e.name || 'element-' + (i + 1)), used),
-          tag: TAGS.includes(e.tag) ? e.tag : 'div',
-          text: String(e.text ?? e.innerHTML ?? ''),
-          onclick: String(e.onclick || ''),
-          onfocus: String(e.onfocus || ''),
-          onCreate: String(e.onCreate || ''),
-          parent: String(e.parent || ''),
-          customKeys: cleanCustomKeys(e.customKeys),
-          classes: (Array.isArray(e.classes) ? e.classes.map(String) : []).filter(id => ids.has(id)),
-          groups,
-          states: sanitizeStates(e.states, out.common),
-          children: []
-        };
-        used.push(el);
-        el.children = (Array.isArray(e.children) ? e.children : []).map(san);
-        return el;
-      };
-      out.elements = p.elements.map(san);
-    } else {
-      const byName = new Map();
-      const classByName = new Map(out.classes.map(c => [c.name, c.id]));
-      p.items.forEach((it, i) => {
-        if (!it || typeof it !== 'object') return;
-        const rawCls = String(it.class || '').trim().split(/\s+/).filter(Boolean);
-        const clsIds = rawCls.map(cn => {
-          const clean = cleanName(cn, 'class');
-          if (!classByName.has(clean)) {
-            const nc = { id: 'c' + uid(), name: uniqueName(clean, out.classes), groups: rulesToGroups([], out.common) };
-            out.classes.push(nc);
-            classByName.set(clean, nc.id);
-          }
-          return classByName.get(clean);
+
+    const classIds = new Set(out.classes.map(c => c.id));
+    let totalCount = 0;
+
+    if (isV2) {
+      (Array.isArray(p.models) ? p.models : []).forEach((m, mi) => {
+        if (!m || typeof m !== 'object') return;
+        const mUsed = [];
+        const fid = m.folderId && modelFolderIds.has(String(m.folderId)) ? String(m.folderId) : null;
+        const els = (Array.isArray(m.elements) ? m.elements : []).map((e, ei) => sanitizeElementNode(e, ei, out.common, classIds, mUsed, true));
+        totalCount += mUsed.length;
+        out.models.push({
+          id: String(m.id || 'm_' + uid()),
+          name: uniqueName(cleanName(m.name || ('model-' + (mi + 1)), 'model'), out.models),
+          folderId: fid,
+          elements: els
         });
-        const cssIsObj = it.css && typeof it.css === 'object' && !Array.isArray(it.css);
-        const defaultCssStr = cssIsObj ? String(it.css.default || '') : String(it.css || '');
-        const itemRules = parseCssText(defaultCssStr);
-        const hasProp = prop => itemRules.some(r => r.p === prop);
-        if (it.x !== undefined && !hasProp('left')) itemRules.unshift({ p: 'left', v: (Math.round(+it.x) || 0) + 'px' });
-        if (it.y !== undefined && !hasProp('top')) itemRules.unshift({ p: 'top', v: (Math.round(+it.y) || 0) + 'px' });
-        if (it.w !== undefined && !hasProp('width')) itemRules.push({ p: 'width', v: (Math.round(+it.w) || 100) + 'px' });
-        if (it.h !== undefined && !hasProp('height')) itemRules.push({ p: 'height', v: (Math.round(+it.h) || 60) + 'px' });
-        const itemStates = {};
-        if (cssIsObj) {
-          for (const [rawKey, cssVal] of Object.entries(it.css)) {
-            const key = normalizeStateKey(rawKey);
-            if (!key || key === 'default') continue;
-            itemStates[key] = {
-              enabled: true,
-              inherit: true,
-              groups: rulesToGroups(parseCssText(cssVal), out.common)
-            };
+      });
+      const modelById = new Map(out.models.map(m => [m.id, m]));
+      (Array.isArray(p.scenarios) ? p.scenarios : []).forEach((sc, si) => {
+        if (!sc || typeof sc !== 'object') return;
+        const scUsed = [];
+        const nodes = sanitizeScenarioNodes(sc.nodes || sc.elements, out, modelById, scUsed);
+        totalCount += scUsed.length;
+        out.scenarios.push({
+          id: String(sc.id || 'sc_' + uid()),
+          name: uniqueName(String(sc.name || ('Scenario ' + (si + 1))).trim() || 'Scenario', out.scenarios),
+          bg: String(sc.bg || ''),
+          customCss: typeof sc.customCss === 'string' ? sc.customCss : '',
+          previewStates: sanitizePreviewStates(sc.previewStates),
+          nodes
+        });
+      });
+      if (!out.scenarios.length) {
+        out.scenarios.push(freshScenario('Main', 'sc_main'));
+      }
+      const reqActive = p.activeScenarioId ? String(p.activeScenarioId) : '';
+      out.activeScenarioId = out.scenarios.some(s => s.id === reqActive) ? reqActive : out.scenarios[0].id;
+    } else {
+      // Lossless migration from v1 Editor JSON (elements[]) or v1 App JSON (items[])
+      const legacyUsed = [];
+      let legacyRoots = [];
+      if (Array.isArray(p.elements)) {
+        legacyRoots = p.elements.map((e, i) => sanitizeElementNode(e, i, out.common, classIds, legacyUsed, true));
+      } else {
+        const byName = new Map();
+        const classByName = new Map(out.classes.map(c => [c.name, c.id]));
+        p.items.forEach((it, i) => {
+          if (!it || typeof it !== 'object') return;
+          const rawCls = String(it.class || '').trim().split(/\s+/).filter(Boolean);
+          const clsIds = rawCls.map(cn => {
+            const clean = cleanName(cn, 'class');
+            if (!classByName.has(clean)) {
+              const nc = { id: 'c' + uid(), name: uniqueName(clean, out.classes), folderId: null, groups: rulesToGroups([], out.common) };
+              out.classes.push(nc);
+              classByName.set(clean, nc.id);
+              classIds.add(nc.id);
+            }
+            return classByName.get(clean);
+          });
+          const cssIsObj = it.css && typeof it.css === 'object' && !Array.isArray(it.css);
+          const defaultCssStr = cssIsObj ? String(it.css.default || '') : String(it.css || '');
+          const itemRules = parseCssText(defaultCssStr);
+          const hasProp = prop => itemRules.some(r => r.p === prop);
+          if (it.x !== undefined && !hasProp('left')) itemRules.unshift({ p: 'left', v: (Math.round(+it.x) || 0) + 'px' });
+          if (it.y !== undefined && !hasProp('top')) itemRules.unshift({ p: 'top', v: (Math.round(+it.y) || 0) + 'px' });
+          if (it.w !== undefined && !hasProp('width')) itemRules.push({ p: 'width', v: (Math.round(+it.w) || 100) + 'px' });
+          if (it.h !== undefined && !hasProp('height')) itemRules.push({ p: 'height', v: (Math.round(+it.h) || 60) + 'px' });
+          const itemStates = {};
+          if (cssIsObj) {
+            for (const [rawKey, cssVal] of Object.entries(it.css)) {
+              const key = normalizeStateKey(rawKey);
+              if (!key || key === 'default') continue;
+              itemStates[key] = {
+                enabled: true,
+                inherit: true,
+                groups: rulesToGroups(parseCssText(cssVal), out.common)
+              };
+            }
           }
-        }
-        const pRaw = String(it.parent || '').trim();
-        const pKey = pRaw.replace(/^#/, '');
-        const par = pKey && pKey !== 'body' ? byName.get(pKey) : null;
-        const el = {
-          id: 'e' + uid(),
-          name: uniqueName(cleanName(it.id || 'element-' + (i + 1)), used),
-          tag: TAGS.includes(it.type) ? it.type : 'div',
-          text: String(it.innerHTML ?? it.text ?? ''),
-          onclick: String(it.onclick || ''),
-          onfocus: String(it.onfocus || ''),
-          onCreate: String(it.onCreate || ''),
-          parent: par ? '' : (pRaw && pRaw !== 'body' ? pRaw : ''),
-          customKeys: cleanCustomKeys(it.customKeys),
-          classes: [...new Set(clsIds)],
-          groups: rulesToGroups(itemRules, out.common),
-          states: itemStates,
+          const pRaw = String(it.parent || '').trim();
+          const pKey = pRaw.replace(/^#/, '');
+          const par = pKey && pKey !== 'body' ? byName.get(pKey) : null;
+          const el = {
+            id: 'e' + uid(),
+            name: uniqueName(cleanName(it.id || 'element-' + (i + 1)), legacyUsed),
+            tag: TAGS.includes(it.type) ? it.type : 'div',
+            text: String(it.innerHTML ?? it.text ?? ''),
+            onclick: String(it.onclick || ''),
+            onfocus: String(it.onfocus || ''),
+            onCreate: String(it.onCreate || ''),
+            parent: par ? '' : (pRaw && pRaw !== 'body' ? pRaw : ''),
+            customKeys: cleanCustomKeys(it.customKeys),
+            classes: [...new Set(clsIds)],
+            groups: rulesToGroups(itemRules, out.common),
+            states: itemStates,
+            children: []
+          };
+          legacyUsed.push(el);
+          byName.set(el.name, el);
+          if (par) par.children.push(el);
+          else legacyRoots.push(el);
+        });
+      }
+      totalCount = legacyUsed.length;
+      const sc = freshScenario('Main', 'sc_main');
+      sc.previewStates = sanitizePreviewStates(p.previewStates);
+      const scUsed = [];
+      legacyRoots.forEach((rootEl, idx) => {
+        const extParent = String(rootEl.parent || '');
+        rootEl.parent = '';
+        const model = {
+          id: 'm_' + rootEl.id,
+          name: uniqueName(cleanName(rootEl.name || ('model-' + (idx + 1)), 'model'), out.models),
+          folderId: null,
+          elements: [rootEl]
+        };
+        out.models.push(model);
+        const inst = {
+          id: rootEl.id, // keep original id so migrated previewStates targetId continues resolving seamlessly
+          kind: 'instance',
+          modelId: model.id,
+          name: uniqueName(rootEl.name, scUsed),
+          parent: extParent,
+          tag: null, text: null, onclick: null, onfocus: null, onCreate: null,
+          addClasses: [], removeClasses: [],
+          customKeys: {}, groups: [], states: {}, childOverrides: {},
           children: []
         };
-        used.push(el);
-        byName.set(el.name, el);
-        if (par) par.children.push(el);
-        else out.elements.push(el);
+        scUsed.push(inst);
+        sc.nodes.push(inst);
       });
+      out.scenarios.push(sc);
+      out.activeScenarioId = sc.id;
     }
-    out.counter = Math.max(out.counter, used.length);
+
+    out.counter = Math.max(out.counter, totalCount);
     return out;
   }
 
+  const initProj = sanitize(store.get('sd.current', null)) || freshProject();
   const state = {
-    project: sanitize(store.get('sd.current', null)) || freshProject(),
-    selectedId: null,           // element id
-    selectedClassId: null,      // saved-CSS class id   (all false/null = project)
+    project: initProj,
+    activeScenarioId: initProj.activeScenarioId || (initProj.scenarios[0] && initProj.scenarios[0].id) || 'sc_main',
+    activeModelId: null,        // non-null when editing a Model on stage; null = editing active Scenario
+    selectedProject: false,     // true when top Project row is selected (Project Settings)
+    selectedId: null,           // element id (in model mode) or scenario node id (in scenario mode)
+    selectedClassId: null,      // saved-CSS class id
     selectedAnimId: null,       // @keyframes animation id
     selectedCustomCss: false,   // custom general CSS editor
     activeState: 'default',     // selected state key on element ('default', 'focus', 'hover', etc.)
-    stagePreviewHook: null,     // editor-only stage preview for project previewStates ('onCreate' | 'onStart' | null)
-    expanded: { css: true, anim: true, project: true },
+    stagePreviewHook: null,     // editor-only stage preview for scenario previewStates ('onCreate' | 'onStart' | null)
+    expanded: { css: true, anim: true, models: true, scenarios: true },
     expandedEls: new Set(),
+    expandedModels: new Set(),
+    expandedScenarios: new Set([initProj.activeScenarioId || (initProj.scenarios[0] && initProj.scenarios[0].id)]),
+    expandedChildOv: new Set(),
     renaming: null,
     lastAdded: null,
     focusProp: null,
@@ -1022,7 +1267,7 @@
   const GH_SYNC_KEY = 'sd.ghSync';
   const defaultGhConfig = () => ({
     repo: '', branch: 'main', path: '', appPath: '', syncAppJson: false,
-    autoSync: false, rememberToken: true, token: '', lastSha: '', lastAppSha: '', lastSyncedAt: 0, dirty: false
+    autoSync: false, rememberToken: true, token: '', lastSha: '', lastAppSha: '', appShas: {}, lastSyncedAt: 0, dirty: false
   });
   const ghConfig = Object.assign(defaultGhConfig(), store.get(GH_SYNC_KEY, {}) || {});
   let ghSessionToken = ghConfig.token || '';
@@ -1092,6 +1337,9 @@
     return {
       core: JSON.stringify({ ...p, fonts: undefined }),
       fonts: (p.fonts || []).map(f => ({ ...f })),
+      activeScenarioId: state.activeScenarioId,
+      activeModelId: state.activeModelId,
+      selectedProject: state.selectedProject,
       selectedId: state.selectedId,
       selectedClassId: state.selectedClassId,
       selectedAnimId: state.selectedAnimId,
@@ -1135,6 +1383,9 @@
     const parsed = JSON.parse(snap.core);
     parsed.fonts = snap.fonts.map(f => ({ ...f }));
     state.project = parsed;
+    state.activeScenarioId = snap.activeScenarioId || parsed.activeScenarioId || (parsed.scenarios[0] && parsed.scenarios[0].id) || 'sc_main';
+    state.activeModelId = snap.activeModelId || null;
+    state.selectedProject = !!snap.selectedProject;
     state.selectedId = snap.selectedId;
     state.selectedClassId = snap.selectedClassId;
     state.selectedAnimId = snap.selectedAnimId || null;
@@ -1166,22 +1417,296 @@
   undoBtn.addEventListener('click', undo);
   redoBtn.addEventListener('click', redo);
 
-  function allElements(list = P().elements, acc = []) {
-    list.forEach(e => { acc.push(e); allElements(e.children, acc); });
+  /* ---------- project, models, scenarios & folders lookups ---------- */
+  const getModel = id => (P().models || []).find(m => m.id === id) || null;
+  const getScenario = id => (P().scenarios || []).find(s => s.id === id) || null;
+  function activeScenario() {
+    const p = P();
+    if (!Array.isArray(p.scenarios) || !p.scenarios.length) {
+      p.scenarios = [freshScenario('Main', 'sc_main')];
+    }
+    let sc = getScenario(state.activeScenarioId) || getScenario(p.activeScenarioId) || p.scenarios[0];
+    state.activeScenarioId = sc.id;
+    p.activeScenarioId = sc.id;
+    return sc;
+  }
+  function activeModel() {
+    return state.activeModelId ? getModel(state.activeModelId) : null;
+  }
+  const isModelMode = () => !!activeModel();
+
+  function walkTreeList(list, acc = []) {
+    (list || []).forEach(e => { acc.push(e); walkTreeList(e.children, acc); });
     return acc;
   }
-  function findEl(id, list = P().elements, parent = null) {
-    for (const e of list) {
+  function findInTreeList(id, list, parent = null) {
+    for (const e of (list || [])) {
       if (e.id === id) return { e, parent, list };
-      const r = findEl(id, e.children, e);
+      const r = findInTreeList(id, e.children, e);
       if (r) return r;
     }
     return null;
   }
+  function activeRootList() {
+    const m = activeModel();
+    return m ? m.elements : activeScenario().nodes;
+  }
+  function allElements(list = activeRootList(), acc = []) {
+    return walkTreeList(list, acc);
+  }
+  function allModelElements(model) {
+    return walkTreeList(model ? model.elements : []);
+  }
+  function allProjectElements() {
+    const acc = [];
+    (P().models || []).forEach(m => walkTreeList(m.elements, acc));
+    (P().scenarios || []).forEach(sc => walkTreeList(sc.nodes, acc));
+    return acc;
+  }
+  function findEl(id, list = activeRootList(), parent = null) {
+    return findInTreeList(id, list, parent);
+  }
+  function findModelElGlobal(id) {
+    for (const m of (P().models || [])) {
+      const r = findInTreeList(id, m.elements, null);
+      if (r) return { ...r, model: m };
+    }
+    return null;
+  }
+  function findScenarioNodeGlobal(id) {
+    for (const sc of (P().scenarios || [])) {
+      const r = findInTreeList(id, sc.nodes, null);
+      if (r) return { ...r, scenario: sc };
+    }
+    return null;
+  }
   const getEl = id => (findEl(id) || {}).e;
-  const getClass = id => P().classes.find(c => c.id === id);
+  const getClass = id => (P().classes || []).find(c => c.id === id);
   const getAnim = id => (P().animations || []).find(a => a.id === id);
-  const countDesc = e => e.children.reduce((n, c) => n + 1 + countDesc(c), 0);
+  const countDesc = e => (e && e.children ? e.children.reduce((n, c) => n + 1 + countDesc(c), 0) : 0);
+
+  function mergeClassLists(baseIds = [], addIds = [], removeIds = []) {
+    const rem = new Set(removeIds || []);
+    const out = [];
+    (baseIds || []).forEach(cid => { if (!rem.has(cid) && !out.includes(cid)) out.push(cid); });
+    (addIds || []).forEach(cid => { if (!rem.has(cid) && !out.includes(cid)) out.push(cid); });
+    return out;
+  }
+  function mergeStates(baseStates = {}, ovStates = {}) {
+    const keys = new Set([...Object.keys(baseStates || {}), ...Object.keys(ovStates || {})]);
+    const out = {};
+    keys.forEach(k => {
+      const b = baseStates && baseStates[k];
+      const o = ovStates && ovStates[k];
+      if (!b && !o) return;
+      if (b && !o) { out[k] = b; return; }
+      if (!b && o) { out[k] = o; return; }
+      out[k] = {
+        enabled: o.enabled !== undefined ? !!o.enabled : !!b.enabled,
+        inherit: o.inherit !== undefined ? o.inherit !== false : (b.inherit !== false),
+        groups: [...(b.groups || []), ...(o.groups || [])],
+        actions: [...(b.actions || []), ...(o.actions || [])]
+      };
+    });
+    return out;
+  }
+  function resolveModelChildInInstance(mc, inst, model, sc, isRootSingle = false) {
+    const runtimeId = isRootSingle ? inst.id : (inst.id + '::' + mc.id);
+    const ov = isRootSingle ? inst : ((inst.childOverrides && (inst.childOverrides[mc.id] || inst.childOverrides[mc.name])) || null);
+    const classes = ov
+      ? mergeClassLists(mc.classes, ov.addClasses, ov.removeClasses)
+      : (mc.classes || []).slice();
+    const customKeys = ov
+      ? { ...cleanCustomKeys(mc.customKeys), ...cleanCustomKeys(ov.customKeys) }
+      : cleanCustomKeys(mc.customKeys);
+    const modelChildMap = new Map();
+    const mRoots = model.elements || [];
+    const singleRootId = mRoots.length === 1 ? mRoots[0].id : null;
+    allModelElements(model).forEach(me => {
+      modelChildMap.set(me.id, (singleRootId && me.id === singleRootId) ? inst.id : (inst.id + '::' + me.id));
+    });
+    const ovStates = ov ? (ov.states || {}) : {};
+    const node = {
+      id: runtimeId,
+      rawId: isRootSingle ? inst.id : null,
+      modelElId: mc.id,
+      instId: inst.id,
+      model,
+      isInstance: isRootSingle,
+      isModelChild: !isRootSingle,
+      name: isRootSingle ? inst.name : mc.name,
+      tag: (ov && ov.tag) ? ov.tag : (mc.tag || 'div'),
+      text: (ov && ov.text !== null && ov.text !== undefined) ? ov.text : (mc.text || ''),
+      onclick: (ov && ov.onclick !== null && ov.onclick !== undefined) ? ov.onclick : (mc.onclick || ''),
+      onfocus: (ov && ov.onfocus !== null && ov.onfocus !== undefined) ? ov.onfocus : (mc.onfocus || ''),
+      onCreate: (ov && ov.onCreate !== null && ov.onCreate !== undefined) ? ov.onCreate : (mc.onCreate || ''),
+      parent: isRootSingle ? (inst.parent || '') : (mc.parent || ''),
+      customKeys,
+      classes,
+      groups: [...(mc.groups || []), ...((ov && ov.groups) ? ov.groups : [])],
+      states: mergeStates(mc.states, ovStates),
+      actionScopeMap: modelChildMap,
+      children: (mc.children || []).map(c => resolveModelChildInInstance(c, inst, model, sc, false))
+    };
+    if (isRootSingle && Array.isArray(inst.children) && inst.children.length) {
+      inst.children.forEach(scChild => node.children.push(resolveScenarioNode(scChild, sc)));
+    }
+    return node;
+  }
+  function resolveScenarioNode(n, sc) {
+    if (n.kind === 'instance' || n.modelId) {
+      const model = getModel(n.modelId);
+      if (model && model.elements.length === 1) {
+        return resolveModelChildInInstance(model.elements[0], n, model, sc, true);
+      }
+      const children = [];
+      if (model && model.elements.length) {
+        model.elements.forEach(me => children.push(resolveModelChildInInstance(me, n, model, sc, false)));
+      }
+      (n.children || []).forEach(scChild => children.push(resolveScenarioNode(scChild, sc)));
+      return {
+        id: n.id,
+        rawId: n.id,
+        instId: n.id,
+        model,
+        isInstance: true,
+        isModelChild: false,
+        name: n.name,
+        tag: n.tag || 'div',
+        text: (n.text !== null && n.text !== undefined) ? n.text : (model ? '' : `(missing model)`),
+        onclick: n.onclick || '',
+        onfocus: n.onfocus || '',
+        onCreate: n.onCreate || '',
+        parent: n.parent || '',
+        customKeys: cleanCustomKeys(n.customKeys),
+        classes: mergeClassLists([], n.addClasses, n.removeClasses),
+        groups: n.groups || [],
+        states: n.states || {},
+        children
+      };
+    }
+    return {
+      id: n.id,
+      rawId: n.id,
+      isInstance: false,
+      isModelChild: false,
+      name: n.name,
+      tag: n.tag || 'div',
+      text: n.text || '',
+      onclick: n.onclick || '',
+      onfocus: n.onfocus || '',
+      onCreate: n.onCreate || '',
+      parent: n.parent || '',
+      customKeys: cleanCustomKeys(n.customKeys),
+      classes: (n.classes || []).slice(),
+      groups: n.groups || [],
+      states: n.states || {},
+      children: (n.children || []).map(c => resolveScenarioNode(c, sc))
+    };
+  }
+  function getResolvedScenarioTree(sc = activeScenario()) {
+    return (sc && sc.nodes ? sc.nodes : []).map(n => resolveScenarioNode(n, sc));
+  }
+  function getStageTree() {
+    const m = activeModel();
+    return m ? m.elements : getResolvedScenarioTree(activeScenario());
+  }
+  function allStageElements() {
+    return walkTreeList(getStageTree());
+  }
+  function findStageEl(id) {
+    return findInTreeList(id, getStageTree(), null);
+  }
+  const getStageEl = id => (findStageEl(id) || {}).e;
+
+  function getFolderStore(kind) {
+    const p = P();
+    if (kind === 'css') return { folders: p.cssFolders || (p.cssFolders = []), items: p.classes || (p.classes = []), rootKey: 'css', label: 'CSS' };
+    if (kind === 'anim') return { folders: p.animFolders || (p.animFolders = []), items: p.animations || (p.animations = []), rootKey: 'anim', label: 'Animations' };
+    return { folders: p.modelFolders || (p.modelFolders = []), items: p.models || (p.models = []), rootKey: 'models', label: 'Models' };
+  }
+  function getFolderPathLabel(folders, fid) {
+    if (!fid) return 'Root';
+    const parts = [];
+    let cur = folders.find(f => f.id === fid);
+    const seen = new Set();
+    while (cur && !seen.has(cur.id)) {
+      seen.add(cur.id);
+      parts.unshift(cur.name);
+      cur = cur.parentId ? folders.find(f => f.id === cur.parentId) : null;
+    }
+    return parts.join(' / ') || 'Root';
+  }
+  async function createFolder(kind, parentId = null) {
+    const { folders, rootKey, label } = getFolderStore(kind);
+    const raw = await modal({ message: `New ${label} folder name:`, input: 'New Folder', okLabel: 'Create' });
+    if (raw === null) return null;
+    const name = raw.trim() || 'Folder';
+    flushHistory();
+    const f = { id: 'fld_' + uid(), name, parentId: parentId || null, expanded: true };
+    folders.push(f);
+    if (parentId) {
+      const pf = folders.find(x => x.id === parentId);
+      if (pf) pf.expanded = true;
+    }
+    state.expanded[rootKey] = true;
+    persist(); recordHistory(); renderTree();
+    say(`Created folder "${name}"`);
+    return f;
+  }
+  function renameFolder(kind, folder, newName) {
+    folder.name = String(newName || '').trim() || folder.name;
+    persist(); recordHistory(); renderTree();
+    say(`Renamed folder "${folder.name}"`);
+  }
+  async function removeFolder(kind, folder) {
+    const { folders, items } = getFolderStore(kind);
+    const ok = await modal({ message: `Remove folder "${folder.name}"? Items inside will move up one level.`, okLabel: 'Remove' });
+    if (!ok) return;
+    flushHistory();
+    const nextParent = folder.parentId || null;
+    folders.forEach(f => { if (f.parentId === folder.id) f.parentId = nextParent; });
+    items.forEach(it => { if (it.folderId === folder.id) it.folderId = nextParent; });
+    const idx = folders.indexOf(folder);
+    if (idx >= 0) folders.splice(idx, 1);
+    persist(); recordHistory(); renderTree();
+    say(`Removed folder "${folder.name}"`);
+  }
+  function folderDescendantIds(folders, rootId) {
+    const out = new Set([rootId]);
+    let added = true;
+    while (added) {
+      added = false;
+      folders.forEach(f => {
+        if (f.parentId && out.has(f.parentId) && !out.has(f.id)) { out.add(f.id); added = true; }
+      });
+    }
+    return out;
+  }
+  function moveItemToFolderMenu(kind, item, label, anchor, excludeFolderId = null) {
+    const { folders } = getFolderStore(kind);
+    const blocked = excludeFolderId ? folderDescendantIds(folders, excludeFolderId) : new Set();
+    const items = [
+      { heading: `Move ${label} to…` },
+      { label: ((!item.folderId && !item.parentId) ? '✓ ' : '') + 'Root (top level)', action: () => {
+        if (excludeFolderId) item.parentId = null; else item.folderId = null;
+        persist(); recordHistory(); renderTree(); say(`Moved ${label} to Root`);
+      } }
+    ];
+    folders.filter(f => !blocked.has(f.id)).forEach(f => {
+      const curFid = excludeFolderId ? item.parentId : item.folderId;
+      const pathLbl = getFolderPathLabel(folders, f.id);
+      items.push({
+        label: (curFid === f.id ? '✓ ' : '') + '📁 ' + pathLbl,
+        action: () => {
+          if (excludeFolderId) item.parentId = f.id; else item.folderId = f.id;
+          f.expanded = true;
+          persist(); recordHistory(); renderTree(); say(`Moved ${label} to ${pathLbl}`);
+        }
+      });
+    });
+    openMenu(anchor, items);
+  }
 
   function getRule(t, p) {
     const groups = t.groups || [];
@@ -1474,7 +1999,10 @@
   }
 
   function applyProjectCustomCss() {
-    projectCustomCssStyle.textContent = scopeCustomCss(P().customCss || '', '#screen', 'data-name', true);
+    const p = P();
+    const sc = !isModelMode() ? activeScenario() : null;
+    const combined = [p.customCss || '', sc && sc.customCss ? sc.customCss : ''].filter(Boolean).join('\n');
+    projectCustomCssStyle.textContent = scopeCustomCss(combined, '#screen', 'data-name', true);
   }
 
   function uniqueFontFamilies() {
@@ -1702,26 +2230,106 @@
     let info = findEl(id);
     while (info && info.parent) { state.expandedEls.add(info.parent.id); info = findEl(info.parent.id); }
   }
-  function select(id) {
+  function clearNonStageSelections() {
+    state.selectedProject = false;
+    state.selectedClassId = null;
+    state.selectedAnimId = null;
+    state.selectedCustomCss = false;
+  }
+  function refreshAfterContextSwitch(prevStageMode, prevCtxId, nextCtxId) {
+    const nextStageMode = isModelMode() ? 'model' : 'scenario';
+    if (prevStageMode !== nextStageMode || prevCtxId !== nextCtxId) {
+      applyScreen();
+      renderStage();
+    } else {
+      syncStageStatePreviewStyle();
+      syncStagePreviewActions();
+      updateOverlay();
+    }
+  }
+  function select(id, opts = {}) {
     flushHistory();
+    const prevStageMode = isModelMode() ? 'model' : 'scenario';
+    const prevCtxId = isModelMode() ? state.activeModelId : state.activeScenarioId;
     const prevId = state.selectedId;
+
+    if (opts.modelId) {
+      state.activeModelId = opts.modelId;
+    } else if (opts.scenarioId) {
+      state.activeScenarioId = opts.scenarioId;
+      P().activeScenarioId = opts.scenarioId;
+      state.activeModelId = null;
+    } else if (id) {
+      if (!findEl(id)) {
+        const scFound = findScenarioNodeGlobal(id);
+        if (scFound) {
+          state.activeScenarioId = scFound.scenario.id;
+          P().activeScenarioId = scFound.scenario.id;
+          state.activeModelId = null;
+        } else {
+          const mFound = findModelElGlobal(id);
+          if (mFound) state.activeModelId = mFound.model.id;
+        }
+      }
+    }
+
     if (prevId !== id) state.activeState = 'default';
     state.stagePreviewHook = null;
-    state.selectedId = id; state.selectedClassId = null; state.selectedAnimId = null; state.selectedCustomCss = false;
+    state.selectedId = id;
+    clearNonStageSelections();
+
+    if (isModelMode()) state.expandedModels.add(state.activeModelId);
+    else state.expandedScenarios.add(state.activeScenarioId);
     if (id) expandAncestors(id);
-    if (prevId && prevId !== id) { const pe = getEl(prevId); if (pe) applyEl(pe, true); }
-    const ce = getEl(id); if (ce) applyEl(ce, true);
-    syncStageStatePreviewStyle();
-    syncStagePreviewActions();
-    renderTree(); renderProps(); updateOverlay();
+
+    const nextStageMode = isModelMode() ? 'model' : 'scenario';
+    const nextCtxId = isModelMode() ? state.activeModelId : state.activeScenarioId;
+    if (prevStageMode === nextStageMode && prevCtxId === nextCtxId) {
+      if (prevId && prevId !== id) { const pe = getStageEl(prevId); if (pe) applyEl(pe, true); }
+      const ce = getStageEl(id); if (ce) applyEl(ce, true);
+    }
+    refreshAfterContextSwitch(prevStageMode, prevCtxId, nextCtxId);
+    renderTree(); renderProps();
+  }
+  function selectModel(modelId) {
+    const m = getModel(modelId); if (!m) return;
+    flushHistory();
+    const prevStageMode = isModelMode() ? 'model' : 'scenario';
+    const prevCtxId = isModelMode() ? state.activeModelId : state.activeScenarioId;
+    state.activeState = 'default';
+    state.stagePreviewHook = null;
+    state.activeModelId = m.id;
+    state.selectedId = null;
+    clearNonStageSelections();
+    state.expanded.models = true;
+    state.expandedModels.add(m.id);
+    refreshAfterContextSwitch(prevStageMode, prevCtxId, m.id);
+    renderTree(); renderProps();
+  }
+  function selectScenario(scId) {
+    const sc = getScenario(scId); if (!sc) return;
+    flushHistory();
+    const prevStageMode = isModelMode() ? 'model' : 'scenario';
+    const prevCtxId = isModelMode() ? state.activeModelId : state.activeScenarioId;
+    state.activeState = 'default';
+    state.stagePreviewHook = null;
+    state.activeScenarioId = sc.id;
+    P().activeScenarioId = sc.id;
+    state.activeModelId = null;
+    state.selectedId = null;
+    clearNonStageSelections();
+    state.expanded.scenarios = true;
+    state.expandedScenarios.add(sc.id);
+    refreshAfterContextSwitch(prevStageMode, prevCtxId, sc.id);
+    renderTree(); renderProps();
   }
   function selectClass(id) {
     flushHistory();
     const prevId = state.selectedId;
     state.activeState = 'default';
     state.stagePreviewHook = null;
-    state.selectedClassId = id; state.selectedId = null; state.selectedAnimId = null; state.selectedCustomCss = false;
-    if (prevId) { const pe = getEl(prevId); if (pe) applyEl(pe, true); }
+    state.selectedClassId = id; state.selectedId = null; state.selectedAnimId = null; state.selectedCustomCss = false; state.selectedProject = false;
+    if (prevId) { const pe = getStageEl(prevId); if (pe) applyEl(pe, true); }
     syncStageStatePreviewStyle();
     syncStagePreviewActions();
     renderTree(); renderProps(); updateOverlay();
@@ -1731,8 +2339,8 @@
     const prevId = state.selectedId;
     state.activeState = 'default';
     state.stagePreviewHook = null;
-    state.selectedAnimId = id; state.selectedId = null; state.selectedClassId = null; state.selectedCustomCss = false;
-    if (prevId) { const pe = getEl(prevId); if (pe) applyEl(pe, true); }
+    state.selectedAnimId = id; state.selectedId = null; state.selectedClassId = null; state.selectedCustomCss = false; state.selectedProject = false;
+    if (prevId) { const pe = getStageEl(prevId); if (pe) applyEl(pe, true); }
     syncStageStatePreviewStyle();
     syncStagePreviewActions();
     renderTree(); renderProps(); updateOverlay();
@@ -1742,29 +2350,310 @@
     const prevId = state.selectedId;
     state.activeState = 'default';
     state.stagePreviewHook = null;
-    state.selectedCustomCss = true; state.selectedId = null; state.selectedClassId = null; state.selectedAnimId = null;
+    state.selectedCustomCss = true; state.selectedId = null; state.selectedClassId = null; state.selectedAnimId = null; state.selectedProject = false;
     state.expanded.css = true;
-    if (prevId) { const pe = getEl(prevId); if (pe) applyEl(pe, true); }
+    if (prevId) { const pe = getStageEl(prevId); if (pe) applyEl(pe, true); }
     syncStageStatePreviewStyle();
     syncStagePreviewActions();
     renderTree(); renderProps(); updateOverlay();
   }
-  const selectProject = () => {
+  const selectProject = (showSettings = false) => {
     flushHistory();
     const prevId = state.selectedId;
     state.activeState = 'default';
     state.selectedId = null; state.selectedClassId = null; state.selectedAnimId = null; state.selectedCustomCss = false;
-    if (prevId) { const pe = getEl(prevId); if (pe) applyEl(pe, true); }
+    state.selectedProject = !!showSettings;
+    if (prevId) { const pe = getStageEl(prevId); if (pe) applyEl(pe, true); }
     syncStageStatePreviewStyle();
     syncStagePreviewActions();
     renderTree(); renderProps(); updateOverlay();
   };
 
+  /* ---------- models & scenarios operations ---------- */
+  function createModel(name = 'model', folderId = null, customElements = null) {
+    flushHistory();
+    const p = P();
+    const mName = uniqueName(cleanName(name, 'model'), p.models || (p.models = []));
+    const els = Array.isArray(customElements)
+      ? customElements
+      : [makeElement(40, 40, 220, 140, mName, [])];
+    const m = { id: 'm_' + uid(), name: mName, folderId: folderId || null, elements: els };
+    p.models.push(m);
+    state.expanded.models = true;
+    state.expandedModels.add(m.id);
+    if (folderId) {
+      const f = (p.modelFolders || []).find(x => x.id === folderId);
+      if (f) f.expanded = true;
+    }
+    selectModel(m.id);
+    persist(); recordHistory();
+    say(`Created model "${m.name}"`);
+    return m;
+  }
+  function renameModel(m, v) {
+    m.name = uniqueName(cleanName(v, 'model'), P().models || [], m.id);
+    persist(); recordHistory(); renderTree(); renderProps();
+    say(`Renamed model "${m.name}"`);
+  }
+  function cloneTreeClean(list, usedNames) {
+    return (list || []).map(src => {
+      const newId = 'e' + uid();
+      const clonedStates = cloneStates(src.states);
+      Object.values(clonedStates).forEach(st => {
+        if (Array.isArray(st.actions)) {
+          st.actions.forEach(a => { if (src.id && a.targetId === src.id) a.targetId = newId; });
+        }
+      });
+      const copy = {
+        id: newId,
+        name: uniqueName(cleanName(src.name, 'el'), usedNames),
+        tag: src.tag || 'div', text: src.text || '',
+        onclick: src.onclick || '', onfocus: src.onfocus || '', onCreate: src.onCreate || '',
+        parent: src.parent || '', customKeys: cleanCustomKeys(src.customKeys),
+        classes: (src.classes || []).slice(),
+        groups: cloneGroups(src.groups), states: clonedStates, children: []
+      };
+      usedNames.push(copy);
+      copy.children = cloneTreeClean(src.children, usedNames);
+      return copy;
+    });
+  }
+  function duplicateModel(m) {
+    const used = [];
+    const els = cloneTreeClean(m.elements, used);
+    const copy = createModel(m.name + '-copy', m.folderId || null, els);
+    say(`Duplicated model "${m.name}"`);
+    return copy;
+  }
+  async function removeModel(m) {
+    const refCount = (P().scenarios || []).reduce((acc, sc) =>
+      acc + walkTreeList(sc.nodes).filter(n => n.kind === 'instance' && n.modelId === m.id).length, 0);
+    const ok = await modal({
+      message: `Remove model "${m.name}"${refCount ? ` (implemented ${refCount} time${refCount > 1 ? 's' : ''} in scenarios)` : ''}?`,
+      okLabel: 'Remove'
+    });
+    if (!ok) return;
+    flushHistory();
+    P().models = (P().models || []).filter(x => x.id !== m.id);
+    if (state.activeModelId === m.id) {
+      state.activeModelId = null;
+      state.selectedId = null;
+    }
+    persist(); renderAll(); recordHistory();
+    say(`Removed model "${m.name}"`);
+  }
+
+  function createScenario(name = 'Scenario') {
+    flushHistory();
+    const p = P();
+    const scs = p.scenarios || (p.scenarios = []);
+    const sc = freshScenario(uniqueName(String(name || ('Scenario-' + (scs.length + 1))).trim(), scs));
+    scs.push(sc);
+    state.expanded.scenarios = true;
+    state.expandedScenarios.add(sc.id);
+    selectScenario(sc.id);
+    persist(); recordHistory();
+    say(`Created scenario "${sc.name}"`);
+    return sc;
+  }
+  function renameScenario(sc, v) {
+    sc.name = uniqueName(String(v || '').trim() || sc.name, P().scenarios || [], sc.id);
+    applyScreen(); persist(); recordHistory(); renderTree(); renderProps();
+    say(`Renamed scenario "${sc.name}"`);
+  }
+  function cloneScenarioNodes(nodes, usedNames) {
+    return (nodes || []).map(n => {
+      if (n.kind === 'instance' || n.modelId) {
+        const inst = {
+          id: 'inst_' + uid(), kind: 'instance', modelId: n.modelId,
+          name: uniqueName(cleanName(n.name, 'instance'), usedNames),
+          parent: n.parent || '',
+          tag: n.tag || null, text: n.text ?? null,
+          onclick: n.onclick ?? null, onfocus: n.onfocus ?? null, onCreate: n.onCreate ?? null,
+          addClasses: (n.addClasses || []).slice(), removeClasses: (n.removeClasses || []).slice(),
+          customKeys: cleanCustomKeys(n.customKeys),
+          groups: cloneGroups(n.groups || []),
+          states: cloneStates(n.states || {}),
+          childOverrides: JSON.parse(JSON.stringify(n.childOverrides || {})),
+          children: []
+        };
+        usedNames.push(inst);
+        inst.children = cloneScenarioNodes(n.children, usedNames);
+        return inst;
+      }
+      const el = {
+        id: 'e' + uid(), kind: 'element',
+        name: uniqueName(cleanName(n.name, 'el'), usedNames),
+        tag: n.tag || 'div', text: n.text || '',
+        onclick: n.onclick || '', onfocus: n.onfocus || '', onCreate: n.onCreate || '',
+        parent: n.parent || '', customKeys: cleanCustomKeys(n.customKeys),
+        classes: (n.classes || []).slice(), groups: cloneGroups(n.groups || []),
+        states: cloneStates(n.states || {}), children: []
+      };
+      usedNames.push(el);
+      el.children = cloneScenarioNodes(n.children, usedNames);
+      return el;
+    });
+  }
+  function duplicateScenario(sc) {
+    flushHistory();
+    const scs = P().scenarios || [];
+    const used = [];
+    const copy = {
+      id: 'sc_' + uid(),
+      name: uniqueName(sc.name + ' Copy', scs),
+      bg: sc.bg || '',
+      customCss: sc.customCss || '',
+      previewStates: sanitizePreviewStates(sc.previewStates),
+      nodes: cloneScenarioNodes(sc.nodes, used)
+    };
+    scs.push(copy);
+    state.expandedScenarios.add(copy.id);
+    selectScenario(copy.id);
+    persist(); recordHistory();
+    say(`Duplicated scenario "${sc.name}"`);
+    return copy;
+  }
+  async function removeScenario(sc) {
+    const scs = P().scenarios || [];
+    if (scs.length <= 1) { say('Project must have at least one scenario'); return; }
+    const ok = await modal({ message: `Remove scenario "${sc.name}"?`, okLabel: 'Remove' });
+    if (!ok) return;
+    flushHistory();
+    P().scenarios = scs.filter(x => x.id !== sc.id);
+    if (state.activeScenarioId === sc.id) {
+      state.activeScenarioId = P().scenarios[0].id;
+      P().activeScenarioId = state.activeScenarioId;
+      state.selectedId = null;
+    }
+    persist(); renderAll(); recordHistory();
+    say(`Removed scenario "${sc.name}"`);
+  }
+
+  function instantiateModel(model, parentNodeId = null, sc = activeScenario()) {
+    if (!model || !sc) return null;
+    flushHistory();
+    const scEls = walkTreeList(sc.nodes);
+    const name = uniqueName(cleanName(model.name, 'instance'), scEls);
+    const inst = {
+      id: 'inst_' + uid(),
+      kind: 'instance',
+      modelId: model.id,
+      name,
+      parent: '',
+      tag: null, text: null, onclick: null, onfocus: null, onCreate: null,
+      addClasses: [], removeClasses: [],
+      customKeys: {}, groups: [], states: {}, childOverrides: {},
+      children: []
+    };
+    const parentNode = parentNodeId ? findInTreeList(parentNodeId, sc.nodes) : null;
+    if (parentNode) {
+      parentNode.e.children.push(inst);
+      state.expandedEls.add(parentNode.e.id);
+    } else {
+      sc.nodes.push(inst);
+    }
+    state.activeScenarioId = sc.id;
+    P().activeScenarioId = sc.id;
+    state.activeModelId = null;
+    state.expanded.scenarios = true;
+    state.expandedScenarios.add(sc.id);
+    renderStage(); select(inst.id, { scenarioId: sc.id }); persist(); recordHistory();
+    say(`Implemented "${model.name}" as #${inst.name} in ${sc.name}`);
+    return inst;
+  }
+
+  function openPickModelMenu(anchor, parentNodeId = null, sc = activeScenario()) {
+    const models = P().models || [];
+    if (!models.length) {
+      openMenu(anchor, [
+        { label: 'No models created yet', disabled: true, action() {} },
+        { label: '+ Create new model…', action: () => createModel('model') }
+      ]);
+      return;
+    }
+    const items = [{ heading: `Implement model in ${sc.name}` }];
+    models.forEach(m => {
+      const f = m.folderId ? getFolderPathLabel(P().modelFolders || [], m.folderId) + ' / ' : '';
+      items.push({
+        label: `◈ ${f}${m.name}`,
+        action: () => instantiateModel(m, parentNodeId, sc)
+      });
+    });
+    items.push({ sep: true }, { label: '+ Create new model…', action: () => createModel('model') });
+    openMenu(anchor, items);
+  }
+
+  function detachInstanceToLocal(instId) {
+    const sc = activeScenario();
+    const info = findInTreeList(instId, sc.nodes);
+    if (!info || info.e.kind !== 'instance') return;
+    flushHistory();
+    const resolved = resolveScenarioNode(info.e, sc);
+    const convertResolved = r => ({
+      id: r.rawId || ('e' + uid()),
+      kind: 'element',
+      name: r.name,
+      tag: r.tag || 'div',
+      text: r.text || '',
+      onclick: r.onclick || '',
+      onfocus: r.onfocus || '',
+      onCreate: r.onCreate || '',
+      parent: r.parent || '',
+      customKeys: cleanCustomKeys(r.customKeys),
+      classes: (r.classes || []).slice(),
+      groups: cloneGroups(r.groups || []),
+      states: cloneStates(r.states || {}),
+      children: (r.children || []).map(convertResolved)
+    });
+    const localEl = convertResolved(resolved);
+    const idx = info.list.indexOf(info.e);
+    info.list.splice(idx, 1, localEl);
+    state.selectedId = localEl.id;
+    renderStage(); renderTree(); renderProps(); persist(); recordHistory();
+    say(`Detached #${localEl.name} to local scenario element`);
+  }
+
+  function convertElementToModel(nodeId) {
+    const info = findEl(nodeId);
+    if (!info || info.e.kind === 'instance') return;
+    flushHistory();
+    const wasScenarioMode = !isModelMode();
+    const sc = wasScenarioMode ? activeScenario() : null;
+    const used = [];
+    const clonedTree = cloneTreeClean([info.e], used);
+    if (clonedTree[0]) clonedTree[0].parent = '';
+    const model = createModel(info.e.name, null, clonedTree);
+    // Replace scenario element with an instance pointing to the new model
+    if (wasScenarioMode && sc) {
+      const scUsed = walkTreeList(sc.nodes);
+      const inst = {
+        id: info.e.id, kind: 'instance', modelId: model.id,
+        name: uniqueName(info.e.name, scUsed.filter(x => x.id !== info.e.id)),
+        parent: info.e.parent || '',
+        tag: null, text: null, onclick: null, onfocus: null, onCreate: null,
+        addClasses: [], removeClasses: [], customKeys: {}, groups: [], states: {}, childOverrides: {},
+        children: []
+      };
+      const idx = info.list.indexOf(info.e);
+      if (idx >= 0) info.list.splice(idx, 1, inst);
+      state.activeModelId = null;
+      state.activeScenarioId = sc.id;
+      P().activeScenarioId = sc.id;
+      state.selectedId = inst.id;
+      renderStage(); renderTree(); renderProps(); persist(); recordHistory();
+      say(`Saved #${inst.name} as model "${model.name}"`);
+    }
+  }
+
   /* ---------- element operations ---------- */
-  function makeElement(x, y, w, hh) {
+  function makeElement(x, y, w, hh, customName = null, existingList = null) {
     const p = P(); p.counter++;
+    const pool = existingList || allElements();
+    const baseName = customName || ('element-' + p.counter);
     return {
-      id: 'e' + uid(), name: uniqueName('element-' + p.counter, allElements()), tag: 'div', text: '',
+      id: 'e' + uid(), kind: 'element',
+      name: uniqueName(baseName, pool), tag: 'div', text: '',
       onclick: '', onfocus: '', onCreate: '', parent: '', customKeys: {}, classes: [],
       groups: rulesToGroups([
         { p: 'position', v: 'absolute' },
@@ -1777,9 +2666,10 @@
       children: []
     };
   }
-  // parentId = null → top level of the project; otherwise inside that element
+  // parentId = null → top level of active model or active scenario; otherwise inside that node
   function createElement(parentId = null) {
     flushHistory();
+    const rootList = activeRootList();
     const parent = parentId ? getEl(parentId) : null;
     let e;
     if (parent) {
@@ -1789,16 +2679,35 @@
       parent.children.push(e);
       state.expandedEls.add(parent.id);
     } else {
-      const s = P().screen, n = P().elements.length;
+      const s = P().screen, n = rootList.length;
       e = makeElement(clamp(40 + n * 24, 0, s.w - 160), clamp(40 + n * 24, 0, s.h - 100), 160, 100);
-      P().elements.push(e);
+      rootList.push(e);
     }
-    state.expanded.project = true;
+    if (isModelMode()) { state.expanded.models = true; state.expandedModels.add(state.activeModelId); }
+    else { state.expanded.scenarios = true; state.expandedScenarios.add(state.activeScenarioId); }
     renderStage(); select(e.id); persist(); recordHistory();
     say(parent ? `Created ${e.name} inside ${parent.name}` : 'Element created');
   }
   function cloneEl(src, made, baseName) {
     const rawName = baseName !== undefined ? baseName : cleanName(src.name + '-copy');
+    if (src.kind === 'instance' || src.modelId) {
+      const inst = {
+        id: 'inst_' + uid(), kind: 'instance', modelId: src.modelId,
+        name: uniqueName(rawName, [...allElements(), ...made]),
+        parent: src.parent || '',
+        tag: src.tag || null, text: src.text ?? null,
+        onclick: src.onclick ?? null, onfocus: src.onfocus ?? null, onCreate: src.onCreate ?? null,
+        addClasses: (src.addClasses || []).slice(), removeClasses: (src.removeClasses || []).slice(),
+        customKeys: cleanCustomKeys(src.customKeys),
+        groups: cloneGroups(src.groups || []),
+        states: cloneStates(src.states || {}),
+        childOverrides: JSON.parse(JSON.stringify(src.childOverrides || {})),
+        children: []
+      };
+      made.push(inst);
+      inst.children = (src.children || []).map(c => cloneEl(c, made));
+      return inst;
+    }
     const newId = 'e' + uid();
     const clonedStates = cloneStates(src.states);
     Object.values(clonedStates).forEach(st => {
@@ -1806,20 +2715,32 @@
         st.actions.forEach(a => { if (src.id && a.targetId === src.id) a.targetId = newId; });
       }
     });
-    const copy = { id: newId, name: uniqueName(rawName, [...allElements(), ...made]),
+    const copy = { id: newId, kind: 'element', name: uniqueName(rawName, [...allElements(), ...made]),
                    tag: src.tag, text: src.text, onclick: src.onclick || '', onfocus: src.onfocus || '',
-                   onCreate: src.onCreate || '', parent: src.parent || '', customKeys: cleanCustomKeys(src.customKeys), classes: src.classes.slice(),
+                   onCreate: src.onCreate || '', parent: src.parent || '', customKeys: cleanCustomKeys(src.customKeys), classes: (src.classes || []).slice(),
                    groups: cloneGroups(src.groups), states: clonedStates, children: [] };
     made.push(copy);
-    copy.children = src.children.map(c => cloneEl(c, made));
+    copy.children = (src.children || []).map(c => cloneEl(c, made));
     return copy;
   }
   function snapshotRawEl(e) {
+    if (e.kind === 'instance' || e.modelId) {
+      return {
+        kind: 'instance', modelId: e.modelId, name: e.name, parent: e.parent || '',
+        tag: e.tag || null, text: e.text ?? null,
+        onclick: e.onclick ?? null, onfocus: e.onfocus ?? null, onCreate: e.onCreate ?? null,
+        addClasses: (e.addClasses || []).slice(), removeClasses: (e.removeClasses || []).slice(),
+        customKeys: cleanCustomKeys(e.customKeys),
+        groups: cloneGroups(e.groups || []), states: cloneStates(e.states || {}),
+        childOverrides: JSON.parse(JSON.stringify(e.childOverrides || {})),
+        children: (e.children || []).map(snapshotRawEl)
+      };
+    }
     return {
-      name: e.name, tag: e.tag, text: e.text, onclick: e.onclick || '', onfocus: e.onfocus || '',
-      onCreate: e.onCreate || '', parent: e.parent || '', customKeys: cleanCustomKeys(e.customKeys), classes: e.classes.slice(),
+      kind: 'element', name: e.name, tag: e.tag, text: e.text, onclick: e.onclick || '', onfocus: e.onfocus || '',
+      onCreate: e.onCreate || '', parent: e.parent || '', customKeys: cleanCustomKeys(e.customKeys), classes: (e.classes || []).slice(),
       groups: cloneGroups(e.groups), states: cloneStates(e.states),
-      children: e.children.map(snapshotRawEl)
+      children: (e.children || []).map(snapshotRawEl)
     };
   }
   function copyElement(id) {
@@ -1846,7 +2767,7 @@
   function pasteElement(targetId = null, asSibling = false) {
     if (!state.clipboard) return;
     flushHistory();
-    let destList = P().elements, destParent = null;
+    let destList = activeRootList(), destParent = null;
     if (asSibling && targetId) {
       const info = findEl(targetId);
       if (info) { destList = info.list; destParent = info.parent; }
@@ -1855,12 +2776,20 @@
       if (destParent) destList = destParent.children;
     }
     const isCut = state.clipboard.mode === 'cut';
-    const copy = cloneEl(state.clipboard.data, [], isCut ? cleanName(state.clipboard.data.name) : undefined);
+    let copyData = state.clipboard.data;
+    // If pasting a model instance into Model mode, flatten to a local element
+    if (isModelMode() && (copyData.kind === 'instance' || copyData.modelId)) {
+      const m = getModel(copyData.modelId);
+      const flat = (m && m.elements[0]) ? snapshotRawEl(m.elements[0]) : { kind: 'element', name: copyData.name, tag: 'div', text: '', classes: [], groups: [], states: {}, children: [] };
+      copyData = flat;
+    }
+    const copy = cloneEl(copyData, [], isCut ? cleanName(copyData.name) : undefined);
     if (!isCut) offsetPosRules(copy, 20, 20);
     else state.clipboard.mode = 'copy';
     destList.push(copy);
     if (destParent) state.expandedEls.add(destParent.id);
-    state.expanded.project = true;
+    if (isModelMode()) { state.expanded.models = true; state.expandedModels.add(state.activeModelId); }
+    else { state.expanded.scenarios = true; state.expandedScenarios.add(state.activeScenarioId); }
     renderStage(); select(copy.id); persist(); recordHistory();
     say(`Pasted #${copy.name}${destParent ? ` into #${destParent.name}` : ''}`);
   }
@@ -1887,24 +2816,35 @@
   }
   function renameElement(e, v) {
     e.name = uniqueName(cleanName(v), allElements(), e.id);
-    applyEl(e); persist(); recordHistory();
+    const stEl = getStageEl(e.id);
+    if (stEl) applyEl(stEl);
+    persist(); recordHistory();
   }
   function startRename(kind, id) {
-    if (kind === 'element') state.expanded.project = true;
-    if (kind === 'class') state.expanded.css = true;
-    if (kind === 'anim') state.expanded.anim = true;
+    if (kind === 'element') {
+      if (isModelMode()) { state.expanded.models = true; state.expandedModels.add(state.activeModelId); }
+      else { state.expanded.scenarios = true; state.expandedScenarios.add(state.activeScenarioId); }
+    }
+    if (kind === 'class' || kind === 'cssFolder') state.expanded.css = true;
+    if (kind === 'anim' || kind === 'animFolder') state.expanded.anim = true;
+    if (kind === 'model' || kind === 'modelFolder') state.expanded.models = true;
+    if (kind === 'scenario') state.expanded.scenarios = true;
     state.renaming = { kind, id };
     renderTree();
   }
 
   /* ---------- saved CSS (classes) ---------- */
-  function createClass(groupsOrRules = [], name = 'class') {
+  function createClass(groupsOrRules = [], name = 'class', folderId = null) {
     const groups = groupsOrRules.length && groupsOrRules[0] && Array.isArray(groupsOrRules[0].rules)
       ? cloneGroups(groupsOrRules)
       : rulesToGroups(groupsOrRules, P().common);
-    const c = { id: 'c' + uid(), name: uniqueName(cleanName(name, 'class'), P().classes), groups };
+    const c = { id: 'c' + uid(), name: uniqueName(cleanName(name, 'class'), P().classes), folderId: folderId || null, groups };
     P().classes.push(c);
     state.expanded.css = true;
+    if (folderId) {
+      const f = (P().cssFolders || []).find(x => x.id === folderId);
+      if (f) f.expanded = true;
+    }
     persist(); recordHistory();
     return c;
   }
@@ -1913,21 +2853,25 @@
     applyClass(c); persist(); recordHistory();
   }
   function duplicateClass(c) {
-    const copy = createClass(cloneGroups(c.groups), c.name + '-copy');
+    const copy = createClass(cloneGroups(c.groups), c.name + '-copy', c.folderId || null);
     selectClass(copy.id); say('Duplicated .' + c.name);
   }
   async function removeClass(c) {
-    const users = allElements().filter(e => e.classes.includes(c.id));
+    const users = allProjectElements().filter(e => Array.isArray(e.classes) && e.classes.includes(c.id));
     const ok = await modal({ message: `Remove saved CSS ".${c.name}"${users.length ? ` (used by ${users.length} element${users.length > 1 ? 's' : ''})` : ''}?`, okLabel: 'Remove' });
     if (!ok) return;
     flushHistory();
     P().classes = P().classes.filter(x => x.id !== c.id);
     users.forEach(e => { e.classes = e.classes.filter(id => id !== c.id); });
+    allProjectElements().forEach(n => {
+      if (Array.isArray(n.addClasses)) n.addClasses = n.addClasses.filter(id => id !== c.id);
+      if (Array.isArray(n.removeClasses)) n.removeClasses = n.removeClasses.filter(id => id !== c.id);
+    });
     if (state.selectedClassId === c.id) state.selectedClassId = null;
     persist(); renderAll(); recordHistory(); say('Removed .' + c.name);
   }
   const applyClass = c => {
-    allElements().filter(e => e.classes.includes(c.id)).forEach(e => applyEl(e, true));
+    allStageElements().filter(e => Array.isArray(e.classes) && e.classes.includes(c.id)).forEach(e => applyEl(e, true));
     syncStagePreviewActions();
     updateOverlay();
   };
@@ -1949,23 +2893,29 @@
   function loadCssItems(e) {
     if (!P().classes.length) return [{ label: 'No saved CSS yet', disabled: true, action() {} }];
     return P().classes.map(c => {
-      const applied = e.classes.includes(c.id);
-      return { label: '.' + c.name + (applied ? '  (applied)' : ''), disabled: applied,
-               action: () => { e.classes.push(c.id); applyEl(e); persist(); recordHistory(); renderProps(); say(`Applied .${c.name} to #${e.name}`); } };
+      const f = c.folderId ? getFolderPathLabel(P().cssFolders || [], c.folderId) + ' / ' : '';
+      const applied = (e.classes || []).includes(c.id);
+      return { label: `${f}.${c.name}` + (applied ? '  (applied)' : ''), disabled: applied,
+               action: () => { e.classes.push(c.id); const se = getStageEl(e.id); if (se) applyEl(se); persist(); recordHistory(); renderProps(); say(`Applied .${c.name} to #${e.name}`); } };
     });
   }
 
   /* ---------- animations (@keyframes) ---------- */
-  function createAnimation(presetKey = 'fadeIn', baseName = 'anim') {
+  function createAnimation(presetKey = 'fadeIn', baseName = 'anim', folderId = null) {
     const anims = P().animations || (P().animations = []);
     const preset = ANIMATION_PRESETS[presetKey] || ANIMATION_PRESETS.fadeIn;
     const a = {
       id: 'a' + uid(),
       name: uniqueName(cleanName(baseName, 'anim'), anims),
+      folderId: folderId || null,
       steps: cloneKeyframeSteps(preset)
     };
     anims.push(a);
     state.expanded.anim = true;
+    if (folderId) {
+      const f = (P().animFolders || []).find(x => x.id === folderId);
+      if (f) f.expanded = true;
+    }
     applyProjectKeyframes();
     persist(); recordHistory();
     say(`Created @keyframes ${a.name}`);
@@ -1982,7 +2932,7 @@
       });
     });
     (P().classes || []).forEach(c => checkGroups(c.groups));
-    allElements().forEach(e => {
+    allProjectElements().forEach(e => {
       checkGroups(e.groups);
       if (e.states) Object.values(e.states).forEach(st => { if (st && st.enabled) checkGroups(st.groups); });
     });
@@ -2000,6 +2950,7 @@
     const copy = {
       id: 'a' + uid(),
       name: uniqueName(cleanName(a.name + '-copy', 'anim'), anims),
+      folderId: a.folderId || null,
       steps: cloneKeyframeSteps(a.steps)
     };
     anims.push(copy);
@@ -2205,8 +3156,8 @@
   });
 
   /* ---------- left tree ---------- */
-  function treeRow({ depth, label, renameValue, expandable, expanded, selected, root, onActivate, onToggle, menuItems, rename }) {
-    const r = h('div', { class: 'row' + (selected ? ' sel' : '') + (root ? ' root' : ''), role: 'treeitem', tabindex: '0' });
+  function treeRow({ depth, label, renameValue, expandable, expanded, selected, root, folder, kindTag, onActivate, onToggle, menuItems, rename }) {
+    const r = h('div', { class: 'row' + (selected ? ' sel' : '') + (root ? ' root' : '') + (folder ? ' folder' : ''), role: 'treeitem', tabindex: '0' });
     r.style.paddingLeft = (6 + depth * 14) + 'px';
     if (expandable) r.setAttribute('aria-expanded', String(!!expanded));
     const chev = h('span', { class: 'chev' + (expanded ? ' open' : '') }, expandable ? '▸' : '');
@@ -2232,12 +3183,13 @@
       r.append(input);
     } else {
       r.append(h('span', { class: 'label', title: label }, label));
+      if (kindTag) r.append(h('span', { class: 'kind-tag' }, kindTag));
     }
 
     if (menuItems && !rename) {
       r.append(h('button', {
         class: 'opt', title: 'Options', 'aria-label': 'Options', 'aria-haspopup': 'menu', 'aria-expanded': 'false',
-        onclick: ev => { ev.stopPropagation(); openMenu(ev.currentTarget, menuItems()); }
+        onclick: ev => { ev.stopPropagation(); openMenu(ev.currentTarget, menuItems(ev.currentTarget)); }
       }, '⋯'));
     }
 
@@ -2252,16 +3204,67 @@
     return r;
   }
 
+  function renderFolderTree(kind, parentId, depth, rn, renderLeafFn) {
+    const { folders, items } = getFolderStore(kind);
+    const childFolders = folders.filter(f => (f.parentId || null) === parentId);
+    const childItems = items.filter(it => (it.folderId || null) === parentId);
+    const folderRenameKind = kind + 'Folder';
+
+    childFolders.forEach(f => {
+      const open = f.expanded !== false;
+      tree.append(treeRow({
+        depth,
+        label: '📁 ' + f.name,
+        renameValue: f.name,
+        folder: true,
+        expandable: true,
+        expanded: open,
+        rename: rn && rn.kind === folderRenameKind && rn.id === f.id ? v => renameFolder(kind, f, v) : null,
+        onActivate: () => { f.expanded = !open; persist(); renderTree(); },
+        onToggle: () => { f.expanded = !open; persist(); renderTree(); },
+        menuItems: anchor => [
+          ...(kind === 'css' ? [{ label: 'New class here', action: () => { const c = createClass([], 'class', f.id); selectClass(c.id); startRename('class', c.id); } }] : []),
+          ...(kind === 'anim' ? [{ label: 'New animation here', action: () => { const a = createAnimation('fadeIn', 'anim', f.id); selectAnim(a.id); startRename('anim', a.id); } }] : []),
+          ...(kind === 'model' ? [{ label: 'New model here', action: () => { const m = createModel('model', f.id); startRename('model', m.id); } }] : []),
+          { label: 'New subfolder…', action: () => createFolder(kind, f.id) },
+          { sep: true },
+          { label: 'Rename folder', action: () => startRename(folderRenameKind, f.id) },
+          { label: 'Move folder…', action: () => moveItemToFolderMenu(kind, f, f.name, anchor, f.id) },
+          { label: 'Remove folder', action: () => removeFolder(kind, f) }
+        ]
+      }));
+      if (open) renderFolderTree(kind, f.id, depth + 1, rn, renderLeafFn);
+    });
+
+    childItems.forEach(item => renderLeafFn(item, depth));
+  }
+
   function renderTree() {
     const p = P(), rn = state.renaming;
+    const curSc = activeScenario();
+    const curModel = activeModel();
     tree.replaceChildren();
 
-    // Entry 1: CSS — saved CSS (classes) & custom general CSS
+    // Top Row: Project Settings
+    tree.append(treeRow({
+      depth: 0, label: p.name, root: true, kindTag: 'Project',
+      selected: !!state.selectedProject && !state.selectedId && !state.selectedClassId && !state.selectedAnimId && !state.selectedCustomCss,
+      rename: rn && rn.kind === 'project' ? v => { p.name = v; persist(); recordHistory(); } : null,
+      onActivate: () => selectProject(true),
+      menuItems: () => [
+        { label: 'Project settings', action: () => selectProject(true) },
+        { label: 'Rename project', action: () => startRename('project') }
+      ]
+    }));
+
+    // Entry 1: CSS (with Custom CSS + subtree folders + classes)
     tree.append(treeRow({
       depth: 0, label: 'CSS', root: true, expandable: true, expanded: state.expanded.css,
       onActivate: () => { state.expanded.css = !state.expanded.css; renderTree(); },
       menuItems: () => [
         { label: 'New class', action: () => { const c = createClass([], 'class'); selectClass(c.id); startRename('class', c.id); } },
+        { label: 'New folder…', action: () => createFolder('css', null) },
+        { sep: true },
         { label: 'Custom general CSS (WebKit…)', action: () => selectCustomCss() }
       ]
     }));
@@ -2285,26 +3288,28 @@
           } }
         ]
       }));
-      if (!p.classes.length) tree.append(h('div', { class: 'hint' }, 'No saved CSS classes yet'));
-      p.classes.forEach(c => tree.append(treeRow({
-        depth: 1, label: '.' + c.name, renameValue: c.name, selected: c.id === state.selectedClassId,
+      if (!p.classes.length && !(p.cssFolders || []).length) tree.append(h('div', { class: 'hint' }, 'No saved CSS classes yet'));
+      renderFolderTree('css', null, 1, rn, (c, depth) => tree.append(treeRow({
+        depth, label: '.' + c.name, renameValue: c.name, selected: c.id === state.selectedClassId,
         rename: rn && rn.kind === 'class' && rn.id === c.id ? v => renameClass(c, v) : null,
         onActivate: () => { selectClass(c.id); focusRules(); },
-        menuItems: () => [
+        menuItems: anchor => [
           { label: 'Rename class', action: () => startRename('class', c.id) },
           { label: 'Duplicate class', action: () => duplicateClass(c) },
+          { label: 'Move to folder…', action: () => moveItemToFolderMenu('css', c, '.' + c.name, anchor) },
           { label: 'Remove class', action: () => removeClass(c) }
         ]
       })));
     }
 
-    // Entry 2: Animations (@keyframes) for general use
+    // Entry 2: Animations (@keyframes with subtree folders)
     const anims = p.animations || (p.animations = []);
     tree.append(treeRow({
       depth: 0, label: 'Animations', root: true, expandable: true, expanded: state.expanded.anim,
       onActivate: () => { state.expanded.anim = !state.expanded.anim; renderTree(); },
       menuItems: () => [
         { label: 'New animation (@keyframes)', action: () => { const a = createAnimation('fadeIn', 'anim'); selectAnim(a.id); startRename('anim', a.id); } },
+        { label: 'New folder…', action: () => createFolder('anim', null) },
         { sep: true },
         { heading: 'From preset' },
         ...Object.keys(ANIMATION_PRESETS).map(k => ({
@@ -2314,62 +3319,145 @@
       ]
     }));
     if (state.expanded.anim) {
-      if (!anims.length) tree.append(h('div', { class: 'hint' }, 'No @keyframes yet'));
-      anims.forEach(a => tree.append(treeRow({
-        depth: 1, label: '@keyframes ' + a.name, renameValue: a.name, selected: a.id === state.selectedAnimId,
+      if (!anims.length && !(p.animFolders || []).length) tree.append(h('div', { class: 'hint' }, 'No @keyframes yet'));
+      renderFolderTree('anim', null, 1, rn, (a, depth) => tree.append(treeRow({
+        depth, label: '@keyframes ' + a.name, renameValue: a.name, selected: a.id === state.selectedAnimId,
         rename: rn && rn.kind === 'anim' && rn.id === a.id ? v => renameAnim(a, v) : null,
         onActivate: () => selectAnim(a.id),
-        menuItems: () => [
+        menuItems: anchor => [
           { label: 'Rename animation', action: () => startRename('anim', a.id) },
           { label: 'Duplicate animation', action: () => duplicateAnim(a) },
+          { label: 'Move to folder…', action: () => moveItemToFolderMenu('anim', a, a.name, anchor) },
           { label: 'Remove animation', action: () => removeAnim(a) }
         ]
       })));
     }
 
-    // Entry 3: project (elements tree)
+    // Entry 3: Models (reusable component blueprints + subtree folders)
+    const models = p.models || (p.models = []);
     tree.append(treeRow({
-      depth: 0, label: p.name, root: true, expandable: true, expanded: state.expanded.project,
-      selected: !state.selectedId && !state.selectedClassId && !state.selectedAnimId && !state.selectedCustomCss,
-      rename: rn && rn.kind === 'project' ? v => { p.name = v; persist(); recordHistory(); } : null,
-      onActivate: () => {
-        state.expanded.project = !state.expanded.project;
-        selectProject();
-      },
+      depth: 0, label: 'Models', root: true, expandable: true, expanded: state.expanded.models,
+      onActivate: () => { state.expanded.models = !state.expanded.models; renderTree(); },
       menuItems: () => [
-        { label: 'Rename project', action: () => startRename('project') },
-        { label: 'Paste', disabled: !state.clipboard, action: () => pasteElement(null, false) },
-        { label: 'Create new element', action: () => createElement(null) }
+        { label: 'New model', action: () => { const m = createModel('model'); startRename('model', m.id); } },
+        { label: 'New folder…', action: () => createFolder('model', null) }
       ]
     }));
-    if (state.expanded.project) {
-      if (!p.elements.length) tree.append(h('div', { class: 'hint' }, 'No elements yet'));
-      addElRows(p.elements, 1, rn);
+    if (state.expanded.models) {
+      if (!models.length && !(p.modelFolders || []).length) tree.append(h('div', { class: 'hint' }, 'No models yet'));
+      renderFolderTree('model', null, 1, rn, (m, depth) => {
+        const mOpen = state.expandedModels.has(m.id);
+        const mSel = curModel && curModel.id === m.id && !state.selectedId && !state.selectedProject && !state.selectedClassId && !state.selectedAnimId && !state.selectedCustomCss;
+        tree.append(treeRow({
+          depth, label: m.name, kindTag: 'Model', expandable: m.elements.length > 0, expanded: mOpen, selected: mSel,
+          rename: rn && rn.kind === 'model' && rn.id === m.id ? v => renameModel(m, v) : null,
+          onActivate: () => selectModel(m.id),
+          onToggle: () => { if (mOpen) state.expandedModels.delete(m.id); else state.expandedModels.add(m.id); renderTree(); },
+          menuItems: anchor => [
+            { label: `Implement in "${curSc.name}"`, action: () => instantiateModel(m, null, curSc) },
+            { label: 'Create element inside model', action: () => { state.activeModelId = m.id; createElement(null); } },
+            { label: 'Paste element', disabled: !state.clipboard, action: () => { state.activeModelId = m.id; pasteElement(null, false); } },
+            { sep: true },
+            { label: 'Rename model', action: () => startRename('model', m.id) },
+            { label: 'Duplicate model', action: () => duplicateModel(m) },
+            { label: 'Move to folder…', action: () => moveItemToFolderMenu('model', m, m.name, anchor) },
+            { label: 'Remove model', action: () => removeModel(m) }
+          ]
+        }));
+        if (mOpen && m.elements.length) {
+          addElRows(m.elements, depth + 1, rn, { modelId: m.id });
+        }
+      });
+    }
+
+    // Entry 4: Scenarios (renderable pages implementing models & local elements)
+    const scenarios = p.scenarios || (p.scenarios = []);
+    tree.append(treeRow({
+      depth: 0, label: 'Scenarios', root: true, expandable: true, expanded: state.expanded.scenarios,
+      onActivate: () => { state.expanded.scenarios = !state.expanded.scenarios; renderTree(); },
+      menuItems: () => [
+        { label: 'New scenario', action: () => { const sc = createScenario('Scenario'); startRename('scenario', sc.id); } }
+      ]
+    }));
+    if (state.expanded.scenarios) {
+      scenarios.forEach(sc => {
+        const scOpen = state.expandedScenarios.has(sc.id);
+        const isActiveSc = !curModel && curSc.id === sc.id;
+        const scSel = isActiveSc && !state.selectedId && !state.selectedProject && !state.selectedClassId && !state.selectedAnimId && !state.selectedCustomCss;
+        tree.append(treeRow({
+          depth: 1,
+          label: sc.name,
+          kindTag: isActiveSc ? 'Active' : `${sc.nodes.length}`,
+          expandable: sc.nodes.length > 0,
+          expanded: scOpen,
+          selected: scSel,
+          rename: rn && rn.kind === 'scenario' && rn.id === sc.id ? v => renameScenario(sc, v) : null,
+          onActivate: () => selectScenario(sc.id),
+          onToggle: () => { if (scOpen) state.expandedScenarios.delete(sc.id); else state.expandedScenarios.add(sc.id); renderTree(); },
+          menuItems: anchor => [
+            { label: 'Add model instance…', action: () => openPickModelMenu(anchor, null, sc) },
+            { label: 'Create local element', action: () => { selectScenario(sc.id); createElement(null); } },
+            { label: 'Paste', disabled: !state.clipboard, action: () => { selectScenario(sc.id); pasteElement(null, false); } },
+            { label: 'Preview scenario', action: () => { selectScenario(sc.id); openFullscreenPreview(sc.id); } },
+            { sep: true },
+            { label: 'Rename scenario', action: () => startRename('scenario', sc.id) },
+            { label: 'Duplicate scenario', action: () => duplicateScenario(sc) },
+            { label: 'Remove scenario', disabled: scenarios.length <= 1, action: () => removeScenario(sc) }
+          ]
+        }));
+        if (scOpen) {
+          if (!sc.nodes.length) tree.append(h('div', { class: 'hint' }, 'Empty scenario'));
+          else addElRows(sc.nodes, 2, rn, { scenarioId: sc.id });
+        }
+      });
     }
 
     const ri = tree.querySelector('.rename-input');
     if (ri) { ri.focus(); ri.select(); }
   }
-  function addElRows(list, depth, rn) {
+  function addElRows(list, depth, rn, ctxOpts = {}) {
     list.forEach(e => {
-      const has = e.children.length > 0, open = state.expandedEls.has(e.id);
+      const isInst = e.kind === 'instance' || !!e.modelId;
+      const srcModel = isInst ? getModel(e.modelId) : null;
+      const has = e.children && e.children.length > 0, open = state.expandedEls.has(e.id);
+      const isSel = e.id === state.selectedId && (
+        (ctxOpts.modelId && state.activeModelId === ctxOpts.modelId) ||
+        (ctxOpts.scenarioId && !state.activeModelId && state.activeScenarioId === ctxOpts.scenarioId)
+      );
       tree.append(treeRow({
-        depth, label: e.name, expandable: has, expanded: open, selected: e.id === state.selectedId,
+        depth,
+        label: e.name,
+        kindTag: isInst ? ('◈ ' + (srcModel ? srcModel.name : '?')) : null,
+        expandable: has,
+        expanded: open,
+        selected: isSel,
         rename: rn && rn.kind === 'element' && rn.id === e.id ? v => renameElement(e, v) : null,
-        onActivate: () => select(e.id),
+        onActivate: () => select(e.id, ctxOpts),
         onToggle: () => { if (open) state.expandedEls.delete(e.id); else state.expandedEls.add(e.id); renderTree(); },
-        menuItems: () => [
-          { label: 'Rename element', action: () => startRename('element', e.id) },
-          { label: 'Copy', action: () => copyElement(e.id) },
-          { label: 'Cut', action: () => cutElement(e.id) },
-          { label: 'Paste', disabled: !state.clipboard, action: () => pasteElement(e.id, false) },
-          { sep: true },
-          { label: 'Duplicate element', action: () => duplicateElement(e.id) },
-          { label: 'Remove element', action: () => removeElement(e.id) },
-          { label: 'Create new element', action: () => createElement(e.id) }
-        ]
+        menuItems: anchor => {
+          const activateCtx = () => {
+            if (ctxOpts.modelId) state.activeModelId = ctxOpts.modelId;
+            else if (ctxOpts.scenarioId) { state.activeScenarioId = ctxOpts.scenarioId; P().activeScenarioId = ctxOpts.scenarioId; state.activeModelId = null; }
+          };
+          const items = [
+            ...(isInst && srcModel ? [{ label: `Edit source model "${srcModel.name}"`, action: () => selectModel(srcModel.id) }] : []),
+            ...(!isInst && ctxOpts.scenarioId ? [{ label: 'Save as reusable Model', action: () => { activateCtx(); convertElementToModel(e.id); } }] : []),
+            ...(isInst ? [{ label: 'Detach to local element', action: () => { activateCtx(); detachInstanceToLocal(e.id); } }] : []),
+            ...(isInst || (!isInst && ctxOpts.scenarioId) ? [{ sep: true }] : []),
+            { label: 'Rename', action: () => { activateCtx(); startRename('element', e.id); } },
+            { label: 'Copy', action: () => { activateCtx(); copyElement(e.id); } },
+            { label: 'Cut', action: () => { activateCtx(); cutElement(e.id); } },
+            { label: 'Paste inside', disabled: !state.clipboard, action: () => { activateCtx(); pasteElement(e.id, false); } },
+            { sep: true },
+            ...(ctxOpts.scenarioId ? [{ label: 'Add model instance inside…', action: () => openPickModelMenu(anchor, e.id, getScenario(ctxOpts.scenarioId)) }] : []),
+            { label: 'Create child element', action: () => { activateCtx(); createElement(e.id); } },
+            { label: 'Duplicate', action: () => { activateCtx(); duplicateElement(e.id); } },
+            { label: 'Remove', action: () => { activateCtx(); removeElement(e.id); } }
+          ];
+          return items;
+        }
       }));
-      if (has && open) addElRows(e.children, depth + 1, rn);
+      if (has && open) addElRows(e.children, depth + 1, rn, ctxOpts);
     });
   }
 
@@ -2378,10 +3466,35 @@
   const domOf = id => screen.querySelector(`.el[data-id="${id}"]`);
 
   function applyScreen() {
-    const s = P().screen;
+    const p = P(), s = p.screen, m = activeModel(), sc = activeScenario();
+    const bg = m ? s.bg : (sc.bg || s.bg || '');
     screen.style.width = s.w + 'px'; screen.style.height = s.h + 'px';
-    screen.style.backgroundColor = s.bg || '';
-    $('stageTitle').textContent = `Screen ${s.w} × ${s.h} — drag on empty space to draw · hold Alt to disable snapping`;
+    screen.style.backgroundColor = bg;
+    if (m) {
+      $('stageTitle').textContent = `Model "${m.name}" (${s.w} × ${s.h}) — drag to draw inside model`;
+    } else {
+      $('stageTitle').textContent = `Scenario "${sc.name}" (${s.w} × ${s.h}) — drag to draw local element · hold Alt to disable snapping`;
+    }
+    const sel = $('stageCtxSel');
+    if (sel) {
+      sel.replaceChildren();
+      if (m) {
+        sel.append(h('option', { value: 'model:' + m.id, selected: true }, `◈ Editing Model: ${m.name}`));
+      }
+      (p.scenarios || []).forEach(scItem => {
+        sel.append(h('option', { value: 'sc:' + scItem.id, selected: !m && scItem.id === sc.id }, `Scenario: ${scItem.name}`));
+      });
+    }
+    const addMBtn = $('stageAddModelBtn');
+    if (addMBtn) {
+      if (m) {
+        addMBtn.textContent = `← ${sc.name}`;
+        addMBtn.title = `Return to Scenario "${sc.name}"`;
+      } else {
+        addMBtn.textContent = '+ Model';
+        addMBtn.title = `Implement a Model into "${sc.name}"`;
+      }
+    }
   }
   function fit() {
     const s = P().screen, r = wrap.getBoundingClientRect();
@@ -2395,7 +3508,7 @@
   new ResizeObserver(fit).observe(wrap);
 
   function syncStageStatePreviewStyle() {
-    const e = getEl(state.selectedId);
+    const e = getStageEl(state.selectedId);
     const key = state.activeState;
     if (!e || !key || (key !== 'before' && key !== 'after')) {
       stageStatePreviewStyle.textContent = '';
@@ -2420,9 +3533,13 @@
     stageStatePreviewStyle.textContent = `#screen .el[data-id="${e.id}"]::${key} { ${rules.join(' ')} }`;
   }
 
-  function resolveActionTarget(targetId) {
+  function resolveActionTarget(targetId, scopeMap = null) {
     if (!targetId) return null;
-    return getEl(targetId) || allElements().find(e => e.name === String(targetId).replace(/^#/, '')) || null;
+    if (scopeMap && scopeMap.has(targetId)) {
+      const scoped = getStageEl(scopeMap.get(targetId));
+      if (scoped) return scoped;
+    }
+    return getStageEl(targetId) || allStageElements().find(e => e.name === String(targetId).replace(/^#/, '')) || null;
   }
   function resolveActionClass(classId) {
     if (!classId) return null;
@@ -2438,9 +3555,11 @@
       }
       return rec;
     };
-    batches.forEach(actions => {
-      (actions || []).forEach(act => {
-        const target = resolveActionTarget(act.targetId);
+    batches.forEach(batch => {
+      const actions = Array.isArray(batch) ? batch : (batch && Array.isArray(batch.actions) ? batch.actions : []);
+      const scopeMap = (!Array.isArray(batch) && batch && batch.scopeMap) ? batch.scopeMap : null;
+      actions.forEach(act => {
+        const target = resolveActionTarget(act.targetId, scopeMap);
         if (!target) return;
         const rec = ensure(target);
         if (act.op === 'addClass') {
@@ -2469,7 +3588,7 @@
     let restoredAny = false;
     if (stagePreviewTouched.size) {
       stagePreviewTouched.forEach(id => {
-        const el = getEl(id);
+        const el = getStageEl(id);
         const d = domOf(id);
         if (el) applyEl(el, true);
         if (el && d && d.firstChild && d.firstChild.nodeType === 3) d.firstChild.nodeValue = el.text || '';
@@ -2479,7 +3598,7 @@
     }
 
     const batches = [];
-    const ps = P().previewStates;
+    const ps = isModelMode() ? null : activeScenario().previewStates;
     if (ps && state.stagePreviewHook === 'onCreate') {
       if (ps.onCreate && Array.isArray(ps.onCreate.actions)) batches.push(ps.onCreate.actions);
     } else if (ps && state.stagePreviewHook === 'onStart') {
@@ -2488,10 +3607,10 @@
     }
 
     if (state.selectedId && state.activeState && state.activeState !== 'default') {
-      const selEl = getEl(state.selectedId);
+      const selEl = getStageEl(state.selectedId);
       const st = selEl ? getElState(selEl, state.activeState) : null;
       if (st && st.enabled && Array.isArray(st.actions) && st.actions.length) {
-        batches.push(st.actions);
+        batches.push({ actions: st.actions, scopeMap: selEl.actionScopeMap || null });
       }
     }
 
@@ -2549,15 +3668,17 @@
 
   // saved CSS first, then the element's own rules (own rules win)
   function applyEl(e, quiet) {
-    const d = domOf(e.id); if (!d) return;
+    const stEl = (e && !e.isInstance && !e.isModelChild && !isModelMode()) ? (getStageEl(e.id) || e) : e;
+    if (!stEl) return;
+    const d = domOf(stEl.id); if (!d) return;
     d.removeAttribute('style');
     const put = r => { if (r.p && r.v !== '') d.style.setProperty(r.p, resolveViewportUnits(r.v)); };
-    const isPreviewState = state.selectedId === e.id && state.activeState && state.activeState !== 'default';
-    const st = isPreviewState ? getElState(e, state.activeState) : null;
+    const isPreviewState = state.selectedId === stEl.id && state.activeState && state.activeState !== 'default';
+    const st = isPreviewState ? getElState(stEl, state.activeState) : null;
     const activePseudo = st && st.enabled && state.activeState !== 'before' && state.activeState !== 'after';
     let cls = '';
     const classNames = [];
-    e.classes.forEach(cid => {
+    (stEl.classes || []).forEach(cid => {
       const c = getClass(cid);
       if (c) {
         if (!activePseudo || st.inherit !== false) {
@@ -2568,30 +3689,32 @@
       }
     });
     if (!activePseudo || st.inherit !== false) {
-      (e.groups || []).forEach(g => { if (!g.disabled) g.rules.forEach(put); });
+      (stEl.groups || []).forEach(g => { if (!g.disabled) g.rules.forEach(put); });
     }
     if (activePseudo) {
       (st.groups || []).forEach(g => { if (!g.disabled) g.rules.forEach(put); });
     }
-    d.dataset.name = e.name;
+    d.dataset.name = stEl.name;
     if (classNames.length) d.dataset.classes = classNames.join(' ');
     else d.removeAttribute('data-classes');
-    d.title = '#' + e.name + cls;
+    d.title = '#' + stEl.name + cls;
     if (!quiet) { syncStageStatePreviewStyle(); syncStagePreviewActions(); updateOverlay(); }
   }
   function buildDom(e) {
     const d = document.createElement(e.tag || 'div');
     d.className = 'el'; d.dataset.id = e.id; d.dataset.name = e.name;
     d.append(document.createTextNode(e.text || ''));          // first child = text node
-    e.children.forEach(c => d.append(buildDom(c)));
+    (e.children || []).forEach(c => d.append(buildDom(c)));
     return d;
   }
   function renderStage() {
     [...screen.children].filter(n => n.classList.contains('el')).forEach(n => n.remove());
     stagePreviewTouched.clear();
-    $('empty').style.display = P().elements.length ? 'none' : 'grid';
-    P().elements.forEach(e => screen.insertBefore(buildDom(e), $('overlay')));
-    allElements().forEach(e => applyEl(e, true));
+    const treeList = getStageTree();
+    $('empty').style.display = treeList.length ? 'none' : 'grid';
+    $('empty').textContent = isModelMode() ? 'Drag here to draw inside Model' : 'Drag here to draw or click + Model';
+    treeList.forEach(e => screen.insertBefore(buildDom(e), $('overlay')));
+    allStageElements().forEach(e => applyEl(e, true));
     syncStageStatePreviewStyle();
     syncStagePreviewActions();
     updateOverlay();
@@ -2607,7 +3730,7 @@
     return rectOf(par).w / par.offsetWidth || 1;
   }
   function updateOverlay() {
-    const e = getEl(state.selectedId), d = e && domOf(e.id);
+    const e = getStageEl(state.selectedId), d = e && domOf(e.id);
     if (!d) { selbox.style.display = 'none'; return; }
     const q = rectOf(d);
     selbox.style.display = 'block';
@@ -2620,7 +3743,7 @@
     const s = P().screen, ex = domOf(excludeId);
     const tx = [{ pos: 0 }, { pos: s.w / 2, center: true }, { pos: s.w }];
     const ty = [{ pos: 0 }, { pos: s.h / 2, center: true }, { pos: s.h }];
-    allElements().forEach(o => {
+    allStageElements().forEach(o => {
       const d = domOf(o.id);
       if (!d || (ex && ex.contains(d))) return;
       const q = rectOf(d); if (q.w <= 0 && q.h <= 0) return;
@@ -2676,16 +3799,17 @@
     return { w: par.clientWidth || P().screen.w, h: par.clientHeight || P().screen.h };
   }
   function startPosInfo(e, d) {
-    const useRight = hasActiveRule(e, 'right') && !hasActiveRule(e, 'left');
-    const useBottom = hasActiveRule(e, 'bottom') && !hasActiveRule(e, 'top');
+    const ref = getStageEl(e.id) || e;
+    const useRight = hasActiveRule(ref, 'right') && !hasActiveRule(ref, 'left');
+    const useBottom = hasActiveRule(ref, 'bottom') && !hasActiveRule(ref, 'top');
     const pd = parentDims(d), cs = getComputedStyle(d);
     const rel = cs.position === 'relative';
     const l0 = useRight
-      ? (getPx(e, 'right') ?? (rel ? (parseFloat(cs.right) || 0) : (pd.w - (d.offsetLeft + d.offsetWidth))))
-      : (getPx(e, 'left') ?? (rel ? (parseFloat(cs.left) || 0) : d.offsetLeft));
+      ? (getPx(ref, 'right') ?? (rel ? (parseFloat(cs.right) || 0) : (pd.w - (d.offsetLeft + d.offsetWidth))))
+      : (getPx(ref, 'left') ?? (rel ? (parseFloat(cs.left) || 0) : d.offsetLeft));
     const t0 = useBottom
-      ? (getPx(e, 'bottom') ?? (rel ? (parseFloat(cs.bottom) || 0) : (pd.h - (d.offsetTop + d.offsetHeight))))
-      : (getPx(e, 'top') ?? (rel ? (parseFloat(cs.top) || 0) : d.offsetTop));
+      ? (getPx(ref, 'bottom') ?? (rel ? (parseFloat(cs.bottom) || 0) : (pd.h - (d.offsetTop + d.offsetHeight))))
+      : (getPx(ref, 'top') ?? (rel ? (parseFloat(cs.top) || 0) : d.offsetTop));
     return { useRight, useBottom, l0, t0 };
   }
 
@@ -2703,9 +3827,10 @@
     if (resizeHandle) {
       const e = getEl(state.selectedId), d = e && domOf(e.id);
       if (!e || !d) return;
+      const stEl = getStageEl(e.id) || e;
       const pos = startPosInfo(e, d);
       drag = { mode: 'resize', e, sx: p.x, sy: p.y, rect: rectOf(d), tg: collectTargets(e.id), ratio: ratioOf(d),
-               w0: getPx(e, 'width') ?? d.offsetWidth, h0: getPx(e, 'height') ?? d.offsetHeight,
+               w0: getPx(stEl, 'width') ?? d.offsetWidth, h0: getPx(stEl, 'height') ?? d.offsetHeight,
                useRight: pos.useRight, useBottom: pos.useBottom, r0: pos.l0, b0: pos.t0 };
     } else if (moveHandle) {
       const e = getEl(state.selectedId), d = e && domOf(e.id);
@@ -2713,12 +3838,15 @@
       const pos = startPosInfo(e, d);
       drag = { mode: 'move', e, sx: p.x, sy: p.y, rect: rectOf(d), tg: collectTargets(e.id), ratio: ratioOf(d), ...pos };
     } else if (hit) {
-      const e = getEl(hit.dataset.id);
+      const rawId = hit.dataset.id.includes('::') ? hit.dataset.id.split('::')[0] : hit.dataset.id;
+      const e = getEl(rawId);
+      if (!e) return;
+      const d = domOf(e.id) || hit;
       if (state.selectedId !== e.id) select(e.id);
-      const pos = startPosInfo(e, hit);
-      drag = { mode: 'move', e, sx: p.x, sy: p.y, rect: rectOf(hit), tg: collectTargets(e.id), ratio: ratioOf(hit), ...pos };
+      const pos = startPosInfo(e, d);
+      drag = { mode: 'move', e, sx: p.x, sy: p.y, rect: rectOf(d), tg: collectTargets(e.id), ratio: ratioOf(d), ...pos };
     } else {
-      if (state.selectedId || state.selectedClassId) selectProject();
+      if (state.selectedId || state.selectedClassId || state.selectedAnimId || state.selectedCustomCss || state.selectedProject) selectProject(false);
       drag = { mode: 'draw', e: null, sx: p.x, sy: p.y };
     }
     screen.classList.add('dragging');
@@ -2735,9 +3863,10 @@
       if (!drag.e) {
         if (Math.hypot(dx0, dy0) < 5) return;
         drag.e = makeElement(drag.sx, drag.sy, 10, 10);
-        P().elements.push(drag.e);
-        state.expanded.project = true;
-        state.selectedId = drag.e.id; state.selectedClassId = null;
+        activeRootList().push(drag.e);
+        if (isModelMode()) { state.expanded.models = true; state.expandedModels.add(state.activeModelId); }
+        else { state.expanded.scenarios = true; state.expandedScenarios.add(state.activeScenarioId); }
+        state.selectedId = drag.e.id; clearNonStageSelections();
         renderStage(); renderTree(); renderProps();
       }
       const e = drag.e;
@@ -3036,7 +4165,7 @@
         valNode = valCtrl;
       }
     }
-    if (p) pf[p] = valCtrl;
+    if (p && !opts.skipPf) pf[p] = valCtrl;
 
     if (!preset) {
       const wasSpecial = p === 'font-family' || COLOR_PROPS.has(p) || !!COMMON_VALUES[p];
@@ -3320,14 +4449,20 @@
 
   function renderProps() {
     props.replaceChildren(); pf = {};
+    if (state.selectedProject) return renderProjectProps();
     const e = getEl(state.selectedId);
-    if (e) return renderElementProps(e);
+    if (e) {
+      if (e.kind === 'instance') return renderInstanceProps(e);
+      return renderElementProps(e);
+    }
     const c = getClass(state.selectedClassId);
     if (c) return renderClassProps(c);
     const a = getAnim(state.selectedAnimId);
     if (a) return renderAnimProps(a);
     if (state.selectedCustomCss) return renderCustomCssProps();
-    renderProjectProps();
+    const m = activeModel();
+    if (m) return renderModelProps(m);
+    renderScenarioProps(activeScenario());
   }
 
   function renderElementProps(e) {
@@ -3341,8 +4476,13 @@
     const saveBtn = h('button', { onclick: () => saveCss(e) }, 'Save CSS');
     props.append(h('div', { class: 'phead' }, nameIn, loadBtn, saveBtn));
     const n = countDesc(e);
-    props.append(h('div', { class: 'sub' }, `Element #${e.name}` + (n ? ` · ${n} nested element${n > 1 ? 's' : ''}` : '')));
+    const ctxBadge = isModelMode() ? `Model "${activeModel().name}"` : `Scenario "${activeScenario().name}" (local)`;
+    props.append(h('div', { class: 'sub' }, `${ctxBadge} · #${e.name}` + (n ? ` · ${n} child${n > 1 ? 'ren' : ''}` : '')));
     props.append(h('div', { class: 'prop-actions' },
+      ...(!isModelMode() ? [
+        h('button', { type: 'button', title: 'Save this element tree as a reusable Model', onclick: () => convertElementToModel(e.id) }, 'Save as Model'),
+        h('button', { type: 'button', title: 'Implement a reusable Model inside #' + e.name, onclick: ev => openPickModelMenu(ev.currentTarget, e.id, activeScenario()) }, '+ Model')
+      ] : []),
       h('button', { type: 'button', title: 'Copy element (Ctrl+C)', onclick: () => copyElement(e.id) }, 'Copy'),
       h('button', { type: 'button', title: 'Cut element (Ctrl+X)', onclick: () => cutElement(e.id) }, 'Cut'),
       h('button', { type: 'button', title: 'Paste clipboard inside #' + e.name, disabled: !state.clipboard, onclick: () => pasteElement(e.id, false) }, 'Paste'),
@@ -3546,12 +4686,522 @@
     props.append(rulesEditor(rulesTarget, after, rulesOpts));
   }
 
+  function renderInstanceProps(inst) {
+    const model = getModel(inst.modelId);
+    const mRoot = (model && model.elements.length === 1) ? model.elements[0] : null;
+    const sc = activeScenario();
+    const after = () => { applyEl(inst); persist(); };
+
+    const nameIn = h('input', { type: 'text', value: inst.name, spellcheck: false, 'aria-label': 'Instance id', title: 'Instance element id in this scenario' });
+    nameIn.addEventListener('change', () => { renameElement(inst, nameIn.value); renderTree(); renderProps(); });
+    const editModelBtn = model
+      ? h('button', { type: 'button', title: `Open Model "${model.name}" to edit its base template`, onclick: () => selectModel(model.id) }, 'Edit Model ↗')
+      : h('button', { type: 'button', disabled: true }, 'Missing Model');
+    props.append(h('div', { class: 'phead' }, nameIn, editModelBtn));
+
+    const childCount = model ? allModelElements(model).length : 0;
+    props.append(h('div', { class: 'sub' },
+      `◈ Instance of "${model ? model.name : '?'}" in ${sc.name}` + (childCount ? ` · ${childCount} model node${childCount > 1 ? 's' : ''}` : '')));
+    props.append(h('div', { class: 'prop-actions' },
+      h('button', { type: 'button', title: 'Detach into standalone local elements', onclick: () => detachInstanceToLocal(inst.id) }, 'Detach'),
+      h('button', { type: 'button', title: 'Add nested Model inside #' + inst.name, onclick: ev => openPickModelMenu(ev.currentTarget, inst.id, sc) }, '+ Model'),
+      h('button', { type: 'button', title: 'Create extra child inside #' + inst.name, onclick: () => createElement(inst.id) }, '+ Child'),
+      h('button', { type: 'button', title: 'Copy instance (Ctrl+C)', onclick: () => copyElement(inst.id) }, 'Copy'),
+      h('button', { type: 'button', title: 'Duplicate instance (Ctrl+D)', onclick: () => duplicateElement(inst.id) }, 'Duplicate'),
+      h('button', { type: 'button', class: 'danger', title: 'Remove instance (Delete)', onclick: () => removeElement(inst.id) }, 'Remove')
+    ));
+
+    // Root overrides helper
+    const makeOverrideRow = (label, curVal, inheritedVal, onSet, onReset) => {
+      const isOv = curVal !== null && curVal !== undefined && curVal !== '';
+      const inp = h('input', {
+        type: 'text',
+        value: curVal ?? '',
+        placeholder: inheritedVal ? `${inheritedVal} (model)` : 'optional',
+        spellcheck: false
+      });
+      inp.addEventListener('input', () => onSet(inp.value, false));
+      inp.addEventListener('blur', flushHistory);
+      const resetBtn = h('button', {
+        type: 'button', class: 'ov-reset',
+        hidden: curVal === null || curVal === undefined,
+        title: 'Reset to model value',
+        onclick: () => { onReset(); renderProps(); }
+      }, '↺');
+      return h('div', { class: 'field' },
+        h('div', { class: 'ov-row-head' }, h('span', {}, label), isOv ? h('span', { class: 'ov-badge' }, 'overridden') : '', resetBtn),
+        inp
+      );
+    };
+
+    const tagSel = h('select', { 'aria-label': 'Root tag override' },
+      h('option', { value: '', selected: !inst.tag }, `Inherit (${mRoot ? mRoot.tag : 'div'})`),
+      ...TAGS.map(t => h('option', { value: t, selected: inst.tag === t }, t))
+    );
+    tagSel.addEventListener('change', () => {
+      inst.tag = tagSel.value || null;
+      persist(); recordHistory(); renderStage(); renderProps();
+    });
+    const textRow = makeOverrideRow(
+      'innerHTML / Text',
+      inst.text,
+      mRoot ? mRoot.text : '',
+      val => {
+        inst.text = val;
+        persist(); scheduleHistory();
+        const d = domOf(inst.id);
+        if (d && d.firstChild && d.firstChild.nodeType === 3) d.firstChild.nodeValue = val;
+        updateOverlay();
+      },
+      () => { inst.text = null; persist(); recordHistory(); renderStage(); }
+    );
+    props.append(h('div', { class: 'row2' },
+      h('label', { class: 'field' }, h('span', {}, 'Type override'), tagSel),
+      textRow
+    ));
+
+    const onclickRow = makeOverrideRow('onclick override', inst.onclick, mRoot ? mRoot.onclick : '',
+      val => { inst.onclick = val; persist(); scheduleHistory(); },
+      () => { inst.onclick = null; persist(); recordHistory(); });
+    const onfocusRow = makeOverrideRow('onfocus override', inst.onfocus, mRoot ? mRoot.onfocus : '',
+      val => { inst.onfocus = val; persist(); scheduleHistory(); },
+      () => { inst.onfocus = null; persist(); recordHistory(); });
+    props.append(h('div', { class: 'grid2' }, onclickRow, onfocusRow));
+
+    const onCreateRow = makeOverrideRow('onCreate override', inst.onCreate, mRoot ? mRoot.onCreate : '',
+      val => { inst.onCreate = val; persist(); scheduleHistory(); },
+      () => { inst.onCreate = null; persist(); recordHistory(); });
+    const info = findEl(inst.id);
+    const treeParPh = info && info.parent ? `#${info.parent.name} (from tree)` : 'body or #existingId';
+    const parentIn = h('input', { type: 'text', value: inst.parent || '', placeholder: treeParPh, spellcheck: false });
+    parentIn.addEventListener('input', () => { inst.parent = parentIn.value; persist(); scheduleHistory(); });
+    parentIn.addEventListener('blur', flushHistory);
+    props.append(h('div', { class: 'grid2' },
+      onCreateRow,
+      h('label', { class: 'field' }, h('span', {}, 'Parent selector'), parentIn)
+    ));
+
+    // Class overrides (Model inherited + Added/Removed)
+    props.append(h('div', { class: 'section' }, 'CSS Classes (Model + Instance overrides)'));
+    const clsChips = h('div', { class: 'chips' });
+    const addArr = inst.addClasses || (inst.addClasses = []);
+    const remArr = inst.removeClasses || (inst.removeClasses = []);
+    const baseClsIds = mRoot ? (mRoot.classes || []) : [];
+
+    baseClsIds.forEach(cid => {
+      const c = getClass(cid); if (!c) return;
+      const isRemoved = remArr.includes(cid);
+      clsChips.append(h('span', { class: 'chip', style: isRemoved ? 'opacity:.5; text-decoration:line-through;' : '' },
+        h('button', { title: 'Edit .' + c.name, onclick: () => selectClass(c.id) }, '.' + c.name),
+        h('button', {
+          title: isRemoved ? 'Restore inherited class' : 'Suppress class on this instance',
+          onclick: () => {
+            if (isRemoved) inst.removeClasses = remArr.filter(x => x !== cid);
+            else inst.removeClasses.push(cid);
+            after(); recordHistory(); renderProps();
+          }
+        }, isRemoved ? '+' : '−')
+      ));
+    });
+    addArr.forEach(cid => {
+      const c = getClass(cid); if (!c) return;
+      clsChips.append(h('span', { class: 'chip', style: 'border-color:var(--accent);' },
+        h('button', { title: 'Edit .' + c.name, onclick: () => selectClass(c.id) }, '+ .' + c.name),
+        h('button', {
+          title: 'Remove added class',
+          onclick: () => { inst.addClasses = addArr.filter(x => x !== cid); after(); recordHistory(); renderProps(); }
+        }, '×')
+      ));
+    });
+    if (!clsChips.children.length) clsChips.append(h('span', { class: 'muted' }, 'None'));
+    const addClsBtn = h('button', {
+      type: 'button', class: 'rgroup-add', style: 'margin-bottom:6px;',
+      'aria-haspopup': 'menu', 'aria-expanded': 'false',
+      onclick: ev => {
+        const allCls = P().classes || [];
+        if (!allCls.length) { openMenu(ev.currentTarget, [{ label: 'No saved CSS classes yet', disabled: true, action() {} }]); return; }
+        openMenu(ev.currentTarget, allCls.map(c => {
+          const already = addArr.includes(c.id) || (baseClsIds.includes(c.id) && !remArr.includes(c.id));
+          return {
+            label: `.${c.name}` + (already ? ' (active)' : ''),
+            disabled: already,
+            action: () => {
+              if (baseClsIds.includes(c.id)) inst.removeClasses = remArr.filter(x => x !== c.id);
+              else if (!addArr.includes(c.id)) inst.addClasses.push(c.id);
+              after(); recordHistory(); renderProps();
+            }
+          };
+        }));
+      }
+    }, '+ Add CSS class override');
+    props.append(clsChips, addClsBtn);
+
+    // Custom keys override
+    props.append(h('div', { class: 'section' }, 'Custom keys overrides (merged with Model)'));
+    const ckWrap = h('div', { class: 'ckeys' });
+    const syncCk = () => {
+      const next = {};
+      ckWrap.querySelectorAll('.ckey').forEach(row => {
+        const k = row.querySelector('.ck-k').value.trim();
+        const v = row.querySelector('.ck-v').value;
+        if (k) next[k] = v;
+      });
+      inst.customKeys = next;
+      persist(); scheduleHistory();
+    };
+    const addCk = (k = '', v = '') => {
+      const emp = ckWrap.querySelector('.ck-empty'); if (emp) emp.remove();
+      const kIn = h('input', { type: 'text', class: 'ck-k', value: k, placeholder: 'key', spellcheck: false });
+      const vIn = h('input', { type: 'text', class: 'ck-v', value: String(v ?? ''), placeholder: 'value', spellcheck: false });
+      let row;
+      const del = h('button', { type: 'button', class: 'opt2', onclick: () => {
+        row.remove(); syncCk(); flushHistory();
+        if (!ckWrap.children.length) ckWrap.append(h('div', { class: 'muted ck-empty' }, 'None'));
+      } }, '×');
+      row = h('div', { class: 'ckey' }, kIn, vIn, del);
+      kIn.addEventListener('input', syncCk); vIn.addEventListener('input', syncCk);
+      kIn.addEventListener('blur', flushHistory); vIn.addEventListener('blur', flushHistory);
+      ckWrap.append(row);
+      return kIn;
+    };
+    const ckEnt = Object.entries(cleanCustomKeys(inst.customKeys));
+    if (ckEnt.length) ckEnt.forEach(([k, v]) => addCk(k, v));
+    else ckWrap.append(h('div', { class: 'muted ck-empty' }, 'None'));
+    props.append(ckWrap, h('button', { type: 'button', class: 'rgroup-add', style: 'margin-bottom:6px;', onclick: () => addCk('', '').focus() }, '+ Add custom key'));
+
+    // Instance root CSS overrides (linked to pf[] for live geometry sync while dragging!)
+    if (!Array.isArray(inst.groups) || !inst.groups.length) {
+      inst.groups = rulesToGroups([], P().common);
+    }
+    props.append(rulesEditor(inst, after, {
+      title: 'Root CSS overrides (inherited values shown)',
+      getInherited: prop => mRoot ? effectiveRuleVal(mRoot, prop) : null
+    }));
+
+    // Per-child overrides for elements inside the Model
+    const childTargets = [];
+    if (model) {
+      const startList = model.elements.length === 1 ? (model.elements[0].children || []) : model.elements;
+      const collectChildren = (list, pathPrefix) => {
+        (list || []).forEach(mc => {
+          const fullName = pathPrefix ? `${pathPrefix} / ${mc.name}` : mc.name;
+          childTargets.push({ mc, fullName });
+          collectChildren(mc.children, fullName);
+        });
+      };
+      collectChildren(startList, '');
+    }
+    if (childTargets.length) {
+      props.append(h('div', { class: 'section' }, `Model children overrides (${childTargets.length})`));
+      if (!inst.childOverrides || typeof inst.childOverrides !== 'object') inst.childOverrides = {};
+      childTargets.forEach(({ mc, fullName }) => {
+        const cardKey = inst.id + ':' + mc.id;
+        const expanded = state.expandedChildOv.has(cardKey);
+        const existingOv = inst.childOverrides[mc.id] || inst.childOverrides[mc.name] || null;
+        const hasOv = !!(existingOv && (
+          (existingOv.text !== null && existingOv.text !== undefined) ||
+          (existingOv.tag && existingOv.tag !== mc.tag) ||
+          (existingOv.onclick !== null && existingOv.onclick !== undefined) ||
+          (existingOv.onfocus !== null && existingOv.onfocus !== undefined) ||
+          (existingOv.onCreate !== null && existingOv.onCreate !== undefined) ||
+          (existingOv.addClasses && existingOv.addClasses.length) ||
+          (existingOv.removeClasses && existingOv.removeClasses.length) ||
+          Object.keys(cleanCustomKeys(existingOv.customKeys)).length ||
+          (existingOv.groups || []).some(g => !g.disabled && g.rules && g.rules.some(r => r.v !== ''))
+        ));
+
+        const ensureChildOv = () => {
+          if (!inst.childOverrides[mc.id]) {
+            inst.childOverrides[mc.id] = sanitizeChildOverride({});
+          }
+          return inst.childOverrides[mc.id];
+        };
+        const ovRef = existingOv || sanitizeChildOverride({});
+        const runtimeChildId = inst.id + '::' + mc.id;
+        const afterChild = () => {
+          inst.childOverrides[mc.id] = ovRef;
+          const stChild = getStageEl(runtimeChildId);
+          if (stChild) applyEl(stChild, true);
+          updateOverlay();
+          persist();
+        };
+
+        const headChev = h('span', { class: 'chev' + (expanded ? ' open' : '') }, '▸');
+        const resetChildBtn = h('button', {
+          type: 'button', class: 'ov-reset', hidden: !hasOv,
+          title: `Reset all overrides for #${mc.name}`,
+          onclick: ev => {
+            ev.stopPropagation();
+            delete inst.childOverrides[mc.id];
+            delete inst.childOverrides[mc.name];
+            renderStage(); renderProps(); persist(); recordHistory();
+            say(`Reset overrides on #${mc.name}`);
+          }
+        }, 'Reset');
+        const head = h('div', {
+          class: 'inst-child-head',
+          onclick: () => {
+            if (expanded) state.expandedChildOv.delete(cardKey);
+            else state.expandedChildOv.add(cardKey);
+            renderProps();
+          }
+        }, headChev, h('span', { style: 'flex:1;' }, '#' + fullName), hasOv ? h('span', { class: 'ov-badge' }, 'overridden') : '', resetChildBtn);
+
+        const card = h('div', { class: 'inst-child-card' }, head);
+        if (expanded) {
+          const body = h('div', { class: 'inst-child-body' });
+          const txtIn = h('input', {
+            type: 'text',
+            value: ovRef.text ?? '',
+            placeholder: mc.text ? `${mc.text} (model)` : 'inherit text',
+            spellcheck: false
+          });
+          txtIn.addEventListener('input', () => {
+            ensureChildOv().text = txtIn.value;
+            ovRef.text = txtIn.value;
+            const d = domOf(runtimeChildId);
+            if (d && d.firstChild && d.firstChild.nodeType === 3) d.firstChild.nodeValue = txtIn.value;
+            persist(); scheduleHistory();
+          });
+          txtIn.addEventListener('blur', flushHistory);
+          const clrTxtBtn = h('button', {
+            type: 'button', class: 'ov-reset', hidden: ovRef.text === null || ovRef.text === undefined,
+            onclick: () => {
+              if (inst.childOverrides[mc.id]) inst.childOverrides[mc.id].text = null;
+              ovRef.text = null;
+              renderStage(); renderProps(); persist(); recordHistory();
+            }
+          }, '↺');
+          body.append(h('div', { class: 'field' },
+            h('div', { class: 'ov-row-head' }, h('span', {}, 'innerHTML / Text override'), clrTxtBtn),
+            txtIn
+          ));
+
+          // Child classes override
+          const cAdd = ovRef.addClasses || (ovRef.addClasses = []);
+          const cRem = ovRef.removeClasses || (ovRef.removeClasses = []);
+          const cChips = h('div', { class: 'chips' });
+          (mc.classes || []).forEach(cid => {
+            const c = getClass(cid); if (!c) return;
+            const isRem = cRem.includes(cid);
+            cChips.append(h('span', { class: 'chip', style: isRem ? 'opacity:.5; text-decoration:line-through;' : '' },
+              '.' + c.name,
+              h('button', { type: 'button', onclick: () => {
+                const targetOv = ensureChildOv();
+                if (isRem) targetOv.removeClasses = (targetOv.removeClasses || []).filter(x => x !== cid);
+                else targetOv.removeClasses.push(cid);
+                renderStage(); renderProps(); persist(); recordHistory();
+              } }, isRem ? '+' : '−')
+            ));
+          });
+          cAdd.forEach(cid => {
+            const c = getClass(cid); if (!c) return;
+            cChips.append(h('span', { class: 'chip', style: 'border-color:var(--accent);' },
+              '+ .' + c.name,
+              h('button', { type: 'button', onclick: () => {
+                const targetOv = ensureChildOv();
+                targetOv.addClasses = (targetOv.addClasses || []).filter(x => x !== cid);
+                renderStage(); renderProps(); persist(); recordHistory();
+              } }, '×')
+            ));
+          });
+          const cAddBtn = h('button', {
+            type: 'button', class: 'rgroup-add', 'aria-haspopup': 'menu', 'aria-expanded': 'false',
+            onclick: ev => {
+              const allCls = P().classes || [];
+              if (!allCls.length) { openMenu(ev.currentTarget, [{ label: 'No saved CSS classes', disabled: true, action() {} }]); return; }
+              openMenu(ev.currentTarget, allCls.map(c => {
+                const already = cAdd.includes(c.id) || ((mc.classes || []).includes(c.id) && !cRem.includes(c.id));
+                return {
+                  label: '.' + c.name + (already ? ' (active)' : ''), disabled: already,
+                  action: () => {
+                    const targetOv = ensureChildOv();
+                    if ((mc.classes || []).includes(c.id)) targetOv.removeClasses = (targetOv.removeClasses || []).filter(x => x !== c.id);
+                    else if (!targetOv.addClasses.includes(c.id)) targetOv.addClasses.push(c.id);
+                    renderStage(); renderProps(); persist(); recordHistory();
+                  }
+                };
+              }));
+            }
+          }, '+ Add class to #' + mc.name);
+          if (cChips.children.length) body.append(cChips);
+          body.append(cAddBtn);
+
+          if (!Array.isArray(ovRef.groups) || !ovRef.groups.length) {
+            ovRef.groups = rulesToGroups([], P().common);
+          }
+          body.append(rulesEditor(ovRef, afterChild, {
+            title: `CSS overrides (#${mc.name})`,
+            getInherited: prop => effectiveRuleVal(mc, prop),
+            skipPf: true,
+            onBeforeEdit: () => { inst.childOverrides[mc.id] = ovRef; }
+          }));
+          card.append(body);
+        }
+        props.append(card);
+      });
+    }
+  }
+
+  function renderModelProps(m) {
+    const p = P();
+    const els = allModelElements(m);
+    const refCount = (p.scenarios || []).reduce((acc, sc) =>
+      acc + walkTreeList(sc.nodes).filter(n => n.kind === 'instance' && n.modelId === m.id).length, 0);
+    const nameIn = h('input', { type: 'text', value: m.name, spellcheck: false, 'aria-label': 'Model name' });
+    nameIn.addEventListener('change', () => renameModel(m, nameIn.value));
+    const curSc = activeScenario();
+    const implBtn = h('button', {
+      type: 'button', title: `Implement Model "${m.name}" in "${curSc.name}"`,
+      style: 'background:var(--accent); color:var(--surface); border-color:var(--accent);',
+      onclick: () => instantiateModel(m, null, curSc)
+    }, `Implement in ${curSc.name}`);
+    props.append(h('div', { class: 'phead' }, nameIn, implBtn));
+
+    const folderLbl = getFolderPathLabel(p.modelFolders || [], m.folderId);
+    props.append(h('div', { class: 'sub' }, `◈ Model · ${els.length} element${els.length === 1 ? '' : 's'} · ${refCount} instance${refCount === 1 ? '' : 's'} · Folder: ${folderLbl}`));
+    props.append(h('div', { class: 'prop-actions' },
+      h('button', { type: 'button', onclick: () => { state.activeModelId = m.id; createElement(null); } }, '+ Element'),
+      h('button', { type: 'button', onclick: ev => moveItemToFolderMenu('model', m, m.name, ev.currentTarget) }, 'Move folder…'),
+      h('button', { type: 'button', onclick: () => duplicateModel(m) }, 'Duplicate'),
+      h('button', { type: 'button', class: 'danger', onclick: () => removeModel(m) }, 'Remove')
+    ));
+
+    props.append(h('div', { class: 'section' }, `Elements inside "${m.name}"`));
+    if (!m.elements.length) {
+      props.append(h('div', { class: 'muted' }, 'Empty model — draw on stage or click + Element.'));
+    } else {
+      const chips = h('div', { class: 'chips' });
+      els.forEach(el => chips.append(h('span', { class: 'chip' },
+        h('button', { onclick: () => select(el.id, { modelId: m.id }) }, '#' + el.name)
+      )));
+      props.append(chips);
+    }
+
+    const usedInSc = (p.scenarios || []).filter(sc => walkTreeList(sc.nodes).some(n => n.kind === 'instance' && n.modelId === m.id));
+    props.append(h('div', { class: 'section' }, 'Implemented in Scenarios'));
+    if (!usedInSc.length) {
+      props.append(h('div', { class: 'muted' }, 'Not implemented in any scenario yet.'));
+    } else {
+      const scChips = h('div', { class: 'chips' });
+      usedInSc.forEach(sc => scChips.append(h('span', { class: 'chip' },
+        h('button', { onclick: () => selectScenario(sc.id) }, sc.name)
+      )));
+      props.append(scChips);
+    }
+  }
+
+  function renderScenarioProps(sc) {
+    const p = P(), s = p.screen;
+    const nodeCount = walkTreeList(sc.nodes).length;
+    const instCount = walkTreeList(sc.nodes).filter(n => n.kind === 'instance').length;
+    const nameIn = h('input', { type: 'text', value: sc.name, spellcheck: false, 'aria-label': 'Scenario name' });
+    nameIn.addEventListener('change', () => renameScenario(sc, nameIn.value));
+    const pvScBtn = h('button', {
+      type: 'button', title: `Fullscreen preview of "${sc.name}"`,
+      style: 'background:var(--accent); color:var(--surface); border-color:var(--accent);',
+      onclick: () => openFullscreenPreview(sc.id)
+    }, '⛶ Preview');
+    props.append(h('div', { class: 'phead' }, nameIn, pvScBtn));
+    props.append(h('div', { class: 'sub' }, `Scenario · ${instCount} model instance${instCount === 1 ? '' : 's'} · ${nodeCount} node${nodeCount === 1 ? '' : 's'}`));
+
+    props.append(h('div', { class: 'prop-actions' },
+      h('button', { type: 'button', onclick: ev => openPickModelMenu(ev.currentTarget, null, sc) }, '+ Model Instance'),
+      h('button', { type: 'button', onclick: () => { selectScenario(sc.id); createElement(null); } }, '+ Local Element'),
+      h('button', { type: 'button', onclick: () => duplicateScenario(sc) }, 'Duplicate'),
+      h('button', { type: 'button', class: 'danger', disabled: (p.scenarios || []).length <= 1, onclick: () => removeScenario(sc) }, 'Remove')
+    ));
+
+    // Scenario background override
+    const bg = h('input', { type: 'text', value: sc.bg || '', placeholder: s.bg ? `${s.bg} (project default)` : 'project default', spellcheck: false });
+    const bgSwatch = h('span', { style: `background:${sc.bg || s.bg || 'transparent'}` });
+    bg.addEventListener('input', () => {
+      sc.bg = bg.value.trim();
+      bgSwatch.style.background = sc.bg || s.bg || 'transparent';
+      persist(); scheduleHistory(); applyScreen();
+    });
+    bg.addEventListener('blur', flushHistory);
+    const bgBtn = h('button', {
+      type: 'button', class: 'color-btn', title: 'Scenario background color palette',
+      'aria-label': 'Scenario background color', 'aria-haspopup': 'dialog', 'aria-expanded': 'false',
+      onclick: ev => {
+        ev.stopPropagation();
+        openColorPicker(ev.currentTarget, bg.value || s.bg || '', (picked, commit) => {
+          bg.value = picked;
+          sc.bg = picked;
+          bgSwatch.style.background = picked || s.bg || 'transparent';
+          persist(); applyScreen();
+          if (commit) recordHistory(); else scheduleHistory();
+        });
+      }
+    }, bgSwatch);
+    props.append(h('div', { class: 'field' }, h('span', {}, 'Scenario background override'), h('div', { class: 'val-wrap' }, bg, bgBtn)));
+
+    // Scenario custom CSS
+    props.append(h('div', { class: 'section' }, 'Scenario CSS (exported only with this scenario)'));
+    const scCssTa = h('textarea', {
+      class: 'custom-css-ta', style: 'min-height:90px;', spellcheck: false,
+      value: sc.customCss || '',
+      placeholder: '/* Optional CSS specific to this scenario */'
+    });
+    scCssTa.addEventListener('input', () => {
+      sc.customCss = scCssTa.value;
+      applyProjectCustomCss(); persist(); scheduleHistory();
+    });
+    scCssTa.addEventListener('blur', flushHistory);
+    props.append(scCssTa);
+
+    // Scenario Preview states (onCreate, onStart)
+    props.append(h('div', { class: 'section' }, `Preview states — ${sc.name} (editor only)`));
+    if (!sc.previewStates || typeof sc.previewStates !== 'object') sc.previewStates = freshPreviewStates();
+    PREVIEW_HOOK_DEFS.forEach(({ key, label, hint }) => {
+      if (!sc.previewStates[key] || typeof sc.previewStates[key] !== 'object') {
+        sc.previewStates[key] = { enabled: false, actions: [] };
+      }
+      const hook = sc.previewStates[key];
+      const enChk = h('input', { type: 'checkbox', checked: !!hook.enabled });
+      enChk.addEventListener('change', () => {
+        hook.enabled = enChk.checked;
+        persist(); recordHistory(); syncStagePreviewActions();
+        say(`${hook.enabled ? 'Enabled' : 'Disabled'} ${label} on ${sc.name}`);
+      });
+      const pvBtn = h('button', {
+        type: 'button', class: 'pv-hook-toggle',
+        'aria-pressed': String(state.stagePreviewHook === key),
+        title: `Preview ${label} actions on the stage`,
+        onclick: () => {
+          state.stagePreviewHook = state.stagePreviewHook === key ? null : key;
+          syncStagePreviewActions();
+          renderProps();
+          say(state.stagePreviewHook ? `Previewing ${label} on stage` : 'Stopped stage preview');
+        }
+      }, state.stagePreviewHook === key ? 'Previewing' : 'Preview on stage');
+
+      props.append(h('div', { class: 'pv-hook-card' },
+        h('div', { class: 'pv-hook-head' },
+          h('span', { class: 'pv-hook-title' }, label),
+          h('label', { class: 'state-chk' }, enChk, 'Enabled'),
+          pvBtn
+        ),
+        h('div', { class: 'pv-hook-hint' }, hint),
+        previewActionsEditor(hook, {
+          title: 'Actions',
+          onBeforeEdit: () => {
+            if (!hook.enabled) { hook.enabled = true; enChk.checked = true; }
+          },
+          onChange: () => { syncStagePreviewActions(); },
+          onStructureChange: () => { persist(); recordHistory(); syncStagePreviewActions(); }
+        })
+      ));
+    });
+  }
+
   function previewActionsEditor(owner, opts = {}) {
     if (!Array.isArray(owner.actions)) owner.actions = [];
     const wrap = h('div', { class: 'pv-actions' });
     const listWrap = h('div', { style: 'display:flex; flex-direction:column; gap:6px;' });
     const countSpan = h('span', {});
-    const els = allElements();
+    const els = allStageElements();
     const classes = P().classes || [];
 
     const syncCount = () => {
@@ -3703,8 +5353,14 @@
     const nameIn = h('input', { type: 'text', value: c.name, spellcheck: false, 'aria-label': 'Class name' });
     nameIn.addEventListener('change', () => { renameClass(c, nameIn.value); renderTree(); renderProps(); });
     props.append(h('div', { class: 'phead' }, nameIn));
-    const used = allElements().filter(e => e.classes.includes(c.id)).length;
-    props.append(h('div', { class: 'sub' }, `Saved CSS .${c.name} · used by ${used} element${used === 1 ? '' : 's'}`));
+    const used = allProjectElements().filter(e => Array.isArray(e.classes) && e.classes.includes(c.id)).length;
+    const folderLbl = getFolderPathLabel(P().cssFolders || [], c.folderId);
+    props.append(h('div', { class: 'sub' }, `Saved CSS .${c.name} · used ${used}× · Folder: ${folderLbl}`));
+    props.append(h('div', { class: 'prop-actions' },
+      h('button', { type: 'button', onclick: ev => moveItemToFolderMenu('css', c, '.' + c.name, ev.currentTarget) }, 'Move folder…'),
+      h('button', { type: 'button', onclick: () => duplicateClass(c) }, 'Duplicate'),
+      h('button', { type: 'button', class: 'danger', onclick: () => removeClass(c) }, 'Remove')
+    ));
     props.append(rulesEditor(c, after));
   }
 
@@ -3728,8 +5384,10 @@
     props.append(h('div', { class: 'phead' }, nameIn, presetBtn));
 
     const used = countAnimUsage(a.name);
-    props.append(h('div', { class: 'sub' }, `@keyframes ${a.name} · used in ${used} rule${used === 1 ? '' : 's'}`));
+    const folderLbl = getFolderPathLabel(P().animFolders || [], a.folderId);
+    props.append(h('div', { class: 'sub' }, `@keyframes ${a.name} · used in ${used} rule${used === 1 ? '' : 's'} · Folder: ${folderLbl}`));
     props.append(h('div', { class: 'prop-actions' },
+      h('button', { type: 'button', onclick: ev => moveItemToFolderMenu('anim', a, a.name, ev.currentTarget) }, 'Move folder…'),
       h('button', { type: 'button', title: 'Duplicate animation (Ctrl+D)', onclick: () => duplicateAnim(a) }, 'Duplicate'),
       h('button', { type: 'button', class: 'danger', title: 'Remove animation (Delete)', onclick: () => removeAnim(a) }, 'Remove')
     ));
@@ -3850,7 +5508,7 @@
       return { row: h('div', { class: 'rule' }, propIn, valNode, delBtn), valIn };
     };
 
-    a.steps.forEach((step, idx) => {
+    a.steps.forEach(step => {
       if (!Array.isArray(step.rules)) step.rules = [];
       const offIn = h('input', {
         type: 'text', class: 'kf-off', value: step.offset || '0%',
@@ -3931,10 +5589,11 @@
       'aria-label': 'Custom general CSS'
     });
 
+    const stageEls = allStageElements();
     const targetSel = h('select', { 'aria-label': 'Target selector for preset' },
       h('option', { value: '' }, 'Global (all elements)'),
       ...(p.classes || []).map(c => h('option', { value: '.' + c.name }, '.' + c.name)),
-      ...allElements().map(el => h('option', { value: '#' + el.name }, '#' + el.name))
+      ...stageEls.map(el => h('option', { value: '#' + el.name }, '#' + el.name))
     );
 
     const insertCode = snippet => {
@@ -3970,9 +5629,8 @@
       presetsBtn,
       clearBtn
     ));
-    props.append(h('div', { class: 'sub' }, 'Exported inside general css — supports ::-webkit-scrollbar, ::selection, *, :root, @media, etc.'));
+    props.append(h('div', { class: 'sub' }, 'Exported inside Models App JSON css — supports ::-webkit-scrollbar, ::selection, *, :root, @media, etc.'));
 
-    // Quick builder: target + common webkit presets OR custom selector + property + value
     const selListId = 'customSelSuggestions';
     const selList = h('datalist', { id: selListId },
       ...[
@@ -3987,7 +5645,7 @@
         '*',
         ':root',
         ...(p.classes || []).flatMap(c => [`.${c.name}`, `.${c.name}::-webkit-scrollbar`, `.${c.name}::-webkit-scrollbar-thumb`]),
-        ...allElements().flatMap(el => [`#${el.name}`, `#${el.name}::-webkit-scrollbar`, `#${el.name}::-webkit-scrollbar-thumb`])
+        ...stageEls.flatMap(el => [`#${el.name}`, `#${el.name}::-webkit-scrollbar`, `#${el.name}::-webkit-scrollbar-thumb`])
       ].map(s => h('option', { value: s }))
     );
 
@@ -4056,19 +5714,20 @@
   }
 
   function renderProjectProps() {
-    const p = P(), s = p.screen, n = allElements().length;
+    const p = P(), s = p.screen;
+    const mCount = (p.models || []).length, scCount = (p.scenarios || []).length;
     const nameIn = h('input', { type: 'text', value: p.name, 'aria-label': 'Project name' });
     nameIn.addEventListener('input', () => { p.name = nameIn.value || 'Untitled project'; persist(); scheduleHistory(); renderTreeKeepFocus(); });
     nameIn.addEventListener('blur', flushHistory);
     props.append(h('div', { class: 'phead' }, nameIn));
-    props.append(h('div', { class: 'sub' }, `Project · ${n} element${n === 1 ? '' : 's'} · ${p.classes.length} saved CSS`));
+    props.append(h('div', { class: 'sub' }, `Project · ${mCount} model${mCount === 1 ? '' : 's'} · ${scCount} scenario${scCount === 1 ? '' : 's'} · ${p.classes.length} CSS`));
 
     const grid = h('div', { class: 'grid2' });
     [['w', 'Screen width'], ['h', 'Screen height']].forEach(([k, label]) => {
       const inp = h('input', { type: 'number', value: s[k], min: 100, max: 4000 });
       inp.addEventListener('change', () => {
         s[k] = toInt(inp.value, 100, 4000, s[k]); inp.value = s[k];
-        persist(); recordHistory(); applyScreen(); allElements().forEach(e => applyEl(e, true)); fit(); updateOverlay();
+        persist(); recordHistory(); applyScreen(); allStageElements().forEach(e => applyEl(e, true)); fit(); updateOverlay();
       });
       grid.append(h('label', { class: 'field' }, h('span', {}, label), inp));
     });
@@ -4096,7 +5755,7 @@
         });
       }
     }, bgSwatch);
-    props.append(h('div', { class: 'field' }, h('span', {}, 'Screen background'), h('div', { class: 'val-wrap' }, bg, bgBtn)));
+    props.append(h('div', { class: 'field' }, h('span', {}, 'Default screen background'), h('div', { class: 'val-wrap' }, bg, bgBtn)));
 
     props.append(h('div', { class: 'section' }, 'Common rules (shown for every element and class)'));
     const chips = h('div', { class: 'chips' });
@@ -4143,6 +5802,12 @@
       h('button', { type: 'button', onclick: () => promptLoadUrlFont() }, '+ Add font from URL…')
     ));
 
+    props.append(h('div', { class: 'section' }, 'Models & Scenarios'));
+    props.append(h('div', { class: 'prop-actions' },
+      h('button', { type: 'button', onclick: () => { const m = createModel('model'); startRename('model', m.id); } }, '+ New Model'),
+      h('button', { type: 'button', onclick: () => { const sc = createScenario('Scenario'); startRename('scenario', sc.id); } }, '+ New Scenario')
+    ));
+
     props.append(h('div', { class: 'section' }, 'Animations (@keyframes)'));
     const animChips = h('div', { class: 'chips' });
     (p.animations || []).forEach(a => animChips.append(h('span', { class: 'chip' },
@@ -4167,53 +5832,6 @@
         applyProjectCustomCss(); persist(); recordHistory(); selectCustomCss(); say('Added ::-webkit-scrollbar preset');
       } }, '+ ::-webkit-scrollbar')
     ));
-
-    props.append(h('div', { class: 'section' }, 'Preview states (editor only — not exported to App JSON)'));
-    if (!p.previewStates || typeof p.previewStates !== 'object') p.previewStates = freshPreviewStates();
-    PREVIEW_HOOK_DEFS.forEach(({ key, label, hint }) => {
-      if (!p.previewStates[key] || typeof p.previewStates[key] !== 'object') {
-        p.previewStates[key] = { enabled: false, actions: [] };
-      }
-      const hook = p.previewStates[key];
-      const enChk = h('input', { type: 'checkbox', checked: !!hook.enabled });
-      enChk.addEventListener('change', () => {
-        hook.enabled = enChk.checked;
-        persist(); recordHistory(); syncStagePreviewActions();
-        say(`${hook.enabled ? 'Enabled' : 'Disabled'} preview ${label}`);
-      });
-      const pvBtn = h('button', {
-        type: 'button', class: 'pv-hook-toggle',
-        'aria-pressed': String(state.stagePreviewHook === key),
-        title: `Preview ${label} actions on the stage`,
-        onclick: () => {
-          state.stagePreviewHook = state.stagePreviewHook === key ? null : key;
-          syncStagePreviewActions();
-          renderProps();
-          say(state.stagePreviewHook ? `Previewing ${label} on stage` : 'Stopped stage preview');
-        }
-      }, state.stagePreviewHook === key ? 'Previewing' : 'Preview on stage');
-
-      const card = h('div', { class: 'pv-hook-card' },
-        h('div', { class: 'pv-hook-head' },
-          h('span', { class: 'pv-hook-title' }, label),
-          h('label', { class: 'state-chk' }, enChk, 'Enabled'),
-          pvBtn
-        ),
-        h('div', { class: 'pv-hook-hint' }, hint),
-        previewActionsEditor(hook, {
-          title: 'Actions',
-          onBeforeEdit: () => {
-            if (!hook.enabled) {
-              hook.enabled = true;
-              enChk.checked = true;
-            }
-          },
-          onChange: () => { syncStagePreviewActions(); },
-          onStructureChange: () => { persist(); recordHistory(); syncStagePreviewActions(); }
-        })
-      );
-      props.append(card);
-    });
 
     if (p.savedGroups.length) {
       props.append(h('div', { class: 'section' }, 'Saved rule groups'));
@@ -4260,14 +5878,33 @@
     }
     return false;
   }
-  function resetView() { state.selectedId = null; state.selectedClassId = null; state.selectedAnimId = null; state.selectedCustomCss = false; state.activeState = 'default'; state.stagePreviewHook = null; state.renaming = null; state.lastAdded = null; state.focusProp = null; state.expandedEls = new Set(); }
+  function resetView() {
+    const p = P();
+    const defSc = p.activeScenarioId || (p.scenarios && p.scenarios[0] && p.scenarios[0].id) || 'sc_main';
+    state.activeScenarioId = defSc;
+    state.activeModelId = null;
+    state.selectedProject = false;
+    state.selectedId = null;
+    state.selectedClassId = null;
+    state.selectedAnimId = null;
+    state.selectedCustomCss = false;
+    state.activeState = 'default';
+    state.stagePreviewHook = null;
+    state.renaming = null;
+    state.lastAdded = null;
+    state.focusProp = null;
+    state.expandedEls = new Set();
+    state.expandedModels = new Set();
+    state.expandedScenarios = new Set([defSc]);
+    state.expandedChildOv = new Set();
+  }
   async function newProject() {
-    if (allElements().length || P().classes.length || (P().animations || []).length || (P().customCss || '').trim()) {
+    if (allProjectElements().length || P().classes.length || (P().animations || []).length || (P().customCss || '').trim()) {
       const ok = await modal({ message: 'Discard the current project and start a new one?', okLabel: 'Discard' });
       if (!ok) return;
     }
     clearTimeout(ghState.autoTimer); ghState.autoTimer = null;
-    ghConfig.lastSha = ''; ghConfig.lastAppSha = ''; saveGhConfig();
+    ghConfig.lastSha = ''; ghConfig.lastAppSha = ''; ghConfig.appShas = {}; saveGhConfig();
     ghState.dirty = false; ghState.error = '';
     state.project = freshProject(); resetView();
     persist(false); renderAll(); resetHistory(); updateGhButtonUI(); say('New project');
@@ -4275,11 +5912,12 @@
   function openProject(p, label, opts = {}) {
     clearTimeout(ghState.autoTimer); ghState.autoTimer = null;
     if (!opts.fromGitHub) {
-      ghConfig.lastSha = ''; ghConfig.lastAppSha = ''; saveGhConfig();
+      ghConfig.lastSha = ''; ghConfig.lastAppSha = ''; ghConfig.appShas = {}; saveGhConfig();
       ghState.dirty = false;
     }
     ghState.error = '';
-    state.project = p; resetView(); state.expanded.project = true;
+    state.project = p; resetView();
+    state.expanded.models = true; state.expanded.scenarios = true;
     persist(false); renderAll(); resetHistory(); updateGhButtonUI(); say('Loaded ' + label);
   }
   function activeRulesCss(t) {
@@ -4329,11 +5967,11 @@
     return { default: defaultCss, ...statesOut };
   }
 
-  function buildAppItems(p) {
+  function buildElementItems(list, p) {
     const classMap = new Map((p.classes || []).map(c => [c.id, c.name]));
     const items = [];
-    const walk = (list, parentName) => {
-      list.forEach(e => {
+    const walk = (arr, parentName) => {
+      (arr || []).forEach(e => {
         const customParent = (e.parent || '').trim();
         const item = {
           type: e.tag || 'div',
@@ -4353,34 +5991,122 @@
         walk(e.children || [], e.name);
       });
     };
-    walk(p.elements || [], null);
+    walk(list, null);
     return items;
   }
 
-  // Clean TV-app JSON output: only general CSS + structured elements without editor metadata
-  function buildAppJson(p) {
+  // Models App JSON (load once into SharedPreferences in TV app)
+  function buildModelsAppJson(p) {
+    const models = {};
+    (p.models || []).forEach(m => {
+      models[m.name] = { items: buildElementItems(m.elements || [], p) };
+    });
     return {
       css: buildGeneralCss(p),
-      items: buildAppItems(p)
+      models
     };
   }
 
-  // Full Editor JSON output: preserves groups, disabled flags, savedGroups, animations, common, fonts, screen, etc.
+  // Lightweight Scenario App JSON (uses model pointers + overrides only)
+  function buildScenarioAppJson(p, sc = activeScenario()) {
+    const targetSc = sc || (p.scenarios && p.scenarios[0]) || freshScenario('Main');
+    const classMap = new Map((p.classes || []).map(c => [c.id, c.name]));
+    const modelsUsedSet = new Set();
+    const items = [];
+
+    const buildOverrideOut = (ov, modelChildName = null) => {
+      const out = {};
+      if (ov.tag) out.type = ov.tag;
+      const addNames = (ov.addClasses || []).map(cid => classMap.get(cid)).filter(Boolean);
+      const remNames = (ov.removeClasses || []).map(cid => classMap.get(cid)).filter(Boolean);
+      if (addNames.length) out.classAdd = addNames.join(' ');
+      if (remNames.length) out.classRemove = remNames.join(' ');
+      if (ov.onclick !== null && ov.onclick !== undefined) out.onclick = ov.onclick;
+      if (ov.onfocus !== null && ov.onfocus !== undefined) out.onfocus = ov.onfocus;
+      if (ov.onCreate !== null && ov.onCreate !== undefined) out.onCreate = ov.onCreate;
+      if (ov.text !== null && ov.text !== undefined) out.innerHTML = ov.text;
+      const ck = cleanCustomKeys(ov.customKeys);
+      if (Object.keys(ck).length) out.customKeys = ck;
+      const cssObj = buildElementCssOutput(ov);
+      if (cssObj) out.css = cssObj;
+      return out;
+    };
+
+    const walkScenario = (arr, parentName) => {
+      (arr || []).forEach(n => {
+        const customParent = (n.parent || '').trim();
+        const parentStr = customParent || (parentName ? '#' + parentName : '');
+        if (n.kind === 'instance' || n.modelId) {
+          const model = (p.models || []).find(m => m.id === n.modelId) || null;
+          if (model) modelsUsedSet.add(model.name);
+          const item = {
+            model: model ? model.name : '',
+            id: n.name,
+            parent: parentStr
+          };
+          Object.assign(item, buildOverrideOut(n));
+          if (model && n.childOverrides && typeof n.childOverrides === 'object') {
+            const ovMap = {};
+            const startEls = model.elements.length === 1 ? (model.elements[0].children || []) : (model.elements || []);
+            walkTreeList(startEls).forEach(mc => {
+              const rawOv = n.childOverrides[mc.id] || n.childOverrides[mc.name];
+              if (!rawOv) return;
+              const childOut = buildOverrideOut(rawOv, mc.name);
+              if (Object.keys(childOut).length) ovMap[mc.name] = childOut;
+            });
+            if (Object.keys(ovMap).length) item.overrides = ovMap;
+          }
+          items.push(item);
+          walkScenario(n.children || [], n.name);
+        } else {
+          const item = {
+            type: n.tag || 'div',
+            id: n.name,
+            class: (n.classes || []).map(cid => classMap.get(cid)).filter(Boolean).join(' '),
+            onclick: n.onclick || '',
+            onfocus: n.onfocus || '',
+            onCreate: n.onCreate || '',
+            innerHTML: n.text || '',
+            parent: parentStr
+          };
+          const ck = cleanCustomKeys(n.customKeys);
+          if (Object.keys(ck).length) item.customKeys = ck;
+          const cssObj = buildElementCssOutput(n);
+          if (cssObj) item.css = cssObj;
+          items.push(item);
+          walkScenario(n.children || [], n.name);
+        }
+      });
+    };
+    walkScenario(targetSc.nodes || [], null);
+
+    const out = { scenario: targetSc.name };
+    if (targetSc.bg) out.bg = targetSc.bg;
+    if (targetSc.customCss && targetSc.customCss.trim()) out.css = targetSc.customCss.trim();
+    out.modelsUsed = [...modelsUsedSet];
+    out.items = items;
+    return out;
+  }
+
+  // Full Editor JSON v2 output
   function buildEditorJson(p) {
     return {
+      schemaVersion: 2,
       name: p.name,
       counter: p.counter,
       screen: p.screen,
       common: p.common,
       fonts: p.fonts,
       savedGroups: p.savedGroups,
+      cssFolders: p.cssFolders || [],
+      animFolders: p.animFolders || [],
+      modelFolders: p.modelFolders || [],
       animations: p.animations || [],
       classes: (p.classes || []).map(c => ({ ...c, css: activeRulesCss(c) })),
       customCss: p.customCss || '',
-      previewStates: sanitizePreviewStates(p.previewStates),
-      css: buildGeneralCss(p),
-      items: buildAppItems(p),
-      elements: p.elements
+      models: p.models || [],
+      scenarios: p.scenarios || [],
+      activeScenarioId: p.activeScenarioId || (p.scenarios && p.scenarios[0] && p.scenarios[0].id) || 'sc_main'
     };
   }
 
@@ -4428,7 +6154,7 @@
         if (offset && rules.length) steps.push({ id: 'k' + uid(), offset, rules });
       }
       const prev = byName.get(name);
-      if (steps.length) out.push({ id: prev ? prev.id : 'a' + uid(), name, steps });
+      if (steps.length) out.push({ id: prev ? prev.id : 'a' + uid(), name, folderId: prev ? (prev.folderId || null) : null, steps });
     }
     return out;
   }
@@ -4445,7 +6171,8 @@
       out.push({
         id: prev ? prev.id : 'c' + uid(),
         name,
-        rules: parseCssText(b.body)
+        folderId: prev ? (prev.folderId || null) : null,
+        groups: rulesToGroups(parseCssText(b.body), commonProps)
       });
     });
     return out;
@@ -4486,8 +6213,11 @@
   function saveProject() {
     if (downloadJson(buildEditorJson(P()), '', 'Editor Project')) addRecent(P());
   }
-  function exportAppJson() {
-    downloadJson(buildAppJson(P()), '-app', 'App JSON');
+  function exportModelsAppJson() {
+    downloadJson(buildModelsAppJson(P()), '-models', 'Models App JSON');
+  }
+  function exportScenarioAppJson(sc = activeScenario()) {
+    downloadJson(buildScenarioAppJson(P(), sc), '-scenario-' + slug(sc.name), 'Scenario App JSON');
   }
   fileInput.addEventListener('change', () => {
     const f = fileInput.files[0]; if (!f) return;
@@ -4549,7 +6279,7 @@
 
     data = await fetchJsonFromUrl(trimmedUrl);
     const p = sanitize(data);
-    if (!p) throw new Error('JSON must contain a valid "elements" or "items" array.');
+    if (!p) throw new Error('JSON must be a valid project (v2 or v1 with elements/items).');
     const cleanPath = trimmedUrl.split(/[?#]/)[0];
     const fileLabel = (cleanPath.split('/').pop() || '').trim() || 'remote.json';
     if (!data.name && fileLabel) {
@@ -4563,6 +6293,7 @@
       ghConfig.path = ghParsed.path;
       ghConfig.lastSha = '';
       ghConfig.lastAppSha = '';
+      ghConfig.appShas = {};
       ghConfig.lastSyncedAt = Date.now();
       ghState.repoInfo = null;
       ghState.files = [];
@@ -4649,7 +6380,7 @@
     back = h('div', { class: 'modal-back', onclick: ev => { if (ev.target === back) close(); } },
       h('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Load project from URL' },
         h('p', {}, 'Load project JSON from URL'),
-        h('div', { class: 'hint-line' }, 'Paste a GitHub Raw URL (or github.com blob link) for Editor JSON or TV App JSON.'),
+        h('div', { class: 'hint-line' }, 'Paste a GitHub Raw URL (or github.com blob link) for v2 Editor JSON or v1 Project/App JSON.'),
         h('label', { class: 'field' }, h('span', {}, 'JSON URL'), urlIn),
         errEl,
         h('div', { class: 'actions' }, cancelBtn, loadBtn)
@@ -4696,10 +6427,16 @@
   }
 
   const encodeGitHubPath = p => String(p || '').trim().replace(/^\/+/, '').split('/').filter(Boolean).map(encodeURIComponent).join('/');
-  const defaultAppJsonPath = p => {
+  const defaultModelsAppPath = p => {
     const clean = String(p || '').trim().replace(/^\/+/, '');
     if (!clean) return '';
-    return /\.json$/i.test(clean) ? clean.replace(/\.json$/i, '-app.json') : clean + '-app.json';
+    return /\.json$/i.test(clean) ? clean.replace(/\.json$/i, '-models.json') : clean + '-models.json';
+  };
+  const defaultScenarioAppPath = (editorPath, scName) => {
+    const clean = String(editorPath || '').trim().replace(/^\/+/, '');
+    const dir = clean.includes('/') ? clean.slice(0, clean.lastIndexOf('/') + 1) : '';
+    const base = (clean.split('/').pop() || 'app').replace(/\.json$/i, '') || 'app';
+    return `${dir}${base}-scenario-${slug(scName || 'main')}.json`;
   };
   function encodeUtf8Base64(str) {
     const bytes = new TextEncoder().encode(str);
@@ -4823,7 +6560,7 @@
       try { json = JSON.parse(rawText); }
       catch { throw new Error(`"${path}" is not valid JSON.`); }
       const p = sanitize(json);
-      if (!p) throw new Error(`"${path}" does not contain a valid "elements" or "items" array.`);
+      if (!p) throw new Error(`"${path}" is not a recognized Screen Designer project.`);
       const fileLabel = path.split('/').pop() || 'project.json';
       if (!json.name) p.name = fileLabel.replace(/\.json$/i, '') || p.name;
 
@@ -4902,6 +6639,24 @@
     }
   }
 
+  async function ghCommitAutoResolve(repo, targetPath, branch, jsonObj, commitMsg) {
+    let text;
+    try { text = JSON.stringify(jsonObj, null, 2); }
+    catch { text = JSON.stringify(jsonObj); }
+    if (!ghConfig.appShas || typeof ghConfig.appShas !== 'object') ghConfig.appShas = {};
+    const known = ghConfig.appShas[targetPath] || '';
+    const res = await ghCommitSingleFile(repo, targetPath, branch, text, commitMsg, known, null)
+      .catch(async err => {
+        if (err && err.isConflict) {
+          const latest = await ghLookupRemoteSha(repo, targetPath, branch);
+          return ghCommitSingleFile(repo, targetPath, branch, text, commitMsg, latest, null);
+        }
+        throw err;
+      });
+    if (res && res.sha) ghConfig.appShas[targetPath] = res.sha;
+    return res;
+  }
+
   async function ghPushProject({ commitMessage = '', isAuto = false } = {}) {
     clearTimeout(ghState.autoTimer); ghState.autoTimer = null;
     if (ghState.syncing) return false;
@@ -4921,10 +6676,11 @@
     updateGhButtonUI();
 
     try {
+      const p = P();
       let editorText;
-      try { editorText = JSON.stringify(buildEditorJson(P()), null, 2); }
-      catch { editorText = JSON.stringify(buildEditorJson(P())); }
-      const msg = (commitMessage || '').trim() || `Update ${P().name || path} via Screen Designer`;
+      try { editorText = JSON.stringify(buildEditorJson(p), null, 2); }
+      catch { editorText = JSON.stringify(buildEditorJson(p)); }
+      const msg = (commitMessage || '').trim() || `Update ${p.name || path} via Screen Designer`;
 
       const confirmOverwrite = isAuto ? null : (message => modal({ message, okLabel: 'Overwrite remote' }));
       const edRes = await ghCommitSingleFile(ghConfig.repo, path, branch, editorText, msg, ghConfig.lastSha, confirmOverwrite);
@@ -4932,20 +6688,15 @@
       ghConfig.lastSha = edRes.sha || ghConfig.lastSha;
 
       if (ghConfig.syncAppJson) {
-        const appPath = (ghConfig.appPath || '').trim() || defaultAppJsonPath(path);
-        if (appPath && appPath !== path) {
-          let appText;
-          try { appText = JSON.stringify(buildAppJson(P()), null, 2); }
-          catch { appText = JSON.stringify(buildAppJson(P())); }
-          const appRes = await ghCommitSingleFile(ghConfig.repo, appPath, branch, appText, `${msg} (App JSON)`, ghConfig.lastAppSha, null)
-            .catch(async err => {
-              if (err && err.isConflict) {
-                const latest = await ghLookupRemoteSha(ghConfig.repo, appPath, branch);
-                return ghCommitSingleFile(ghConfig.repo, appPath, branch, appText, `${msg} (App JSON)`, latest, null);
-              }
-              throw err;
-            });
-          if (appRes && appRes.sha) ghConfig.lastAppSha = appRes.sha;
+        const modelsPath = (ghConfig.appPath || '').trim() || defaultModelsAppPath(path);
+        if (modelsPath && modelsPath !== path) {
+          await ghCommitAutoResolve(ghConfig.repo, modelsPath, branch, buildModelsAppJson(p), `${msg} (Models App JSON)`);
+        }
+        for (const sc of (p.scenarios || [])) {
+          const scPath = defaultScenarioAppPath(path, sc.name);
+          if (scPath && scPath !== path && scPath !== modelsPath) {
+            await ghCommitAutoResolve(ghConfig.repo, scPath, branch, buildScenarioAppJson(p, sc), `${msg} (Scenario: ${sc.name})`);
+          }
         }
       }
 
@@ -5010,9 +6761,9 @@
       }
     }, 'Use project name');
     const appJsonChk = h('input', { type: 'checkbox', checked: !!ghConfig.syncAppJson });
-    const appPathIn = h('input', { type: 'text', value: ghConfig.appPath || '', placeholder: 'auto: <file>-app.json', spellcheck: false, 'aria-label': 'App JSON path' });
+    const appPathIn = h('input', { type: 'text', value: ghConfig.appPath || '', placeholder: 'auto: <file>-models.json (+ <file>-scenario-<name>.json)', spellcheck: false, 'aria-label': 'Models App JSON path' });
     const appPathWrap = h('label', { class: 'field', style: ghConfig.syncAppJson ? 'margin-bottom:8px;' : 'display:none; margin-bottom:8px;' },
-      h('span', {}, 'App JSON path (optional)'), appPathIn);
+      h('span', {}, 'Models App JSON path (optional; Scenarios save alongside it)'), appPathIn);
     const autoChk = h('input', { type: 'checkbox', checked: !!ghConfig.autoSync });
     const msgIn = h('input', { type: 'text', value: '', placeholder: `Update ${P().name || 'screen'} via Screen Designer`, spellcheck: false, 'aria-label': 'Commit message' });
 
@@ -5039,6 +6790,7 @@
       if (nextRepo !== ghConfig.repo || nextBranch !== ghConfig.branch || nextPath !== ghConfig.path) {
         ghConfig.lastSha = '';
         ghConfig.lastAppSha = '';
+        ghConfig.appShas = {};
       }
       ghConfig.repo = nextRepo;
       ghConfig.branch = nextBranch;
@@ -5148,7 +6900,7 @@
       syncInputsToConfig();
       const target = overridePath || pathIn.value.trim();
       if (!target) { showErr('Select or enter a JSON file path.'); return; }
-      if (ghState.dirty && allElements().length) {
+      if (ghState.dirty && allProjectElements().length) {
         const ok = await modal({ message: `Replace your unsaved local changes with "${target}" from GitHub?`, okLabel: 'Pull & Replace' });
         if (!ok) return;
       }
@@ -5256,7 +7008,7 @@
             h('div', { class: 'gh-token-row' }, pathIn, useProjNameBtn)
           ),
           h('div', { class: 'gh-chk-row' },
-            h('label', {}, appJsonChk, 'Also commit App JSON (-app.json)'),
+            h('label', {}, appJsonChk, 'Also commit Models + Scenario App JSONs'),
             h('label', {}, autoChk, 'Auto-commit on changes')
           ),
           appPathWrap,
@@ -5286,13 +7038,13 @@
       ['Ctrl/Cmd + Z', 'Undo'],
       ['Ctrl/Cmd + Y / Ctrl+Shift+Z', 'Redo'],
       ['Ctrl/Cmd + C / X / V', 'Copy / Cut / Paste element'],
-      ['Ctrl/Cmd + D', 'Duplicate selected element or class'],
+      ['Ctrl/Cmd + D', 'Duplicate selected element, model, class, or animation'],
       ['Ctrl/Cmd + S / O', 'Download / Load project file'],
       ['Ctrl/Cmd + Shift + S', 'Push project to GitHub'],
       ['Ctrl/Cmd + Shift + O', 'Load project from URL'],
-      ['N', 'Create new element'],
+      ['N', 'Create new element in active Model or Scenario'],
       ['F2', 'Rename selected item'],
-      ['Delete / Backspace', 'Remove selected element or class'],
+      ['Delete / Backspace', 'Remove selected element, class, or animation'],
       ['Arrow keys (+ Shift)', 'Nudge element 1px (10px)'],
       ['Ctrl/Cmd + [ / ]', 'Toggle left / right sidebar'],
       ['Escape', 'Close popup or deselect']
@@ -5316,12 +7068,17 @@
     closeMenu();
     closeColorPop();
     const prev = document.activeElement;
-    const origApp = buildAppJson(P());
-    const origEditor = buildEditorJson(P());
-    const origEditorItemsStr = JSON.stringify(origEditor.items);
-    let mode = 'app';
+    const p = P();
+    const scenarios = p.scenarios || [];
+    let selectedScId = activeScenario().id;
+    const origModelsApp = buildModelsAppJson(p);
+    const origEditor = buildEditorJson(p);
+    let mode = 'scenario';
+
+    const scenarioDrafts = {};
+    scenarios.forEach(sc => { scenarioDrafts[sc.id] = JSON.stringify(buildScenarioAppJson(p, sc), null, 2); });
     const drafts = {
-      app: JSON.stringify(origApp, null, 2),
+      models: JSON.stringify(origModelsApp, null, 2),
       editor: JSON.stringify(origEditor, null, 2)
     };
 
@@ -5329,22 +7086,43 @@
     const hintEl = h('div', { class: 'hint-line' });
     const ta = h('textarea', { spellcheck: false, 'aria-label': 'Output JSON' });
 
-    const appTab = h('button', { type: 'button', onclick: () => switchMode('app') }, 'App Output (TV)');
+    const scTab = h('button', { type: 'button', onclick: () => switchMode('scenario') }, 'Scenario Output (TV)');
+    const modelsTab = h('button', { type: 'button', onclick: () => switchMode('models') }, 'Models Output (TV)');
     const edTab = h('button', { type: 'button', onclick: () => switchMode('editor') }, 'Editor Output');
+    const scPick = h('select', {
+      'aria-label': 'Scenario for output',
+      style: 'margin-left:auto; padding:4px 8px; border:1px solid var(--line); border-radius:6px; background:var(--surface); color:var(--ink); font-size:.82rem;'
+    }, ...scenarios.map(sc => h('option', { value: sc.id, selected: sc.id === selectedScId }, `Scenario: ${sc.name}`)));
+    scPick.addEventListener('change', () => {
+      if (mode === 'scenario') scenarioDrafts[selectedScId] = ta.value;
+      selectedScId = scPick.value;
+      syncTabUI();
+      ta.focus();
+    });
 
     function syncTabUI() {
-      appTab.setAttribute('aria-pressed', String(mode === 'app'));
+      scTab.setAttribute('aria-pressed', String(mode === 'scenario'));
+      modelsTab.setAttribute('aria-pressed', String(mode === 'models'));
       edTab.setAttribute('aria-pressed', String(mode === 'editor'));
-      hintEl.textContent = mode === 'app'
-        ? 'Clean output for your TV app: general CSS classes + structured items (item.css only when an element has its own rules).'
-        : 'Full editor output: preserves rule groups, disabled states, saved groups, common properties, screen settings, and fonts.';
-      ta.value = drafts[mode];
+      scPick.hidden = mode !== 'scenario';
+      if (mode === 'scenario') {
+        const scObj = getScenario(selectedScId) || activeScenario();
+        hintEl.textContent = `Lightweight output for Scenario "${scObj.name}": model pointers + overrides + modelsUsed list (pairs with Models JSON cached in SharedPreferences).`;
+        ta.value = scenarioDrafts[scObj.id] || '';
+      } else if (mode === 'models') {
+        hintEl.textContent = 'Shared TV Models output: load once & save in SharedPreferences — includes general css (fonts, animations, classes) + models dictionary.';
+        ta.value = drafts.models;
+      } else {
+        hintEl.textContent = 'Full v2 Editor output: preserves folders, models, scenarios, overrides, classes, animations, and settings.';
+        ta.value = drafts.editor;
+      }
       errEl.hidden = true;
       errEl.textContent = '';
     }
     function switchMode(nextMode) {
       if (mode === nextMode) return;
-      drafts[mode] = ta.value;
+      if (mode === 'scenario') scenarioDrafts[selectedScId] = ta.value;
+      else drafts[mode] = ta.value;
       mode = nextMode;
       syncTabUI();
       ta.focus();
@@ -5359,7 +7137,7 @@
     const copyOut = async () => {
       try {
         await navigator.clipboard.writeText(ta.value);
-        say('Copied ' + (mode === 'app' ? 'App' : 'Editor') + ' JSON');
+        say('Copied ' + (mode === 'scenario' ? 'Scenario App' : mode === 'models' ? 'Models App' : 'Editor') + ' JSON');
       } catch (e) {
         ta.select();
         say('Select and copy manually');
@@ -5368,7 +7146,14 @@
     const downloadOut = () => {
       try {
         const parsed = JSON.parse(ta.value);
-        downloadJson(parsed, mode === 'app' ? '-app' : '', mode === 'app' ? 'App JSON' : 'Editor Project');
+        if (mode === 'scenario') {
+          const scObj = getScenario(selectedScId) || activeScenario();
+          downloadJson(parsed, '-scenario-' + slug(scObj.name), 'Scenario App JSON');
+        } else if (mode === 'models') {
+          downloadJson(parsed, '-models', 'Models App JSON');
+        } else {
+          downloadJson(parsed, '', 'Editor Project');
+        }
       } catch (e) {
         errEl.textContent = 'Invalid JSON: ' + e.message;
         errEl.hidden = false;
@@ -5387,50 +7172,45 @@
         ta.focus();
         return;
       }
-      const candidate = Array.isArray(parsed) ? { items: parsed } : parsed;
-      let sourceObj;
-      if (mode === 'app') {
-        if (!candidate || typeof candidate !== 'object' || !Array.isArray(candidate.items)) {
-          errEl.textContent = 'App JSON must be an object with an "items" array.';
+      if (mode === 'editor') {
+        const next = sanitize(parsed);
+        if (!next) {
+          errEl.textContent = 'Invalid Editor JSON project.';
           errEl.hidden = false;
           ta.focus();
           return;
         }
-        const cur = P();
-        const cssChanged = typeof candidate.css === 'string' && candidate.css !== origApp.css;
-        sourceObj = {
-          name: cur.name,
-          counter: cur.counter,
-          screen: cur.screen,
-          common: cur.common,
-          fonts: cur.fonts,
-          savedGroups: cur.savedGroups,
-          animations: cssChanged ? parseCssKeyframes(candidate.css, cur.animations) : (cur.animations || []),
-          classes: cssChanged ? parseCssClasses(candidate.css, cur.classes, cur.common) : cur.classes,
-          customCss: cssChanged ? parseCustomGeneralCss(candidate.css) : (cur.customCss || ''),
-          previewStates: cur.previewStates,
-          items: candidate.items
-        };
+        state.project = next;
+        resetView();
+      } else if (mode === 'models') {
+        if (!parsed || typeof parsed !== 'object' || typeof parsed.models !== 'object') {
+          errEl.textContent = 'Models App JSON must be an object with "css" and "models".';
+          errEl.hidden = false;
+          ta.focus();
+          return;
+        }
+        if (typeof parsed.css === 'string' && parsed.css !== origModelsApp.css) {
+          p.animations = parseCssKeyframes(parsed.css, p.animations);
+          p.classes = parseCssClasses(parsed.css, p.classes, p.common);
+          p.customCss = parseCustomGeneralCss(parsed.css);
+        }
       } else {
-        const itemsEdited = candidate && typeof candidate === 'object' && Array.isArray(candidate.items) &&
-          (!Array.isArray(candidate.elements) || JSON.stringify(candidate.items) !== origEditorItemsStr);
-        sourceObj = itemsEdited ? { ...candidate, elements: undefined } : candidate;
+        if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.items)) {
+          errEl.textContent = 'Scenario App JSON must contain an "items" array.';
+          errEl.hidden = false;
+          ta.focus();
+          return;
+        }
+        const scObj = getScenario(selectedScId);
+        if (scObj) {
+          if (typeof parsed.bg === 'string') scObj.bg = parsed.bg;
+          if (typeof parsed.css === 'string') scObj.customCss = parsed.css;
+        }
       }
-      const next = sanitize(sourceObj);
-      if (!next) {
-        errEl.textContent = 'JSON must contain a valid "items" or "elements" array.';
-        errEl.hidden = false;
-        ta.focus();
-        return;
-      }
-      state.project = next;
-      if (state.selectedId && !getEl(state.selectedId)) state.selectedId = null;
-      if (state.selectedClassId && !getClass(state.selectedClassId)) state.selectedClassId = null;
-      if (state.selectedAnimId && !getAnim(state.selectedAnimId)) state.selectedAnimId = null;
       persist();
       renderAll();
       recordHistory();
-      say('Output JSON saved');
+      say('Output JSON applied');
       close();
     };
     const onKey = ev => {
@@ -5445,11 +7225,11 @@
     const saveBtn = h('button', {
       type: 'button', onclick: save,
       style: 'background:var(--accent); color:var(--surface); border-color:var(--accent);'
-    }, 'Save');
+    }, 'Save Changes');
     back = h('div', { class: 'modal-back', onclick: ev => { if (ev.target === back) close(); } },
       h('div', { class: 'modal modal-wide', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Output JSON' },
         h('p', { style: 'font-weight:600; margin-bottom:8px;' }, 'Output JSON'),
-        h('div', { class: 'modal-tabs' }, appTab, edTab),
+        h('div', { class: 'modal-tabs' }, scTab, modelsTab, edTab, scPick),
         hintEl,
         ta,
         errEl,
@@ -5465,66 +7245,81 @@
     closeColorPop();
     const prev = document.activeElement;
     const sampleFn =
-`function renderFromJson(json, doc = document) {
-  if (!json) return;
-
-  // 1. Inject general CSS classes, @font-face rules & element state styles
+`// 1) Load modelsJson ONCE and cache it in SharedPreferences / memory:
+//    modelsStore = JSON.parse(prefs.getString("ui_models_json"));
+// 2) For each screen/page, load its lightweight scenarioJson and render:
+function renderScenarioFromJson(scenarioJson, modelsStore, doc = document) {
+  if (!scenarioJson || !modelsStore) return;
   const styleBlocks = [];
-  if (json.css) styleBlocks.push(json.css);
+  if (modelsStore.css) styleBlocks.push(modelsStore.css);
+  if (scenarioJson.css) styleBlocks.push(scenarioJson.css);
+  if (scenarioJson.bg) styleBlocks.push(\`body { background-color: \${scenarioJson.bg}; }\`);
 
-  // 2. Render each structured element in order
-  for (const item of (json.items || [])) {
+  const nodesById = {};
+  const appendItem = (item, fallbackParent) => {
     let create = true;
     if (item.onCreate) {
-      const fn = typeof item.onCreate === 'function'
-        ? item.onCreate
-        : new Function('item', 'return (' + item.onCreate + ')')();
+      const fn = typeof item.onCreate === 'function' ? item.onCreate : new Function('item', 'return (' + item.onCreate + ')')();
       create = typeof fn === 'function' ? fn(item) : Boolean(fn);
     }
-    if (create) {
-      const el = doc.createElement(item.type || 'div');
-      if (item.id) el.id = item.id;
-
-      if (item.class) {
-        el.classList.add(...item.class.trim().split(/\\s+/));
+    if (!create) return null;
+    const el = doc.createElement(item.type || 'div');
+    if (item.id) el.id = item.id;
+    if (item.class) el.classList.add(...item.class.trim().split(/\\s+/));
+    if (item.onclick) el.setAttribute('onclick', item.onclick);
+    if (item.onfocus) el.setAttribute('onfocus', item.onfocus);
+    if (item.css && el.id) {
+      const sel = '#' + CSS.escape(el.id);
+      if (item.css.default) styleBlocks.push(\`\${sel} { \${item.css.default} }\`);
+      for (const [st, cssText] of Object.entries(item.css)) {
+        if (st !== 'default' && cssText) styleBlocks.push(\`\${sel}\${st} { \${cssText} }\`);
       }
-      if (item.onclick) el.setAttribute('onclick', item.onclick);
-      if (item.onfocus) el.setAttribute('onfocus', item.onfocus);
-      if (item.css) {
-        if (typeof item.css === 'string') {
-          el.style.cssText = item.css;
-        } else if (typeof item.css === 'object') {
-          const sel = el.id ? '#' + CSS.escape(el.id) : null;
-          if (sel) {
-            if (item.css.default) styleBlocks.push(\`\${sel} { \${item.css.default} }\`);
-            for (const [st, cssText] of Object.entries(item.css)) {
-              if (st === 'default' || !cssText) continue;
-              styleBlocks.push(\`\${sel}\${st} { \${cssText} }\`);
-            }
-            if (item.css[':focus'] !== undefined && !el.hasAttribute('tabindex')) el.tabIndex = 0;
-          } else if (item.css.default) {
-            el.style.cssText = item.css.default;
+    }
+    el.innerHTML = item.innerHTML || '';
+    if (item.customKeys) for (const [k, v] of Object.entries(item.customKeys)) el.setAttribute(k, v);
+    const parent = (item.parent && (nodesById[item.parent.replace(/^#/, '')] || doc.querySelector(item.parent))) || fallbackParent || doc.body;
+    parent.appendChild(el);
+    if (el.id) nodesById[el.id] = el;
+    return el;
+  };
+
+  for (const entry of (scenarioJson.items || [])) {
+    if (entry.model && modelsStore.models && modelsStore.models[entry.model]) {
+      const tplItems = modelsStore.models[entry.model].items || [];
+      const singleRoot = tplItems.filter(x => !x.parent).length === 1;
+      tplItems.forEach((mItem, idx) => {
+        const isRoot = singleRoot && idx === 0;
+        const ov = isRoot ? entry : (entry.overrides && entry.overrides[mItem.id]);
+        const baseCls = (mItem.class || '').trim().split(/\\s+/).filter(Boolean);
+        const remSet = new Set(((ov && ov.classRemove) || '').trim().split(/\\s+/).filter(Boolean));
+        const addCls = ((ov && ov.classAdd) || '').trim().split(/\\s+/).filter(Boolean);
+        const clsList = [...baseCls.filter(c => !remSet.has(c)), ...addCls.filter(c => !baseCls.includes(c))];
+        const merged = {
+          ...mItem,
+          id: isRoot ? (entry.id || mItem.id) : \`\${entry.id}_\${mItem.id}\`,
+          type: (ov && ov.type) || mItem.type,
+          class: clsList.join(' '),
+          onclick: ov && ov.onclick !== undefined ? ov.onclick : mItem.onclick,
+          onfocus: ov && ov.onfocus !== undefined ? ov.onfocus : mItem.onfocus,
+          onCreate: ov && ov.onCreate !== undefined ? ov.onCreate : mItem.onCreate,
+          innerHTML: ov && ov.innerHTML !== undefined ? ov.innerHTML : mItem.innerHTML,
+          customKeys: { ...(mItem.customKeys || {}), ...((ov && ov.customKeys) || {}) },
+          parent: isRoot ? entry.parent : (!mItem.parent ? entry.parent : \`#\${entry.id}\${mItem.parent === '#' + tplItems[0].id && singleRoot ? '' : '_' + mItem.parent.slice(1)}\`)
+        };
+        const el = appendItem(merged, doc.body);
+        if (el && ov && ov.css && el.id) {
+          const sel = '#' + CSS.escape(el.id);
+          if (ov.css.default) styleBlocks.push(\`\${sel} { \${ov.css.default} }\`);
+          for (const [st, cssText] of Object.entries(ov.css)) {
+            if (st !== 'default' && cssText) styleBlocks.push(\`\${sel}\${st} { \${cssText} }\`);
           }
         }
-      }
-      el.innerHTML = item.innerHTML || '';
-      if (item.customKeys) {
-        for (const [k, v] of Object.entries(item.customKeys)) {
-          el.setAttribute(k, v);
-        }
-      }
-
-      const parentStr = item.parent || 'body';
-      const parent = doc.querySelector(parentStr) || doc.body;
-      parent.appendChild(el);
+      });
+    } else {
+      appendItem(entry, doc.body);
     }
   }
-
-  if (styleBlocks.length) {
-    const style = doc.createElement('style');
-    style.textContent = styleBlocks.join('\\n');
-    (doc.head || doc.body).appendChild(style);
-  }
+  return styleBlocks.join('\\n');
 }`;
     let back;
     const close = () => {
@@ -5534,25 +7329,25 @@
     };
     const onKey = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); close(); } };
     const copyFn = async () => {
-      try { await navigator.clipboard.writeText(sampleFn); say('Copied renderFromJson'); }
+      try { await navigator.clipboard.writeText(sampleFn); say('Copied scenario loader'); }
       catch (e) { say('Copy failed — select code manually'); }
     };
     back = h('div', { class: 'modal-back', onclick: ev => { if (ev.target === back) close(); } },
       h('div', { class: 'modal modal-wide', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'How to Use' },
-        h('p', { style: 'font-weight:600; margin-bottom:8px;' }, 'How to Use & TV App Integration'),
+        h('p', { style: 'font-weight:600; margin-bottom:8px;' }, 'How to Use: Models & Scenarios Architecture'),
         h('div', { class: 'modal-scroll' },
           h('div', { class: 'hint-line' },
-            '1. Set your target screen size (e.g. 1920 × 1080) in Project Properties. Units like 100vw / 100vh scale directly to this screen size.'),
+            '1. Organize saved CSS classes, @keyframes animations, and reusable component Models inside folders in the left sidebar.'),
           h('div', { class: 'hint-line' },
-            '2. Draw or create elements, set optional Parent selectors (to append into elements from another JSON file) or onCreate functions, and save reusable classes via Save CSS / Load CSS.'),
+            '2. Build each page inside Scenarios by implementing Models (+ Model) and adjusting per-instance overrides (ID, text, classes, CSS, child overrides).'),
           h('div', { class: 'hint-line' },
-            '3. Use Editor Output (File → Download Editor JSON) to reopen and edit in this tool. Use App Output (Show Output → App Output or File → Download App JSON) for your TV app.'),
+            '3. Export Models App JSON once and cache it in SharedPreferences on the TV. Export each Scenario App JSON separately — it only stores model pointers and overrides.'),
           h('div', { class: 'hint-line', style: 'margin-bottom:6px;' },
-            '4. In your TV app, pass the App Output JSON into renderFromJson(json) below — it injects json.css, evaluates onCreate, and builds every item:'),
+            '4. Reference snippet for rendering a Scenario using your cached Models JSON:'),
           h('pre', {}, h('code', {}, sampleFn))
         ),
         h('div', { class: 'actions' },
-          h('button', { type: 'button', onclick: copyFn }, 'Copy renderFromJson'),
+          h('button', { type: 'button', onclick: copyFn }, 'Copy Reference Snippet'),
           h('button', { type: 'button', onclick: close }, 'Close')
         )
       )
@@ -5561,81 +7356,20 @@
     document.body.append(back);
   }
 
-  function openFullscreenPreview() {
+  function openFullscreenPreview(targetScenarioId = null) {
     flushHistory();
     closeMenu();
     closeColorPop();
     const prev = document.activeElement;
-    const s = P().screen;
-
-    const previewCss = [];
-    const animCss = buildKeyframesCss(P(), true);
-    if (animCss) previewCss.push(animCss);
-    const customScopedCss = scopeCustomCss(P().customCss || '', ':where(.preview-screen)', 'data-preview-id', true);
-    if (customScopedCss) previewCss.push(customScopedCss);
-
-    const buildSavedClassCss = (attrName) => {
-      (P().classes || []).forEach(c => {
-        const rules = [];
-        (c.groups || []).forEach(g => {
-          if (g.disabled) return;
-          (g.rules || []).forEach(r => { if (r.p && r.v !== '') rules.push(`${r.p}: ${resolveViewportUnits(r.v)};`); });
-        });
-        if (rules.length) previewCss.push(`:where(.preview-screen) [${attrName}~="${c.name}"] { ${rules.join(' ')} }`);
-      });
-    };
-    buildSavedClassCss('data-classes');
-
-    const walkCss = e => {
-      const sel = `[data-preview-uid="${e.id}"]`;
-      const defaultProps = [];
-      const putDefault = r => { if (r.p && r.v !== '') defaultProps.push(`${r.p}: ${resolveViewportUnits(r.v)};`); };
-      (e.groups || []).forEach(g => { if (!g.disabled) g.rules.forEach(putDefault); });
-
-      const enabledStates = getElementStatesList(e).filter(x => x.st && x.st.enabled);
-      const nonInherit = enabledStates.filter(x => x.st.inherit === false && x.key !== 'before' && x.key !== 'after');
-      const notSuffix = nonInherit.map(x => `:where(:not(${x.selector}))`).join('');
-
-      if (defaultProps.length) {
-        previewCss.push(`${sel}${notSuffix} { ${defaultProps.join(' ')} }`);
-      }
-      if (nonInherit.length) {
-        const forceBlockers = nonInherit.map(x => `${sel}${x.selector}, .pv-force-${x.key} ${sel}`).join(', ');
-        previewCss.push(`${forceBlockers} { all: unset; }`);
-      }
-
-      enabledStates.forEach(({ key, selector, st }) => {
-        const stProps = [];
-        let hasContent = false;
-        (st.groups || []).forEach(g => {
-          if (g.disabled) return;
-          (g.rules || []).forEach(r => {
-            if (!r.p || r.v === '') return;
-            if (r.p === 'content') hasContent = true;
-            stProps.push(`${r.p}: ${resolveViewportUnits(r.v)};`);
-          });
-        });
-        if ((key === 'before' || key === 'after') && !hasContent) {
-          stProps.unshift('content: "";');
-        }
-        if (!stProps.length) return;
-        if (key === 'before' || key === 'after') {
-          previewCss.push(`${sel}${selector} { ${stProps.join(' ')} }`);
-        } else {
-          previewCss.push(`${sel}${selector}, .pv-force-${key} ${sel} { ${stProps.join(' ')} }`);
-        }
-      });
-
-      (e.children || []).forEach(walkCss);
-    };
-    P().elements.forEach(walkCss);
-    buildSavedClassCss('data-dyn-classes');
+    const p = P(), s = p.screen;
+    let currentSc = getScenario(targetScenarioId) || activeScenario();
 
     const pvStyle = document.createElement('style');
-    pvStyle.textContent = previewCss.join('\n');
-
     const pvNodes = new Map();
     const liveTriggers = new Map(); // elId -> Set<stateKey>
+    let resolvedTree = [];
+    let resolvedFlat = [];
+
     const setLiveTrigger = (elId, key, on) => {
       let set = liveTriggers.get(elId);
       if (on) {
@@ -5650,26 +7384,132 @@
       return true;
     };
 
+    const buildPreviewCss = () => {
+      const previewCss = [];
+      const animCss = buildKeyframesCss(p, true);
+      if (animCss) previewCss.push(animCss);
+      const combinedCustom = [p.customCss || '', currentSc.customCss || ''].filter(Boolean).join('\n');
+      const customScopedCss = scopeCustomCss(combinedCustom, ':where(.preview-screen)', 'data-preview-id', true);
+      if (customScopedCss) previewCss.push(customScopedCss);
+
+      const buildSavedClassCss = (attrName) => {
+        (p.classes || []).forEach(c => {
+          const rules = [];
+          (c.groups || []).forEach(g => {
+            if (g.disabled) return;
+            (g.rules || []).forEach(r => { if (r.p && r.v !== '') rules.push(`${r.p}: ${resolveViewportUnits(r.v)};`); });
+          });
+          if (rules.length) previewCss.push(`:where(.preview-screen) [${attrName}~="${c.name}"] { ${rules.join(' ')} }`);
+        });
+      };
+      buildSavedClassCss('data-classes');
+
+      const walkCss = e => {
+        const sel = `[data-preview-uid="${e.id}"]`;
+        const defaultProps = [];
+        const putDefault = r => { if (r.p && r.v !== '') defaultProps.push(`${r.p}: ${resolveViewportUnits(r.v)};`); };
+        (e.groups || []).forEach(g => { if (!g.disabled) g.rules.forEach(putDefault); });
+
+        const enabledStates = getElementStatesList(e).filter(x => x.st && x.st.enabled);
+        const nonInherit = enabledStates.filter(x => x.st.inherit === false && x.key !== 'before' && x.key !== 'after');
+        const notSuffix = nonInherit.map(x => `:where(:not(${x.selector}))`).join('');
+
+        if (defaultProps.length) {
+          previewCss.push(`${sel}${notSuffix} { ${defaultProps.join(' ')} }`);
+        }
+        if (nonInherit.length) {
+          const forceBlockers = nonInherit.map(x => `${sel}${x.selector}, .pv-force-${x.key} ${sel}`).join(', ');
+          previewCss.push(`${forceBlockers} { all: unset; }`);
+        }
+
+        enabledStates.forEach(({ key, selector, st }) => {
+          const stProps = [];
+          let hasContent = false;
+          (st.groups || []).forEach(g => {
+            if (g.disabled) return;
+            (g.rules || []).forEach(r => {
+              if (!r.p || r.v === '') return;
+              if (r.p === 'content') hasContent = true;
+              stProps.push(`${r.p}: ${resolveViewportUnits(r.v)};`);
+            });
+          });
+          if ((key === 'before' || key === 'after') && !hasContent) {
+            stProps.unshift('content: "";');
+          }
+          if (!stProps.length) return;
+          if (key === 'before' || key === 'after') {
+            previewCss.push(`${sel}${selector} { ${stProps.join(' ')} }`);
+          } else {
+            previewCss.push(`${sel}${selector}, .pv-force-${key} ${sel} { ${stProps.join(' ')} }`);
+          }
+        });
+
+        (e.children || []).forEach(walkCss);
+      };
+      resolvedTree.forEach(walkCss);
+      buildSavedClassCss('data-dyn-classes');
+      pvStyle.textContent = previewCss.join('\n');
+    };
+
     let stateSel;
     const recomputePreviewActions = () => {
       const batches = [];
-      const ps = P().previewStates;
+      const ps = currentSc.previewStates;
       if (ps && ps.onCreate && ps.onCreate.enabled && Array.isArray(ps.onCreate.actions)) batches.push(ps.onCreate.actions);
       if (ps && ps.onStart && ps.onStart.enabled && Array.isArray(ps.onStart.actions)) batches.push(ps.onStart.actions);
 
       const forcedKey = stateSel ? stateSel.value : '';
-      allElements().forEach(el => {
+      resolvedFlat.forEach(el => {
         const activeKeys = liveTriggers.get(el.id);
         getElementStatesList(el).forEach(({ key, st }) => {
           if (!st || !st.enabled || !Array.isArray(st.actions) || !st.actions.length) return;
           const triggered = (key === 'before' || key === 'after') || (activeKeys && activeKeys.has(key)) || (forcedKey && forcedKey === key);
-          if (triggered) batches.push(st.actions);
+          if (triggered) batches.push({ actions: st.actions, scopeMap: el.actionScopeMap || null });
         });
       });
 
-      const mutated = applyActionBatchesToElements(batches);
+      const resolvePvTarget = (targetId, scopeMap) => {
+        if (!targetId) return null;
+        if (scopeMap && scopeMap.has(targetId)) {
+          const hit = resolvedFlat.find(x => x.id === scopeMap.get(targetId));
+          if (hit) return hit;
+        }
+        return resolvedFlat.find(x => x.id === targetId || x.name === String(targetId).replace(/^#/, '')) || null;
+      };
+
+      const stateMap = new Map();
+      const ensure = el => {
+        let rec = stateMap.get(el.id);
+        if (!rec) {
+          rec = { el, baseClasses: (el.classes || []).slice(), dynClasses: [], text: el.text || '' };
+          stateMap.set(el.id, rec);
+        }
+        return rec;
+      };
+      batches.forEach(batch => {
+        const actions = Array.isArray(batch) ? batch : (batch && Array.isArray(batch.actions) ? batch.actions : []);
+        const scopeMap = (!Array.isArray(batch) && batch && batch.scopeMap) ? batch.scopeMap : null;
+        actions.forEach(act => {
+          const target = resolvePvTarget(act.targetId, scopeMap);
+          if (!target) return;
+          const rec = ensure(target);
+          if (act.op === 'addClass') {
+            const c = resolveActionClass(act.classId);
+            if (c) { rec.dynClasses = rec.dynClasses.filter(id => id !== c.id); rec.dynClasses.push(c.id); }
+          } else if (act.op === 'removeClass') {
+            const c = resolveActionClass(act.classId);
+            if (c) {
+              rec.baseClasses = rec.baseClasses.filter(id => id !== c.id);
+              rec.dynClasses = rec.dynClasses.filter(id => id !== c.id);
+            }
+          } else if (act.op === 'setText') {
+            rec.text = String(act.text ?? '');
+          }
+        });
+      });
+
       pvNodes.forEach(({ el, dom }) => {
-        const rec = mutated.get(el.id);
+        const rec = stateMap.get(el.id);
         const baseIds = rec ? rec.baseClasses : (el.classes || []);
         const dynIds = rec ? rec.dynClasses : [];
         const allNames = [];
@@ -5763,13 +7603,17 @@
 
     const pvScreen = h('div', {
       class: 'preview-screen',
-      style: `width:${s.w}px; height:${s.h}px;${s.bg ? ` background-color:${s.bg};` : ''}`
+      style: `width:${s.w}px; height:${s.h}px;`
     });
     const mountPreviewNodes = () => {
+      resolvedTree = getResolvedScenarioTree(currentSc);
+      resolvedFlat = walkTreeList(resolvedTree);
+      pvScreen.style.backgroundColor = currentSc.bg || s.bg || '';
+      buildPreviewCss();
       pvNodes.clear();
       liveTriggers.clear();
       pvScreen.replaceChildren(pvStyle);
-      P().elements.forEach(e => pvScreen.append(buildPreviewNode(e)));
+      resolvedTree.forEach(e => pvScreen.append(buildPreviewNode(e)));
       recomputePreviewActions();
     };
 
@@ -5780,6 +7624,15 @@
       pvFit.style.height = (s.h * sc) + 'px';
       pvScreen.style.transform = `scale(${sc})`;
     };
+
+    const scSwitchSel = h('select', {
+      'aria-label': 'Preview Scenario',
+      style: 'padding:3px 6px; font-size:.78rem; background:#262b34; color:#e6e9ef; border:1px solid #3a414d; border-radius:6px;'
+    }, ...(p.scenarios || []).map(scItem => h('option', { value: scItem.id, selected: scItem.id === currentSc.id }, `Scenario: ${scItem.name}`)));
+    scSwitchSel.addEventListener('change', () => {
+      currentSc = getScenario(scSwitchSel.value) || currentSc;
+      mountPreviewNodes();
+    });
 
     stateSel = h('select', {
       'aria-label': 'Preview element state',
@@ -5809,7 +7662,7 @@
     let back;
     const restartBtn = h('button', {
       type: 'button',
-      title: 'Restart preview (re-run onCreate & onStart)',
+      title: 'Restart scenario preview (re-run onCreate & onStart)',
       onclick: () => {
         stateSel.value = '';
         pvScreen.className = 'preview-screen';
@@ -5825,6 +7678,7 @@
     }, '⛶ Fullscreen');
     const closeBtn = h('button', { type: 'button', onclick: () => close() }, '✕ Close (Esc)');
     const bar = h('div', { class: 'preview-bar' },
+      scSwitchSel,
       h('span', {}, `${s.w} × ${s.h}`),
       restartBtn,
       stateSel,
@@ -5871,12 +7725,22 @@
     applyTheme(next);
   });
 
-  $('previewBtn').addEventListener('click', openFullscreenPreview);
+  $('stageCtxSel').addEventListener('change', ev => {
+    const val = String(ev.target.value || '');
+    if (val.startsWith('sc:')) selectScenario(val.slice(3));
+    else if (val.startsWith('model:')) selectModel(val.slice(6));
+  });
+  $('stageAddModelBtn').addEventListener('click', ev => {
+    if (isModelMode()) selectScenario(activeScenario().id);
+    else openPickModelMenu(ev.currentTarget, null, activeScenario());
+  });
+  $('previewBtn').addEventListener('click', () => openFullscreenPreview());
   $('showOutputBtn').addEventListener('click', showOutputModal);
   $('githubBtn').addEventListener('click', openGitHubModal);
   $('infoBtn').addEventListener('click', showInfoModal);
   $('fileBtn').addEventListener('click', ev => {
     const recent = getRecent();
+    const curSc = activeScenario();
     const items = [
       { label: 'New project', action: newProject },
       { label: 'Load file… (Ctrl+O)', action: () => fileInput.click() },
@@ -5889,7 +7753,8 @@
       ] : []),
       { sep: true },
       { label: 'Download Editor JSON (Ctrl+S)', action: saveProject },
-      { label: 'Download App JSON', action: exportAppJson },
+      { label: 'Download Models App JSON', action: exportModelsAppJson },
+      { label: `Download Scenario JSON (${curSc.name})`, action: () => exportScenarioAppJson(curSc) },
       { label: 'Keyboard shortcuts…', action: showShortcutsModal },
       { sep: true }, { heading: 'Recent' }
     ];
@@ -5940,7 +7805,7 @@
       if (colorPopEl) { closeColorPop(); return; }
       if (menuEl) { closeMenu(); return; }
       if (drag) { endDrag(); return; }
-      if (state.selectedId || state.selectedClassId || state.selectedAnimId || state.selectedCustomCss) { selectProject(); return; }
+      if (state.selectedId || state.selectedClassId || state.selectedAnimId || state.selectedCustomCss || state.selectedProject) { selectProject(false); return; }
       return;
     }
 
@@ -5955,6 +7820,7 @@
         if (state.selectedId) duplicateElement(state.selectedId);
         else if (state.selectedClassId) { const c = getClass(state.selectedClassId); if (c) duplicateClass(c); }
         else if (state.selectedAnimId) { const a = getAnim(state.selectedAnimId); if (a) duplicateAnim(a); }
+        else if (activeModel()) duplicateModel(activeModel());
         return;
       }
       if (mod && e.key === '[') { e.preventDefault(); $('toggleLeft').click(); return; }
@@ -5969,6 +7835,7 @@
         if (state.selectedId) startRename('element', state.selectedId);
         else if (state.selectedClassId) startRename('class', state.selectedClassId);
         else if (state.selectedAnimId) startRename('anim', state.selectedAnimId);
+        else if (activeModel()) startRename('model', activeModel().id);
         else startRename('project');
         return;
       }
