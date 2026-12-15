@@ -3552,7 +3552,7 @@
                               "id": "gmxnfc6z604qt2",
                               "name": "Background & Border",
                               "disabled": false,
-                              "expanded": false,
+                              "expanded": true,
                               "props": [
                                 "background-color",
                                 "background-image",
