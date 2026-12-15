@@ -919,7 +919,7 @@
       "innerHTML": "",
       "parent": "#scroll",
       "css": {
-        "default": "height: 250vh; width: 100%; left: 0; top: 0; position: relative; display: flex; overflow: hidden; justify-content: flex-start; align-items: flex-start; border: 1px solid;"
+        "default": "height: 250vh; width: 100%; left: 0; top: 0; position: relative; display: flex; overflow: hidden; justify-content: center; align-items: flex-start;"
       }
     },
     {
@@ -3523,7 +3523,7 @@
                                 },
                                 {
                                   "p": "justify-content",
-                                  "v": "flex-start"
+                                  "v": "center"
                                 },
                                 {
                                   "p": "align-items",
@@ -3567,12 +3567,7 @@
                                 "filter",
                                 "cursor"
                               ],
-                              "rules": [
-                                {
-                                  "p": "border",
-                                  "v": "1px solid"
-                                }
-                              ]
+                              "rules": []
                             },
                             {
                               "id": "gmxnfc6z67tko9",
