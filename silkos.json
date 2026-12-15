@@ -759,7 +759,7 @@
       "innerHTML": "",
       "parent": "#sun",
       "css": {
-        "default": "position: absolute; left: 0px; top: 0; width: 100%; height: 100%; opacity: .4; animation: ray_anim 5s alternate infinite;"
+        "default": "position: absolute; left: 0px; top: 0px; width: 100%; height: 100%; opacity: .4; animation: ray_anim 5s alternate infinite;"
       }
     },
     {
@@ -1791,7 +1791,7 @@
                             },
                             {
                               "p": "top",
-                              "v": "0"
+                              "v": "0px"
                             },
                             {
                               "p": "width",
