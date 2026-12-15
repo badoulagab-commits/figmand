@@ -640,6 +640,25 @@
   const toInt = (v, a, b, d) => Number.isFinite(parseInt(v, 10)) ? clamp(parseInt(v, 10), a, b) : d;
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const slug = s => (s || 'project').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'project';
+  function normalizeGitHubRawUrl(rawUrl) {
+    const trimmed = String(rawUrl || '').trim();
+    if (!trimmed) return '';
+    let u;
+    try { u = new URL(trimmed); } catch { return trimmed; }
+    if (u.hostname === 'github.com' || u.hostname === 'www.github.com') {
+      const m = u.pathname.match(/^\/([^/]+)\/([^/]+)\/(?:blob|raw)\/(?:refs\/(?:heads|tags)\/)?(.+)$/);
+      if (m) return `https://raw.githubusercontent.com/${m[1]}/${m[2]}/${m[3]}`;
+    }
+    if (u.hostname === 'raw.githubusercontent.com') {
+      const m = u.pathname.match(/^\/([^/]+)\/([^/]+)\/refs\/(?:heads|tags)\/(.+)$/);
+      if (m) return `https://raw.githubusercontent.com/${m[1]}/${m[2]}/${m[3]}`;
+    }
+    if (u.hostname === 'gist.github.com') {
+      const m = u.pathname.match(/^\/([^/]+)\/([a-f0-9]+)\/?$/i);
+      if (m) return `https://gist.githubusercontent.com/${m[1]}/${m[2]}/raw`;
+    }
+    return trimmed;
+  }
   const store = {
     get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
@@ -843,7 +862,10 @@
     };
     const VALID_FORMATS = ['opentype', 'woff', 'woff2', 'truetype', ''];
     (Array.isArray(p.fonts) ? p.fonts : []).forEach(f => {
-      const url = f && f.url ? String(f.url).replace(/["\\\r\n]/g, '').trim() : '';
+      const rawUrl = f && f.url ? String(f.url).replace(/["\\\r\n]/g, '').trim() : '';
+      const url = rawUrl ? normalizeGitHubRawUrl(rawUrl) : '';
+      const rawOutputUrl = f && f.outputUrl ? String(f.outputUrl).replace(/["\\\r\n]/g, '').trim() : '';
+      const outputUrl = rawOutputUrl ? normalizeGitHubRawUrl(rawOutputUrl) : '';
       const dataUrl = f && f.dataUrl ? String(f.dataUrl) : '';
       if (f && f.name && (url || dataUrl) && VALID_FORMATS.includes(f.format ?? '')) {
         out.fonts.push({
@@ -853,6 +875,7 @@
           weight: String(f.weight || 'normal').replace(/[;"'\\\r\n]/g, '').trim() || 'normal',
           style: String(f.style || 'normal').replace(/[;"'\\\r\n]/g, '').trim() || 'normal',
           ...(url ? { url } : {}),
+          ...(outputUrl ? { outputUrl } : {}),
           ...(dataUrl ? { dataUrl } : {}),
           fileName: String(f.fileName || '')
         });
@@ -1079,7 +1102,7 @@
     return a && b && a.core === b.core && a.fonts.length === b.fonts.length &&
       a.fonts.every((f, i) => f.id === b.fonts[i].id && f.name === b.fonts[i].name &&
         f.format === b.fonts[i].format && (f.weight || 'normal') === (b.fonts[i].weight || 'normal') &&
-        (f.url || '') === (b.fonts[i].url || ''));
+        (f.url || '') === (b.fonts[i].url || '') && (f.outputUrl || '') === (b.fonts[i].outputUrl || ''));
   }
   function updateHistoryButtons() {
     if (undoBtn) undoBtn.disabled = history.index <= 0;
@@ -1257,7 +1280,7 @@
   const FORMAT_ORDER = { woff2: 0, woff: 1, opentype: 2, truetype: 3, '': 4 };
   const EXT_TO_FMT = { otf: 'opentype', woff: 'woff', woff2: 'woff2', ttf: 'truetype' };
 
-  function buildFontFaceCss(p = P()) {
+  function buildFontFaceCss(p = P(), forExport = false) {
     const byKey = new Map();
     (p.fonts || []).forEach(f => {
       const weight = String(f.weight || 'normal').trim() || 'normal';
@@ -1270,7 +1293,8 @@
     byKey.forEach(({ name, weight, style, list }) => {
       list.sort((a, b) => (FORMAT_ORDER[a.format] ?? 9) - (FORMAT_ORDER[b.format] ?? 9));
       const src = list.map(f => {
-        const loc = f.url || f.dataUrl;
+        const editorLoc = f.url ? normalizeGitHubRawUrl(f.url) : f.dataUrl;
+        const loc = forExport && f.outputUrl ? normalizeGitHubRawUrl(f.outputUrl) : editorLoc;
         if (!loc) return '';
         return f.format ? `url("${loc}") format("${f.format}")` : `url("${loc}")`;
       }).filter(Boolean).join(', ');
@@ -1512,13 +1536,33 @@
     return { fmt, name };
   }
 
-  function promptLoadUrlFont(onLoaded = null) {
+  function promptLoadUrlFont(onLoaded = null, editFont = null) {
     closeMenu();
     closeColorPop();
     const prev = document.activeElement;
+    const isEdit = !!editFont;
     const errEl = h('div', { class: 'err', hidden: true });
-    const urlIn = h('input', { type: 'url', placeholder: 'https://example.com/fonts/MyFont.otf', spellcheck: false, 'aria-label': 'Font URL' });
-    const nameIn = h('input', { type: 'text', placeholder: 'e.g. MyFont', spellcheck: false, 'aria-label': 'Font family name' });
+    const urlIn = h('input', {
+      type: 'text',
+      value: isEdit ? (editFont.url || '') : '',
+      placeholder: './fonts/MyFont.woff or https://.../MyFont.otf',
+      spellcheck: false,
+      'aria-label': 'Editor Font URL'
+    });
+    const outUrlIn = h('input', {
+      type: 'text',
+      value: isEdit ? (editFont.outputUrl || '') : '',
+      placeholder: 'optional — e.g. /app/fonts/MyFont.woff (defaults to Editor URL)',
+      spellcheck: false,
+      'aria-label': 'App Output Font URL'
+    });
+    const nameIn = h('input', {
+      type: 'text',
+      value: isEdit ? (editFont.name || '') : '',
+      placeholder: 'e.g. MyFont',
+      spellcheck: false,
+      'aria-label': 'Font family name'
+    });
     const fmtSel = h('select', { 'aria-label': 'Font format' },
       h('option', { value: 'auto' }, 'Auto (detect from URL)'),
       h('option', { value: 'opentype' }, 'OTF (opentype)'),
@@ -1526,6 +1570,7 @@
       h('option', { value: 'woff' }, 'WOFF (woff)'),
       h('option', { value: 'truetype' }, 'TTF (truetype)')
     );
+    if (isEdit && editFont.format) fmtSel.value = editFont.format;
     const weightOptions = [
       ['normal', 'normal (default)'],
       ['100', '100 (Thin)'],
@@ -1543,9 +1588,9 @@
     const weightSel = h('select', { 'aria-label': 'Default font weight' },
       ...weightOptions.map(([v, l]) => h('option', { value: v }, l))
     );
-    weightSel.value = '400';
+    weightSel.value = isEdit ? (editFont.weight || 'normal') : '400';
 
-    let userEditedName = false;
+    let userEditedName = isEdit && !!(editFont.name || '').trim();
     nameIn.addEventListener('input', () => { userEditedName = nameIn.value.trim() !== ''; });
     urlIn.addEventListener('input', () => {
       const info = inferFontFromUrl(urlIn.value);
@@ -1561,39 +1606,66 @@
     const submit = () => {
       errEl.hidden = true;
       errEl.textContent = '';
-      const rawUrl = urlIn.value.trim().replace(/["\\\r\n]/g, '');
-      if (!rawUrl || /^(javascript|data:text\/html):/i.test(rawUrl)) {
-        errEl.textContent = 'Enter a valid font URL (e.g. https://.../font.otf).';
+      const enteredUrl = urlIn.value.trim().replace(/["\\\r\n]/g, '');
+      if (!enteredUrl || /^(javascript|data:text\/html):/i.test(enteredUrl)) {
+        errEl.textContent = 'Enter a valid font URL (e.g. ./fonts/font.woff or https://.../font.otf).';
         errEl.hidden = false;
         urlIn.focus();
         return;
       }
-      const inferred = inferFontFromUrl(rawUrl);
+      const rawUrl = normalizeGitHubRawUrl(enteredUrl);
+      if (rawUrl !== enteredUrl) urlIn.value = rawUrl;
+
+      const enteredOut = outUrlIn.value.trim().replace(/["\\\r\n]/g, '');
+      if (enteredOut && /^(javascript|data:text\/html):/i.test(enteredOut)) {
+        errEl.textContent = 'Enter a valid App Output URL.';
+        errEl.hidden = false;
+        outUrlIn.focus();
+        return;
+      }
+      const outputUrl = enteredOut ? normalizeGitHubRawUrl(enteredOut) : '';
+      if (outputUrl !== enteredOut) outUrlIn.value = outputUrl;
+
+      const inferred = inferFontFromUrl(rawUrl || outputUrl);
       const name = (nameIn.value.replace(/["'\\]/g, '').trim()) || inferred.name || 'CustomFont';
       const fmt = fmtSel.value === 'auto' ? inferred.fmt : fmtSel.value;
       const weight = weightSel.value || 'normal';
 
-      const existing = P().fonts.find(x => x.name === name && x.format === fmt && (x.weight || 'normal') === weight && x.url === rawUrl);
-      if (!existing) {
-        P().fonts.push({
-          id: 'f' + uid(),
-          name,
-          format: fmt,
-          weight,
-          style: 'normal',
-          url: rawUrl,
-          fileName: rawUrl
-        });
+      if (isEdit) {
+        editFont.name = name;
+        editFont.format = fmt;
+        editFont.weight = weight;
+        editFont.url = rawUrl;
+        editFont.fileName = rawUrl;
+        if (outputUrl) editFont.outputUrl = outputUrl;
+        else delete editFont.outputUrl;
+      } else {
+        const existing = P().fonts.find(x => x.name === name && x.format === fmt && (x.weight || 'normal') === weight && x.url === rawUrl);
+        if (existing) {
+          if (outputUrl) existing.outputUrl = outputUrl;
+          else delete existing.outputUrl;
+        } else {
+          P().fonts.push({
+            id: 'f' + uid(),
+            name,
+            format: fmt,
+            weight,
+            style: 'normal',
+            url: rawUrl,
+            ...(outputUrl ? { outputUrl } : {}),
+            fileName: rawUrl
+          });
+        }
       }
       applyLocalFonts();
       persist();
       if (onLoaded) {
-        onLoaded(`'${name}'`, { name, format: fmt, weight });
+        onLoaded(`'${name}'`, { name, format: fmt, weight, outputUrl });
       } else {
         recordHistory();
         renderProps();
       }
-      say(`Added URL font "${name}" (${weight})`);
+      say(`${isEdit ? 'Updated' : 'Added'} URL font "${name}" (${weight})`);
       close();
     };
     const onKey = ev => {
@@ -1605,11 +1677,12 @@
     const addBtn = h('button', {
       type: 'button', onclick: submit,
       style: 'background:var(--accent); color:var(--surface); border-color:var(--accent);'
-    }, 'Add Font');
+    }, isEdit ? 'Save Font' : 'Add Font');
     back = h('div', { class: 'modal-back', onclick: ev => { if (ev.target === back) close(); } },
-      h('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Load font from URL' },
-        h('p', { style: 'font-weight:600; margin-bottom:10px;' }, 'Add Font from URL'),
-        h('label', { class: 'field' }, h('span', {}, 'Font URL (.otf, .woff2, .woff, .ttf)'), urlIn),
+      h('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': isEdit ? 'Edit URL Font' : 'Load font from URL' },
+        h('p', { style: 'font-weight:600; margin-bottom:10px;' }, isEdit ? 'Edit URL Font' : 'Add Font from URL'),
+        h('label', { class: 'field' }, h('span', {}, 'Editor Font URL (used in editor preview)'), urlIn),
+        h('label', { class: 'field' }, h('span', {}, 'App Output URL (optional — used in App JSON css)'), outUrlIn),
         h('label', { class: 'field' }, h('span', {}, 'Font family name'), nameIn),
         h('div', { class: 'grid2' },
           h('label', { class: 'field' }, h('span', {}, 'Format'), fmtSel),
@@ -4046,14 +4119,24 @@
 
     props.append(h('div', { class: 'section' }, 'Fonts (.otf, .woff, .woff2, .ttf — file or URL)'));
     const fontChips = h('div', { class: 'chips' });
-    const locals = uniqueFontFamilies();
-    locals.forEach(f => fontChips.append(h('span', { class: 'chip' }, `${f.name} (${f.exts.join(', ')})`,
-      h('button', { title: 'Remove ' + f.name, 'aria-label': 'Remove ' + f.name,
-        onclick: () => {
-          p.fonts = p.fonts.filter(x => x.name !== f.name);
-          applyLocalFonts(); persist(); recordHistory(); renderProps(); say('Removed font ' + f.name);
-        } }, '×'))));
-    if (!locals.length) fontChips.append(h('span', { class: 'muted' }, 'None loaded'));
+    (p.fonts || []).forEach(f => {
+      const ext = (Object.entries(EXT_TO_FMT).find(([, fmt]) => fmt === f.format) || [])[0] || '';
+      const meta = [ext, f.weight && f.weight !== 'normal' ? f.weight : ''].filter(Boolean).join(' ');
+      const label = `${f.name}${meta ? ` (${meta})` : ''}${f.outputUrl ? ' ↦' : ''}`;
+      const mainPart = f.url
+        ? h('button', {
+            title: `Click to edit ${f.name}\nEditor URL: ${f.url}${f.outputUrl ? `\nApp Output URL: ${f.outputUrl}` : ''}`,
+            onclick: () => promptLoadUrlFont(null, f)
+          }, label)
+        : h('span', { style: 'padding:0 2px;', title: f.fileName || f.name }, label);
+      fontChips.append(h('span', { class: 'chip' }, mainPart,
+        h('button', { title: 'Remove ' + f.name, 'aria-label': 'Remove ' + f.name,
+          onclick: () => {
+            p.fonts = p.fonts.filter(x => x.id !== f.id);
+            applyLocalFonts(); persist(); recordHistory(); renderProps(); say('Removed font ' + f.name);
+          } }, '×')));
+    });
+    if (!fontChips.children.length) fontChips.append(h('span', { class: 'muted' }, 'None loaded'));
     props.append(fontChips);
     props.append(h('div', { class: 'prop-actions' },
       h('button', { type: 'button', onclick: () => promptLoadLocalFont() }, '+ Load font file…'),
@@ -4212,7 +4295,7 @@
 
   function buildGeneralCss(p) {
     const cssBlocks = [];
-    const fontCss = buildFontFaceCss(p);
+    const fontCss = buildFontFaceCss(p, true);
     if (fontCss) cssBlocks.push(fontCss);
     const animCss = buildKeyframesCss(p, false);
     if (animCss) cssBlocks.push(animCss);
@@ -4431,16 +4514,7 @@
     if (u.protocol !== 'http:' && u.protocol !== 'https:') {
       throw new Error('Only http:// and https:// URLs are supported.');
     }
-    // Auto-convert github.com/owner/repo/blob|raw/branch/path -> raw.githubusercontent.com/...
-    if (u.hostname === 'github.com' || u.hostname === 'www.github.com') {
-      const m = u.pathname.match(/^\/([^/]+)\/([^/]+)\/(?:blob|raw)\/(.+)$/);
-      if (m) return `https://raw.githubusercontent.com/${m[1]}/${m[2]}/${m[3]}`;
-    }
-    if (u.hostname === 'gist.github.com') {
-      const m = u.pathname.match(/^\/([^/]+)\/([a-f0-9]+)\/?$/i);
-      if (m) return `https://gist.githubusercontent.com/${m[1]}/${m[2]}/raw`;
-    }
-    return u.href;
+    return normalizeGitHubRawUrl(u.href);
   }
 
   async function fetchJsonFromUrl(rawUrl) {
@@ -4599,7 +4673,9 @@
         if (parts.length >= 2) {
           const repo = `${parts[0]}/${cleanSlug(parts[1])}`;
           if (parts[2] === 'blob' || parts[2] === 'raw' || parts[2] === 'tree') {
-            return { repo, branch: decodeURIComponent(parts[3] || ''), path: parts.slice(4).map(decodeURIComponent).join('/') };
+            const hasRefs = parts[3] === 'refs' && (parts[4] === 'heads' || parts[4] === 'tags') && parts.length >= 6;
+            const bIdx = hasRefs ? 5 : 3;
+            return { repo, branch: decodeURIComponent(parts[bIdx] || ''), path: parts.slice(bIdx + 1).map(decodeURIComponent).join('/') };
           }
           return { repo };
         }
@@ -4607,7 +4683,9 @@
       if (u.hostname === 'raw.githubusercontent.com') {
         const parts = u.pathname.split('/').filter(Boolean);
         if (parts.length >= 4) {
-          return { repo: `${parts[0]}/${parts[1]}`, branch: decodeURIComponent(parts[2]), path: parts.slice(3).map(decodeURIComponent).join('/') };
+          const hasRefs = parts[2] === 'refs' && (parts[3] === 'heads' || parts[3] === 'tags') && parts.length >= 5;
+          const bIdx = hasRefs ? 4 : 2;
+          return { repo: `${parts[0]}/${parts[1]}`, branch: decodeURIComponent(parts[bIdx]), path: parts.slice(bIdx + 1).map(decodeURIComponent).join('/') };
         }
       }
       return { repo: '' };
