@@ -735,10 +735,7 @@
       "onfocus": "",
       "onCreate": "",
       "innerHTML": "",
-      "parent": "#bg",
-      "css": {
-        "default": "background: linear-gradient(90deg,   rgba(12, 14, 27, .5) 0%,   rgba(12, 14, 27,1) 30%,   rgba(12, 14, 27, 1) 70%,   rgba(12, 14, 27, .5) 100%);"
-      }
+      "parent": "#bg"
     },
     {
       "type": "div",
@@ -1594,12 +1591,7 @@
                     "filter",
                     "cursor"
                   ],
-                  "rules": [
-                    {
-                      "p": "background",
-                      "v": "linear-gradient(90deg,   rgba(12, 14, 27, .5) 0%,   rgba(12, 14, 27,1) 30%,   rgba(12, 14, 27, 1) 70%,   rgba(12, 14, 27, .5) 100%)"
-                    }
-                  ]
+                  "rules": []
                 },
                 {
                   "id": "gmxnfc6z51wbd0",
