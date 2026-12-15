@@ -720,7 +720,7 @@
       "innerHTML": "",
       "parent": "#bg",
       "css": {
-        "default": "height: 100vw; width: 100vh; top: -39vh; background-size: cover; background-position: center; background-repeat: no-repeat;"
+        "default": "background-size: cover; background-position: center; background-repeat: no-repeat;"
       }
     },
     {
@@ -1408,20 +1408,7 @@
                     "margin",
                     "padding"
                   ],
-                  "rules": [
-                    {
-                      "p": "height",
-                      "v": "100vw"
-                    },
-                    {
-                      "p": "width",
-                      "v": "100vh"
-                    },
-                    {
-                      "p": "top",
-                      "v": "-39vh"
-                    }
-                  ]
+                  "rules": []
                 },
                 {
                   "id": "gmxnfc6z5kzs21",
