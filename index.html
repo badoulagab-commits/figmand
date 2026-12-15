@@ -4316,14 +4316,14 @@
     const defaultCss = activeRulesCss(e);
     const statesOut = {};
     let hasEnabledState = false;
-    getElementStatesList(e).forEach(({ key, st }) => {
+    getElementStatesList(e).forEach(({ key, selector, st }) => {
       if (!st || !st.enabled) return;
       hasEnabledState = true;
       let css = activeRulesCss(st);
       if ((key === 'before' || key === 'after') && !hasActiveRuleProp(st, 'content')) {
         css = css ? `content: ""; ${css}` : 'content: "";';
       }
-      statesOut[key] = css;
+      statesOut[selector || (':' + key)] = css;
     });
     if (!defaultCss && !hasEnabledState) return null;
     return { default: defaultCss, ...statesOut };
@@ -5499,10 +5499,9 @@
             if (item.css.default) styleBlocks.push(\`\${sel} { \${item.css.default} }\`);
             for (const [st, cssText] of Object.entries(item.css)) {
               if (st === 'default' || !cssText) continue;
-              const pseudo = (st === 'before' || st === 'after') ? '::' + st : ':' + st;
-              styleBlocks.push(\`\${sel}\${pseudo} { \${cssText} }\`);
+              styleBlocks.push(\`\${sel}\${st} { \${cssText} }\`);
             }
-            if (item.css.focus !== undefined && !el.hasAttribute('tabindex')) el.tabIndex = 0;
+            if (item.css[':focus'] !== undefined && !el.hasAttribute('tabindex')) el.tabIndex = 0;
           } else if (item.css.default) {
             el.style.cssText = item.css.default;
           }
