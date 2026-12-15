@@ -1028,7 +1028,7 @@
       "innerHTML": "",
       "parent": "#state-progress",
       "css": {
-        "default": "left: 0; height: 100%; width: 100%; position: relative; background: linear-gradient(90deg, transparent, white); transform: scaleX(.33); transform-origin: left;"
+        "default": "left: 0px; height: 100%; width: 100%; position: relative; background: linear-gradient(90deg, transparent, white); transform: scaleX(.33); transform-origin: left;"
       }
     },
     {
@@ -4682,7 +4682,7 @@
                                   "rules": [
                                     {
                                       "p": "left",
-                                      "v": "0"
+                                      "v": "0px"
                                     },
                                     {
                                       "p": "height",
