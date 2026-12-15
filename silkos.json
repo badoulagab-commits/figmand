@@ -746,7 +746,7 @@
       "innerHTML": "",
       "parent": "#bg1",
       "css": {
-        "default": "position: absolute; height: 100vh; left: 25vh; top: -100vh; box-shadow: 0 0vh 50vw 25vh rgba(235, 205, 205); animation: sun 5s alternate infinite;"
+        "default": "position: absolute; height: 100vh; left: 25vh; top: -10vh; box-shadow: 0 0vh 50vw 25vh rgba(235, 205, 205); animation: sun 5s alternate infinite;"
       }
     },
     {
@@ -1660,7 +1660,7 @@
                         },
                         {
                           "p": "top",
-                          "v": "-100vh"
+                          "v": "-10vh"
                         }
                       ]
                     },
