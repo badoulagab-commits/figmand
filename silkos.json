@@ -1,6 +1,6 @@
 {
   "name": "silkos",
-  "counter": 37,
+  "counter": 43,
   "screen": {
     "w": 1920,
     "h": 1080,
@@ -29,7 +29,8 @@
     "animation",
     "transition",
     "-webkit-text-stroke",
-    "text-shadow"
+    "text-shadow",
+    "transform-origin"
   ],
   "fonts": [
     {
@@ -39,7 +40,6 @@
       "weight": "100 900",
       "style": "normal",
       "url": "./fonts/SCE-RDC-R-JPN.otf",
-      "outputUrl": "http://127.0.0.1:8765/app",
       "fileName": "./fonts/SCE-RDC-R-JPN.otf"
     },
     {
@@ -49,7 +49,6 @@
       "weight": "100 900",
       "style": "normal",
       "url": "./fonts/sst-light.woff",
-      "outputUrl": "http://127.0.0.1:8765/app/fonts/sst-light.woff",
       "fileName": "./fonts/sst-light.woff"
     },
     {
@@ -59,7 +58,6 @@
       "weight": "100 900",
       "style": "normal",
       "url": "./fonts/sst-medium.woff",
-      "outputUrl": "http://127.0.0.1:8765/app/fonts/sst-light.woff",
       "fileName": "./fonts/sst-medium.woff"
     },
     {
@@ -69,7 +67,6 @@
       "weight": "100 900",
       "style": "normal",
       "url": "./fonts/sst-roman.woff",
-      "outputUrl": "http://127.0.0.1:8765/app/fonts/sst-roman.woff",
       "fileName": "./fonts/sst-roman.woff"
     },
     {
@@ -79,7 +76,6 @@
       "weight": "100 900",
       "style": "normal",
       "url": "./fonts/sst-ultralight.woff",
-      "outputUrl": "http://127.0.0.1:8765/app/fonts/sst-ultralight.woff",
       "fileName": "./fonts/sst-ultralight.woff"
     }
   ],
@@ -140,6 +136,80 @@
             {
               "p": "transform",
               "v": "translateY(-10vh)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "amxozhazvyi8le",
+      "name": "wave_left",
+      "steps": [
+        {
+          "id": "kmxozhazyeriv6",
+          "offset": "10%",
+          "rules": [
+            {
+              "p": "opacity",
+              "v": "0.3"
+            },
+            {
+              "p": "transform",
+              "v": "scaleX(0)"
+            }
+          ]
+        },
+        {
+          "id": "kmxozhazyjat91",
+          "offset": "40%",
+          "rules": [
+            {
+              "p": "opacity",
+              "v": ".1"
+            },
+            {
+              "p": "transform",
+              "v": "scaleX(.6)"
+            }
+          ]
+        },
+        {
+          "id": "kmxozur1ba9seg",
+          "offset": "100%",
+          "rules": [
+            {
+              "p": "opacity",
+              "v": "0"
+            },
+            {
+              "p": "transform",
+              "v": "scaleX(2.2)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "amxp02bt144yub",
+      "name": "wave_c",
+      "steps": [
+        {
+          "id": "kmxp02bt2lppx0",
+          "offset": "0%",
+          "rules": [
+            {
+              "p": "border-radius",
+              "v": "50%"
+            }
+          ]
+        },
+        {
+          "id": "kmxp02bt25q6i4",
+          "offset": "100%",
+          "rules": [
+            {
+              "p": "border-radius",
+              "v": "0%"
             }
           ]
         }
@@ -682,9 +752,241 @@
         }
       ],
       "css": "height: 100%; position: relative; display: flex; justify-content: flex-start; align-items: center; font-family: 'sst-medium'; font-size: 2.5vh; letter-spacing: -0.05em;"
+    },
+    {
+      "id": "cmxp0ib5gcack0",
+      "name": "wave-c",
+      "groups": [
+        {
+          "id": "gmxoz1sfcfoqzy",
+          "name": "Size & Position",
+          "disabled": false,
+          "expanded": true,
+          "props": [
+            "position",
+            "left",
+            "top",
+            "right",
+            "bottom",
+            "width",
+            "height",
+            "z-index",
+            "margin",
+            "padding"
+          ],
+          "rules": []
+        },
+        {
+          "id": "gmxoz1sfdh3lb7",
+          "name": "Layout & View",
+          "disabled": false,
+          "expanded": true,
+          "props": [
+            "display",
+            "overflow",
+            "flex-direction",
+            "justify-content",
+            "align-items",
+            "flex-wrap",
+            "align-content",
+            "gap",
+            "flex",
+            "visibility",
+            "opacity"
+          ],
+          "rules": []
+        },
+        {
+          "id": "gmxoz1sfdw57ii",
+          "name": "Text & Font",
+          "disabled": false,
+          "expanded": false,
+          "props": [
+            "font-family",
+            "font-size",
+            "font-weight",
+            "line-height",
+            "letter-spacing",
+            "text-align",
+            "color",
+            "text-shadow"
+          ],
+          "rules": []
+        },
+        {
+          "id": "gmxoz1sfdeo7na",
+          "name": "Background & Border",
+          "disabled": false,
+          "expanded": true,
+          "props": [
+            "background-color",
+            "background-image",
+            "background-size",
+            "background-position",
+            "background-repeat",
+            "background",
+            "border",
+            "border-radius",
+            "box-shadow",
+            "outline",
+            "filter",
+            "cursor"
+          ],
+          "rules": []
+        },
+        {
+          "id": "gmxoz1sfdcbo33",
+          "name": "Transform & Animation",
+          "disabled": false,
+          "expanded": true,
+          "props": [
+            "transform",
+            "translate",
+            "scale",
+            "rotate",
+            "transition",
+            "animation",
+            "object-fit"
+          ],
+          "rules": [
+            {
+              "p": "animation",
+              "v": "wave_c .6s ease-in forwards"
+            }
+          ]
+        },
+        {
+          "id": "gmxoz1sfecn4hc",
+          "name": "Other",
+          "disabled": false,
+          "expanded": false,
+          "props": [
+            "-webkit-text-stroke"
+          ],
+          "rules": []
+        }
+      ],
+      "css": "animation: wave_c .6s ease-in forwards;"
+    },
+    {
+      "id": "cmxp0ixpr0uysj",
+      "name": "wave",
+      "groups": [
+        {
+          "id": "gmxoz2t2a5gxym",
+          "name": "Size & Position",
+          "disabled": false,
+          "expanded": true,
+          "props": [
+            "position",
+            "left",
+            "top",
+            "right",
+            "bottom",
+            "width",
+            "height",
+            "z-index",
+            "margin",
+            "padding"
+          ],
+          "rules": []
+        },
+        {
+          "id": "gmxoz2t2bxkkih",
+          "name": "Layout & View",
+          "disabled": false,
+          "expanded": false,
+          "props": [
+            "display",
+            "overflow",
+            "flex-direction",
+            "justify-content",
+            "align-items",
+            "flex-wrap",
+            "align-content",
+            "gap",
+            "flex",
+            "visibility",
+            "opacity"
+          ],
+          "rules": []
+        },
+        {
+          "id": "gmxoz2t2bo12mk",
+          "name": "Text & Font",
+          "disabled": false,
+          "expanded": false,
+          "props": [
+            "font-family",
+            "font-size",
+            "font-weight",
+            "line-height",
+            "letter-spacing",
+            "text-align",
+            "color",
+            "text-shadow"
+          ],
+          "rules": []
+        },
+        {
+          "id": "gmxoz2t2bpfbrc",
+          "name": "Background & Border",
+          "disabled": false,
+          "expanded": true,
+          "props": [
+            "background-color",
+            "background-image",
+            "background-size",
+            "background-position",
+            "background-repeat",
+            "background",
+            "border",
+            "border-radius",
+            "box-shadow",
+            "outline",
+            "filter",
+            "cursor",
+            "border-left"
+          ],
+          "rules": []
+        },
+        {
+          "id": "gmxoz2t2bqkml9",
+          "name": "Transform & Animation",
+          "disabled": false,
+          "expanded": true,
+          "props": [
+            "transform",
+            "translate",
+            "scale",
+            "rotate",
+            "transition",
+            "animation",
+            "object-fit",
+            "transform-origin"
+          ],
+          "rules": [
+            {
+              "p": "animation",
+              "v": "wave_left .6s ease-in forwards"
+            }
+          ]
+        },
+        {
+          "id": "gmxoz2t2bnz2ji",
+          "name": "Other",
+          "disabled": false,
+          "expanded": false,
+          "props": [
+            "-webkit-text-stroke"
+          ],
+          "rules": []
+        }
+      ],
+      "css": "animation: wave_left .6s ease-in forwards;"
     }
   ],
-  "customCss": "::-webkit-scrollbar {\n  width: 1.2vw;            \n}\n\n::-webkit-scrollbar-track {\n  background: transparent;\n}\n\n::-webkit-scrollbar-thumb {\n  background: rgba(255, 255, 255, 0.5);\n  border: .5vw solid transparent;  \n  background-clip: padding-box;\n}\n\n::-webkit-scrollbar-thumb:hover {\n  background: rgba(255, 255, 255, 0.8);\n  background-clip: padding-box;\n}\n*{\nflex-shrink:0;\n}\n",
+  "customCss": "::-webkit-scrollbar {\n  width: 1.2vw;            \n}\n\n::-webkit-scrollbar-track {\n  background: transparent;\n}\n\n::-webkit-scrollbar-thumb {\n  background: rgba(255, 255, 255, 0.5);\n  border: .5vw solid transparent;  \n  background-clip: padding-box;\n}\n\n::-webkit-scrollbar-thumb:hover {\n  background: rgba(255, 255, 255, 0.8);\n  background-clip: padding-box;\n}\n*{\nflex-shrink:0;\n}",
   "previewStates": {
     "onCreate": {
       "enabled": false,
@@ -695,7 +997,7 @@
       "actions": []
     }
   },
-  "css": "@font-face { font-family: \"SCE-RDC-R-JPN\"; src: url(\"http://127.0.0.1:8765/app\") format(\"opentype\"); font-weight: 100 900; font-style: normal; font-display: swap; }\n@font-face { font-family: \"sst-light\"; src: url(\"http://127.0.0.1:8765/app/fonts/sst-light.woff\") format(\"woff\"); font-weight: 100 900; font-style: normal; font-display: swap; }\n@font-face { font-family: \"sst-medium\"; src: url(\"http://127.0.0.1:8765/app/fonts/sst-light.woff\") format(\"woff\"); font-weight: 100 900; font-style: normal; font-display: swap; }\n@font-face { font-family: \"sst-roman\"; src: url(\"http://127.0.0.1:8765/app/fonts/sst-roman.woff\") format(\"woff\"); font-weight: 100 900; font-style: normal; font-display: swap; }\n@font-face { font-family: \"sst-ultralight\"; src: url(\"http://127.0.0.1:8765/app/fonts/sst-ultralight.woff\") format(\"woff\"); font-weight: 100 900; font-style: normal; font-display: swap; }\n@keyframes ray_anim {\n  0% { transform: scaleX(1); opacity: .5; }\n  100% { transform: scaleX(1.2); opacity: .3; }\n}\n@keyframes sun {\n  0% { transform: translateY(5vh); }\n  100% { transform: translateY(-10vh); }\n}\n.background { position: fixed; width: 100vw; height: 100vh; top: 0px; left: 0px; }\n.ray { position: absolute; left: 0; top: 20vw; width: 5vw; height: 200vh; background: linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(12, 14, 27,0.8) 50%, rgba(0,0,0,0) 100%); }\n.footerstate { width: 10vw; height: 100%; position: relative; margin-right: 1vw; left: 0px; top: 0px; display: flex; overflow: visible; justify-content: flex-end; align-items: center; flex-direction: column; flex: 1 1 auto; }\n.footerStates { height: 100%; position: relative; display: flex; justify-content: flex-start; align-items: center; font-family: 'sst-medium'; font-size: 2.5vh; letter-spacing: -0.05em; }\n::-webkit-scrollbar {\n  width: 1.2vw;            \n}\n\n::-webkit-scrollbar-track {\n  background: transparent;\n}\n\n::-webkit-scrollbar-thumb {\n  background: rgba(255, 255, 255, 0.5);\n  border: .5vw solid transparent;  \n  background-clip: padding-box;\n}\n\n::-webkit-scrollbar-thumb:hover {\n  background: rgba(255, 255, 255, 0.8);\n  background-clip: padding-box;\n}\n*{\nflex-shrink:0;\n}",
+  "css": "@font-face { font-family: \"SCE-RDC-R-JPN\"; src: url(\"./fonts/SCE-RDC-R-JPN.otf\") format(\"opentype\"); font-weight: 100 900; font-style: normal; font-display: swap; }\n@font-face { font-family: \"sst-light\"; src: url(\"./fonts/sst-light.woff\") format(\"woff\"); font-weight: 100 900; font-style: normal; font-display: swap; }\n@font-face { font-family: \"sst-medium\"; src: url(\"./fonts/sst-medium.woff\") format(\"woff\"); font-weight: 100 900; font-style: normal; font-display: swap; }\n@font-face { font-family: \"sst-roman\"; src: url(\"./fonts/sst-roman.woff\") format(\"woff\"); font-weight: 100 900; font-style: normal; font-display: swap; }\n@font-face { font-family: \"sst-ultralight\"; src: url(\"./fonts/sst-ultralight.woff\") format(\"woff\"); font-weight: 100 900; font-style: normal; font-display: swap; }\n@keyframes ray_anim {\n  0% { transform: scaleX(1); opacity: .5; }\n  100% { transform: scaleX(1.2); opacity: .3; }\n}\n@keyframes sun {\n  0% { transform: translateY(5vh); }\n  100% { transform: translateY(-10vh); }\n}\n@keyframes wave_left {\n  10% { opacity: 0.3; transform: scaleX(0); }\n  40% { opacity: .1; transform: scaleX(.6); }\n  100% { opacity: 0; transform: scaleX(2.2); }\n}\n@keyframes wave_c {\n  0% { border-radius: 50%; }\n  100% { border-radius: 0%; }\n}\n.background { position: fixed; width: 100vw; height: 100vh; top: 0px; left: 0px; }\n.ray { position: absolute; left: 0; top: 20vw; width: 5vw; height: 200vh; background: linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(12, 14, 27,0.8) 50%, rgba(0,0,0,0) 100%); }\n.footerstate { width: 10vw; height: 100%; position: relative; margin-right: 1vw; left: 0px; top: 0px; display: flex; overflow: visible; justify-content: flex-end; align-items: center; flex-direction: column; flex: 1 1 auto; }\n.footerStates { height: 100%; position: relative; display: flex; justify-content: flex-start; align-items: center; font-family: 'sst-medium'; font-size: 2.5vh; letter-spacing: -0.05em; }\n.wave-c { animation: wave_c .6s ease-in forwards; }\n.wave { animation: wave_left .6s ease-in forwards; }\n::-webkit-scrollbar {\n  width: 1.2vw;            \n}\n\n::-webkit-scrollbar-track {\n  background: transparent;\n}\n\n::-webkit-scrollbar-thumb {\n  background: rgba(255, 255, 255, 0.5);\n  border: .5vw solid transparent;  \n  background-clip: padding-box;\n}\n\n::-webkit-scrollbar-thumb:hover {\n  background: rgba(255, 255, 255, 0.8);\n  background-clip: padding-box;\n}\n*{\nflex-shrink:0;\n}",
   "items": [
     {
       "type": "div",
@@ -932,7 +1234,8 @@
       "innerHTML": "",
       "parent": "#list",
       "css": {
-        "default": "position: relative; width: 100%; height: 10vh; left: 0; top: 0; display: flex; justify-content: flex-start; align-items: center; border: 2px solid none; border-bottom: 1px solid rgba(255,255,255,.3);"
+        "default": "position: relative; width: 100%; height: 10vh; left: 0; top: 0; display: flex; justify-content: flex-start; align-items: center; border: 2px solid none; border-bottom: 1px solid rgba(255,255,255,.3);",
+        ":focus": ""
       }
     },
     {
@@ -959,6 +1262,32 @@
       "parent": "#li",
       "css": {
         "default": "position: relative; opacity: .7;"
+      }
+    },
+    {
+      "type": "div",
+      "id": "wave-c",
+      "class": "",
+      "onclick": "",
+      "onfocus": "",
+      "onCreate": "",
+      "innerHTML": "",
+      "parent": "#li",
+      "css": {
+        "default": "position: absolute; left: -50%; top: 0px; width: 200%; height: 100%; display: block; overflow: hidden; border-radius: 50%;"
+      }
+    },
+    {
+      "type": "div",
+      "id": "wave",
+      "class": "",
+      "onclick": "",
+      "onfocus": "",
+      "onCreate": "",
+      "innerHTML": "",
+      "parent": "#wave-c",
+      "css": {
+        "default": "height: 150%; position: absolute; left: 25%; width: 25%; top: -25%; border-radius: 0 20% 20% 0; background: linear-gradient(90deg,transparent,white); border-left: 1px solid; transform-origin: left; transform: scaleX(0);"
       }
     },
     {
@@ -3324,8 +3653,7 @@
                             }
                           ]
                         }
-                      ],
-                      "actions": []
+                      ]
                     }
                   },
                   "children": [
@@ -3797,7 +4125,134 @@
                                   ]
                                 }
                               ],
-                              "states": {},
+                              "states": {
+                                "focus": {
+                                  "enabled": true,
+                                  "inherit": true,
+                                  "groups": [
+                                    {
+                                      "id": "gmxp0p2ugcp52r",
+                                      "name": "Size & Position",
+                                      "disabled": false,
+                                      "expanded": true,
+                                      "props": [
+                                        "position",
+                                        "left",
+                                        "top",
+                                        "right",
+                                        "bottom",
+                                        "width",
+                                        "height",
+                                        "z-index",
+                                        "margin",
+                                        "padding"
+                                      ],
+                                      "rules": []
+                                    },
+                                    {
+                                      "id": "gmxp0p2ugvlpcv",
+                                      "name": "Layout & View",
+                                      "disabled": false,
+                                      "expanded": false,
+                                      "props": [
+                                        "display",
+                                        "overflow",
+                                        "flex-direction",
+                                        "justify-content",
+                                        "align-items",
+                                        "flex-wrap",
+                                        "align-content",
+                                        "gap",
+                                        "flex",
+                                        "visibility",
+                                        "opacity"
+                                      ],
+                                      "rules": []
+                                    },
+                                    {
+                                      "id": "gmxp0p2ug3knx7",
+                                      "name": "Text & Font",
+                                      "disabled": false,
+                                      "expanded": false,
+                                      "props": [
+                                        "font-family",
+                                        "font-size",
+                                        "font-weight",
+                                        "line-height",
+                                        "letter-spacing",
+                                        "text-align",
+                                        "color",
+                                        "text-shadow"
+                                      ],
+                                      "rules": []
+                                    },
+                                    {
+                                      "id": "gmxp0p2ugn84lg",
+                                      "name": "Background & Border",
+                                      "disabled": false,
+                                      "expanded": false,
+                                      "props": [
+                                        "background-color",
+                                        "background-image",
+                                        "background-size",
+                                        "background-position",
+                                        "background-repeat",
+                                        "background",
+                                        "border",
+                                        "border-radius",
+                                        "box-shadow",
+                                        "outline",
+                                        "filter",
+                                        "cursor"
+                                      ],
+                                      "rules": []
+                                    },
+                                    {
+                                      "id": "gmxp0p2ug77azq",
+                                      "name": "Transform & Animation",
+                                      "disabled": false,
+                                      "expanded": false,
+                                      "props": [
+                                        "transform",
+                                        "translate",
+                                        "scale",
+                                        "rotate",
+                                        "transition",
+                                        "animation",
+                                        "object-fit"
+                                      ],
+                                      "rules": []
+                                    },
+                                    {
+                                      "id": "gmxp0p2uhfhd3w",
+                                      "name": "Other",
+                                      "disabled": false,
+                                      "expanded": false,
+                                      "props": [
+                                        "-webkit-text-stroke",
+                                        "transform-origin"
+                                      ],
+                                      "rules": []
+                                    }
+                                  ],
+                                  "actions": [
+                                    {
+                                      "id": "pamxp0p7kamix35",
+                                      "targetId": "emxp0dmraal6cd",
+                                      "op": "addClass",
+                                      "classId": "cmxp0ib5gcack0",
+                                      "text": ""
+                                    },
+                                    {
+                                      "id": "pamxp0pe4zia32s",
+                                      "targetId": "emxp0dmrb8p0uf",
+                                      "op": "addClass",
+                                      "classId": "cmxp0ixpr0uysj",
+                                      "text": ""
+                                    }
+                                  ]
+                                }
+                              },
                               "children": [
                                 {
                                   "id": "emxnfc6z60t853",
@@ -4039,6 +4494,325 @@
                                   ],
                                   "states": {},
                                   "children": []
+                                },
+                                {
+                                  "id": "emxp0dmraal6cd",
+                                  "name": "wave-c",
+                                  "tag": "div",
+                                  "text": "",
+                                  "onclick": "",
+                                  "onfocus": "",
+                                  "onCreate": "",
+                                  "parent": "",
+                                  "customKeys": {},
+                                  "classes": [],
+                                  "groups": [
+                                    {
+                                      "id": "gmxoz1sfcfoqzy",
+                                      "name": "Size & Position",
+                                      "disabled": false,
+                                      "expanded": true,
+                                      "props": [
+                                        "position",
+                                        "left",
+                                        "top",
+                                        "right",
+                                        "bottom",
+                                        "width",
+                                        "height",
+                                        "z-index",
+                                        "margin",
+                                        "padding"
+                                      ],
+                                      "rules": [
+                                        {
+                                          "p": "position",
+                                          "v": "absolute"
+                                        },
+                                        {
+                                          "p": "left",
+                                          "v": "-50%"
+                                        },
+                                        {
+                                          "p": "top",
+                                          "v": "0px"
+                                        },
+                                        {
+                                          "p": "width",
+                                          "v": "200%"
+                                        },
+                                        {
+                                          "p": "height",
+                                          "v": "100%"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "id": "gmxoz1sfdh3lb7",
+                                      "name": "Layout & View",
+                                      "disabled": false,
+                                      "expanded": true,
+                                      "props": [
+                                        "display",
+                                        "overflow",
+                                        "flex-direction",
+                                        "justify-content",
+                                        "align-items",
+                                        "flex-wrap",
+                                        "align-content",
+                                        "gap",
+                                        "flex",
+                                        "visibility",
+                                        "opacity"
+                                      ],
+                                      "rules": [
+                                        {
+                                          "p": "display",
+                                          "v": "block"
+                                        },
+                                        {
+                                          "p": "overflow",
+                                          "v": "hidden"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "id": "gmxoz1sfdw57ii",
+                                      "name": "Text & Font",
+                                      "disabled": false,
+                                      "expanded": false,
+                                      "props": [
+                                        "font-family",
+                                        "font-size",
+                                        "font-weight",
+                                        "line-height",
+                                        "letter-spacing",
+                                        "text-align",
+                                        "color",
+                                        "text-shadow"
+                                      ],
+                                      "rules": []
+                                    },
+                                    {
+                                      "id": "gmxoz1sfdeo7na",
+                                      "name": "Background & Border",
+                                      "disabled": false,
+                                      "expanded": true,
+                                      "props": [
+                                        "background-color",
+                                        "background-image",
+                                        "background-size",
+                                        "background-position",
+                                        "background-repeat",
+                                        "background",
+                                        "border",
+                                        "border-radius",
+                                        "box-shadow",
+                                        "outline",
+                                        "filter",
+                                        "cursor"
+                                      ],
+                                      "rules": [
+                                        {
+                                          "p": "border-radius",
+                                          "v": "50%"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "id": "gmxoz1sfdcbo33",
+                                      "name": "Transform & Animation",
+                                      "disabled": false,
+                                      "expanded": true,
+                                      "props": [
+                                        "transform",
+                                        "translate",
+                                        "scale",
+                                        "rotate",
+                                        "transition",
+                                        "animation",
+                                        "object-fit"
+                                      ],
+                                      "rules": []
+                                    },
+                                    {
+                                      "id": "gmxoz1sfecn4hc",
+                                      "name": "Other",
+                                      "disabled": false,
+                                      "expanded": false,
+                                      "props": [
+                                        "-webkit-text-stroke"
+                                      ],
+                                      "rules": []
+                                    }
+                                  ],
+                                  "states": {},
+                                  "children": [
+                                    {
+                                      "id": "emxp0dmrb8p0uf",
+                                      "name": "wave",
+                                      "tag": "div",
+                                      "text": "",
+                                      "onclick": "",
+                                      "onfocus": "",
+                                      "onCreate": "",
+                                      "parent": "",
+                                      "customKeys": {},
+                                      "classes": [],
+                                      "groups": [
+                                        {
+                                          "id": "gmxoz2t2a5gxym",
+                                          "name": "Size & Position",
+                                          "disabled": false,
+                                          "expanded": true,
+                                          "props": [
+                                            "position",
+                                            "left",
+                                            "top",
+                                            "right",
+                                            "bottom",
+                                            "width",
+                                            "height",
+                                            "z-index",
+                                            "margin",
+                                            "padding"
+                                          ],
+                                          "rules": [
+                                            {
+                                              "p": "height",
+                                              "v": "150%"
+                                            },
+                                            {
+                                              "p": "position",
+                                              "v": "absolute"
+                                            },
+                                            {
+                                              "p": "left",
+                                              "v": "25%"
+                                            },
+                                            {
+                                              "p": "width",
+                                              "v": "25%"
+                                            },
+                                            {
+                                              "p": "top",
+                                              "v": "-25%"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "id": "gmxoz2t2bxkkih",
+                                          "name": "Layout & View",
+                                          "disabled": false,
+                                          "expanded": false,
+                                          "props": [
+                                            "display",
+                                            "overflow",
+                                            "flex-direction",
+                                            "justify-content",
+                                            "align-items",
+                                            "flex-wrap",
+                                            "align-content",
+                                            "gap",
+                                            "flex",
+                                            "visibility",
+                                            "opacity"
+                                          ],
+                                          "rules": []
+                                        },
+                                        {
+                                          "id": "gmxoz2t2bo12mk",
+                                          "name": "Text & Font",
+                                          "disabled": false,
+                                          "expanded": false,
+                                          "props": [
+                                            "font-family",
+                                            "font-size",
+                                            "font-weight",
+                                            "line-height",
+                                            "letter-spacing",
+                                            "text-align",
+                                            "color",
+                                            "text-shadow"
+                                          ],
+                                          "rules": []
+                                        },
+                                        {
+                                          "id": "gmxoz2t2bpfbrc",
+                                          "name": "Background & Border",
+                                          "disabled": false,
+                                          "expanded": true,
+                                          "props": [
+                                            "background-color",
+                                            "background-image",
+                                            "background-size",
+                                            "background-position",
+                                            "background-repeat",
+                                            "background",
+                                            "border",
+                                            "border-radius",
+                                            "box-shadow",
+                                            "outline",
+                                            "filter",
+                                            "cursor",
+                                            "border-left"
+                                          ],
+                                          "rules": [
+                                            {
+                                              "p": "border-radius",
+                                              "v": "0 20% 20% 0"
+                                            },
+                                            {
+                                              "p": "background",
+                                              "v": "linear-gradient(90deg,transparent,white)"
+                                            },
+                                            {
+                                              "p": "border-left",
+                                              "v": "1px solid"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "id": "gmxoz2t2bqkml9",
+                                          "name": "Transform & Animation",
+                                          "disabled": false,
+                                          "expanded": true,
+                                          "props": [
+                                            "transform",
+                                            "translate",
+                                            "scale",
+                                            "rotate",
+                                            "transition",
+                                            "animation",
+                                            "object-fit",
+                                            "transform-origin"
+                                          ],
+                                          "rules": [
+                                            {
+                                              "p": "transform-origin",
+                                              "v": "left"
+                                            },
+                                            {
+                                              "p": "transform",
+                                              "v": "scaleX(0)"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "id": "gmxoz2t2bnz2ji",
+                                          "name": "Other",
+                                          "disabled": false,
+                                          "expanded": false,
+                                          "props": [
+                                            "-webkit-text-stroke"
+                                          ],
+                                          "rules": []
+                                        }
+                                      ],
+                                      "states": {},
+                                      "children": []
+                                    }
+                                  ]
                                 }
                               ]
                             },
