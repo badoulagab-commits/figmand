@@ -1088,7 +1088,7 @@
       "innerHTML": "",
       "parent": "#sapp",
       "css": {
-        "default": "position: absolute; left: 0; width: 100vw; height: 15vh; display: flex; overflow: hidden; justify-content: center; align-items: flex-end; flex-wrap: nowrap;"
+        "default": "position: absolute; left: 0px; width: 100vw; height: 15vh; top: 0px; display: flex; overflow: hidden; justify-content: center; align-items: flex-end; flex-wrap: nowrap;"
       }
     },
     {
@@ -5400,7 +5400,7 @@
                     },
                     {
                       "p": "left",
-                      "v": "0"
+                      "v": "0px"
                     },
                     {
                       "p": "width",
@@ -5409,6 +5409,10 @@
                     {
                       "p": "height",
                       "v": "15vh"
+                    },
+                    {
+                      "p": "top",
+                      "v": "0px"
                     }
                   ]
                 },
