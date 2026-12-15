@@ -4311,7 +4311,7 @@
                           "id": "gmxnfc6z710ffy",
                           "name": "Layout & View",
                           "disabled": false,
-                          "expanded": false,
+                          "expanded": true,
                           "props": [
                             "display",
                             "overflow",
@@ -4348,7 +4348,7 @@
                           "id": "gmxnfc6z7aan1d",
                           "name": "Background & Border",
                           "disabled": false,
-                          "expanded": false,
+                          "expanded": true,
                           "props": [
                             "background-color",
                             "background-image",
