@@ -992,7 +992,7 @@
       "innerHTML": "",
       "parent": "#States",
       "css": {
-        "default": "display: flex; flex-direction: column; justify-content: flex-end; align-items: center; border: 1px solid;"
+        "default": "border: 1px solid;"
       }
     },
     {
@@ -4320,24 +4320,7 @@
                             "visibility",
                             "opacity"
                           ],
-                          "rules": [
-                            {
-                              "p": "display",
-                              "v": "flex"
-                            },
-                            {
-                              "p": "flex-direction",
-                              "v": "column"
-                            },
-                            {
-                              "p": "justify-content",
-                              "v": "flex-end"
-                            },
-                            {
-                              "p": "align-items",
-                              "v": "center"
-                            }
-                          ]
+                          "rules": []
                         },
                         {
                           "id": "gmxnfc6z7usngk",
