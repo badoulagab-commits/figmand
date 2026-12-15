@@ -1107,7 +1107,7 @@
       "innerHTML": "Select Your Language",
       "parent": "#sheader",
       "css": {
-        "default": "position: relative; font-size: 6vh; font-family: 'sst-ultralight'; font-weight: 100; text-shadow: 0.03em 0 currentColor, -0.03em 0 currentColor; ;"
+        "default": "position: relative; font-size: 6vh; font-family: 'sst-ultralight'; font-weight: 100; text-shadow: 0.03em 0 white, -0.03em 0 white; ;"
       }
     }
   ],
@@ -5591,7 +5591,7 @@
                         },
                         {
                           "p": "text-shadow",
-                          "v": "0.03em 0 currentColor, -0.03em 0 currentColor; "
+                          "v": "0.03em 0 white, -0.03em 0 white; "
                         }
                       ]
                     },
