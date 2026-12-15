@@ -880,7 +880,7 @@
       "innerHTML": "",
       "parent": "#sapp",
       "css": {
-        "default": "padding: 4vw; position: absolute; background-color: rgba(255, 255, 255, 0.08);"
+        "default": "padding: 4vw; background-color: rgba(255, 255, 255, 0.08);"
       }
     },
     {
@@ -893,7 +893,7 @@
       "innerHTML": "",
       "parent": "#smain",
       "css": {
-        "default": "left: 0px; top: 11vh; width: 92vw; height: 70vh; position: relative; display: flex; justify-content: center; align-items: center;"
+        "default": "left: 0px; top: 11vh; width: 92vw; height: 70vh; position: absolute; display: flex; justify-content: center; align-items: center;"
       }
     },
     {
@@ -2955,10 +2955,6 @@
                     {
                       "p": "padding",
                       "v": "4vw"
-                    },
-                    {
-                      "p": "position",
-                      "v": "absolute"
                     }
                   ]
                 },
@@ -3094,7 +3090,7 @@
                         },
                         {
                           "p": "position",
-                          "v": "relative"
+                          "v": "absolute"
                         }
                       ]
                     },
