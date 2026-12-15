@@ -919,7 +919,7 @@
       "innerHTML": "",
       "parent": "#scroll",
       "css": {
-        "default": "position: absolute; height: 250vh; width: 100%; display: flex; overflow: hidden; justify-content: flex-start; align-items: center; flex-direction: column;"
+        "default": "position: absolute; height: 250vh; width: 100%; left: 0; top: 0; display: flex; overflow: hidden; justify-content: flex-start; align-items: center; flex-direction: column;"
       }
     },
     {
@@ -3478,6 +3478,14 @@
                                 {
                                   "p": "width",
                                   "v": "100%"
+                                },
+                                {
+                                  "p": "left",
+                                  "v": "0"
+                                },
+                                {
+                                  "p": "top",
+                                  "v": "0"
                                 }
                               ]
                             },
