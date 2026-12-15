@@ -46,9 +46,9 @@
       "format": "woff",
       "weight": "100 900",
       "style": "normal",
-      "url": "/fonts/sst-light.woff",
+      "url": "./fonts/sst-light.woff",
       "outputUrl": "http://127.0.0.1:8765/app/fonts/sst-light.woff",
-      "fileName": "/fonts/sst-light.woff"
+      "fileName": "./fonts/sst-light.woff"
     }
   ],
   "savedGroups": [],
@@ -1063,7 +1063,7 @@
       "innerHTML": "Select Your Language",
       "parent": "#sheader",
       "css": {
-        "default": "position: relative; font-size: 6vh; font-family: 'sst-light';"
+        "default": "position: relative; font-size: 6vh; font-family: 'sst-light'; font-weight: 100;"
       }
     }
   ],
@@ -5581,6 +5581,10 @@
                         {
                           "p": "font-family",
                           "v": "'sst-light'"
+                        },
+                        {
+                          "p": "font-weight",
+                          "v": "100"
                         }
                       ]
                     },
