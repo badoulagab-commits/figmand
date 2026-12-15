@@ -746,7 +746,7 @@
       "innerHTML": "",
       "parent": "#bg1",
       "css": {
-        "default": "position: absolute; height: 100vh; left: 25vh; top: -100vh; box-shadow: 0px 0px 50vw 15vh rgb(235, 205, 205); animation: sun 5s alternate infinite;"
+        "default": "position: absolute; height: 100vh; left: 25vh; top: -100vh; box-shadow: 0px 0px 50vw 50vh rgb(235, 205, 205); animation: sun 5s alternate infinite;"
       }
     },
     {
@@ -1723,7 +1723,7 @@
                       "rules": [
                         {
                           "p": "box-shadow",
-                          "v": "0px 0px 50vw 15vh rgb(235, 205, 205)"
+                          "v": "0px 0px 50vw 50vh rgb(235, 205, 205)"
                         }
                       ]
                     },
