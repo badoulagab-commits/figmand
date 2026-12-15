@@ -724,7 +724,7 @@
       "innerHTML": "",
       "parent": "#bg",
       "css": {
-        "default": "background-size: cover; background-position: center; background-repeat: no-repeat;"
+        "default": "background-size: cover; background-position: center; background-repeat: no-repeat; background: linear-gradient(90deg,   rgba(12, 14, 27, .5) 0%,   rgba(12, 14, 27,1) 30%,   rgba(12, 14, 27, 1) 70%,   rgba(12, 14, 27, .5) 100%);"
       }
     },
     {
@@ -1479,6 +1479,10 @@
                     {
                       "p": "background-repeat",
                       "v": "no-repeat"
+                    },
+                    {
+                      "p": "background",
+                      "v": "linear-gradient(90deg,   rgba(12, 14, 27, .5) 0%,   rgba(12, 14, 27,1) 30%,   rgba(12, 14, 27, 1) 70%,   rgba(12, 14, 27, .5) 100%)"
                     }
                   ]
                 },
