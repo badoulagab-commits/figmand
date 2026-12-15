@@ -969,7 +969,7 @@
       "innerHTML": "",
       "parent": "#sapp",
       "css": {
-        "default": "position: absolute; left: 0px; width: 100vw; height: 15vh; bottom: 0px; padding-left: 4vw; padding-right: 8vw; padding-bottom: 3vh; display: flex; justify-content: space-between; align-items: flex-end;"
+        "default": "position: absolute; left: 0px; width: 100vw; height: 15vh; bottom: 0px; padding-bottom: 3vh; display: flex; justify-content: space-between; align-items: flex-end;"
       }
     },
     {
@@ -4066,14 +4066,6 @@
                     {
                       "p": "bottom",
                       "v": "0px"
-                    },
-                    {
-                      "p": "padding-left",
-                      "v": "4vw"
-                    },
-                    {
-                      "p": "padding-right",
-                      "v": "8vw"
                     },
                     {
                       "p": "padding-bottom",
