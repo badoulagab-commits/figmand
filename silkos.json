@@ -906,7 +906,7 @@
       "innerHTML": "",
       "parent": "#scene0",
       "css": {
-        "default": "position: relative; width: 50vw; height: 100%; display: block; justify-content: center; align-items: flex-start; border: 1px solid; overflow-y: scroll;"
+        "default": "position: relative; width: 50vw; height: 100%; display: block; justify-content: center; align-items: flex-start; overflow-y: scroll;"
       }
     },
     {
@@ -3403,12 +3403,7 @@
                             "filter",
                             "cursor"
                           ],
-                          "rules": [
-                            {
-                              "p": "border",
-                              "v": "1px solid"
-                            }
-                          ]
+                          "rules": []
                         },
                         {
                           "id": "gmxnfc6z6dc14b",
