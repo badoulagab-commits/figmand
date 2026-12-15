@@ -919,7 +919,7 @@
       "innerHTML": "",
       "parent": "#scroll",
       "css": {
-        "default": "height: 250vh; width: 100%; left: 0; top: 0; position: relative; display: block; overflow: hidden; justify-content: center; align-items: flex-start; font-family: 'sst-ultralight'; font-size: 3.2vh; font-weight: 100; text-shadow: .5px 0 white, -.5px 0 white ;"
+        "default": "height: 250vh; width: 100%; left: 0; top: 0; position: relative; display: block; overflow: hidden; justify-content: center; align-items: flex-start; font-family: 'sst-ultralight'; font-size: 3.2vh; font-weight: 100; text-shadow: .5px 0 white, -.5px 0 white ; color: rgba(255, 255, 255, 1);"
       }
     },
     {
@@ -3596,6 +3596,10 @@
                                 {
                                   "p": "text-shadow",
                                   "v": ".5px 0 white, -.5px 0 white "
+                                },
+                                {
+                                  "p": "color",
+                                  "v": "rgba(255, 255, 255, 1)"
                                 }
                               ]
                             },
