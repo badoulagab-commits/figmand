@@ -992,7 +992,7 @@
       "innerHTML": "",
       "parent": "#States",
       "css": {
-        "default": "width: 10vw;"
+        "default": "width: 10vw; border: 1px solid;"
       }
     },
     {
@@ -4363,7 +4363,12 @@
                             "filter",
                             "cursor"
                           ],
-                          "rules": []
+                          "rules": [
+                            {
+                              "p": "border",
+                              "v": "1px solid"
+                            }
+                          ]
                         },
                         {
                           "id": "gmxnfc6z7stggl",
