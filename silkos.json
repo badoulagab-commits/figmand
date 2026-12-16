@@ -150,7 +150,7 @@
       "id": "fld_mxpwna6g7lvrd",
       "name": "background",
       "parentId": null,
-      "expanded": true
+      "expanded": false
     }
   ],
   "animations": [
@@ -7694,7 +7694,7 @@
     {
       "id": "m_mxpvdpm2fcg6d",
       "name": "animbg",
-      "folderId": null,
+      "folderId": "fld_mxpwna6g7lvrd",
       "elements": [
         {
           "id": "emxpvet3s84txj",
