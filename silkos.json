@@ -13216,7 +13216,7 @@
                   "id": "gmxpwlnbp64o4w",
                   "name": "Background & Border",
                   "disabled": false,
-                  "expanded": false,
+                  "expanded": true,
                   "props": [
                     "background-color",
                     "background-image",
@@ -13231,7 +13231,12 @@
                     "filter",
                     "cursor"
                   ],
-                  "rules": []
+                  "rules": [
+                    {
+                      "p": "background-color",
+                      "v": "rgb(12, 14, 27)"
+                    }
+                  ]
                 },
                 {
                   "id": "gmxpwlnbp5wowo",
