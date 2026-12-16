@@ -11654,7 +11654,7 @@
                   "id": "gmxpvj028clyrj",
                   "name": "Layout & View",
                   "disabled": false,
-                  "expanded": false,
+                  "expanded": true,
                   "props": [
                     "display",
                     "overflow",
@@ -11691,7 +11691,7 @@
                   "id": "gmxpvj0289zof8",
                   "name": "Background & Border",
                   "disabled": false,
-                  "expanded": false,
+                  "expanded": true,
                   "props": [
                     "background-color",
                     "background-image",
