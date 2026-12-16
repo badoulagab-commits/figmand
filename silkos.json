@@ -139,7 +139,14 @@
       "expanded": true
     }
   ],
-  "modelFolders": [],
+  "modelFolders": [
+    {
+      "id": "fld_mxpw5yc3c5hhb",
+      "name": "layouts",
+      "parentId": null,
+      "expanded": true
+    }
+  ],
   "animations": [
     {
       "id": "amxn3cslp3pm9w",
