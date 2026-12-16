@@ -145,6 +145,12 @@
       "name": "footer",
       "parentId": null,
       "expanded": false
+    },
+    {
+      "id": "fld_mxpwna6g7lvrd",
+      "name": "background",
+      "parentId": null,
+      "expanded": true
     }
   ],
   "animations": [
