@@ -9988,6 +9988,14 @@
                 {
                   "p": "flex-direction",
                   "v": "column"
+                },
+                {
+                  "p": "justify-content",
+                  "v": "flex-end"
+                },
+                {
+                  "p": "align-items",
+                  "v": "center"
                 }
               ]
             },
