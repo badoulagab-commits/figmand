@@ -7698,6 +7698,10 @@
                 {
                   "p": "position",
                   "v": "absolute"
+                },
+                {
+                  "p": "left",
+                  "v": "vw"
                 }
               ]
             },
