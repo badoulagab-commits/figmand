@@ -118,7 +118,7 @@
       "id": "fld_mxptm63brosrl",
       "name": "commun",
       "parentId": null,
-      "expanded": true
+      "expanded": false
     },
     {
       "id": "fld_mxptme6bdr3vh",
@@ -130,7 +130,7 @@
       "id": "fld_mxptms431i873",
       "name": "navigation",
       "parentId": null,
-      "expanded": true
+      "expanded": false
     }
   ],
   "modelFolders": [],
