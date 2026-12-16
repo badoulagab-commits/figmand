@@ -7690,6 +7690,14 @@
                 {
                   "p": "width",
                   "v": "25vw"
+                },
+                {
+                  "p": "height",
+                  "v": "25vh"
+                },
+                {
+                  "p": "position",
+                  "v": "absolute"
                 }
               ]
             },
