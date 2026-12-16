@@ -93,6 +93,12 @@
       "name": "background",
       "parentId": "fld_mxptit8a0zg18",
       "expanded": false
+    },
+    {
+      "id": "fld_mxptk1ej917ch",
+      "name": "footer",
+      "parentId": "fld_mxptit8a0zg18",
+      "expanded": true
     }
   ],
   "animFolders": [],
