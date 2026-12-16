@@ -87,6 +87,12 @@
       "name": "commun",
       "parentId": null,
       "expanded": true
+    },
+    {
+      "id": "fld_mxptj3hhn0ki8",
+      "name": "background",
+      "parentId": "fld_mxptit8a0zg18",
+      "expanded": true
     }
   ],
   "animFolders": [],
