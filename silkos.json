@@ -10245,7 +10245,7 @@
               "kind": "element",
               "name": "state",
               "tag": "div",
-              "text": "Console",
+              "text": "State",
               "onclick": "",
               "onfocus": "",
               "onCreate": "",
