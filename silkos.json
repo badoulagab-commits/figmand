@@ -9871,9 +9871,9 @@
       "folderId": "fld_mxpwa3q6rja8g",
       "elements": [
         {
-          "id": "emxpwba99o2oz9",
+          "id": "emxpwbivwt64ld",
           "kind": "element",
-          "name": "model",
+          "name": "footer-copy",
           "tag": "div",
           "text": "",
           "onclick": "",
@@ -9884,7 +9884,7 @@
           "classes": [],
           "groups": [
             {
-              "id": "gmxpwba991pjc6",
+              "id": "gmxnfc6z7cogpo",
               "name": "Size & Position",
               "disabled": false,
               "expanded": true,
@@ -9907,27 +9907,27 @@
                 },
                 {
                   "p": "left",
-                  "v": "40px"
-                },
-                {
-                  "p": "top",
-                  "v": "40px"
+                  "v": "4vw"
                 },
                 {
                   "p": "width",
-                  "v": "220px"
+                  "v": "92vw"
                 },
                 {
                   "p": "height",
-                  "v": "140px"
+                  "v": "15vh"
+                },
+                {
+                  "p": "bottom",
+                  "v": "3vh"
                 }
               ]
             },
             {
-              "id": "gmxpwba99akrv0",
+              "id": "gmxnfc6z764uc4",
               "name": "Layout & View",
               "disabled": false,
-              "expanded": false,
+              "expanded": true,
               "props": [
                 "display",
                 "overflow",
@@ -9941,10 +9941,23 @@
                 "visibility",
                 "opacity"
               ],
-              "rules": []
+              "rules": [
+                {
+                  "p": "display",
+                  "v": "flex"
+                },
+                {
+                  "p": "justify-content",
+                  "v": "space-between"
+                },
+                {
+                  "p": "align-items",
+                  "v": "flex-end"
+                }
+              ]
             },
             {
-              "id": "gmxpwba99xicta",
+              "id": "gmxnfc6z7ndgqf",
               "name": "Text & Font",
               "disabled": false,
               "expanded": false,
@@ -9961,10 +9974,10 @@
               "rules": []
             },
             {
-              "id": "gmxpwba99h5pn9",
+              "id": "gmxnfc6z77qqtz",
               "name": "Background & Border",
               "disabled": false,
-              "expanded": true,
+              "expanded": false,
               "props": [
                 "background-color",
                 "background-image",
@@ -9979,19 +9992,10 @@
                 "filter",
                 "cursor"
               ],
-              "rules": [
-                {
-                  "p": "background-color",
-                  "v": "#2aa5b5"
-                },
-                {
-                  "p": "border-radius",
-                  "v": "8px"
-                }
-              ]
+              "rules": []
             },
             {
-              "id": "gmxpwba99wr6vf",
+              "id": "gmxnfc6z7a0uv1",
               "name": "Transform & Animation",
               "disabled": false,
               "expanded": false,
@@ -10003,17 +10007,6 @@
                 "transition",
                 "animation",
                 "object-fit"
-              ],
-              "rules": []
-            },
-            {
-              "id": "gmxpwba99mwo8d",
-              "name": "Other",
-              "disabled": false,
-              "expanded": false,
-              "props": [
-                "-webkit-text-stroke",
-                "transform-origin"
               ],
               "rules": []
             }
