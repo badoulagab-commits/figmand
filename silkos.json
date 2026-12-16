@@ -7945,7 +7945,12 @@
                 "filter",
                 "cursor"
               ],
-              "rules": []
+              "rules": [
+                {
+                  "p": "background-color",
+                  "v": "rgba(0, 0, 0, 1)"
+                }
+              ]
             },
             {
               "id": "gmxptrfw11cwko",
@@ -7985,7 +7990,7 @@
               "name": "boot",
               "parent": "",
               "tag": null,
-              "text": null,
+              "text": "XFLOW",
               "onclick": null,
               "onfocus": null,
               "onCreate": null,
