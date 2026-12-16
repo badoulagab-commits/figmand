@@ -345,6 +345,7 @@
   <button id="redoBtn" title="Redo (Ctrl+Y / Ctrl+Shift+Z)" disabled>↷ Redo</button>
   <button id="showOutputBtn" title="Show and edit App / Editor JSON outputs">Show Output</button>
   <button id="githubBtn" type="button" title="GitHub Repo Sync (Pull / Push / Auto-sync)"><span class="gh-dot"></span><span id="githubBtnLabel">GitHub</span></button>
+  <button id="fxSoundBtn" type="button" title="Open FX Sound Editor (FXSound.html)">♪ FXSound</button>
   <button id="infoBtn" title="How to use &amp; renderFromJson reference">Info</button>
   <span class="spacer"></span>
   <button id="themeBtn" type="button" title="Toggle dark / light theme">🌙 Dark</button>
@@ -362,7 +363,8 @@
     <div class="stage-title" id="stageTitle"></div>
     <div class="stage-bar-actions">
       <select id="stageCtxSel" aria-label="Active scenario" title="Switch active scenario"></select>
-      <button id="stageAddModelBtn" type="button" title="Implement a Model into the active scenario">+ Model</button>
+      <button id="stageBackScBtn" type="button" hidden title="Return to active Scenario">← Scenario</button>
+      <button id="stageAddModelBtn" type="button" title="Implement a Model">+ Model</button>
       <button id="previewBtn" type="button" title="Fullscreen preview of scenario">⛶ Preview</button>
     </div>
   </div>
@@ -972,12 +974,13 @@
     return Object.keys(out).length ? out : null;
   }
 
-  function sanitizeScenarioNodes(rawNodes, out, modelById, used) {
+  function sanitizeNodeTree(rawNodes, out, modelById, used) {
     const result = [];
+    const classIds = new Set(out.classes.map(c => c.id));
     (Array.isArray(rawNodes) ? rawNodes : []).forEach((n, i) => {
       if (!n || typeof n !== 'object') return;
-      const classIds = new Set(out.classes.map(c => c.id));
-      if (n.kind === 'instance' || n.modelId) {
+      const isInst = n.kind === 'instance' || n.entry === 'model' || !!n.modelId;
+      if (isInst) {
         const model = n.modelId ? modelById.get(String(n.modelId)) : null;
         const rawChildOv = {};
         if (n.childOverrides && typeof n.childOverrides === 'object') {
@@ -1006,22 +1009,44 @@
           children: []
         };
         used.push(inst);
-        inst.children = sanitizeScenarioNodes(n.children, out, modelById, used);
+        inst.children = sanitizeNodeTree(n.children, out, modelById, used);
         result.push(inst);
       } else {
-        const el = sanitizeElementNode(n, i, out.common, classIds, used, true);
+        const el = sanitizeElementNode({ ...n, children: [] }, i, out.common, classIds, used, true);
         el.kind = 'element';
-        // re-sanitize children as scenario nodes in case a local element contains model instances
-        if (Array.isArray(n.children) && n.children.some(c => c && (c.kind === 'instance' || c.modelId))) {
-          el.children = sanitizeScenarioNodes(n.children, out, modelById, used);
-        } else {
-          const markKind = list => list.forEach(c => { c.kind = 'element'; markKind(c.children); });
-          markKind(el.children);
-        }
+        el.children = sanitizeNodeTree(n.children, out, modelById, used);
         result.push(el);
       }
     });
     return result;
+  }
+
+  function breakModelCycles(models) {
+    const byId = new Map((models || []).map(m => [m.id, m]));
+    const visited = new Set();
+    const visiting = new Set();
+    const walkEls = (list, ownerId) => {
+      for (let idx = 0; idx < (list || []).length; idx++) {
+        const node = list[idx];
+        if (node.kind === 'instance' || node.modelId) {
+          const targetId = node.modelId;
+          if (targetId === ownerId || visiting.has(targetId)) {
+            node.modelId = '';
+          } else if (byId.has(targetId) && !visited.has(targetId)) {
+            dfsModel(byId.get(targetId));
+          }
+        }
+        walkEls(node.children, ownerId);
+      }
+    };
+    const dfsModel = m => {
+      if (!m || visited.has(m.id)) return;
+      visiting.add(m.id);
+      walkEls(m.elements, m.id);
+      visiting.delete(m.id);
+      visited.add(m.id);
+    };
+    (models || []).forEach(dfsModel);
   }
 
   function sanitize(p) {
@@ -1106,24 +1131,30 @@
     let totalCount = 0;
 
     if (isV2) {
+      const rawModelShells = [];
       (Array.isArray(p.models) ? p.models : []).forEach((m, mi) => {
         if (!m || typeof m !== 'object') return;
-        const mUsed = [];
         const fid = m.folderId && modelFolderIds.has(String(m.folderId)) ? String(m.folderId) : null;
-        const els = (Array.isArray(m.elements) ? m.elements : []).map((e, ei) => sanitizeElementNode(e, ei, out.common, classIds, mUsed, true));
-        totalCount += mUsed.length;
-        out.models.push({
+        const shell = {
           id: String(m.id || 'm_' + uid()),
           name: uniqueName(cleanName(m.name || ('model-' + (mi + 1)), 'model'), out.models),
           folderId: fid,
-          elements: els
-        });
+          elements: []
+        };
+        out.models.push(shell);
+        rawModelShells.push({ shell, rawEls: m.elements });
       });
       const modelById = new Map(out.models.map(m => [m.id, m]));
+      rawModelShells.forEach(({ shell, rawEls }) => {
+        const mUsed = [];
+        shell.elements = sanitizeNodeTree(rawEls, out, modelById, mUsed);
+        totalCount += mUsed.length;
+      });
+      breakModelCycles(out.models);
       (Array.isArray(p.scenarios) ? p.scenarios : []).forEach((sc, si) => {
         if (!sc || typeof sc !== 'object') return;
         const scUsed = [];
-        const nodes = sanitizeScenarioNodes(sc.nodes || sc.elements, out, modelById, scUsed);
+        const nodes = sanitizeNodeTree(sc.nodes || sc.elements, out, modelById, scUsed);
         totalCount += scUsed.length;
         out.scenarios.push({
           id: String(sc.id || 'sc_' + uid()),
@@ -1510,86 +1541,203 @@
     });
     return out;
   }
-  function resolveModelChildInInstance(mc, inst, model, sc, isRootSingle = false) {
-    const runtimeId = isRootSingle ? inst.id : (inst.id + '::' + mc.id);
-    const ov = isRootSingle ? inst : ((inst.childOverrides && (inst.childOverrides[mc.id] || inst.childOverrides[mc.name])) || null);
+  function collectDirectModelRefs(list, out = new Set()) {
+    walkTreeList(list).forEach(n => {
+      if ((n.kind === 'instance' || n.modelId) && n.modelId) out.add(n.modelId);
+    });
+    return out;
+  }
+  function collectTransitiveModelIds(modelId, seen = new Set()) {
+    if (!modelId || seen.has(modelId)) return seen;
+    seen.add(modelId);
+    const m = getModel(modelId);
+    if (!m) return seen;
+    collectDirectModelRefs(m.elements).forEach(subId => collectTransitiveModelIds(subId, seen));
+    return seen;
+  }
+  function wouldCreateModelCycle(containerModelId, candidateModelId) {
+    if (!containerModelId || !candidateModelId) return false;
+    if (containerModelId === candidateModelId) return true;
+    return collectTransitiveModelIds(candidateModelId).has(containerModelId);
+  }
+  function isModelReferencedAnywhere(modelId) {
+    const inSc = (P().scenarios || []).some(sc => collectDirectModelRefs(sc.nodes).has(modelId));
+    if (inSc) return true;
+    return (P().models || []).some(m => collectDirectModelRefs(m.elements).has(modelId));
+  }
+  function countModelUsage(modelId) {
+    let count = 0;
+    (P().scenarios || []).forEach(sc => {
+      count += walkTreeList(sc.nodes).filter(n => (n.kind === 'instance' || n.modelId) && n.modelId === modelId).length;
+    });
+    (P().models || []).forEach(m => {
+      count += walkTreeList(m.elements).filter(n => (n.kind === 'instance' || n.modelId) && n.modelId === modelId).length;
+    });
+    return count;
+  }
+
+  function mergeOverrideNodes(baseOv, extraOv) {
+    if (!baseOv) return extraOv || null;
+    if (!extraOv) return baseOv;
+    return {
+      ...baseOv,
+      ...extraOv,
+      tag: extraOv.tag || baseOv.tag || null,
+      text: (extraOv.text !== null && extraOv.text !== undefined) ? extraOv.text : baseOv.text,
+      onclick: (extraOv.onclick !== null && extraOv.onclick !== undefined) ? extraOv.onclick : baseOv.onclick,
+      onfocus: (extraOv.onfocus !== null && extraOv.onfocus !== undefined) ? extraOv.onfocus : baseOv.onfocus,
+      onCreate: (extraOv.onCreate !== null && extraOv.onCreate !== undefined) ? extraOv.onCreate : baseOv.onCreate,
+      addClasses: mergeClassLists(baseOv.addClasses, extraOv.addClasses, []),
+      removeClasses: [...new Set([...(baseOv.removeClasses || []), ...(extraOv.removeClasses || [])])],
+      customKeys: { ...cleanCustomKeys(baseOv.customKeys), ...cleanCustomKeys(extraOv.customKeys) },
+      groups: [...(baseOv.groups || []), ...(extraOv.groups || [])],
+      states: mergeStates(baseOv.states, extraOv.states),
+      childOverrides: { ...(baseOv.childOverrides || {}), ...(extraOv.childOverrides || {}) }
+    };
+  }
+
+  function resolveModelChildInInstance(mc, inst, model, stack, runtimePrefix, scopeMap) {
+    const ov = (inst.childOverrides && (inst.childOverrides[mc.id] || inst.childOverrides[mc.name])) || null;
+    if (mc.kind === 'instance' || mc.modelId) {
+      const resolvedNested = resolveInstanceNode(mc, runtimePrefix, ov, stack);
+      if (scopeMap) scopeMap.set(mc.id, resolvedNested.id);
+      return resolvedNested;
+    }
+    const runtimeId = runtimePrefix + '::' + mc.id;
+    if (scopeMap) scopeMap.set(mc.id, runtimeId);
     const classes = ov
       ? mergeClassLists(mc.classes, ov.addClasses, ov.removeClasses)
       : (mc.classes || []).slice();
     const customKeys = ov
       ? { ...cleanCustomKeys(mc.customKeys), ...cleanCustomKeys(ov.customKeys) }
       : cleanCustomKeys(mc.customKeys);
-    const modelChildMap = new Map();
-    const mRoots = model.elements || [];
-    const singleRootId = mRoots.length === 1 ? mRoots[0].id : null;
-    allModelElements(model).forEach(me => {
-      modelChildMap.set(me.id, (singleRootId && me.id === singleRootId) ? inst.id : (inst.id + '::' + me.id));
-    });
     const ovStates = ov ? (ov.states || {}) : {};
-    const node = {
+    return {
       id: runtimeId,
-      rawId: isRootSingle ? inst.id : null,
+      rawId: null,
       modelElId: mc.id,
-      instId: inst.id,
+      instId: runtimePrefix,
       model,
-      isInstance: isRootSingle,
-      isModelChild: !isRootSingle,
-      name: isRootSingle ? inst.name : mc.name,
+      isInstance: false,
+      isModelChild: true,
+      name: mc.name,
       tag: (ov && ov.tag) ? ov.tag : (mc.tag || 'div'),
       text: (ov && ov.text !== null && ov.text !== undefined) ? ov.text : (mc.text || ''),
       onclick: (ov && ov.onclick !== null && ov.onclick !== undefined) ? ov.onclick : (mc.onclick || ''),
       onfocus: (ov && ov.onfocus !== null && ov.onfocus !== undefined) ? ov.onfocus : (mc.onfocus || ''),
       onCreate: (ov && ov.onCreate !== null && ov.onCreate !== undefined) ? ov.onCreate : (mc.onCreate || ''),
-      parent: isRootSingle ? (inst.parent || '') : (mc.parent || ''),
+      parent: mc.parent || '',
       customKeys,
       classes,
       groups: [...(mc.groups || []), ...((ov && ov.groups) ? ov.groups : [])],
       states: mergeStates(mc.states, ovStates),
-      actionScopeMap: modelChildMap,
-      children: (mc.children || []).map(c => resolveModelChildInInstance(c, inst, model, sc, false))
+      actionScopeMap: scopeMap,
+      children: (mc.children || []).map(c => resolveModelChildInInstance(c, inst, model, stack, runtimePrefix, scopeMap))
     };
-    if (isRootSingle && Array.isArray(inst.children) && inst.children.length) {
-      inst.children.forEach(scChild => node.children.push(resolveScenarioNode(scChild, sc)));
-    }
-    return node;
   }
-  function resolveScenarioNode(n, sc) {
-    if (n.kind === 'instance' || n.modelId) {
-      const model = getModel(n.modelId);
-      if (model && model.elements.length === 1) {
-        return resolveModelChildInInstance(model.elements[0], n, model, sc, true);
-      }
-      const children = [];
-      if (model && model.elements.length) {
-        model.elements.forEach(me => children.push(resolveModelChildInInstance(me, n, model, sc, false)));
-      }
-      (n.children || []).forEach(scChild => children.push(resolveScenarioNode(scChild, sc)));
+
+  function resolveInstanceNode(n, prefix = '', extraOv = null, stack = new Set()) {
+    const merged = extraOv ? mergeOverrideNodes(n, extraOv) : n;
+    const runtimeId = prefix ? (prefix + '::' + n.id) : n.id;
+    const rawId = prefix ? null : n.id;
+    const model = getModel(n.modelId);
+    const cyclic = !!(model && stack.has(model.id));
+    if (!model || cyclic) {
       return {
-        id: n.id,
-        rawId: n.id,
-        instId: n.id,
+        id: runtimeId,
+        rawId,
+        instId: runtimeId,
         model,
         isInstance: true,
-        isModelChild: false,
-        name: n.name,
-        tag: n.tag || 'div',
-        text: (n.text !== null && n.text !== undefined) ? n.text : (model ? '' : `(missing model)`),
-        onclick: n.onclick || '',
-        onfocus: n.onfocus || '',
-        onCreate: n.onCreate || '',
+        isModelChild: !!prefix,
+        name: merged.name || n.name,
+        tag: merged.tag || 'div',
+        text: (merged.text !== null && merged.text !== undefined) ? merged.text : (cyclic ? '(cyclic model)' : '(missing model)'),
+        onclick: merged.onclick || '',
+        onfocus: merged.onfocus || '',
+        onCreate: merged.onCreate || '',
         parent: n.parent || '',
-        customKeys: cleanCustomKeys(n.customKeys),
-        classes: mergeClassLists([], n.addClasses, n.removeClasses),
-        groups: n.groups || [],
-        states: n.states || {},
+        customKeys: cleanCustomKeys(merged.customKeys),
+        classes: mergeClassLists([], merged.addClasses, merged.removeClasses),
+        groups: merged.groups || [],
+        states: merged.states || {},
+        children: (n.children || []).map(c => resolveNodeForStage(c, prefix ? runtimeId : '', stack))
+      };
+    }
+
+    const nextStack = new Set(stack);
+    nextStack.add(model.id);
+    const scopeMap = new Map();
+    const mEls = model.elements || [];
+    const singleInlineRoot = mEls.length === 1 && mEls[0].kind !== 'instance' && !mEls[0].modelId;
+
+    if (singleInlineRoot) {
+      const mc = mEls[0];
+      scopeMap.set(mc.id, runtimeId);
+      const classes = mergeClassLists(mc.classes, merged.addClasses, merged.removeClasses);
+      const customKeys = { ...cleanCustomKeys(mc.customKeys), ...cleanCustomKeys(merged.customKeys) };
+      const children = (mc.children || []).map(c => resolveModelChildInInstance(c, merged, model, nextStack, runtimeId, scopeMap));
+      (n.children || []).forEach(c => children.push(resolveNodeForStage(c, prefix ? runtimeId : '', nextStack)));
+      return {
+        id: runtimeId,
+        rawId,
+        modelElId: mc.id,
+        instId: runtimeId,
+        model,
+        isInstance: true,
+        isModelChild: !!prefix,
+        name: merged.name || n.name,
+        tag: merged.tag || mc.tag || 'div',
+        text: (merged.text !== null && merged.text !== undefined) ? merged.text : (mc.text || ''),
+        onclick: (merged.onclick !== null && merged.onclick !== undefined) ? merged.onclick : (mc.onclick || ''),
+        onfocus: (merged.onfocus !== null && merged.onfocus !== undefined) ? merged.onfocus : (mc.onfocus || ''),
+        onCreate: (merged.onCreate !== null && merged.onCreate !== undefined) ? merged.onCreate : (mc.onCreate || ''),
+        parent: n.parent || '',
+        customKeys,
+        classes,
+        groups: [...(mc.groups || []), ...(merged.groups || [])],
+        states: mergeStates(mc.states, merged.states || {}),
+        actionScopeMap: scopeMap,
         children
       };
     }
+
+    const children = [];
+    mEls.forEach(me => children.push(resolveModelChildInInstance(me, merged, model, nextStack, runtimeId, scopeMap)));
+    (n.children || []).forEach(c => children.push(resolveNodeForStage(c, prefix ? runtimeId : '', nextStack)));
     return {
-      id: n.id,
-      rawId: n.id,
+      id: runtimeId,
+      rawId,
+      instId: runtimeId,
+      model,
+      isInstance: true,
+      isModelChild: !!prefix,
+      name: merged.name || n.name,
+      tag: merged.tag || 'div',
+      text: (merged.text !== null && merged.text !== undefined) ? merged.text : '',
+      onclick: merged.onclick || '',
+      onfocus: merged.onfocus || '',
+      onCreate: merged.onCreate || '',
+      parent: n.parent || '',
+      customKeys: cleanCustomKeys(merged.customKeys),
+      classes: mergeClassLists([], merged.addClasses, merged.removeClasses),
+      groups: merged.groups || [],
+      states: merged.states || {},
+      actionScopeMap: scopeMap,
+      children
+    };
+  }
+
+  function resolveNodeForStage(n, prefix = '', stack = new Set()) {
+    if (n.kind === 'instance' || n.modelId) {
+      return resolveInstanceNode(n, prefix, null, stack);
+    }
+    const runtimeId = prefix ? (prefix + '::' + n.id) : n.id;
+    return {
+      id: runtimeId,
+      rawId: prefix ? null : n.id,
       isInstance: false,
-      isModelChild: false,
+      isModelChild: !!prefix,
       name: n.name,
       tag: n.tag || 'div',
       text: n.text || '',
@@ -1601,15 +1749,24 @@
       classes: (n.classes || []).slice(),
       groups: n.groups || [],
       states: n.states || {},
-      children: (n.children || []).map(c => resolveScenarioNode(c, sc))
+      children: (n.children || []).map(c => resolveNodeForStage(c, prefix, stack))
     };
   }
+
+  function resolveScenarioNode(n, sc) {
+    return resolveNodeForStage(n, '', new Set());
+  }
   function getResolvedScenarioTree(sc = activeScenario()) {
-    return (sc && sc.nodes ? sc.nodes : []).map(n => resolveScenarioNode(n, sc));
+    return (sc && sc.nodes ? sc.nodes : []).map(n => resolveNodeForStage(n, '', new Set()));
+  }
+  function getResolvedModelTree(m = activeModel()) {
+    if (!m) return [];
+    const stack = new Set([m.id]);
+    return (m.elements || []).map(n => resolveNodeForStage(n, '', stack));
   }
   function getStageTree() {
     const m = activeModel();
-    return m ? m.elements : getResolvedScenarioTree(activeScenario());
+    return m ? getResolvedModelTree(m) : getResolvedScenarioTree(activeScenario());
   }
   function allStageElements() {
     return walkTreeList(getStageTree());
@@ -2397,6 +2554,26 @@
   }
   function cloneTreeClean(list, usedNames) {
     return (list || []).map(src => {
+      if (src.kind === 'instance' || src.modelId) {
+        const inst = {
+          id: 'inst_' + uid(),
+          kind: 'instance',
+          modelId: src.modelId,
+          name: uniqueName(cleanName(src.name, 'instance'), usedNames),
+          parent: src.parent || '',
+          tag: src.tag || null, text: src.text ?? null,
+          onclick: src.onclick ?? null, onfocus: src.onfocus ?? null, onCreate: src.onCreate ?? null,
+          addClasses: (src.addClasses || []).slice(), removeClasses: (src.removeClasses || []).slice(),
+          customKeys: cleanCustomKeys(src.customKeys),
+          groups: cloneGroups(src.groups || []),
+          states: cloneStates(src.states || {}),
+          childOverrides: JSON.parse(JSON.stringify(src.childOverrides || {})),
+          children: []
+        };
+        usedNames.push(inst);
+        inst.children = cloneTreeClean(src.children, usedNames);
+        return inst;
+      }
       const newId = 'e' + uid();
       const clonedStates = cloneStates(src.states);
       Object.values(clonedStates).forEach(st => {
@@ -2406,6 +2583,7 @@
       });
       const copy = {
         id: newId,
+        kind: 'element',
         name: uniqueName(cleanName(src.name, 'el'), usedNames),
         tag: src.tag || 'div', text: src.text || '',
         onclick: src.onclick || '', onfocus: src.onfocus || '', onCreate: src.onCreate || '',
@@ -2426,10 +2604,9 @@
     return copy;
   }
   async function removeModel(m) {
-    const refCount = (P().scenarios || []).reduce((acc, sc) =>
-      acc + walkTreeList(sc.nodes).filter(n => n.kind === 'instance' && n.modelId === m.id).length, 0);
+    const refCount = countModelUsage(m.id);
     const ok = await modal({
-      message: `Remove model "${m.name}"${refCount ? ` (implemented ${refCount} time${refCount > 1 ? 's' : ''} in scenarios)` : ''}?`,
+      message: `Remove model "${m.name}"${refCount ? ` (implemented ${refCount} time${refCount > 1 ? 's' : ''})` : ''}?`,
       okLabel: 'Remove'
     });
     if (!ok) return;
@@ -2530,11 +2707,19 @@
     say(`Removed scenario "${sc.name}"`);
   }
 
-  function instantiateModel(model, parentNodeId = null, sc = activeScenario()) {
-    if (!model || !sc) return null;
+  const isTargetModelCtx = ctx => !!(ctx && Array.isArray(ctx.elements));
+  function instantiateModel(model, parentNodeId = null, targetCtx = null) {
+    const ctx = targetCtx || (isModelMode() ? activeModel() : activeScenario());
+    if (!model || !ctx) return null;
+    const isModelTarget = isTargetModelCtx(ctx);
+    if (isModelTarget && wouldCreateModelCycle(ctx.id, model.id)) {
+      say(`Cannot implement "${model.name}" inside "${ctx.name}" (would create a cycle)`);
+      return null;
+    }
     flushHistory();
-    const scEls = walkTreeList(sc.nodes);
-    const name = uniqueName(cleanName(model.name, 'instance'), scEls);
+    const list = isModelTarget ? (ctx.elements || (ctx.elements = [])) : (ctx.nodes || (ctx.nodes = []));
+    const usedEls = walkTreeList(list);
+    const name = uniqueName(cleanName(model.name, 'instance'), usedEls);
     const inst = {
       id: 'inst_' + uid(),
       kind: 'instance',
@@ -2546,38 +2731,49 @@
       customKeys: {}, groups: [], states: {}, childOverrides: {},
       children: []
     };
-    const parentNode = parentNodeId ? findInTreeList(parentNodeId, sc.nodes) : null;
+    const parentNode = parentNodeId ? findInTreeList(parentNodeId, list) : null;
     if (parentNode) {
       parentNode.e.children.push(inst);
       state.expandedEls.add(parentNode.e.id);
     } else {
-      sc.nodes.push(inst);
+      list.push(inst);
     }
-    state.activeScenarioId = sc.id;
-    P().activeScenarioId = sc.id;
-    state.activeModelId = null;
-    state.expanded.scenarios = true;
-    state.expandedScenarios.add(sc.id);
-    renderStage(); select(inst.id, { scenarioId: sc.id }); persist(); recordHistory();
-    say(`Implemented "${model.name}" as #${inst.name} in ${sc.name}`);
+    if (isModelTarget) {
+      state.activeModelId = ctx.id;
+      state.expanded.models = true;
+      state.expandedModels.add(ctx.id);
+      renderStage(); select(inst.id, { modelId: ctx.id }); persist(); recordHistory();
+      say(`Implemented "${model.name}" as #${inst.name} in model ${ctx.name}`);
+    } else {
+      state.activeScenarioId = ctx.id;
+      P().activeScenarioId = ctx.id;
+      state.activeModelId = null;
+      state.expanded.scenarios = true;
+      state.expandedScenarios.add(ctx.id);
+      renderStage(); select(inst.id, { scenarioId: ctx.id }); persist(); recordHistory();
+      say(`Implemented "${model.name}" as #${inst.name} in ${ctx.name}`);
+    }
     return inst;
   }
 
-  function openPickModelMenu(anchor, parentNodeId = null, sc = activeScenario()) {
+  function openPickModelMenu(anchor, parentNodeId = null, targetCtx = null) {
+    const ctx = targetCtx || (isModelMode() ? activeModel() : activeScenario());
+    const isModelTarget = isTargetModelCtx(ctx);
     const models = P().models || [];
-    if (!models.length) {
+    const available = isModelTarget ? models.filter(m => !wouldCreateModelCycle(ctx.id, m.id)) : models;
+    if (!available.length) {
       openMenu(anchor, [
-        { label: 'No models created yet', disabled: true, action() {} },
+        { label: models.length ? 'No non-cyclic models available' : 'No models created yet', disabled: true, action() {} },
         { label: '+ Create new model…', action: () => createModel('model') }
       ]);
       return;
     }
-    const items = [{ heading: `Implement model in ${sc.name}` }];
-    models.forEach(m => {
+    const items = [{ heading: `Implement model in ${isModelTarget ? `Model "${ctx.name}"` : ctx.name}` }];
+    available.forEach(m => {
       const f = m.folderId ? getFolderPathLabel(P().modelFolders || [], m.folderId) + ' / ' : '';
       items.push({
         label: `◈ ${f}${m.name}`,
-        action: () => instantiateModel(m, parentNodeId, sc)
+        action: () => instantiateModel(m, parentNodeId, ctx)
       });
     });
     items.push({ sep: true }, { label: '+ Create new model…', action: () => createModel('model') });
@@ -2585,11 +2781,11 @@
   }
 
   function detachInstanceToLocal(instId) {
-    const sc = activeScenario();
-    const info = findInTreeList(instId, sc.nodes);
+    const rootList = activeRootList();
+    const info = findInTreeList(instId, rootList);
     if (!info || info.e.kind !== 'instance') return;
     flushHistory();
-    const resolved = resolveScenarioNode(info.e, sc);
+    const resolved = resolveNodeForStage(info.e, '', isModelMode() ? new Set([activeModel().id]) : new Set());
     const convertResolved = r => ({
       id: r.rawId || ('e' + uid()),
       kind: 'element',
@@ -2611,39 +2807,42 @@
     info.list.splice(idx, 1, localEl);
     state.selectedId = localEl.id;
     renderStage(); renderTree(); renderProps(); persist(); recordHistory();
-    say(`Detached #${localEl.name} to local scenario element`);
+    say(`Detached #${localEl.name} to local element`);
   }
 
   function convertElementToModel(nodeId) {
     const info = findEl(nodeId);
     if (!info || info.e.kind === 'instance') return;
     flushHistory();
-    const wasScenarioMode = !isModelMode();
-    const sc = wasScenarioMode ? activeScenario() : null;
+    const wasModelMode = isModelMode();
+    const origModel = wasModelMode ? activeModel() : null;
+    const sc = !wasModelMode ? activeScenario() : null;
     const used = [];
     const clonedTree = cloneTreeClean([info.e], used);
     if (clonedTree[0]) clonedTree[0].parent = '';
     const model = createModel(info.e.name, null, clonedTree);
-    // Replace scenario element with an instance pointing to the new model
-    if (wasScenarioMode && sc) {
-      const scUsed = walkTreeList(sc.nodes);
-      const inst = {
-        id: info.e.id, kind: 'instance', modelId: model.id,
-        name: uniqueName(info.e.name, scUsed.filter(x => x.id !== info.e.id)),
-        parent: info.e.parent || '',
-        tag: null, text: null, onclick: null, onfocus: null, onCreate: null,
-        addClasses: [], removeClasses: [], customKeys: {}, groups: [], states: {}, childOverrides: {},
-        children: []
-      };
-      const idx = info.list.indexOf(info.e);
-      if (idx >= 0) info.list.splice(idx, 1, inst);
+    const targetList = origModel ? origModel.elements : (sc ? sc.nodes : []);
+    const targetUsed = walkTreeList(targetList);
+    const inst = {
+      id: info.e.id, kind: 'instance', modelId: model.id,
+      name: uniqueName(info.e.name, targetUsed.filter(x => x.id !== info.e.id)),
+      parent: info.e.parent || '',
+      tag: null, text: null, onclick: null, onfocus: null, onCreate: null,
+      addClasses: [], removeClasses: [], customKeys: {}, groups: [], states: {}, childOverrides: {},
+      children: []
+    };
+    const idx = info.list.indexOf(info.e);
+    if (idx >= 0) info.list.splice(idx, 1, inst);
+    if (wasModelMode && origModel) {
+      state.activeModelId = origModel.id;
+    } else if (sc) {
       state.activeModelId = null;
       state.activeScenarioId = sc.id;
       P().activeScenarioId = sc.id;
-      state.selectedId = inst.id;
-      renderStage(); renderTree(); renderProps(); persist(); recordHistory();
-      say(`Saved #${inst.name} as model "${model.name}"`);
     }
+    state.selectedId = inst.id;
+    renderStage(); renderTree(); renderProps(); persist(); recordHistory();
+    say(`Saved #${inst.name} as model "${model.name}"`);
   }
 
   /* ---------- element operations ---------- */
@@ -2776,12 +2975,16 @@
       if (destParent) destList = destParent.children;
     }
     const isCut = state.clipboard.mode === 'cut';
-    let copyData = state.clipboard.data;
-    // If pasting a model instance into Model mode, flatten to a local element
-    if (isModelMode() && (copyData.kind === 'instance' || copyData.modelId)) {
-      const m = getModel(copyData.modelId);
-      const flat = (m && m.elements[0]) ? snapshotRawEl(m.elements[0]) : { kind: 'element', name: copyData.name, tag: 'div', text: '', classes: [], groups: [], states: {}, children: [] };
-      copyData = flat;
+    const copyData = state.clipboard.data;
+    if (isModelMode()) {
+      const curM = activeModel();
+      const refs = collectDirectModelRefs([copyData]);
+      for (const refId of refs) {
+        if (wouldCreateModelCycle(curM.id, refId)) {
+          say(`Cannot paste into "${curM.name}" (would create a cyclic model reference)`);
+          return;
+        }
+      }
     }
     const copy = cloneEl(copyData, [], isCut ? cleanName(copyData.name) : undefined);
     if (!isCut) offsetPosRules(copy, 20, 20);
@@ -3355,6 +3558,7 @@
           onToggle: () => { if (mOpen) state.expandedModels.delete(m.id); else state.expandedModels.add(m.id); renderTree(); },
           menuItems: anchor => [
             { label: `Implement in "${curSc.name}"`, action: () => instantiateModel(m, null, curSc) },
+            { label: 'Implement model inside…', action: () => openPickModelMenu(anchor, null, m) },
             { label: 'Create element inside model', action: () => { state.activeModelId = m.id; createElement(null); } },
             { label: 'Paste element', disabled: !state.clipboard, action: () => { state.activeModelId = m.id; pasteElement(null, false); } },
             { sep: true },
@@ -3439,17 +3643,18 @@
             if (ctxOpts.modelId) state.activeModelId = ctxOpts.modelId;
             else if (ctxOpts.scenarioId) { state.activeScenarioId = ctxOpts.scenarioId; P().activeScenarioId = ctxOpts.scenarioId; state.activeModelId = null; }
           };
+          const targetCtx = ctxOpts.modelId ? getModel(ctxOpts.modelId) : getScenario(ctxOpts.scenarioId);
           const items = [
             ...(isInst && srcModel ? [{ label: `Edit source model "${srcModel.name}"`, action: () => selectModel(srcModel.id) }] : []),
-            ...(!isInst && ctxOpts.scenarioId ? [{ label: 'Save as reusable Model', action: () => { activateCtx(); convertElementToModel(e.id); } }] : []),
+            ...(!isInst ? [{ label: 'Save as reusable Model', action: () => { activateCtx(); convertElementToModel(e.id); } }] : []),
             ...(isInst ? [{ label: 'Detach to local element', action: () => { activateCtx(); detachInstanceToLocal(e.id); } }] : []),
-            ...(isInst || (!isInst && ctxOpts.scenarioId) ? [{ sep: true }] : []),
+            { sep: true },
             { label: 'Rename', action: () => { activateCtx(); startRename('element', e.id); } },
             { label: 'Copy', action: () => { activateCtx(); copyElement(e.id); } },
             { label: 'Cut', action: () => { activateCtx(); cutElement(e.id); } },
             { label: 'Paste inside', disabled: !state.clipboard, action: () => { activateCtx(); pasteElement(e.id, false); } },
             { sep: true },
-            ...(ctxOpts.scenarioId ? [{ label: 'Add model instance inside…', action: () => openPickModelMenu(anchor, e.id, getScenario(ctxOpts.scenarioId)) }] : []),
+            { label: 'Add model instance inside…', action: () => openPickModelMenu(anchor, e.id, targetCtx) },
             { label: 'Create child element', action: () => { activateCtx(); createElement(e.id); } },
             { label: 'Duplicate', action: () => { activateCtx(); duplicateElement(e.id); } },
             { label: 'Remove', action: () => { activateCtx(); removeElement(e.id); } }
@@ -3487,12 +3692,15 @@
     }
     const addMBtn = $('stageAddModelBtn');
     if (addMBtn) {
+      addMBtn.textContent = '+ Model';
+      addMBtn.title = m ? `Implement a nested Model inside "${m.name}"` : `Implement a Model into "${sc.name}"`;
+    }
+    const backScBtn = $('stageBackScBtn');
+    if (backScBtn) {
+      backScBtn.hidden = !m;
       if (m) {
-        addMBtn.textContent = `← ${sc.name}`;
-        addMBtn.title = `Return to Scenario "${sc.name}"`;
-      } else {
-        addMBtn.textContent = '+ Model';
-        addMBtn.title = `Implement a Model into "${sc.name}"`;
+        backScBtn.textContent = `← ${sc.name}`;
+        backScBtn.title = `Return to Scenario "${sc.name}"`;
       }
     }
   }
@@ -3668,7 +3876,7 @@
 
   // saved CSS first, then the element's own rules (own rules win)
   function applyEl(e, quiet) {
-    const stEl = (e && !e.isInstance && !e.isModelChild && !isModelMode()) ? (getStageEl(e.id) || e) : e;
+    const stEl = (e && !e.isInstance && !e.isModelChild) ? (getStageEl(e.id) || e) : e;
     if (!stEl) return;
     const d = domOf(stEl.id); if (!d) return;
     d.removeAttribute('style');
@@ -4479,10 +4687,8 @@
     const ctxBadge = isModelMode() ? `Model "${activeModel().name}"` : `Scenario "${activeScenario().name}" (local)`;
     props.append(h('div', { class: 'sub' }, `${ctxBadge} · #${e.name}` + (n ? ` · ${n} child${n > 1 ? 'ren' : ''}` : '')));
     props.append(h('div', { class: 'prop-actions' },
-      ...(!isModelMode() ? [
-        h('button', { type: 'button', title: 'Save this element tree as a reusable Model', onclick: () => convertElementToModel(e.id) }, 'Save as Model'),
-        h('button', { type: 'button', title: 'Implement a reusable Model inside #' + e.name, onclick: ev => openPickModelMenu(ev.currentTarget, e.id, activeScenario()) }, '+ Model')
-      ] : []),
+      h('button', { type: 'button', title: 'Save this element tree as a reusable Model', onclick: () => convertElementToModel(e.id) }, 'Save as Model'),
+      h('button', { type: 'button', title: 'Implement a reusable Model inside #' + e.name, onclick: ev => openPickModelMenu(ev.currentTarget, e.id, isModelMode() ? activeModel() : activeScenario()) }, '+ Model'),
       h('button', { type: 'button', title: 'Copy element (Ctrl+C)', onclick: () => copyElement(e.id) }, 'Copy'),
       h('button', { type: 'button', title: 'Cut element (Ctrl+X)', onclick: () => cutElement(e.id) }, 'Cut'),
       h('button', { type: 'button', title: 'Paste clipboard inside #' + e.name, disabled: !state.clipboard, onclick: () => pasteElement(e.id, false) }, 'Paste'),
@@ -4688,11 +4894,13 @@
 
   function renderInstanceProps(inst) {
     const model = getModel(inst.modelId);
-    const mRoot = (model && model.elements.length === 1) ? model.elements[0] : null;
-    const sc = activeScenario();
+    const mRoot = (model && model.elements.length === 1 && model.elements[0].kind !== 'instance' && !model.elements[0].modelId) ? model.elements[0] : null;
+    const ownerModel = isModelMode() ? activeModel() : null;
+    const targetCtx = ownerModel || activeScenario();
+    const ctxText = ownerModel ? `Model "${ownerModel.name}"` : targetCtx.name;
     const after = () => { applyEl(inst); persist(); };
 
-    const nameIn = h('input', { type: 'text', value: inst.name, spellcheck: false, 'aria-label': 'Instance id', title: 'Instance element id in this scenario' });
+    const nameIn = h('input', { type: 'text', value: inst.name, spellcheck: false, 'aria-label': 'Instance id', title: 'Instance element id' });
     nameIn.addEventListener('change', () => { renameElement(inst, nameIn.value); renderTree(); renderProps(); });
     const editModelBtn = model
       ? h('button', { type: 'button', title: `Open Model "${model.name}" to edit its base template`, onclick: () => selectModel(model.id) }, 'Edit Model ↗')
@@ -4701,10 +4909,10 @@
 
     const childCount = model ? allModelElements(model).length : 0;
     props.append(h('div', { class: 'sub' },
-      `◈ Instance of "${model ? model.name : '?'}" in ${sc.name}` + (childCount ? ` · ${childCount} model node${childCount > 1 ? 's' : ''}` : '')));
+      `◈ Instance of "${model ? model.name : '?'}" in ${ctxText}` + (childCount ? ` · ${childCount} model node${childCount > 1 ? 's' : ''}` : '')));
     props.append(h('div', { class: 'prop-actions' },
       h('button', { type: 'button', title: 'Detach into standalone local elements', onclick: () => detachInstanceToLocal(inst.id) }, 'Detach'),
-      h('button', { type: 'button', title: 'Add nested Model inside #' + inst.name, onclick: ev => openPickModelMenu(ev.currentTarget, inst.id, sc) }, '+ Model'),
+      h('button', { type: 'button', title: 'Add nested Model inside #' + inst.name, onclick: ev => openPickModelMenu(ev.currentTarget, inst.id, targetCtx) }, '+ Model'),
       h('button', { type: 'button', title: 'Create extra child inside #' + inst.name, onclick: () => createElement(inst.id) }, '+ Child'),
       h('button', { type: 'button', title: 'Copy instance (Ctrl+C)', onclick: () => copyElement(inst.id) }, 'Copy'),
       h('button', { type: 'button', title: 'Duplicate instance (Ctrl+D)', onclick: () => duplicateElement(inst.id) }, 'Duplicate'),
@@ -4878,13 +5086,14 @@
       getInherited: prop => mRoot ? effectiveRuleVal(mRoot, prop) : null
     }));
 
-    // Per-child overrides for elements inside the Model
+    // Per-child overrides for elements/nested-models inside the Model
     const childTargets = [];
     if (model) {
-      const startList = model.elements.length === 1 ? (model.elements[0].children || []) : model.elements;
+      const startList = mRoot ? (mRoot.children || []) : model.elements;
       const collectChildren = (list, pathPrefix) => {
         (list || []).forEach(mc => {
-          const fullName = pathPrefix ? `${pathPrefix} / ${mc.name}` : mc.name;
+          const disp = (mc.kind === 'instance' || mc.modelId) ? `◈ ${mc.name}` : mc.name;
+          const fullName = pathPrefix ? `${pathPrefix} / ${disp}` : disp;
           childTargets.push({ mc, fullName });
           collectChildren(mc.children, fullName);
         });
@@ -5046,8 +5255,7 @@
   function renderModelProps(m) {
     const p = P();
     const els = allModelElements(m);
-    const refCount = (p.scenarios || []).reduce((acc, sc) =>
-      acc + walkTreeList(sc.nodes).filter(n => n.kind === 'instance' && n.modelId === m.id).length, 0);
+    const refCount = countModelUsage(m.id);
     const nameIn = h('input', { type: 'text', value: m.name, spellcheck: false, 'aria-label': 'Model name' });
     nameIn.addEventListener('change', () => renameModel(m, nameIn.value));
     const curSc = activeScenario();
@@ -5059,26 +5267,37 @@
     props.append(h('div', { class: 'phead' }, nameIn, implBtn));
 
     const folderLbl = getFolderPathLabel(p.modelFolders || [], m.folderId);
-    props.append(h('div', { class: 'sub' }, `◈ Model · ${els.length} element${els.length === 1 ? '' : 's'} · ${refCount} instance${refCount === 1 ? '' : 's'} · Folder: ${folderLbl}`));
+    props.append(h('div', { class: 'sub' }, `◈ Model · ${els.length} node${els.length === 1 ? '' : 's'} · ${refCount} usage${refCount === 1 ? '' : 's'} · Folder: ${folderLbl}`));
     props.append(h('div', { class: 'prop-actions' },
+      h('button', { type: 'button', onclick: ev => openPickModelMenu(ev.currentTarget, null, m) }, '+ Model'),
       h('button', { type: 'button', onclick: () => { state.activeModelId = m.id; createElement(null); } }, '+ Element'),
       h('button', { type: 'button', onclick: ev => moveItemToFolderMenu('model', m, m.name, ev.currentTarget) }, 'Move folder…'),
       h('button', { type: 'button', onclick: () => duplicateModel(m) }, 'Duplicate'),
       h('button', { type: 'button', class: 'danger', onclick: () => removeModel(m) }, 'Remove')
     ));
 
-    props.append(h('div', { class: 'section' }, `Elements inside "${m.name}"`));
+    props.append(h('div', { class: 'section' }, `Nodes inside "${m.name}"`));
     if (!m.elements.length) {
-      props.append(h('div', { class: 'muted' }, 'Empty model — draw on stage or click + Element.'));
+      props.append(h('div', { class: 'muted' }, 'Empty model — draw on stage, click + Element, or click + Model.'));
     } else {
       const chips = h('div', { class: 'chips' });
       els.forEach(el => chips.append(h('span', { class: 'chip' },
-        h('button', { onclick: () => select(el.id, { modelId: m.id }) }, '#' + el.name)
+        h('button', { onclick: () => select(el.id, { modelId: m.id }) }, (el.kind === 'instance' || el.modelId ? '◈ ' : '#') + el.name)
       )));
       props.append(chips);
     }
 
-    const usedInSc = (p.scenarios || []).filter(sc => walkTreeList(sc.nodes).some(n => n.kind === 'instance' && n.modelId === m.id));
+    const usedInModels = (p.models || []).filter(other => other.id !== m.id && collectDirectModelRefs(other.elements).has(m.id));
+    if (usedInModels.length) {
+      props.append(h('div', { class: 'section' }, 'Implemented in Models'));
+      const mChips = h('div', { class: 'chips' });
+      usedInModels.forEach(om => mChips.append(h('span', { class: 'chip' },
+        h('button', { onclick: () => selectModel(om.id) }, '◈ ' + om.name)
+      )));
+      props.append(mChips);
+    }
+
+    const usedInSc = (p.scenarios || []).filter(sc => walkTreeList(sc.nodes).some(n => (n.kind === 'instance' || n.modelId) && n.modelId === m.id));
     props.append(h('div', { class: 'section' }, 'Implemented in Scenarios'));
     if (!usedInSc.length) {
       props.append(h('div', { class: 'muted' }, 'Not implemented in any scenario yet.'));
@@ -5967,99 +6186,59 @@
     return { default: defaultCss, ...statesOut };
   }
 
-  function buildElementItems(list, p) {
+  function buildAppOverrideOut(ov, classMap) {
+    const out = {};
+    if (ov.tag) out.type = ov.tag;
+    const addNames = (ov.addClasses || []).map(cid => classMap.get(cid)).filter(Boolean);
+    const remNames = (ov.removeClasses || []).map(cid => classMap.get(cid)).filter(Boolean);
+    if (addNames.length) out.classAdd = addNames.join(' ');
+    if (remNames.length) out.classRemove = remNames.join(' ');
+    if (ov.onclick !== null && ov.onclick !== undefined) out.onclick = ov.onclick;
+    if (ov.onfocus !== null && ov.onfocus !== undefined) out.onfocus = ov.onfocus;
+    if (ov.onCreate !== null && ov.onCreate !== undefined) out.onCreate = ov.onCreate;
+    if (ov.text !== null && ov.text !== undefined) out.innerHTML = ov.text;
+    const ck = cleanCustomKeys(ov.customKeys);
+    if (Object.keys(ck).length) out.customKeys = ck;
+    const cssObj = buildElementCssOutput(ov);
+    if (cssObj) out.css = cssObj;
+    return out;
+  }
+
+  function serializeNodeListToAppItems(list, p, onModelRef = null) {
     const classMap = new Map((p.classes || []).map(c => [c.id, c.name]));
     const items = [];
     const walk = (arr, parentName) => {
-      (arr || []).forEach(e => {
-        const customParent = (e.parent || '').trim();
-        const item = {
-          type: e.tag || 'div',
-          id: e.name,
-          class: (e.classes || []).map(cid => classMap.get(cid)).filter(Boolean).join(' '),
-          onclick: e.onclick || '',
-          onfocus: e.onfocus || '',
-          onCreate: e.onCreate || '',
-          innerHTML: e.text || '',
-          parent: customParent || (parentName ? '#' + parentName : '')
-        };
-        const ck = cleanCustomKeys(e.customKeys);
-        if (Object.keys(ck).length) item.customKeys = ck;
-        const cssObj = buildElementCssOutput(e);
-        if (cssObj) item.css = cssObj;
-        items.push(item);
-        walk(e.children || [], e.name);
-      });
-    };
-    walk(list, null);
-    return items;
-  }
-
-  // Models App JSON (load once into SharedPreferences in TV app)
-  function buildModelsAppJson(p) {
-    const models = {};
-    (p.models || []).forEach(m => {
-      models[m.name] = { items: buildElementItems(m.elements || [], p) };
-    });
-    return {
-      css: buildGeneralCss(p),
-      models
-    };
-  }
-
-  // Lightweight Scenario App JSON (uses model pointers + overrides only)
-  function buildScenarioAppJson(p, sc = activeScenario()) {
-    const targetSc = sc || (p.scenarios && p.scenarios[0]) || freshScenario('Main');
-    const classMap = new Map((p.classes || []).map(c => [c.id, c.name]));
-    const modelsUsedSet = new Set();
-    const items = [];
-
-    const buildOverrideOut = (ov, modelChildName = null) => {
-      const out = {};
-      if (ov.tag) out.type = ov.tag;
-      const addNames = (ov.addClasses || []).map(cid => classMap.get(cid)).filter(Boolean);
-      const remNames = (ov.removeClasses || []).map(cid => classMap.get(cid)).filter(Boolean);
-      if (addNames.length) out.classAdd = addNames.join(' ');
-      if (remNames.length) out.classRemove = remNames.join(' ');
-      if (ov.onclick !== null && ov.onclick !== undefined) out.onclick = ov.onclick;
-      if (ov.onfocus !== null && ov.onfocus !== undefined) out.onfocus = ov.onfocus;
-      if (ov.onCreate !== null && ov.onCreate !== undefined) out.onCreate = ov.onCreate;
-      if (ov.text !== null && ov.text !== undefined) out.innerHTML = ov.text;
-      const ck = cleanCustomKeys(ov.customKeys);
-      if (Object.keys(ck).length) out.customKeys = ck;
-      const cssObj = buildElementCssOutput(ov);
-      if (cssObj) out.css = cssObj;
-      return out;
-    };
-
-    const walkScenario = (arr, parentName) => {
       (arr || []).forEach(n => {
         const customParent = (n.parent || '').trim();
         const parentStr = customParent || (parentName ? '#' + parentName : '');
         if (n.kind === 'instance' || n.modelId) {
           const model = (p.models || []).find(m => m.id === n.modelId) || null;
-          if (model) modelsUsedSet.add(model.name);
+          if (model && onModelRef) onModelRef(model);
           const item = {
+            entry: 'model',
             model: model ? model.name : '',
             id: n.name,
             parent: parentStr
           };
-          Object.assign(item, buildOverrideOut(n));
+          Object.assign(item, buildAppOverrideOut(n, classMap));
           if (model && n.childOverrides && typeof n.childOverrides === 'object') {
             const ovMap = {};
-            const startEls = model.elements.length === 1 ? (model.elements[0].children || []) : (model.elements || []);
+            const mEls = model.elements || [];
+            const singleInlineRoot = mEls.length === 1 && mEls[0].kind !== 'instance' && !mEls[0].modelId;
+            const startEls = singleInlineRoot ? (mEls[0].children || []) : mEls;
             walkTreeList(startEls).forEach(mc => {
               const rawOv = n.childOverrides[mc.id] || n.childOverrides[mc.name];
               if (!rawOv) return;
-              const childOut = buildOverrideOut(rawOv, mc.name);
+              const childOut = buildAppOverrideOut(rawOv, classMap);
               if (Object.keys(childOut).length) ovMap[mc.name] = childOut;
             });
             if (Object.keys(ovMap).length) item.overrides = ovMap;
           }
           items.push(item);
-          walkScenario(n.children || [], n.name);
+          walk(n.children || [], n.name);
         } else {
           const item = {
+            entry: 'element',
             type: n.tag || 'div',
             id: n.name,
             class: (n.classes || []).map(cid => classMap.get(cid)).filter(Boolean).join(' '),
@@ -6074,11 +6253,36 @@
           const cssObj = buildElementCssOutput(n);
           if (cssObj) item.css = cssObj;
           items.push(item);
-          walkScenario(n.children || [], n.name);
+          walk(n.children || [], n.name);
         }
       });
     };
-    walkScenario(targetSc.nodes || [], null);
+    walk(list, null);
+    return items;
+  }
+
+  // Models App JSON (load once into SharedPreferences in TV app)
+  function buildModelsAppJson(p) {
+    const models = {};
+    (p.models || []).forEach(m => {
+      models[m.name] = { items: serializeNodeListToAppItems(m.elements || [], p) };
+    });
+    return {
+      css: buildGeneralCss(p),
+      models
+    };
+  }
+
+  // Lightweight Scenario App JSON (uses model pointers + overrides only)
+  function buildScenarioAppJson(p, sc = activeScenario()) {
+    const targetSc = sc || (p.scenarios && p.scenarios[0]) || freshScenario('Main');
+    const modelsUsedSet = new Set();
+    const items = serializeNodeListToAppItems(targetSc.nodes || [], p, model => {
+      collectTransitiveModelIds(model.id).forEach(mid => {
+        const tm = getModel(mid);
+        if (tm) modelsUsedSet.add(tm.name);
+      });
+    });
 
     const out = { scenario: targetSc.name };
     if (targetSc.bg) out.bg = targetSc.bg;
@@ -7256,6 +7460,14 @@ function renderScenarioFromJson(scenarioJson, modelsStore, doc = document) {
   if (scenarioJson.bg) styleBlocks.push(\`body { background-color: \${scenarioJson.bg}; }\`);
 
   const nodesById = {};
+  const pushCss = (id, cssObj) => {
+    if (!cssObj || !id) return;
+    const sel = '#' + CSS.escape(id);
+    if (cssObj.default) styleBlocks.push(\`\${sel} { \${cssObj.default} }\`);
+    for (const [st, cssText] of Object.entries(cssObj)) {
+      if (st !== 'default' && cssText) styleBlocks.push(\`\${sel}\${st} { \${cssText} }\`);
+    }
+  };
   const appendItem = (item, fallbackParent) => {
     let create = true;
     if (item.onCreate) {
@@ -7268,13 +7480,7 @@ function renderScenarioFromJson(scenarioJson, modelsStore, doc = document) {
     if (item.class) el.classList.add(...item.class.trim().split(/\\s+/));
     if (item.onclick) el.setAttribute('onclick', item.onclick);
     if (item.onfocus) el.setAttribute('onfocus', item.onfocus);
-    if (item.css && el.id) {
-      const sel = '#' + CSS.escape(el.id);
-      if (item.css.default) styleBlocks.push(\`\${sel} { \${item.css.default} }\`);
-      for (const [st, cssText] of Object.entries(item.css)) {
-        if (st !== 'default' && cssText) styleBlocks.push(\`\${sel}\${st} { \${cssText} }\`);
-      }
-    }
+    pushCss(el.id, item.css);
     el.innerHTML = item.innerHTML || '';
     if (item.customKeys) for (const [k, v] of Object.entries(item.customKeys)) el.setAttribute(k, v);
     const parent = (item.parent && (nodesById[item.parent.replace(/^#/, '')] || doc.querySelector(item.parent))) || fallbackParent || doc.body;
@@ -7283,38 +7489,95 @@ function renderScenarioFromJson(scenarioJson, modelsStore, doc = document) {
     return el;
   };
 
-  for (const entry of (scenarioJson.items || [])) {
-    if (entry.model && modelsStore.models && modelsStore.models[entry.model]) {
-      const tplItems = modelsStore.models[entry.model].items || [];
-      const singleRoot = tplItems.filter(x => !x.parent).length === 1;
-      tplItems.forEach((mItem, idx) => {
-        const isRoot = singleRoot && idx === 0;
-        const ov = isRoot ? entry : (entry.overrides && entry.overrides[mItem.id]);
-        const baseCls = (mItem.class || '').trim().split(/\\s+/).filter(Boolean);
-        const remSet = new Set(((ov && ov.classRemove) || '').trim().split(/\\s+/).filter(Boolean));
-        const addCls = ((ov && ov.classAdd) || '').trim().split(/\\s+/).filter(Boolean);
-        const clsList = [...baseCls.filter(c => !remSet.has(c)), ...addCls.filter(c => !baseCls.includes(c))];
-        const merged = {
+  const mergeEntry = (baseItem, ov, runtimeId, runtimeParent) => {
+    const baseCls = (baseItem.class || '').trim().split(/\\s+/).filter(Boolean);
+    const remSet = new Set(((ov && ov.classRemove) || '').trim().split(/\\s+/).filter(Boolean));
+    const addCls = ((ov && ov.classAdd) || '').trim().split(/\\s+/).filter(Boolean);
+    const clsList = [...baseCls.filter(c => !remSet.has(c)), ...addCls.filter(c => !baseCls.includes(c))];
+    return {
+      ...baseItem,
+      id: runtimeId,
+      type: (ov && ov.type) || baseItem.type,
+      class: clsList.join(' '),
+      onclick: ov && ov.onclick !== undefined ? ov.onclick : baseItem.onclick,
+      onfocus: ov && ov.onfocus !== undefined ? ov.onfocus : baseItem.onfocus,
+      onCreate: ov && ov.onCreate !== undefined ? ov.onCreate : baseItem.onCreate,
+      innerHTML: ov && ov.innerHTML !== undefined ? ov.innerHTML : baseItem.innerHTML,
+      customKeys: { ...(baseItem.customKeys || {}), ...((ov && ov.customKeys) || {}) },
+      parent: runtimeParent
+    };
+  };
+
+  const expandModelEntry = (entry, fallbackParent, stack = new Set()) => {
+    const modelName = entry.model;
+    const tpl = modelName && modelsStore.models && modelsStore.models[modelName];
+    if (!tpl || stack.has(modelName)) return;
+    const nextStack = new Set(stack);
+    nextStack.add(modelName);
+
+    const tplItems = tpl.items || [];
+    const topItems = tplItems.filter(x => !x.parent);
+    const isModelEntry = x => x.entry === 'model' || (!x.entry && x.model);
+    const singleRoot = topItems.length === 1 && !isModelEntry(topItems[0]);
+
+    if (!singleRoot) {
+      const wrap = appendItem({
+        type: entry.type || 'div',
+        id: entry.id,
+        class: entry.classAdd || '',
+        onclick: entry.onclick || '',
+        onfocus: entry.onfocus || '',
+        onCreate: entry.onCreate || '',
+        innerHTML: entry.innerHTML || '',
+        customKeys: entry.customKeys,
+        css: entry.css,
+        parent: entry.parent
+      }, fallbackParent);
+      if (!wrap) return;
+    }
+
+    const localIdMap = {};
+    tplItems.forEach((mItem, idx) => {
+      const isRoot = singleRoot && idx === 0 && !mItem.parent;
+      const ov = isRoot ? entry : (entry.overrides && entry.overrides[mItem.id]);
+      const runtimeId = isRoot ? (entry.id || mItem.id) : \`\${entry.id}_\${mItem.id}\`;
+      localIdMap[mItem.id] = runtimeId;
+
+      let runtimeParent = singleRoot ? entry.parent : \`#\${entry.id}\`;
+      if (!isRoot && mItem.parent) {
+        const rawP = mItem.parent.startsWith('#') ? mItem.parent.slice(1) : null;
+        runtimeParent = (rawP && localIdMap[rawP]) ? ('#' + localIdMap[rawP]) : mItem.parent;
+      }
+
+      if (isModelEntry(mItem)) {
+        const nestedRem = new Set([...((mItem.classRemove || '').trim().split(/\\s+/)), ...(((ov && ov.classRemove) || '').trim().split(/\\s+/))].filter(Boolean));
+        const nestedAdd = [...((mItem.classAdd || '').trim().split(/\\s+/)), ...(((ov && ov.classAdd) || '').trim().split(/\\s+/))].filter(Boolean);
+        const nestedEntry = {
           ...mItem,
-          id: isRoot ? (entry.id || mItem.id) : \`\${entry.id}_\${mItem.id}\`,
+          id: runtimeId,
+          parent: runtimeParent,
           type: (ov && ov.type) || mItem.type,
-          class: clsList.join(' '),
+          classAdd: [...new Set(nestedAdd.filter(c => !nestedRem.has(c)))].join(' '),
+          classRemove: [...nestedRem].join(' '),
           onclick: ov && ov.onclick !== undefined ? ov.onclick : mItem.onclick,
           onfocus: ov && ov.onfocus !== undefined ? ov.onfocus : mItem.onfocus,
           onCreate: ov && ov.onCreate !== undefined ? ov.onCreate : mItem.onCreate,
           innerHTML: ov && ov.innerHTML !== undefined ? ov.innerHTML : mItem.innerHTML,
-          customKeys: { ...(mItem.customKeys || {}), ...((ov && ov.customKeys) || {}) },
-          parent: isRoot ? entry.parent : (!mItem.parent ? entry.parent : \`#\${entry.id}\${mItem.parent === '#' + tplItems[0].id && singleRoot ? '' : '_' + mItem.parent.slice(1)}\`)
+          customKeys: { ...(mItem.customKeys || {}), ...((ov && ov.customKeys) || {}) }
         };
-        const el = appendItem(merged, doc.body);
-        if (el && ov && ov.css && el.id) {
-          const sel = '#' + CSS.escape(el.id);
-          if (ov.css.default) styleBlocks.push(\`\${sel} { \${ov.css.default} }\`);
-          for (const [st, cssText] of Object.entries(ov.css)) {
-            if (st !== 'default' && cssText) styleBlocks.push(\`\${sel}\${st} { \${cssText} }\`);
-          }
-        }
-      });
+        expandModelEntry(nestedEntry, fallbackParent, nextStack);
+        if (ov && ov.css) pushCss(runtimeId, ov.css);
+      } else {
+        const merged = mergeEntry(mItem, ov, runtimeId, runtimeParent);
+        const el = appendItem(merged, fallbackParent);
+        if (el && ov && ov.css) pushCss(el.id, ov.css);
+      }
+    });
+  };
+
+  for (const entry of (scenarioJson.items || [])) {
+    if (entry.entry === 'model' || (!entry.entry && entry.model)) {
+      expandModelEntry(entry, doc.body);
     } else {
       appendItem(entry, doc.body);
     }
@@ -7731,12 +7994,14 @@ function renderScenarioFromJson(scenarioJson, modelsStore, doc = document) {
     else if (val.startsWith('model:')) selectModel(val.slice(6));
   });
   $('stageAddModelBtn').addEventListener('click', ev => {
-    if (isModelMode()) selectScenario(activeScenario().id);
-    else openPickModelMenu(ev.currentTarget, null, activeScenario());
+    const ctxTarget = isModelMode() ? activeModel() : activeScenario();
+    openPickModelMenu(ev.currentTarget, null, ctxTarget);
   });
+  $('stageBackScBtn').addEventListener('click', () => selectScenario(activeScenario().id));
   $('previewBtn').addEventListener('click', () => openFullscreenPreview());
   $('showOutputBtn').addEventListener('click', showOutputModal);
   $('githubBtn').addEventListener('click', openGitHubModal);
+  $('fxSoundBtn').addEventListener('click', () => { location.href = 'FXSound.html'; });
   $('infoBtn').addEventListener('click', showInfoModal);
   $('fileBtn').addEventListener('click', ev => {
     const recent = getRecent();
@@ -7745,6 +8010,8 @@ function renderScenarioFromJson(scenarioJson, modelsStore, doc = document) {
       { label: 'New project', action: newProject },
       { label: 'Load file… (Ctrl+O)', action: () => fileInput.click() },
       { label: 'Load from URL… (Ctrl+Shift+O)', action: promptLoadProjectUrl },
+      { sep: true },
+      { label: 'Open FXSound (FXSound.html)', action: () => { location.href = 'FXSound.html'; } },
       { sep: true },
       { label: 'GitHub Repo Sync…', action: openGitHubModal },
       ...(isGhConnected() ? [
