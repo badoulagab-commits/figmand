@@ -104,7 +104,7 @@
       "id": "fld_mxptkqdt33ie4",
       "name": "navigation",
       "parentId": null,
-      "expanded": true
+      "expanded": false
     },
     {
       "id": "fld_mxptlc0qhh5xq",
@@ -113,7 +113,14 @@
       "expanded": true
     }
   ],
-  "animFolders": [],
+  "animFolders": [
+    {
+      "id": "fld_mxptm63brosrl",
+      "name": "commun",
+      "parentId": null,
+      "expanded": true
+    }
+  ],
   "modelFolders": [],
   "animations": [
     {
@@ -1553,7 +1560,7 @@
     {
       "id": "cmxp5will0rlml",
       "name": "wave-c-d",
-      "folderId": null,
+      "folderId": "fld_mxptlc0qhh5xq",
       "groups": [
         {
           "id": "gmxoz1sfcfoqzy",
