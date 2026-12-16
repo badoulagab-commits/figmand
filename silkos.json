@@ -125,6 +125,12 @@
       "name": "background",
       "parentId": "fld_mxptm63brosrl",
       "expanded": true
+    },
+    {
+      "id": "fld_mxptms431i873",
+      "name": "navigation",
+      "parentId": null,
+      "expanded": true
     }
   ],
   "modelFolders": [],
