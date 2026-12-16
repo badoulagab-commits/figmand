@@ -8102,7 +8102,7 @@
                 {
                   "id": "emxpvx1xbih76q",
                   "kind": "element",
-                  "name": "btn-copy",
+                  "name": "btn",
                   "tag": "div",
                   "text": "OK",
                   "onclick": "",
