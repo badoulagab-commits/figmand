@@ -2333,7 +2333,7 @@
                           "rules": [
                             {
                               "p": "box-shadow",
-                              "v": "0px 0px 50vw 50vh rgb(235, 205, 205)"
+                              "v": "0px 0px 50vw 50vh rgb(254, 240, 138)"
                             }
                           ]
                         },
