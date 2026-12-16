@@ -130,7 +130,7 @@
       "id": "fld_mxptms431i873",
       "name": "navigation",
       "parentId": null,
-      "expanded": true
+      "expanded": false
     },
     {
       "id": "fld_mxptn3wdquyd5",
@@ -337,7 +337,7 @@
     {
       "id": "amxp5llvd1ch7h",
       "name": "wave_ud",
-      "folderId": null,
+      "folderId": "fld_mxptn3wdquyd5",
       "steps": [
         {
           "id": "kmxozhazyeriv6",
