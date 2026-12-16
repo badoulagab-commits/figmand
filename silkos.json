@@ -11648,7 +11648,12 @@
                     "margin",
                     "padding"
                   ],
-                  "rules": []
+                  "rules": [
+                    {
+                      "p": "z-index",
+                      "v": "-1"
+                    }
+                  ]
                 },
                 {
                   "id": "gmxpvj028clyrj",
@@ -11709,7 +11714,7 @@
                   "rules": [
                     {
                       "p": "background-color",
-                      "v": " rgba(12, 14, 27)"
+                      "v": "rgb(12, 14, 27)"
                     }
                   ]
                 },
