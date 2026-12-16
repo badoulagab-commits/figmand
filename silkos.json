@@ -9214,6 +9214,10 @@
                     {
                       "p": "position",
                       "v": "relative"
+                    },
+                    {
+                      "p": "height",
+                      "v": "100%"
                     }
                   ]
                 },
