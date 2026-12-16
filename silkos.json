@@ -144,7 +144,7 @@
       "id": "fld_mxptof0agsqxa",
       "name": "commun",
       "parentId": null,
-      "expanded": true
+      "expanded": false
     },
     {
       "id": "fld_mxptox2vcot6p",
@@ -10187,5 +10187,5 @@
       "nodes": []
     }
   ],
-  "activeScenarioId": "sc_mxpv5hw9ck343"
+  "activeScenarioId": "sc_mxpuplm6thxpk"
 }
