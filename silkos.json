@@ -8041,7 +8041,7 @@
                   "id": "gmxptroa8d7701",
                   "name": "Text & Font",
                   "disabled": false,
-                  "expanded": false,
+                  "expanded": true,
                   "props": [
                     "font-family",
                     "font-size",
@@ -8052,7 +8052,12 @@
                     "color",
                     "text-shadow"
                   ],
-                  "rules": []
+                  "rules": [
+                    {
+                      "p": "font-family",
+                      "v": "'sst-medium'"
+                    }
+                  ]
                 },
                 {
                   "id": "gmxptroa8nu3w4",
