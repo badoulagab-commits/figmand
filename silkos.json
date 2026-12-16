@@ -139,14 +139,7 @@
       "expanded": true
     }
   ],
-  "modelFolders": [
-    {
-      "id": "fld_mxptof0agsqxa",
-      "name": "commun",
-      "parentId": null,
-      "expanded": true
-    }
-  ],
+  "modelFolders": [],
   "animations": [
     {
       "id": "amxn3cslp3pm9w",
@@ -12337,140 +12330,6 @@
               "states": {},
               "childOverrides": {},
               "children": []
-            },
-            {
-              "id": "inst_mxpvj0218o1up",
-              "kind": "instance",
-              "modelId": "m_mxptp2kyyr2iq",
-              "name": "background",
-              "parent": "",
-              "tag": null,
-              "text": null,
-              "onclick": null,
-              "onfocus": null,
-              "onCreate": null,
-              "addClasses": [],
-              "removeClasses": [],
-              "customKeys": {},
-              "groups": [
-                {
-                  "id": "gmxpvj028eev24",
-                  "name": "Size & Position",
-                  "disabled": false,
-                  "expanded": true,
-                  "props": [
-                    "position",
-                    "left",
-                    "top",
-                    "right",
-                    "bottom",
-                    "width",
-                    "height",
-                    "z-index",
-                    "margin",
-                    "padding"
-                  ],
-                  "rules": [
-                    {
-                      "p": "z-index",
-                      "v": "-1"
-                    }
-                  ]
-                },
-                {
-                  "id": "gmxpvj028clyrj",
-                  "name": "Layout & View",
-                  "disabled": false,
-                  "expanded": true,
-                  "props": [
-                    "display",
-                    "overflow",
-                    "flex-direction",
-                    "justify-content",
-                    "align-items",
-                    "flex-wrap",
-                    "align-content",
-                    "gap",
-                    "flex",
-                    "visibility",
-                    "opacity"
-                  ],
-                  "rules": []
-                },
-                {
-                  "id": "gmxpvj028bjpwe",
-                  "name": "Text & Font",
-                  "disabled": false,
-                  "expanded": false,
-                  "props": [
-                    "font-family",
-                    "font-size",
-                    "font-weight",
-                    "line-height",
-                    "letter-spacing",
-                    "text-align",
-                    "color",
-                    "text-shadow"
-                  ],
-                  "rules": []
-                },
-                {
-                  "id": "gmxpvj0289zof8",
-                  "name": "Background & Border",
-                  "disabled": false,
-                  "expanded": true,
-                  "props": [
-                    "background-color",
-                    "background-image",
-                    "background-size",
-                    "background-position",
-                    "background-repeat",
-                    "background",
-                    "border",
-                    "border-radius",
-                    "box-shadow",
-                    "outline",
-                    "filter",
-                    "cursor"
-                  ],
-                  "rules": [
-                    {
-                      "p": "background-color",
-                      "v": "rgb(12, 14, 27)"
-                    }
-                  ]
-                },
-                {
-                  "id": "gmxpvj028auiez",
-                  "name": "Transform & Animation",
-                  "disabled": false,
-                  "expanded": false,
-                  "props": [
-                    "transform",
-                    "translate",
-                    "scale",
-                    "rotate",
-                    "transition",
-                    "animation",
-                    "object-fit"
-                  ],
-                  "rules": []
-                },
-                {
-                  "id": "gmxpvj028i58am",
-                  "name": "Other",
-                  "disabled": false,
-                  "expanded": false,
-                  "props": [
-                    "-webkit-text-stroke",
-                    "transform-origin"
-                  ],
-                  "rules": []
-                }
-              ],
-              "states": {},
-              "childOverrides": {},
-              "children": []
             }
           ]
         }
@@ -12494,5 +12353,5 @@
       "nodes": []
     }
   ],
-  "activeScenarioId": "sc_mxpuf9gpmrtuw"
+  "activeScenarioId": "sc_mxpuplm6thxpk"
 }
