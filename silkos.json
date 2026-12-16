@@ -12541,7 +12541,12 @@
                         "filter",
                         "cursor"
                       ],
-                      "rules": []
+                      "rules": [
+                        {
+                          "p": "background-color",
+                          "v": "rgb(12, 14, 27)"
+                        }
+                      ]
                     },
                     {
                       "id": "gmxptp2kyl1api",
