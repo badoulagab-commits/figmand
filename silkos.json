@@ -9225,7 +9225,7 @@
                   "id": "gmxnfc6z7v6c1b",
                   "name": "Layout & View",
                   "disabled": false,
-                  "expanded": false,
+                  "expanded": true,
                   "props": [
                     "display",
                     "overflow",
