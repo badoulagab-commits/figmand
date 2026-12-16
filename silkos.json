@@ -144,7 +144,7 @@
       "id": "fld_mxptof0agsqxa",
       "name": "commun",
       "parentId": null,
-      "expanded": true
+      "expanded": false
     },
     {
       "id": "fld_mxptox2vcot6p",
@@ -7845,7 +7845,112 @@
           "addClasses": [],
           "removeClasses": [],
           "customKeys": {},
-          "groups": [],
+          "groups": [
+            {
+              "id": "gmxpu8dnl50tfg",
+              "name": "Size & Position",
+              "disabled": false,
+              "expanded": true,
+              "props": [
+                "position",
+                "left",
+                "top",
+                "right",
+                "bottom",
+                "width",
+                "height",
+                "z-index",
+                "margin",
+                "padding"
+              ],
+              "rules": []
+            },
+            {
+              "id": "gmxpu8dnlnw7tz",
+              "name": "Layout & View",
+              "disabled": false,
+              "expanded": false,
+              "props": [
+                "display",
+                "overflow",
+                "flex-direction",
+                "justify-content",
+                "align-items",
+                "flex-wrap",
+                "align-content",
+                "gap",
+                "flex",
+                "visibility",
+                "opacity"
+              ],
+              "rules": []
+            },
+            {
+              "id": "gmxpu8dnlbrce2",
+              "name": "Text & Font",
+              "disabled": false,
+              "expanded": false,
+              "props": [
+                "font-family",
+                "font-size",
+                "font-weight",
+                "line-height",
+                "letter-spacing",
+                "text-align",
+                "color",
+                "text-shadow"
+              ],
+              "rules": []
+            },
+            {
+              "id": "gmxpu8dnlg1o60",
+              "name": "Background & Border",
+              "disabled": false,
+              "expanded": false,
+              "props": [
+                "background-color",
+                "background-image",
+                "background-size",
+                "background-position",
+                "background-repeat",
+                "background",
+                "border",
+                "border-radius",
+                "box-shadow",
+                "outline",
+                "filter",
+                "cursor"
+              ],
+              "rules": []
+            },
+            {
+              "id": "gmxpu8dnl9ua2h",
+              "name": "Transform & Animation",
+              "disabled": false,
+              "expanded": false,
+              "props": [
+                "transform",
+                "translate",
+                "scale",
+                "rotate",
+                "transition",
+                "animation",
+                "object-fit"
+              ],
+              "rules": []
+            },
+            {
+              "id": "gmxpu8dnl82nkk",
+              "name": "Other",
+              "disabled": false,
+              "expanded": false,
+              "props": [
+                "-webkit-text-stroke",
+                "transform-origin"
+              ],
+              "rules": []
+            }
+          ],
           "states": {},
           "childOverrides": {},
           "children": []
@@ -8134,5 +8239,5 @@
       ]
     }
   ],
-  "activeScenarioId": "sc_mxptnv84j8edm"
+  "activeScenarioId": "sc_main"
 }
