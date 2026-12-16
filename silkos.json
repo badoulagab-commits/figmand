@@ -10025,7 +10025,132 @@
           "actions": []
         }
       },
-      "nodes": []
+      "nodes": [
+        {
+          "id": "inst_mxpure2r8w0qk",
+          "kind": "instance",
+          "modelId": "m_emxnfc6z5bwnqi",
+          "name": "silk",
+          "parent": "",
+          "tag": null,
+          "text": null,
+          "onclick": null,
+          "onfocus": null,
+          "onCreate": null,
+          "addClasses": [],
+          "removeClasses": [],
+          "customKeys": {},
+          "groups": [
+            {
+              "id": "gmxpure31h16ip",
+              "name": "Size & Position",
+              "disabled": false,
+              "expanded": true,
+              "props": [
+                "position",
+                "left",
+                "top",
+                "right",
+                "bottom",
+                "width",
+                "height",
+                "z-index",
+                "margin",
+                "padding"
+              ],
+              "rules": []
+            },
+            {
+              "id": "gmxpure315wzll",
+              "name": "Layout & View",
+              "disabled": false,
+              "expanded": false,
+              "props": [
+                "display",
+                "overflow",
+                "flex-direction",
+                "justify-content",
+                "align-items",
+                "flex-wrap",
+                "align-content",
+                "gap",
+                "flex",
+                "visibility",
+                "opacity"
+              ],
+              "rules": []
+            },
+            {
+              "id": "gmxpure31r3kcx",
+              "name": "Text & Font",
+              "disabled": false,
+              "expanded": false,
+              "props": [
+                "font-family",
+                "font-size",
+                "font-weight",
+                "line-height",
+                "letter-spacing",
+                "text-align",
+                "color",
+                "text-shadow"
+              ],
+              "rules": []
+            },
+            {
+              "id": "gmxpure31wb5lq",
+              "name": "Background & Border",
+              "disabled": false,
+              "expanded": false,
+              "props": [
+                "background-color",
+                "background-image",
+                "background-size",
+                "background-position",
+                "background-repeat",
+                "background",
+                "border",
+                "border-radius",
+                "box-shadow",
+                "outline",
+                "filter",
+                "cursor"
+              ],
+              "rules": []
+            },
+            {
+              "id": "gmxpure31soejq",
+              "name": "Transform & Animation",
+              "disabled": false,
+              "expanded": false,
+              "props": [
+                "transform",
+                "translate",
+                "scale",
+                "rotate",
+                "transition",
+                "animation",
+                "object-fit"
+              ],
+              "rules": []
+            },
+            {
+              "id": "gmxpure31fit7n",
+              "name": "Other",
+              "disabled": false,
+              "expanded": false,
+              "props": [
+                "-webkit-text-stroke",
+                "transform-origin"
+              ],
+              "rules": []
+            }
+          ],
+          "states": {},
+          "childOverrides": {},
+          "children": []
+        }
+      ]
     }
   ],
   "activeScenarioId": "sc_mxpuplm6thxpk"
