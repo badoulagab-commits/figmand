@@ -7859,8 +7859,16 @@
       "customCss": "",
       "previewStates": {
         "onCreate": {
-          "enabled": false,
-          "actions": []
+          "enabled": true,
+          "actions": [
+            {
+              "id": "pamxpu4q2se5clh",
+              "targetId": "inst_mxptrfvx75bx0",
+              "op": "addClass",
+              "classId": "cmxp5uwx7nt5ss",
+              "text": ""
+            }
+          ]
         },
         "onStart": {
           "enabled": false,
