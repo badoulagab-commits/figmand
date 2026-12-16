@@ -9277,6 +9277,10 @@
                     {
                       "p": "font-size",
                       "v": "2.5vh"
+                    },
+                    {
+                      "p": "letter-spacing",
+                      "v": "-0.05em"
                     }
                   ]
                 },
