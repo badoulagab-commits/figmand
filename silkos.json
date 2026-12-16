@@ -86,7 +86,7 @@
       "id": "fld_mxptit8a0zg18",
       "name": "commun",
       "parentId": null,
-      "expanded": true
+      "expanded": false
     },
     {
       "id": "fld_mxptj3hhn0ki8",
@@ -98,7 +98,7 @@
       "id": "fld_mxptk1ej917ch",
       "name": "footer",
       "parentId": "fld_mxptit8a0zg18",
-      "expanded": true
+      "expanded": false
     }
   ],
   "animFolders": [],
@@ -631,7 +631,7 @@
     {
       "id": "cmxn9t68e3r1km",
       "name": "footerstate",
-      "folderId": null,
+      "folderId": "fld_mxptk1ej917ch",
       "groups": [
         {
           "id": "gmxn8khxeqqo8l",
@@ -783,7 +783,7 @@
     {
       "id": "cmxn9zf9u7wu96",
       "name": "footerStates",
-      "folderId": null,
+      "folderId": "fld_mxptk1ej917ch",
       "groups": [
         {
           "id": "gmxn9yjb3at6y2",
