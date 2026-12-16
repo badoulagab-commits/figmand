@@ -7686,7 +7686,12 @@
                 "margin",
                 "padding"
               ],
-              "rules": []
+              "rules": [
+                {
+                  "p": "width",
+                  "v": "25vw"
+                }
+              ]
             },
             {
               "id": "gmxptqux2qwt54",
