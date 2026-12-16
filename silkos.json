@@ -132,7 +132,7 @@
     {
       "id": "amxn3cslp3pm9w",
       "name": "ray_anim",
-      "folderId": null,
+      "folderId": "fld_mxptme6bdr3vh",
       "steps": [
         {
           "id": "kmxn3cslp9x60g",
@@ -167,7 +167,7 @@
     {
       "id": "amxn66vas1nwww",
       "name": "sun",
-      "folderId": null,
+      "folderId": "fld_mxptme6bdr3vh",
       "steps": [
         {
           "id": "kmxn66vat4x2z1",
