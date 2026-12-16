@@ -7713,7 +7713,7 @@
               "id": "gmxptqux2qwt54",
               "name": "Layout & View",
               "disabled": false,
-              "expanded": false,
+              "expanded": true,
               "props": [
                 "display",
                 "overflow",
@@ -7727,7 +7727,12 @@
                 "visibility",
                 "opacity"
               ],
-              "rules": []
+              "rules": [
+                {
+                  "p": "display",
+                  "v": "flex"
+                }
+              ]
             },
             {
               "id": "gmxptqux2jpqw4",
@@ -8021,7 +8026,7 @@
                   "id": "gmxptroa8hd95p",
                   "name": "Layout & View",
                   "disabled": false,
-                  "expanded": false,
+                  "expanded": true,
                   "props": [
                     "display",
                     "overflow",
