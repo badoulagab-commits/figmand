@@ -156,7 +156,7 @@
       "id": "fld_mxpwpj1zp4hbn",
       "name": "header",
       "parentId": null,
-      "expanded": true
+      "expanded": false
     }
   ],
   "animations": [
@@ -13215,6 +13215,130 @@
               "states": {},
               "childOverrides": {},
               "children": []
+            },
+            {
+              "id": "inst_mxpx2k8oqzjyk",
+              "kind": "instance",
+              "modelId": "m_mxpwba99nvvw9",
+              "name": "footerLayout",
+              "parent": "",
+              "tag": null,
+              "text": null,
+              "onclick": null,
+              "onfocus": null,
+              "onCreate": null,
+              "addClasses": [],
+              "removeClasses": [],
+              "customKeys": {},
+              "groups": [
+                {
+                  "id": "gmxpx2k8vi1ptq",
+                  "name": "Size & Position",
+                  "disabled": false,
+                  "expanded": true,
+                  "props": [
+                    "position",
+                    "left",
+                    "top",
+                    "right",
+                    "bottom",
+                    "width",
+                    "height",
+                    "z-index",
+                    "margin",
+                    "padding"
+                  ],
+                  "rules": []
+                },
+                {
+                  "id": "gmxpx2k8vld2h7",
+                  "name": "Layout & View",
+                  "disabled": false,
+                  "expanded": false,
+                  "props": [
+                    "display",
+                    "overflow",
+                    "flex-direction",
+                    "justify-content",
+                    "align-items",
+                    "flex-wrap",
+                    "align-content",
+                    "gap",
+                    "flex",
+                    "visibility",
+                    "opacity"
+                  ],
+                  "rules": []
+                },
+                {
+                  "id": "gmxpx2k8vxjz5o",
+                  "name": "Text & Font",
+                  "disabled": false,
+                  "expanded": false,
+                  "props": [
+                    "font-family",
+                    "font-size",
+                    "font-weight",
+                    "line-height",
+                    "letter-spacing",
+                    "text-align",
+                    "color",
+                    "text-shadow"
+                  ],
+                  "rules": []
+                },
+                {
+                  "id": "gmxpx2k8vjqsig",
+                  "name": "Background & Border",
+                  "disabled": false,
+                  "expanded": false,
+                  "props": [
+                    "background-color",
+                    "background-image",
+                    "background-size",
+                    "background-position",
+                    "background-repeat",
+                    "background",
+                    "border",
+                    "border-radius",
+                    "box-shadow",
+                    "outline",
+                    "filter",
+                    "cursor"
+                  ],
+                  "rules": []
+                },
+                {
+                  "id": "gmxpx2k8vvsrve",
+                  "name": "Transform & Animation",
+                  "disabled": false,
+                  "expanded": false,
+                  "props": [
+                    "transform",
+                    "translate",
+                    "scale",
+                    "rotate",
+                    "transition",
+                    "animation",
+                    "object-fit"
+                  ],
+                  "rules": []
+                },
+                {
+                  "id": "gmxpx2k8v70wto",
+                  "name": "Other",
+                  "disabled": false,
+                  "expanded": false,
+                  "props": [
+                    "-webkit-text-stroke",
+                    "transform-origin"
+                  ],
+                  "rules": []
+                }
+              ],
+              "states": {},
+              "childOverrides": {},
+              "children": []
             }
           ]
         }
@@ -13238,5 +13362,5 @@
       "nodes": []
     }
   ],
-  "activeScenarioId": "sc_mxptnv84j8edm"
+  "activeScenarioId": "sc_mxpuplm6thxpk"
 }
