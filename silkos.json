@@ -139,7 +139,14 @@
       "expanded": true
     }
   ],
-  "modelFolders": [],
+  "modelFolders": [
+    {
+      "id": "fld_mxptof0agsqxa",
+      "name": "commun",
+      "parentId": null,
+      "expanded": true
+    }
+  ],
   "animations": [
     {
       "id": "amxn3cslp3pm9w",
@@ -7565,5 +7572,5 @@
       "nodes": []
     }
   ],
-  "activeScenarioId": "sc_main"
+  "activeScenarioId": "sc_mxptnv84j8edm"
 }
