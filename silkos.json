@@ -9954,7 +9954,7 @@
                 },
                 {
                   "p": "margin-right",
-                  "v": "-0.05em"
+                  "v": "1vw"
                 }
               ]
             },
@@ -9976,7 +9976,20 @@
                 "visibility",
                 "opacity"
               ],
-              "rules": []
+              "rules": [
+                {
+                  "p": "display",
+                  "v": "flex"
+                },
+                {
+                  "p": "overflow",
+                  "v": "visible"
+                },
+                {
+                  "p": "flex-direction",
+                  "v": "column"
+                }
+              ]
             },
             {
               "id": "gmxnfc6z7usngk",
