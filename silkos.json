@@ -8056,6 +8056,10 @@
                     {
                       "p": "font-family",
                       "v": "'sst-medium'"
+                    },
+                    {
+                      "p": "font-size",
+                      "v": "24vh"
                     }
                   ]
                 },
