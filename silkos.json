@@ -9928,7 +9928,8 @@
                 "height",
                 "z-index",
                 "margin",
-                "padding"
+                "padding",
+                "margin-right"
               ],
               "rules": [
                 {
@@ -9950,6 +9951,10 @@
                 {
                   "p": "height",
                   "v": "100%"
+                },
+                {
+                  "p": "margin-right",
+                  "v": "-0.05em"
                 }
               ]
             },
