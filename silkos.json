@@ -10692,9 +10692,9 @@
       "folderId": "fld_mxpwpj1zp4hbn",
       "elements": [
         {
-          "id": "emxpwq1fqtwe0w",
+          "id": "emxpwq7wudq54g",
           "kind": "element",
-          "name": "model",
+          "name": "sheader-copy",
           "tag": "div",
           "text": "",
           "onclick": "",
@@ -10705,7 +10705,7 @@
           "classes": [],
           "groups": [
             {
-              "id": "gmxpwq1frximaf",
+              "id": "gmxnfc6z7oebeg",
               "name": "Size & Position",
               "disabled": false,
               "expanded": true,
@@ -10728,27 +10728,27 @@
                 },
                 {
                   "p": "left",
-                  "v": "40px"
-                },
-                {
-                  "p": "top",
-                  "v": "40px"
+                  "v": "20px"
                 },
                 {
                   "p": "width",
-                  "v": "220px"
+                  "v": "100vw"
                 },
                 {
                   "p": "height",
-                  "v": "140px"
+                  "v": "15vh"
+                },
+                {
+                  "p": "top",
+                  "v": "20px"
                 }
               ]
             },
             {
-              "id": "gmxpwq1frot5ot",
+              "id": "gmxnfc6z7skovp",
               "name": "Layout & View",
               "disabled": false,
-              "expanded": false,
+              "expanded": true,
               "props": [
                 "display",
                 "overflow",
@@ -10762,10 +10762,31 @@
                 "visibility",
                 "opacity"
               ],
-              "rules": []
+              "rules": [
+                {
+                  "p": "display",
+                  "v": "flex"
+                },
+                {
+                  "p": "overflow",
+                  "v": "hidden"
+                },
+                {
+                  "p": "justify-content",
+                  "v": "center"
+                },
+                {
+                  "p": "align-items",
+                  "v": "flex-end"
+                },
+                {
+                  "p": "flex-wrap",
+                  "v": "nowrap"
+                }
+              ]
             },
             {
-              "id": "gmxpwq1fr41jnf",
+              "id": "gmxnfc6z7kdg15",
               "name": "Text & Font",
               "disabled": false,
               "expanded": false,
@@ -10782,10 +10803,10 @@
               "rules": []
             },
             {
-              "id": "gmxpwq1frtvd9t",
+              "id": "gmxnfc6z7k38z7",
               "name": "Background & Border",
               "disabled": false,
-              "expanded": true,
+              "expanded": false,
               "props": [
                 "background-color",
                 "background-image",
@@ -10800,19 +10821,10 @@
                 "filter",
                 "cursor"
               ],
-              "rules": [
-                {
-                  "p": "background-color",
-                  "v": "#e0a92e"
-                },
-                {
-                  "p": "border-radius",
-                  "v": "8px"
-                }
-              ]
+              "rules": []
             },
             {
-              "id": "gmxpwq1fr6v1mh",
+              "id": "gmxnfc6z7uczet",
               "name": "Transform & Animation",
               "disabled": false,
               "expanded": false,
@@ -10826,21 +10838,144 @@
                 "object-fit"
               ],
               "rules": []
-            },
-            {
-              "id": "gmxpwq1fry5hch",
-              "name": "Other",
-              "disabled": false,
-              "expanded": false,
-              "props": [
-                "-webkit-text-stroke",
-                "transform-origin"
-              ],
-              "rules": []
             }
           ],
           "states": {},
-          "children": []
+          "children": [
+            {
+              "id": "emxpwq7wuziimt",
+              "kind": "element",
+              "name": "title-copy",
+              "tag": "div",
+              "text": "Select Your Language",
+              "onclick": "",
+              "onfocus": "",
+              "onCreate": "",
+              "parent": "",
+              "customKeys": {},
+              "classes": [],
+              "groups": [
+                {
+                  "id": "gmxnfc6z7lw5ds",
+                  "name": "Size & Position",
+                  "disabled": false,
+                  "expanded": true,
+                  "props": [
+                    "position",
+                    "left",
+                    "top",
+                    "right",
+                    "bottom",
+                    "width",
+                    "height",
+                    "z-index",
+                    "margin",
+                    "padding"
+                  ],
+                  "rules": [
+                    {
+                      "p": "position",
+                      "v": "relative"
+                    }
+                  ]
+                },
+                {
+                  "id": "gmxnfc6z7ffshf",
+                  "name": "Layout & View",
+                  "disabled": false,
+                  "expanded": false,
+                  "props": [
+                    "display",
+                    "overflow",
+                    "flex-direction",
+                    "justify-content",
+                    "align-items",
+                    "flex-wrap",
+                    "align-content",
+                    "gap",
+                    "flex",
+                    "visibility",
+                    "opacity"
+                  ],
+                  "rules": []
+                },
+                {
+                  "id": "gmxnfc6z7dro3g",
+                  "name": "Text & Font",
+                  "disabled": false,
+                  "expanded": true,
+                  "props": [
+                    "font-family",
+                    "font-size",
+                    "font-weight",
+                    "line-height",
+                    "letter-spacing",
+                    "text-align",
+                    "color",
+                    "text-shadow",
+                    "-webkit-text-stroke"
+                  ],
+                  "rules": [
+                    {
+                      "p": "font-size",
+                      "v": "6vh"
+                    },
+                    {
+                      "p": "font-family",
+                      "v": "'sst-ultralight'"
+                    },
+                    {
+                      "p": "font-weight",
+                      "v": "100"
+                    },
+                    {
+                      "p": "text-shadow",
+                      "v": ".5px 0 white, -.5px 0 white "
+                    }
+                  ]
+                },
+                {
+                  "id": "gmxnfc6z74h2dq",
+                  "name": "Background & Border",
+                  "disabled": false,
+                  "expanded": false,
+                  "props": [
+                    "background-color",
+                    "background-image",
+                    "background-size",
+                    "background-position",
+                    "background-repeat",
+                    "background",
+                    "border",
+                    "border-radius",
+                    "box-shadow",
+                    "outline",
+                    "filter",
+                    "cursor"
+                  ],
+                  "rules": []
+                },
+                {
+                  "id": "gmxnfc6z7druoi",
+                  "name": "Transform & Animation",
+                  "disabled": false,
+                  "expanded": false,
+                  "props": [
+                    "transform",
+                    "translate",
+                    "scale",
+                    "rotate",
+                    "transition",
+                    "animation",
+                    "object-fit"
+                  ],
+                  "rules": []
+                }
+              ],
+              "states": {},
+              "children": []
+            }
+          ]
         }
       ]
     }
