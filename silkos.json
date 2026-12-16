@@ -144,13 +144,13 @@
       "id": "fld_mxptof0agsqxa",
       "name": "commun",
       "parentId": null,
-      "expanded": true
+      "expanded": false
     },
     {
       "id": "fld_mxptox2vcot6p",
       "name": "background",
       "parentId": "fld_mxptof0agsqxa",
-      "expanded": true
+      "expanded": false
     }
   ],
   "animations": [
