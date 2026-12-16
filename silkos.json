@@ -11519,7 +11519,12 @@
                     "margin",
                     "padding"
                   ],
-                  "rules": []
+                  "rules": [
+                    {
+                      "p": "z-index",
+                      "v": "1"
+                    }
+                  ]
                 },
                 {
                   "id": "gmxpvh0ki4s14d",
