@@ -7549,7 +7549,7 @@
     },
     {
       "id": "sc_mxptnv84j8edm",
-      "name": "Scenario",
+      "name": "boot",
       "bg": "",
       "customCss": "",
       "previewStates": {
@@ -7565,5 +7565,5 @@
       "nodes": []
     }
   ],
-  "activeScenarioId": "sc_mxptnv84j8edm"
+  "activeScenarioId": "sc_main"
 }
