@@ -7556,28 +7556,7 @@
                 "margin",
                 "padding"
               ],
-              "rules": [
-                {
-                  "p": "position",
-                  "v": "absolute"
-                },
-                {
-                  "p": "left",
-                  "v": "40px"
-                },
-                {
-                  "p": "top",
-                  "v": "40px"
-                },
-                {
-                  "p": "width",
-                  "v": "220px"
-                },
-                {
-                  "p": "height",
-                  "v": "140px"
-                }
-              ]
+              "rules": []
             },
             {
               "id": "gmxptp2kyg2fco",
@@ -7635,16 +7614,7 @@
                 "filter",
                 "cursor"
               ],
-              "rules": [
-                {
-                  "p": "background-color",
-                  "v": "#e0a92e"
-                },
-                {
-                  "p": "border-radius",
-                  "v": "8px"
-                }
-              ]
+              "rules": []
             },
             {
               "id": "gmxptp2kyl1api",
