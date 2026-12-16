@@ -8073,6 +8073,10 @@
                     {
                       "p": "font-size",
                       "v": "12vh"
+                    },
+                    {
+                      "p": "letter-spacing",
+                      "v": ".5vw"
                     }
                   ]
                 },
