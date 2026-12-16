@@ -130,7 +130,13 @@
       "id": "fld_mxptms431i873",
       "name": "navigation",
       "parentId": null,
-      "expanded": false
+      "expanded": true
+    },
+    {
+      "id": "fld_mxptn3wdquyd5",
+      "name": "prefocus",
+      "parentId": "fld_mxptms431i873",
+      "expanded": true
     }
   ],
   "modelFolders": [],
