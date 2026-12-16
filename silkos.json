@@ -9038,7 +9038,7 @@
         {
           "id": "emxpwbivwt64ld",
           "kind": "element",
-          "name": "footer",
+          "name": "layout",
           "tag": "div",
           "text": "",
           "onclick": "",
@@ -9441,7 +9441,7 @@
         {
           "id": "emxpwdju8knktg",
           "kind": "element",
-          "name": "btn-guides",
+          "name": "layout",
           "tag": "div",
           "text": "",
           "onclick": "",
