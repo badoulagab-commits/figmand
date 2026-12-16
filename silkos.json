@@ -10103,7 +10103,7 @@
               "rules": [
                 {
                   "p": "font-family",
-                  "v": "'SCE-RDC-R-JPN'"
+                  "v": "'sst-ultralight'"
                 },
                 {
                   "p": "font-size",
