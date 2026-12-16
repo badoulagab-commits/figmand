@@ -7689,7 +7689,7 @@
               "rules": [
                 {
                   "p": "width",
-                  "v": "25vw"
+                  "v": "24vw"
                 },
                 {
                   "p": "height",
