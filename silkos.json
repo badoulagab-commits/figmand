@@ -7546,7 +7546,24 @@
           "children": []
         }
       ]
+    },
+    {
+      "id": "sc_mxptnv84j8edm",
+      "name": "Scenario",
+      "bg": "",
+      "customCss": "",
+      "previewStates": {
+        "onCreate": {
+          "enabled": false,
+          "actions": []
+        },
+        "onStart": {
+          "enabled": false,
+          "actions": []
+        }
+      },
+      "nodes": []
     }
   ],
-  "activeScenarioId": "sc_main"
+  "activeScenarioId": "sc_mxptnv84j8edm"
 }
