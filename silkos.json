@@ -151,6 +151,12 @@
       "name": "background",
       "parentId": null,
       "expanded": false
+    },
+    {
+      "id": "fld_mxpwnysk10j6b",
+      "name": "commun",
+      "parentId": null,
+      "expanded": true
     }
   ],
   "animations": [
