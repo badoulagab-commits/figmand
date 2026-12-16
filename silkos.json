@@ -86,7 +86,7 @@
       "id": "fld_mxptit8a0zg18",
       "name": "commun",
       "parentId": null,
-      "expanded": false
+      "expanded": true
     },
     {
       "id": "fld_mxptj3hhn0ki8",
@@ -98,7 +98,7 @@
       "id": "fld_mxptk1ej917ch",
       "name": "footer",
       "parentId": "fld_mxptit8a0zg18",
-      "expanded": false
+      "expanded": true
     },
     {
       "id": "fld_mxptkqdt33ie4",
