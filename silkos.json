@@ -11706,7 +11706,12 @@
                     "filter",
                     "cursor"
                   ],
-                  "rules": []
+                  "rules": [
+                    {
+                      "p": "background-color",
+                      "v": " rgba(12, 14, 27)"
+                    }
+                  ]
                 },
                 {
                   "id": "gmxpvj028auiez",
