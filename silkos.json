@@ -7537,7 +7537,9 @@
           "onCreate": "",
           "parent": "",
           "customKeys": {},
-          "classes": [],
+          "classes": [
+            "cmxn048usiqeke"
+          ],
           "groups": [
             {
               "id": "gmxptp2kytpg12",
