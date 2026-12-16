@@ -9239,7 +9239,16 @@
                     "visibility",
                     "opacity"
                   ],
-                  "rules": []
+                  "rules": [
+                    {
+                      "p": "display",
+                      "v": "flex"
+                    },
+                    {
+                      "p": "justify-content",
+                      "v": "flex-start"
+                    }
+                  ]
                 },
                 {
                   "id": "gmxnfc6z7t8di3",
