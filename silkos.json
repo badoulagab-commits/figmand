@@ -13125,7 +13125,7 @@
                       "id": "gmxrinzft1zy2p",
                       "name": "Layout & View",
                       "disabled": false,
-                      "expanded": false,
+                      "expanded": true,
                       "props": [
                         "display",
                         "overflow",
@@ -13177,12 +13177,7 @@
                         "filter",
                         "cursor"
                       ],
-                      "rules": [
-                        {
-                          "p": "background-color",
-                          "v": "#4c7ef3"
-                        }
-                      ]
+                      "rules": []
                     },
                     {
                       "id": "gmxrinzftfczx1",
