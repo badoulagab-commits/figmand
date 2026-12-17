@@ -13018,7 +13018,7 @@
                     },
                     {
                       "p": "top",
-                      "v": "15%"
+                      "v": "18%"
                     },
                     {
                       "p": "width",
@@ -13086,12 +13086,7 @@
                     "filter",
                     "cursor"
                   ],
-                  "rules": [
-                    {
-                      "p": "border",
-                      "v": "1px solid"
-                    }
-                  ]
+                  "rules": []
                 },
                 {
                   "id": "gmxr7j6a1f34y4",
