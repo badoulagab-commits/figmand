@@ -12057,7 +12057,12 @@
                     "filter",
                     "cursor"
                   ],
-                  "rules": []
+                  "rules": [
+                    {
+                      "p": "border",
+                      "v": "1px solid"
+                    }
+                  ]
                 },
                 {
                   "id": "gmxr7akueo1md5",
