@@ -11895,24 +11895,7 @@
                 "visibility",
                 "opacity"
               ],
-              "rules": [
-                {
-                  "p": "display",
-                  "v": "flex"
-                },
-                {
-                  "p": "flex-direction",
-                  "v": "column"
-                },
-                {
-                  "p": "justify-content",
-                  "v": "flex-end"
-                },
-                {
-                  "p": "align-items",
-                  "v": "center"
-                }
-              ]
+              "rules": []
             },
             {
               "id": "gmxr75kqclswzh",
