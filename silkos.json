@@ -8414,7 +8414,7 @@
           "text": "",
           "onclick": "",
           "onfocus": "",
-          "onCreate": "",
+          "onCreate": "(item) => {\n  if(this.id=='scroll-bar'){\n  const prect = this.parentElement.getBoundingClientRect();\n  const srect = this.parentElement.parentElement.getBoundingClientRect();\n  \n  }\n  return true;\n}",
           "parent": "",
           "customKeys": {},
           "classes": [
