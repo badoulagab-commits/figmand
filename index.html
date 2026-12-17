@@ -1133,12 +1133,15 @@
     const modelFolderIds = new Set(out.modelFolders.map(f => f.id));
 
     const VALID_FORMATS = ['opentype', 'woff', 'woff2', 'truetype', ''];
+    const VALID_DISPLAYS = ['', 'auto', 'block', 'swap', 'fallback', 'optional'];
     (Array.isArray(p.fonts) ? p.fonts : []).forEach(f => {
       const rawUrl = f && f.url ? String(f.url).replace(/["\\\r\n]/g, '').trim() : '';
       const url = rawUrl ? normalizeGitHubRawUrl(rawUrl) : '';
       const rawOutputUrl = f && f.outputUrl ? String(f.outputUrl).replace(/["\\\r\n]/g, '').trim() : '';
       const outputUrl = rawOutputUrl ? normalizeGitHubRawUrl(rawOutputUrl) : '';
       const dataUrl = f && f.dataUrl ? String(f.dataUrl) : '';
+      const rawDisplay = f && typeof f.display === 'string' ? f.display.trim().toLowerCase() : '';
+      const display = VALID_DISPLAYS.includes(rawDisplay) ? rawDisplay : '';
       if (f && f.name && (url || dataUrl) && VALID_FORMATS.includes(f.format ?? '')) {
         out.fonts.push({
           id: String(f.id || 'f' + uid()),
@@ -1146,6 +1149,7 @@
           format: f.format || '',
           weight: String(f.weight || 'normal').replace(/[;"'\\\r\n]/g, '').trim() || 'normal',
           style: String(f.style || 'normal').replace(/[;"'\\\r\n]/g, '').trim() || 'normal',
+          ...(display ? { display } : {}),
           ...(url ? { url } : {}),
           ...(outputUrl ? { outputUrl } : {}),
           ...(dataUrl ? { dataUrl } : {}),
@@ -1533,6 +1537,7 @@
     return a && b && a.core === b.core && a.fonts.length === b.fonts.length &&
       a.fonts.every((f, i) => f.id === b.fonts[i].id && f.name === b.fonts[i].name &&
         f.format === b.fonts[i].format && (f.weight || 'normal') === (b.fonts[i].weight || 'normal') &&
+        (f.display || '') === (b.fonts[i].display || '') &&
         (f.url || '') === (b.fonts[i].url || '') && (f.outputUrl || '') === (b.fonts[i].outputUrl || ''));
   }
   function updateHistoryButtons() {
@@ -2120,17 +2125,21 @@
   const FORMAT_ORDER = { woff2: 0, woff: 1, opentype: 2, truetype: 3, '': 4 };
   const EXT_TO_FMT = { otf: 'opentype', woff: 'woff', woff2: 'woff2', ttf: 'truetype' };
 
+  const FONT_DISPLAY_VALUES = new Set(['auto', 'block', 'swap', 'fallback', 'optional']);
+
   function buildFontFaceCss(p = P(), forExport = false) {
     const byKey = new Map();
     (p.fonts || []).forEach(f => {
       const weight = String(f.weight || 'normal').trim() || 'normal';
       const style = String(f.style || 'normal').trim() || 'normal';
-      const key = `${f.name}\0${weight}\0${style}`;
-      if (!byKey.has(key)) byKey.set(key, { name: f.name, weight, style, list: [] });
+      const rawDisplay = typeof f.display === 'string' ? f.display.trim().toLowerCase() : '';
+      const display = FONT_DISPLAY_VALUES.has(rawDisplay) ? rawDisplay : '';
+      const key = `${f.name}\0${weight}\0${style}\0${display}`;
+      if (!byKey.has(key)) byKey.set(key, { name: f.name, weight, style, display, list: [] });
       byKey.get(key).list.push(f);
     });
     const css = [];
-    byKey.forEach(({ name, weight, style, list }) => {
+    byKey.forEach(({ name, weight, style, display, list }) => {
       list.sort((a, b) => (FORMAT_ORDER[a.format] ?? 9) - (FORMAT_ORDER[b.format] ?? 9));
       const src = list.map(f => {
         const editorLoc = f.url ? normalizeGitHubRawUrl(f.url) : f.dataUrl;
@@ -2143,9 +2152,9 @@
         `font-family: "${name}"`,
         `src: ${src}`,
         `font-weight: ${weight}`,
-        `font-style: ${style}`,
-        `font-display: swap`
+        `font-style: ${style}`
       ];
+      if (display) props.push(`font-display: ${display}`);
       css.push(`@font-face { ${props.join('; ')}; }`);
     });
     return css.join('\n');
@@ -2156,8 +2165,10 @@
     (P().fonts || []).forEach(f => {
       try {
         if (document.fonts) {
-          const w = f.weight && f.weight !== 'normal' ? f.weight.split(/\s+/)[0] : '';
-          document.fonts.load(`${w ? w + ' ' : ''}16px "${f.name}"`);
+          const st = f.style && f.style !== 'normal' ? f.style + ' ' : '';
+          const w = f.weight && f.weight !== 'normal' ? f.weight.split(/\s+/)[0] + ' ' : '';
+          Promise.resolve(document.fonts.load(`${st}${w}16px "${f.name}"`))
+            .then(() => { try { updateOverlay(); } catch (e) {} }, () => {});
         }
       } catch (e) {}
     });
@@ -2432,6 +2443,16 @@
       ...weightOptions.map(([v, l]) => h('option', { value: v }, l))
     );
     weightSel.value = isEdit ? (editFont.weight || 'normal') : '400';
+    const displaySel = h('select', { 'aria-label': 'Font display' },
+      h('option', { value: '' }, 'Default (none)'),
+      h('option', { value: 'block' }, 'block'),
+      h('option', { value: 'auto' }, 'auto'),
+      h('option', { value: 'swap' }, 'swap'),
+      h('option', { value: 'fallback' }, 'fallback'),
+      h('option', { value: 'optional' }, 'optional')
+    );
+    const editDisp = isEdit && typeof editFont.display === 'string' ? editFont.display.trim().toLowerCase() : '';
+    displaySel.value = FONT_DISPLAY_VALUES.has(editDisp) ? editDisp : '';
 
     let userEditedName = isEdit && !!(editFont.name || '').trim();
     nameIn.addEventListener('input', () => { userEditedName = nameIn.value.trim() !== ''; });
@@ -2473,6 +2494,7 @@
       const name = (nameIn.value.replace(/["'\\]/g, '').trim()) || inferred.name || 'CustomFont';
       const fmt = fmtSel.value === 'auto' ? inferred.fmt : fmtSel.value;
       const weight = weightSel.value || 'normal';
+      const display = FONT_DISPLAY_VALUES.has(displaySel.value) ? displaySel.value : '';
 
       if (isEdit) {
         editFont.name = name;
@@ -2482,11 +2504,15 @@
         editFont.fileName = rawUrl;
         if (outputUrl) editFont.outputUrl = outputUrl;
         else delete editFont.outputUrl;
+        if (display) editFont.display = display;
+        else delete editFont.display;
       } else {
         const existing = P().fonts.find(x => x.name === name && x.format === fmt && (x.weight || 'normal') === weight && x.url === rawUrl);
         if (existing) {
           if (outputUrl) existing.outputUrl = outputUrl;
           else delete existing.outputUrl;
+          if (display) existing.display = display;
+          else delete existing.display;
         } else {
           P().fonts.push({
             id: 'f' + uid(),
@@ -2494,6 +2520,7 @@
             format: fmt,
             weight,
             style: 'normal',
+            ...(display ? { display } : {}),
             url: rawUrl,
             ...(outputUrl ? { outputUrl } : {}),
             fileName: rawUrl
@@ -2503,7 +2530,7 @@
       applyLocalFonts();
       persist();
       if (onLoaded) {
-        onLoaded(`'${name}'`, { name, format: fmt, weight, outputUrl });
+        onLoaded(`'${name}'`, { name, format: fmt, weight, outputUrl, display });
       } else {
         recordHistory();
         renderProps();
@@ -2531,6 +2558,7 @@
           h('label', { class: 'field' }, h('span', {}, 'Format'), fmtSel),
           h('label', { class: 'field' }, h('span', {}, 'Default font-weight'), weightSel)
         ),
+        h('label', { class: 'field' }, h('span', {}, 'Font display (optional)'), displaySel),
         errEl,
         h('div', { class: 'actions' }, cancelBtn, addBtn)
       )
@@ -6210,7 +6238,7 @@
     const fontChips = h('div', { class: 'chips' });
     (p.fonts || []).forEach(f => {
       const ext = (Object.entries(EXT_TO_FMT).find(([, fmt]) => fmt === f.format) || [])[0] || '';
-      const meta = [ext, f.weight && f.weight !== 'normal' ? f.weight : ''].filter(Boolean).join(' ');
+      const meta = [ext, f.weight && f.weight !== 'normal' ? f.weight : '', f.display || ''].filter(Boolean).join(' ');
       const label = `${f.name}${meta ? ` (${meta})` : ''}${f.outputUrl ? ' ↦' : ''}`;
       const mainPart = f.url
         ? h('button', {
