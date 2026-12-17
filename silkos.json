@@ -8765,7 +8765,7 @@
                   "rules": [
                     {
                       "p": "transition",
-                      "v": "opacity .2s ease-in-out"
+                      "v": "all .2s ease-in-out"
                     }
                   ]
                 },
