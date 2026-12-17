@@ -10846,7 +10846,7 @@
                           "kind": "element",
                           "name": "txt",
                           "tag": "div",
-                          "text": "State",
+                          "text": "",
                           "onclick": "",
                           "onfocus": "",
                           "onCreate": "",
