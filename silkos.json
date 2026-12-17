@@ -1844,6 +1844,121 @@
         }
       ],
       "css": "width: 100%; position: absolute; height: 100%; padding-right: 1.5vw; display: block; overflow: hidden; justify-content: center; align-items: flex-start; font-family: 'sst-ultralight'; font-size: 3.2vh; font-weight: 100; text-shadow: .5px 0 white, -.5px 0 white ;"
+    },
+    {
+      "id": "cmxr6sfvez1art",
+      "name": "class",
+      "folderId": null,
+      "groups": [
+        {
+          "id": "gmxr6sfve7nvcz",
+          "name": "Size & Position",
+          "disabled": false,
+          "expanded": true,
+          "props": [
+            "position",
+            "left",
+            "top",
+            "right",
+            "bottom",
+            "width",
+            "height",
+            "z-index",
+            "margin",
+            "padding"
+          ],
+          "rules": []
+        },
+        {
+          "id": "gmxr6sfvefpzii",
+          "name": "Layout & View",
+          "disabled": false,
+          "expanded": false,
+          "props": [
+            "display",
+            "overflow",
+            "flex-direction",
+            "justify-content",
+            "align-items",
+            "flex-wrap",
+            "align-content",
+            "gap",
+            "flex",
+            "visibility",
+            "opacity"
+          ],
+          "rules": []
+        },
+        {
+          "id": "gmxr6sfvexnq8k",
+          "name": "Text & Font",
+          "disabled": false,
+          "expanded": false,
+          "props": [
+            "font-family",
+            "font-size",
+            "font-weight",
+            "line-height",
+            "letter-spacing",
+            "text-align",
+            "color",
+            "text-shadow"
+          ],
+          "rules": []
+        },
+        {
+          "id": "gmxr6sfvelqakr",
+          "name": "Background & Border",
+          "disabled": false,
+          "expanded": false,
+          "props": [
+            "background-color",
+            "background-image",
+            "background-size",
+            "background-position",
+            "background-repeat",
+            "background",
+            "border",
+            "border-radius",
+            "box-shadow",
+            "outline",
+            "filter",
+            "cursor"
+          ],
+          "rules": []
+        },
+        {
+          "id": "gmxr6sfverksgc",
+          "name": "Transform & Animation",
+          "disabled": false,
+          "expanded": false,
+          "props": [
+            "transform",
+            "translate",
+            "scale",
+            "rotate",
+            "transition",
+            "animation",
+            "object-fit"
+          ],
+          "rules": []
+        },
+        {
+          "id": "gmxr6sfveer8oh",
+          "name": "Other",
+          "disabled": false,
+          "expanded": false,
+          "props": [
+            "-webkit-text-stroke",
+            "transform-origin",
+            "margin-bottom",
+            "justify-items",
+            "padding-right"
+          ],
+          "rules": []
+        }
+      ],
+      "css": ""
     }
   ],
   "customCss": "::-webkit-scrollbar {\n  width: 1.2vw;            \n}\n\n::-webkit-scrollbar-track {\n  background: transparent;\n}\n\n::-webkit-scrollbar-thumb {\n  background: rgba(255, 255, 255, 0.5);\n  border: .5vw solid transparent;  \n  background-clip: padding-box;\n}\n\n::-webkit-scrollbar-thumb:hover {\n  background: rgba(255, 255, 255, 0.8);\n  background-clip: padding-box;\n}\n*{\nflex-shrink:0;\n}",
