@@ -9365,7 +9365,6 @@
       "elements": [
         {
           "id": "inst_mxr7s4e07gkth",
-          "kind": "element",
           "name": "language",
           "tag": "div",
           "text": "",
@@ -9616,7 +9615,6 @@
           "children": [
             {
               "id": "emxrd384vx8jjp",
-              "kind": "element",
               "name": "footerLayout",
               "tag": "div",
               "text": "",
@@ -9830,126 +9828,10 @@
                   "rules": []
                 }
               ],
-              "states": {
-                "focus": {
-                  "enabled": false,
-                  "inherit": true,
-                  "groups": [
-                    {
-                      "id": "gmxrdxvjd4pk4u",
-                      "name": "Size & Position",
-                      "disabled": false,
-                      "expanded": true,
-                      "props": [
-                        "position",
-                        "left",
-                        "top",
-                        "right",
-                        "bottom",
-                        "width",
-                        "height",
-                        "z-index",
-                        "margin",
-                        "padding"
-                      ],
-                      "rules": []
-                    },
-                    {
-                      "id": "gmxrdxvjd44kqd",
-                      "name": "Layout & View",
-                      "disabled": false,
-                      "expanded": false,
-                      "props": [
-                        "display",
-                        "overflow",
-                        "flex-direction",
-                        "justify-content",
-                        "align-items",
-                        "flex-wrap",
-                        "align-content",
-                        "gap",
-                        "flex",
-                        "visibility",
-                        "opacity"
-                      ],
-                      "rules": []
-                    },
-                    {
-                      "id": "gmxrdxvjdw0r06",
-                      "name": "Text & Font",
-                      "disabled": false,
-                      "expanded": false,
-                      "props": [
-                        "font-family",
-                        "font-size",
-                        "font-weight",
-                        "line-height",
-                        "letter-spacing",
-                        "text-align",
-                        "color",
-                        "text-shadow"
-                      ],
-                      "rules": []
-                    },
-                    {
-                      "id": "gmxrdxvjdt6siz",
-                      "name": "Background & Border",
-                      "disabled": false,
-                      "expanded": false,
-                      "props": [
-                        "background-color",
-                        "background-image",
-                        "background-size",
-                        "background-position",
-                        "background-repeat",
-                        "background",
-                        "border",
-                        "border-radius",
-                        "box-shadow",
-                        "outline",
-                        "filter",
-                        "cursor"
-                      ],
-                      "rules": []
-                    },
-                    {
-                      "id": "gmxrdxvjdqm4r1",
-                      "name": "Transform & Animation",
-                      "disabled": false,
-                      "expanded": false,
-                      "props": [
-                        "transform",
-                        "translate",
-                        "scale",
-                        "rotate",
-                        "transition",
-                        "animation",
-                        "object-fit"
-                      ],
-                      "rules": []
-                    },
-                    {
-                      "id": "gmxrdxvjdy3qap",
-                      "name": "Other",
-                      "disabled": false,
-                      "expanded": false,
-                      "props": [
-                        "-webkit-text-stroke",
-                        "transform-origin",
-                        "margin-bottom",
-                        "justify-items",
-                        "padding-right"
-                      ],
-                      "rules": []
-                    }
-                  ],
-                  "actions": []
-                }
-              },
+              "states": {},
               "children": [
                 {
                   "id": "emxrd384vcb5sg",
-                  "kind": "element",
                   "name": "left",
                   "tag": "div",
                   "text": "",
@@ -10093,7 +9975,6 @@
                   "children": [
                     {
                       "id": "inst_mxrdiecrydm9m",
-                      "kind": "element",
                       "name": "footerStates",
                       "tag": "div",
                       "text": "",
@@ -10312,7 +10193,6 @@
                       "children": [
                         {
                           "id": "emxrdj67llcuz4",
-                          "kind": "element",
                           "name": "txt",
                           "tag": "div",
                           "text": "Console",
@@ -10436,11 +10316,11 @@
                             }
                           ],
                           "states": {},
-                          "children": []
+                          "children": [],
+                          "kind": "element"
                         },
                         {
                           "id": "emxrdj67myoln6",
-                          "kind": "element",
                           "name": "state-progress",
                           "tag": "div",
                           "text": "",
@@ -10551,7 +10431,6 @@
                           "children": [
                             {
                               "id": "emxrdj67m1yu42",
-                              "kind": "element",
                               "name": "progress-bar",
                               "tag": "div",
                               "text": "",
@@ -10672,15 +10551,17 @@
                                 }
                               ],
                               "states": {},
-                              "children": []
+                              "children": [],
+                              "kind": "element"
                             }
-                          ]
+                          ],
+                          "kind": "element"
                         }
-                      ]
+                      ],
+                      "kind": "element"
                     },
                     {
                       "id": "inst_mxrdirca35fz5",
-                      "kind": "element",
                       "name": "footerStates-2",
                       "tag": "div",
                       "text": "",
@@ -10899,8 +10780,7 @@
                       "children": [
                         {
                           "id": "emxrdj93sblnp5",
-                          "kind": "element",
-                          "name": "txt",
+                          "name": "txt-2",
                           "tag": "div",
                           "text": "",
                           "onclick": "",
@@ -11023,12 +10903,12 @@
                             }
                           ],
                           "states": {},
-                          "children": []
+                          "children": [],
+                          "kind": "element"
                         },
                         {
                           "id": "emxrdj93sbcktm",
-                          "kind": "element",
-                          "name": "state-progress",
+                          "name": "state-progress-2",
                           "tag": "div",
                           "text": "",
                           "onclick": "",
@@ -11138,8 +11018,7 @@
                           "children": [
                             {
                               "id": "emxrdj93srkwpu",
-                              "kind": "element",
-                              "name": "progress-bar",
+                              "name": "progress-bar-2",
                               "tag": "div",
                               "text": "",
                               "onclick": "",
@@ -11254,15 +11133,17 @@
                                 }
                               ],
                               "states": {},
-                              "children": []
+                              "children": [],
+                              "kind": "element"
                             }
-                          ]
+                          ],
+                          "kind": "element"
                         }
-                      ]
+                      ],
+                      "kind": "element"
                     },
                     {
                       "id": "inst_mxrdj12pkpog8",
-                      "kind": "element",
                       "name": "footerStates-3",
                       "tag": "div",
                       "text": "",
@@ -11481,8 +11362,7 @@
                       "children": [
                         {
                           "id": "emxrdjbdd0alul",
-                          "kind": "element",
-                          "name": "txt",
+                          "name": "txt-3",
                           "tag": "div",
                           "text": "",
                           "onclick": "",
@@ -11605,12 +11485,12 @@
                             }
                           ],
                           "states": {},
-                          "children": []
+                          "children": [],
+                          "kind": "element"
                         },
                         {
                           "id": "emxrdjbdds74c9",
-                          "kind": "element",
-                          "name": "state-progress",
+                          "name": "state-progress-3",
                           "tag": "div",
                           "text": "",
                           "onclick": "",
@@ -11720,8 +11600,7 @@
                           "children": [
                             {
                               "id": "emxrdjbddmp6s8",
-                              "kind": "element",
-                              "name": "progress-bar",
+                              "name": "progress-bar-3",
                               "tag": "div",
                               "text": "",
                               "onclick": "",
@@ -11836,17 +11715,20 @@
                                 }
                               ],
                               "states": {},
-                              "children": []
+                              "children": [],
+                              "kind": "element"
                             }
-                          ]
+                          ],
+                          "kind": "element"
                         }
-                      ]
+                      ],
+                      "kind": "element"
                     }
-                  ]
+                  ],
+                  "kind": "element"
                 },
                 {
                   "id": "emxrd384vvyc29",
-                  "kind": "element",
                   "name": "right",
                   "tag": "div",
                   "text": "",
@@ -11982,7 +11864,6 @@
                   "children": [
                     {
                       "id": "inst_mxre4dqarseku",
-                      "kind": "element",
                       "name": "footerBtnGuides",
                       "tag": "div",
                       "text": "",
@@ -12229,7 +12110,6 @@
                       "children": [
                         {
                           "id": "emxre5phs5nzyh",
-                          "kind": "element",
                           "name": "ch1",
                           "tag": "div",
                           "text": "OK",
@@ -12396,11 +12276,11 @@
                             }
                           ],
                           "states": {},
-                          "children": []
+                          "children": [],
+                          "kind": "element"
                         },
                         {
                           "id": "emxre5phs0d766",
-                          "kind": "element",
                           "name": "ch2",
                           "tag": "div",
                           "text": "SELECT",
@@ -12520,17 +12400,20 @@
                             }
                           ],
                           "states": {},
-                          "children": []
+                          "children": [],
+                          "kind": "element"
                         }
-                      ]
+                      ],
+                      "kind": "element"
                     }
-                  ]
+                  ],
+                  "kind": "element"
                 }
-              ]
+              ],
+              "kind": "element"
             },
             {
               "id": "emxrd384v4dpf8",
-              "kind": "element",
               "name": "headerLayout",
               "tag": "div",
               "text": "",
@@ -12788,7 +12671,6 @@
               "children": [
                 {
                   "id": "inst_mxrd3mo6iz4sr",
-                  "kind": "element",
                   "name": "header-title",
                   "tag": "div",
                   "text": "Select Your Language",
@@ -13032,13 +12914,14 @@
                     }
                   ],
                   "states": {},
-                  "children": []
+                  "children": [],
+                  "kind": "element"
                 }
-              ]
+              ],
+              "kind": "element"
             },
             {
               "id": "emxrd384v8no3k",
-              "kind": "element",
               "name": "main",
               "tag": "div",
               "text": "",
@@ -13179,9 +13062,11 @@
                 }
               ],
               "states": {},
-              "children": []
+              "children": [],
+              "kind": "element"
             }
-          ]
+          ],
+          "kind": "element"
         }
       ]
     }
@@ -15540,7 +15425,7 @@
               "tag": "div",
               "text": "",
               "onclick": "",
-              "onfocus": "",
+              "onfocus": "window.app.nav = 0;",
               "onCreate": "",
               "parent": "",
               "customKeys": {},
