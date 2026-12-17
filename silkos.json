@@ -11895,7 +11895,16 @@
                 "visibility",
                 "opacity"
               ],
-              "rules": []
+              "rules": [
+                {
+                  "p": "display",
+                  "v": "flex"
+                },
+                {
+                  "p": "flex-direction",
+                  "v": "column"
+                }
+              ]
             },
             {
               "id": "gmxr75kqclswzh",
