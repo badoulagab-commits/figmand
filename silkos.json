@@ -21845,7 +21845,7 @@
                                   "name": "setting-li-y",
                                   "tag": "div",
                                   "text": "",
-                                  "onclick": "e.target.textContent = 'hellloooooooooooooooooooooooooooooooooo';",
+                                  "onclick": "this.textContent = 'hellloooooooooooooooooooooooooooooooooo';",
                                   "onfocus": "e.target.textContent = 'hellloooooooooooooooooooooooooooooooooo';",
                                   "onscroll": "",
                                   "onCreate": "",
