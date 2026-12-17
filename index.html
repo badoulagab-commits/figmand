@@ -1105,6 +1105,27 @@
     (models || []).forEach(dfsModel);
   }
 
+  function isValidBgColor(raw) {
+    const v = String(raw || '').trim();
+    if (!v || /[;{}\r\n]/.test(v)) return false;
+    let depth = 0;
+    for (let i = 0; i < v.length; i++) {
+      const ch = v[i];
+      if (ch === '(') depth++;
+      else if (ch === ')') { if (--depth < 0) return false; }
+      else if (ch === '/' && depth === 0) return false;
+    }
+    if (depth !== 0 || /^(?:ghp_|gho_|ghu_|ghs_|ghr_|github_pat_)/i.test(v)) return false;
+    if (typeof CSS !== 'undefined' && typeof CSS.supports === 'function') {
+      try { return CSS.supports('background-color', v); } catch { return false; }
+    }
+    return /^(?:#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|[a-z]+|(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color(?:-mix)?|light-dark|var)\(.+\))$/i.test(v);
+  }
+  function cleanBgColor(raw) {
+    const v = String(raw || '').trim();
+    return isValidBgColor(v) ? v : '';
+  }
+
   function sanitize(p) {
     if (!p || typeof p !== 'object') return null;
     const isV2 = Array.isArray(p.models) || Array.isArray(p.scenarios) || p.schemaVersion >= 2;
@@ -1116,7 +1137,7 @@
       schemaVersion: 2,
       name: String(p.name || 'Untitled project'),
       counter: Math.max(0, parseInt(p.counter, 10) || 0),
-      screen: { w: toInt(scr.w, 100, 4000, 960), h: toInt(scr.h, 100, 4000, 540), bg: String(scr.bg || '') },
+      screen: { w: toInt(scr.w, 100, 4000, 960), h: toInt(scr.h, 100, 4000, 540), bg: cleanBgColor(scr.bg) },
       common: Array.isArray(p.common) ? [...new Set(p.common.map(s => String(s).trim()).filter(Boolean))] : DEFAULT_COMMON.slice(),
       fonts: [], savedGroups: [],
       cssFolders: sanitizeFolders(p.cssFolders),
@@ -1219,7 +1240,7 @@
         out.scenarios.push({
           id: String(sc.id || 'sc_' + uid()),
           name: uniqueName(String(sc.name || ('Scenario ' + (si + 1))).trim() || 'Scenario', out.scenarios),
-          bg: String(sc.bg || ''),
+          bg: cleanBgColor(sc.bg),
           customCss: typeof sc.customCss === 'string' ? sc.customCss : '',
           previewStates: sanitizePreviewStates(sc.previewStates),
           nodes
@@ -5547,14 +5568,31 @@
     ));
 
     // Scenario background override
-    const bg = h('input', { type: 'text', value: sc.bg || '', placeholder: s.bg ? `${s.bg} (project default)` : 'project default', spellcheck: false });
+    const bg = h('input', {
+      type: 'text', value: sc.bg || '',
+      placeholder: s.bg ? `${s.bg} (project default)` : 'project default',
+      spellcheck: false, autocomplete: 'off', name: 'scenario-bg-color',
+      'aria-label': 'Scenario background color',
+      'data-lpignore': 'true', 'data-1p-ignore': 'true', 'data-form-type': 'other'
+    });
     const bgSwatch = h('span', { style: `background:${sc.bg || s.bg || 'transparent'}` });
     bg.addEventListener('input', () => {
-      sc.bg = bg.value.trim();
+      const val = bg.value.trim();
+      const ok = !val || isValidBgColor(val);
+      bg.style.borderColor = ok ? '' : 'var(--guide)';
+      if (!ok) return;
+      sc.bg = val;
       bgSwatch.style.background = sc.bg || s.bg || 'transparent';
       persist(); scheduleHistory(); applyScreen();
     });
-    bg.addEventListener('blur', flushHistory);
+    bg.addEventListener('blur', () => {
+      const val = bg.value.trim();
+      if (val && !isValidBgColor(val)) {
+        bg.value = sc.bg || '';
+        bg.style.borderColor = '';
+      }
+      flushHistory();
+    });
     const bgBtn = h('button', {
       type: 'button', class: 'color-btn', title: 'Scenario background color palette',
       'aria-label': 'Scenario background color', 'aria-haspopup': 'dialog', 'aria-expanded': 'false',
@@ -5562,6 +5600,7 @@
         ev.stopPropagation();
         openColorPicker(ev.currentTarget, bg.value || s.bg || '', (picked, commit) => {
           bg.value = picked;
+          bg.style.borderColor = '';
           sc.bg = picked;
           bgSwatch.style.background = picked || s.bg || 'transparent';
           persist(); applyScreen();
@@ -6167,14 +6206,31 @@
     });
     props.append(grid);
 
-    const bg = h('input', { type: 'text', value: s.bg, placeholder: 'theme default (e.g. #101820)', spellcheck: false });
+    const bg = h('input', {
+      type: 'text', value: s.bg,
+      placeholder: 'theme default (e.g. #101820)',
+      spellcheck: false, autocomplete: 'off', name: 'screen-bg-color',
+      'aria-label': 'Default screen background color',
+      'data-lpignore': 'true', 'data-1p-ignore': 'true', 'data-form-type': 'other'
+    });
     const bgSwatch = h('span', { style: `background:${s.bg || 'transparent'}` });
     bg.addEventListener('input', () => {
-      s.bg = bg.value.trim();
+      const val = bg.value.trim();
+      const ok = !val || isValidBgColor(val);
+      bg.style.borderColor = ok ? '' : 'var(--guide)';
+      if (!ok) return;
+      s.bg = val;
       bgSwatch.style.background = s.bg || 'transparent';
       persist(); scheduleHistory(); applyScreen();
     });
-    bg.addEventListener('blur', flushHistory);
+    bg.addEventListener('blur', () => {
+      const val = bg.value.trim();
+      if (val && !isValidBgColor(val)) {
+        bg.value = s.bg || '';
+        bg.style.borderColor = '';
+      }
+      flushHistory();
+    });
     const bgBtn = h('button', {
       type: 'button', class: 'color-btn', title: 'Open color palette (rgba / rgb / hex)',
       'aria-label': 'Screen background color palette', 'aria-haspopup': 'dialog', 'aria-expanded': 'false',
@@ -6182,6 +6238,7 @@
         ev.stopPropagation();
         openColorPicker(ev.currentTarget, bg.value, (picked, commit) => {
           bg.value = picked;
+          bg.style.borderColor = '';
           s.bg = picked;
           bgSwatch.style.background = picked || 'transparent';
           persist(); applyScreen();
@@ -6559,7 +6616,7 @@
     if (generalCss) cssParts.push(generalCss);
     const scCustom = String(targetSc.customCss || '').trim();
     if (scCustom) cssParts.push(scCustom);
-    const scBg = String(targetSc.bg || '').trim();
+    const scBg = cleanBgColor(targetSc.bg);
     if (scBg) cssParts.push(`body { background-color: ${scBg}; }`);
     return {
       css: cssParts.join('\n'),
@@ -7437,10 +7494,15 @@
     // Shared GitHub PAT (in memory only)
     const tokenIn = h('input', {
       type: 'password',
+      name: 'github-pat-token',
       value: getGhToken(),
       placeholder: 'ghp_... or github_pat_... (Contents: Read & write)',
       spellcheck: false,
-      autocomplete: 'off',
+      autocomplete: 'new-password',
+      'data-lpignore': 'true',
+      'data-1p-ignore': 'true',
+      'data-bwignore': 'true',
+      'data-form-type': 'other',
       'aria-label': 'GitHub Personal Access Token'
     });
     let tokenShown = false;
@@ -7463,7 +7525,7 @@
       ...scenarios.map(sc => h('option', { value: sc.id, selected: sc.id === selectedScId }, sc.name))
     );
     const appRepoSel = h('select', { 'aria-label': 'Select App JSON repository' });
-    const appRepoIn = h('input', { type: 'text', value: getGhAppRepo(), placeholder: 'owner/repo or GitHub URL', spellcheck: false, 'aria-label': 'App JSON repository' });
+    const appRepoIn = h('input', { type: 'text', value: getGhAppRepo(), placeholder: 'owner/repo or GitHub URL', spellcheck: false, autocomplete: 'off', 'aria-label': 'App JSON repository' });
     const sameAsEdBtn = h('button', {
       type: 'button', style: 'flex:none; padding:5px 8px; font-size:.76rem;',
       title: 'Use the same repository & branch as Editor JSON'
@@ -7471,29 +7533,29 @@
     const appBranchIn = h('input', { type: 'text', value: getGhAppBranch(), placeholder: 'main', spellcheck: false, 'aria-label': 'App JSON branch', list: 'ghAppBranchList' });
     const appBranchList = h('datalist', { id: 'ghAppBranchList' });
     const appConnectBtn = h('button', { type: 'button' }, 'Load files');
-    const appFilterIn = h('input', { type: 'search', value: '', placeholder: 'Filter JSON files in repo…', style: 'margin-bottom:6px;', 'aria-label': 'Filter App JSON repo files' });
+    const appFilterIn = h('input', { type: 'search', value: '', placeholder: 'Filter JSON files in repo…', style: 'margin-bottom:6px;', autocomplete: 'off', 'aria-label': 'Filter App JSON repo files' });
     const appFileListEl = h('div', { class: 'gh-file-list' });
     const appTargetLabel = h('span', {}, 'Target file path');
-    const appTargetPathIn = h('input', { type: 'text', value: getGhAppPathForScenario(getScenario(selectedScId), p), placeholder: 'e.g. assets/init.json', spellcheck: false, 'aria-label': 'App JSON target file path' });
+    const appTargetPathIn = h('input', { type: 'text', value: getGhAppPathForScenario(getScenario(selectedScId), p), placeholder: 'e.g. assets/init.json', spellcheck: false, autocomplete: 'off', 'aria-label': 'App JSON target file path' });
     const useScNameBtn = h('button', { type: 'button', style: 'flex:none; padding:6px 9px; font-size:.78rem;' }, 'Use scenario name');
     const clearPathBtn = h('button', { type: 'button', style: 'flex:none; padding:6px 9px; font-size:.78rem;', title: 'Remove target file for this scenario' }, 'Clear');
     const appMapWrap = h('div', {});
     const appAutoChk = h('input', { type: 'checkbox', checked: !!ghConfig.appAutoSync });
-    const appMsgIn = h('input', { type: 'text', value: '', placeholder: 'Update App JSON via Screen Designer', spellcheck: false, 'aria-label': 'App JSON commit message' });
+    const appMsgIn = h('input', { type: 'text', value: '', placeholder: 'Update App JSON via Screen Designer', spellcheck: false, autocomplete: 'off', 'aria-label': 'App JSON commit message' });
 
     // --- Editor JSON tab controls ---
     const edRepoSel = h('select', { 'aria-label': 'Select Editor JSON repository' });
-    const repoIn = h('input', { type: 'text', value: ghConfig.repo || '', placeholder: 'owner/repo or GitHub URL', spellcheck: false, 'aria-label': 'Editor repository' });
+    const repoIn = h('input', { type: 'text', value: ghConfig.repo || '', placeholder: 'owner/repo or GitHub URL', spellcheck: false, autocomplete: 'off', 'aria-label': 'Editor repository' });
     const branchIn = h('input', { type: 'text', value: ghConfig.branch || 'main', placeholder: 'main', spellcheck: false, 'aria-label': 'Editor branch', list: 'ghBranchList' });
     const branchList = h('datalist', { id: 'ghBranchList' });
     const edConnectBtn = h('button', { type: 'button' }, 'Load files');
-    const filterIn = h('input', { type: 'search', value: '', placeholder: 'Filter JSON files in repo…', style: 'margin-bottom:6px;', 'aria-label': 'Filter Editor repo files' });
+    const filterIn = h('input', { type: 'search', value: '', placeholder: 'Filter JSON files in repo…', style: 'margin-bottom:6px;', autocomplete: 'off', 'aria-label': 'Filter Editor repo files' });
     const fileListEl = h('div', { class: 'gh-file-list' });
-    const pathIn = h('input', { type: 'text', value: ghConfig.path || '', placeholder: 'projects/my-screen.json', spellcheck: false, 'aria-label': 'Editor file path in repo' });
+    const pathIn = h('input', { type: 'text', value: ghConfig.path || '', placeholder: 'projects/my-screen.json', spellcheck: false, autocomplete: 'off', 'aria-label': 'Editor file path in repo' });
     const useProjNameBtn = h('button', { type: 'button', style: 'flex:none; padding:6px 9px; font-size:.78rem;' }, 'Use project name');
     const autoChk = h('input', { type: 'checkbox', checked: !!ghConfig.autoSync });
     const syncAppChk = h('input', { type: 'checkbox', checked: !!ghConfig.syncAppJson });
-    const msgIn = h('input', { type: 'text', value: '', placeholder: `Update ${p.name || 'screen'} via Screen Designer`, spellcheck: false, 'aria-label': 'Editor commit message' });
+    const msgIn = h('input', { type: 'text', value: '', placeholder: `Update ${p.name || 'screen'} via Screen Designer`, spellcheck: false, autocomplete: 'off', 'aria-label': 'Editor commit message' });
 
     // Footer buttons
     let back, busy = false;
@@ -8117,7 +8179,7 @@
           pillEl
         ),
         h('div', { class: 'modal-scroll' },
-          h('div', { class: 'field', style: 'margin-bottom:8px;' },
+          h('form', { class: 'field', style: 'margin-bottom:8px;', autocomplete: 'off', onsubmit: ev => { ev.preventDefault(); } },
             h('span', {}, 'GitHub Token (PAT — Contents: Read & write)'),
             h('div', { class: 'gh-token-row' }, tokenIn, showTokBtn, loadReposBtn),
             h('div', { class: 'gh-chk-row', style: 'margin:4px 0 2px;' },
@@ -9112,7 +9174,7 @@
         const scObj = getScenario(selectedScId);
         if (typeof parsed.css === 'string' && parsed.css !== origScenarioCss[selectedScId]) {
           let generalPart = parsed.css;
-          const scBg = String((scObj && scObj.bg) || '').trim();
+          const scBg = cleanBgColor(scObj && scObj.bg);
           if (scBg) {
             const bgRule = `body { background-color: ${scBg}; }`;
             if (generalPart.trimEnd().endsWith(bgRule)) {
