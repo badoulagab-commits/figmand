@@ -232,7 +232,7 @@
       "id": "fld_mxr63zz11dcfq",
       "name": "buttons",
       "parentId": null,
-      "expanded": false
+      "expanded": true
     },
     {
       "id": "fld_mxr64gjieq07b",
@@ -7602,8 +7602,8 @@
           ],
           "states": {
             "focus": {
-              "enabled": true,
-              "inherit": true,
+              "enabled": false,
+              "inherit": false,
               "groups": [
                 {
                   "id": "gmxp0p2ugcp52r",
@@ -8429,9 +8429,9 @@
           "name": "scroll-list-y",
           "tag": "div",
           "text": "",
-          "onclick": "",
+          "onclick": "const scroller = e.target;\nconst bar = scroller.children[0];\n\nconst visibleHeight = scroller.clientHeight;\nconst contentHeight = scroller.scrollHeight;\nconst maxScroll = contentHeight - visibleHeight;\n\nif (maxScroll > 0 && visibleHeight > 0) {\n  const scaleY = visibleHeight / contentHeight;\n  const scaledThumbHeight = visibleHeight * scaleY;\n  const progress = scroller.scrollTop / maxScroll;\n  const maxTopPx = visibleHeight - scaledThumbHeight;\n  const topPx = progress * maxTopPx;\n\n  bar.classList.add('show-opac');\n  bar.style.setProperty('top', `${topPx}px`, 'important');\n  bar.style.setProperty('transform', `scaleY(${scaleY})`, 'important');\n} else {\n  bar.classList.remove('show-opac');\n  bar.style.setProperty('top', '0px', 'important');\n  bar.style.setProperty('transform', 'scaleY(1)', 'important');\n}\nscroller.children[1].focus();",
           "onfocus": "",
-          "onscroll": "const scroller = e.target;\nconst bar = scroller.children[0];\n\nconst visibleHeight = scroller.clientHeight;\nconst contentHeight = scroller.scrollHeight;\nconst maxScroll = contentHeight - visibleHeight;\n\nif (maxScroll > 0 && visibleHeight > 0) {\n  const scaleY = visibleHeight / contentHeight;\n  const scaledThumbHeight = visibleHeight * scaleY;\n  const progress = scroller.scrollTop / maxScroll;\n  const maxTopPx = visibleHeight - scaledThumbHeight;\n  const topPx = progress * maxTopPx;\n\n  bar.classList.add('show-opac');\n  bar.style.setProperty('top', `${topPx}px`, 'important');\n  bar.style.setProperty('transform', `scaleY(${scaleY})`, 'important');\n} else {\n  bar.classList.remove('show-opac');\n  bar.style.setProperty('top', '0px', 'important');\n  bar.style.setProperty('transform', 'scaleY(1)', 'important');\n}\nscroller.children[1].focus();",
+          "onscroll": "",
           "onCreate": "",
           "parent": "",
           "customKeys": {},
