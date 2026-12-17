@@ -12085,7 +12085,7 @@
   "scenarios": [
     {
       "id": "sc_mxpuplm6thxpk",
-      "name": "xflow",
+      "name": "init",
       "bg": "",
       "customCss": "",
       "previewStates": {
@@ -13553,7 +13553,6 @@
             },
             {
               "id": "emxqph8f5gnobt",
-              "kind": "element",
               "name": "forground",
               "tag": "div",
               "text": "",
@@ -13679,14 +13678,14 @@
                 }
               ],
               "states": {},
-              "children": []
+              "children": [],
+              "kind": "element"
             }
           ],
           "kind": "element"
         },
         {
           "id": "emxqpnldkmpde3",
-          "kind": "element",
           "name": "boot",
           "tag": "div",
           "text": "",
@@ -13951,7 +13950,8 @@
               "childOverrides": {},
               "children": []
             }
-          ]
+          ],
+          "kind": "element"
         }
       ]
     }
