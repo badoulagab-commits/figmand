@@ -2657,7 +2657,7 @@
       "css": "position: absolute; width: 100%; height: 15%; bottom: 0px; display: flex; justify-content: space-between; align-items: flex-end; animation: show_opac 2s ease forwards;"
     }
   ],
-  "customCss": "::-webkit-scrollbar {\n  width: 0vw;            \n}\n::-webkit-scrollbar-track {\n  background: transparent;\n}\n*{\nflex-shrink:0;\n}\n\n",
+  "customCss": "::-webkit-scrollbar {\n  width: 0vw;            \n}\n::-webkit-scrollbar-track {\n  background: transparent;\n}\n*{\nflex-shrink:0;\n}\n\nSST-PC-JP",
   "models": [
     {
       "id": "m_mxptqux2iut4c",
