@@ -4966,11 +4966,7 @@
                   "rules": [
                     {
                       "p": "font-weight",
-                      "v": "100"
-                    },
-                    {
-                      "p": "font-family",
-                      "v": "'sst-light'"
+                      "v": "200"
                     }
                   ]
                 },
