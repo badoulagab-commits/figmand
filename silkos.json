@@ -4384,10 +4384,6 @@
                   ],
                   "rules": [
                     {
-                      "p": "font-family",
-                      "v": "'sst-medium'"
-                    },
-                    {
                       "p": "font-size",
                       "v": "2.5vh"
                     },
