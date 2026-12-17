@@ -10123,32 +10123,7 @@
                             "padding",
                             "margin-right"
                           ],
-                          "rules": [
-                            {
-                              "p": "position",
-                              "v": "relative"
-                            },
-                            {
-                              "p": "left",
-                              "v": "0px"
-                            },
-                            {
-                              "p": "top",
-                              "v": "0px"
-                            },
-                            {
-                              "p": "width",
-                              "v": "10vw"
-                            },
-                            {
-                              "p": "height",
-                              "v": "100%"
-                            },
-                            {
-                              "p": "margin-right",
-                              "v": "1vw"
-                            }
-                          ]
+                          "rules": []
                         },
                         {
                           "id": "gmxnfc6z710ffy",
@@ -10168,28 +10143,7 @@
                             "visibility",
                             "opacity"
                           ],
-                          "rules": [
-                            {
-                              "p": "display",
-                              "v": "flex"
-                            },
-                            {
-                              "p": "overflow",
-                              "v": "visible"
-                            },
-                            {
-                              "p": "flex-direction",
-                              "v": "column"
-                            },
-                            {
-                              "p": "justify-content",
-                              "v": "flex-end"
-                            },
-                            {
-                              "p": "align-items",
-                              "v": "center"
-                            }
-                          ]
+                          "rules": []
                         },
                         {
                           "id": "gmxnfc6z7usngk",
