@@ -30,6 +30,7 @@
     "animation",
     "transition",
     "-webkit-text-stroke",
+    "text-shadow",
     "transform-origin",
     "margin-bottom",
     "justify-items",
@@ -22476,7 +22477,7 @@
                                           "id": "gmxnfc6z7s457c",
                                           "name": "Transform & Animation",
                                           "disabled": false,
-                                          "expanded": true,
+                                          "expanded": false,
                                           "props": [
                                             "transform",
                                             "translate",
