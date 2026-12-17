@@ -13139,7 +13139,12 @@
                         "visibility",
                         "opacity"
                       ],
-                      "rules": []
+                      "rules": [
+                        {
+                          "p": "overflow",
+                          "v": "auto"
+                        }
+                      ]
                     },
                     {
                       "id": "gmxrinzft0aicn",
