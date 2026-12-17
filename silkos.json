@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "name": "silkos",
-  "counter": 106,
+  "counter": 107,
   "screen": {
     "w": 1920,
     "h": 1080,
@@ -8561,6 +8561,167 @@
               "children": []
             }
           ]
+        }
+      ]
+    },
+    {
+      "id": "m_mxr7rq4a3hbhm",
+      "name": "startup",
+      "folderId": "fld_mxr7rl0up0d9v",
+      "elements": [
+        {
+          "id": "emxr7rq4ayq849",
+          "kind": "element",
+          "name": "model",
+          "tag": "div",
+          "text": "",
+          "onclick": "",
+          "onfocus": "",
+          "onCreate": "",
+          "parent": "",
+          "customKeys": {},
+          "classes": [],
+          "groups": [
+            {
+              "id": "gmxr7rq4a51lqz",
+              "name": "Size & Position",
+              "disabled": false,
+              "expanded": true,
+              "props": [
+                "position",
+                "left",
+                "top",
+                "right",
+                "bottom",
+                "width",
+                "height",
+                "z-index",
+                "margin",
+                "padding"
+              ],
+              "rules": [
+                {
+                  "p": "position",
+                  "v": "absolute"
+                },
+                {
+                  "p": "left",
+                  "v": "40px"
+                },
+                {
+                  "p": "top",
+                  "v": "40px"
+                },
+                {
+                  "p": "width",
+                  "v": "220px"
+                },
+                {
+                  "p": "height",
+                  "v": "140px"
+                }
+              ]
+            },
+            {
+              "id": "gmxr7rq4a7y0rc",
+              "name": "Layout & View",
+              "disabled": false,
+              "expanded": false,
+              "props": [
+                "display",
+                "overflow",
+                "flex-direction",
+                "justify-content",
+                "align-items",
+                "flex-wrap",
+                "align-content",
+                "gap",
+                "flex",
+                "visibility",
+                "opacity"
+              ],
+              "rules": []
+            },
+            {
+              "id": "gmxr7rq4ahqvp6",
+              "name": "Text & Font",
+              "disabled": false,
+              "expanded": false,
+              "props": [
+                "font-family",
+                "font-size",
+                "font-weight",
+                "line-height",
+                "letter-spacing",
+                "text-align",
+                "color",
+                "text-shadow"
+              ],
+              "rules": []
+            },
+            {
+              "id": "gmxr7rq4ax4z2y",
+              "name": "Background & Border",
+              "disabled": false,
+              "expanded": true,
+              "props": [
+                "background-color",
+                "background-image",
+                "background-size",
+                "background-position",
+                "background-repeat",
+                "background",
+                "border",
+                "border-radius",
+                "box-shadow",
+                "outline",
+                "filter",
+                "cursor"
+              ],
+              "rules": [
+                {
+                  "p": "background-color",
+                  "v": "#2aa5b5"
+                },
+                {
+                  "p": "border-radius",
+                  "v": "8px"
+                }
+              ]
+            },
+            {
+              "id": "gmxr7rq4a34yko",
+              "name": "Transform & Animation",
+              "disabled": false,
+              "expanded": false,
+              "props": [
+                "transform",
+                "translate",
+                "scale",
+                "rotate",
+                "transition",
+                "animation",
+                "object-fit"
+              ],
+              "rules": []
+            },
+            {
+              "id": "gmxr7rq4adyin8",
+              "name": "Other",
+              "disabled": false,
+              "expanded": false,
+              "props": [
+                "-webkit-text-stroke",
+                "transform-origin",
+                "margin-bottom",
+                "justify-items",
+                "padding-right"
+              ],
+              "rules": []
+            }
+          ],
+          "states": {},
+          "children": []
         }
       ]
     }
