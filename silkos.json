@@ -615,6 +615,16 @@
               "v": "1"
             }
           ]
+        },
+        {
+          "id": "kmxrdtlw5j7cf7",
+          "offset": "50%",
+          "rules": [
+            {
+              "p": "opacity",
+              "v": "1"
+            }
+          ]
         }
       ]
     }
