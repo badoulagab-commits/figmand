@@ -9598,7 +9598,12 @@
                     "animation",
                     "object-fit"
                   ],
-                  "rules": []
+                  "rules": [
+                    {
+                      "p": "animation",
+                      "v": "show_opac 0.6s ease forwards"
+                    }
+                  ]
                 },
                 {
                   "id": "gmxr7akuft2814",
