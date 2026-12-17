@@ -2127,7 +2127,7 @@
 
   const FONT_DISPLAY_VALUES = new Set(['auto', 'block', 'swap', 'fallback', 'optional']);
 
-  function buildFontFaceCss(p = P(), forExport = false) {
+  function buildFontFaceCss(p = P()) {
     const byKey = new Map();
     (p.fonts || []).forEach(f => {
       const weight = String(f.weight || 'normal').trim() || 'normal';
@@ -2142,8 +2142,7 @@
     byKey.forEach(({ name, weight, style, display, list }) => {
       list.sort((a, b) => (FORMAT_ORDER[a.format] ?? 9) - (FORMAT_ORDER[b.format] ?? 9));
       const src = list.map(f => {
-        const editorLoc = f.url ? normalizeGitHubRawUrl(f.url) : f.dataUrl;
-        const loc = forExport && f.outputUrl ? normalizeGitHubRawUrl(f.outputUrl) : editorLoc;
+        const loc = f.url ? normalizeGitHubRawUrl(f.url) : f.dataUrl;
         if (!loc) return '';
         return f.format ? `url("${loc}") format("${f.format}")` : `url("${loc}")`;
       }).filter(Boolean).join(', ');
@@ -2401,14 +2400,7 @@
       value: isEdit ? (editFont.url || '') : '',
       placeholder: './fonts/MyFont.woff or https://.../MyFont.otf',
       spellcheck: false,
-      'aria-label': 'Editor Font URL'
-    });
-    const outUrlIn = h('input', {
-      type: 'text',
-      value: isEdit ? (editFont.outputUrl || '') : '',
-      placeholder: 'optional — e.g. /app/fonts/MyFont.woff (defaults to Editor URL)',
-      spellcheck: false,
-      'aria-label': 'App Output Font URL'
+      'aria-label': 'Font URL'
     });
     const nameIn = h('input', {
       type: 'text',
@@ -2480,17 +2472,7 @@
       const rawUrl = normalizeGitHubRawUrl(enteredUrl);
       if (rawUrl !== enteredUrl) urlIn.value = rawUrl;
 
-      const enteredOut = outUrlIn.value.trim().replace(/["\\\r\n]/g, '');
-      if (enteredOut && /^(javascript|data:text\/html):/i.test(enteredOut)) {
-        errEl.textContent = 'Enter a valid App Output URL.';
-        errEl.hidden = false;
-        outUrlIn.focus();
-        return;
-      }
-      const outputUrl = enteredOut ? normalizeGitHubRawUrl(enteredOut) : '';
-      if (outputUrl !== enteredOut) outUrlIn.value = outputUrl;
-
-      const inferred = inferFontFromUrl(rawUrl || outputUrl);
+      const inferred = inferFontFromUrl(rawUrl);
       const name = (nameIn.value.replace(/["'\\]/g, '').trim()) || inferred.name || 'CustomFont';
       const fmt = fmtSel.value === 'auto' ? inferred.fmt : fmtSel.value;
       const weight = weightSel.value || 'normal';
@@ -2502,15 +2484,11 @@
         editFont.weight = weight;
         editFont.url = rawUrl;
         editFont.fileName = rawUrl;
-        if (outputUrl) editFont.outputUrl = outputUrl;
-        else delete editFont.outputUrl;
         if (display) editFont.display = display;
         else delete editFont.display;
       } else {
         const existing = P().fonts.find(x => x.name === name && x.format === fmt && (x.weight || 'normal') === weight && x.url === rawUrl);
         if (existing) {
-          if (outputUrl) existing.outputUrl = outputUrl;
-          else delete existing.outputUrl;
           if (display) existing.display = display;
           else delete existing.display;
         } else {
@@ -2522,7 +2500,6 @@
             style: 'normal',
             ...(display ? { display } : {}),
             url: rawUrl,
-            ...(outputUrl ? { outputUrl } : {}),
             fileName: rawUrl
           });
         }
@@ -2530,7 +2507,7 @@
       applyLocalFonts();
       persist();
       if (onLoaded) {
-        onLoaded(`'${name}'`, { name, format: fmt, weight, outputUrl, display });
+        onLoaded(`'${name}'`, { name, format: fmt, weight, display });
       } else {
         recordHistory();
         renderProps();
@@ -2551,8 +2528,7 @@
     back = h('div', { class: 'modal-back', onclick: ev => { if (ev.target === back) close(); } },
       h('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': isEdit ? 'Edit URL Font' : 'Load font from URL' },
         h('p', { style: 'font-weight:600; margin-bottom:10px;' }, isEdit ? 'Edit URL Font' : 'Add Font from URL'),
-        h('label', { class: 'field' }, h('span', {}, 'Editor Font URL (used in editor preview)'), urlIn),
-        h('label', { class: 'field' }, h('span', {}, 'App Output URL (optional — used in App JSON css)'), outUrlIn),
+        h('label', { class: 'field' }, h('span', {}, 'Font URL (editor only — not exported to App JSON)'), urlIn),
         h('label', { class: 'field' }, h('span', {}, 'Font family name'), nameIn),
         h('div', { class: 'grid2' },
           h('label', { class: 'field' }, h('span', {}, 'Format'), fmtSel),
@@ -6234,15 +6210,15 @@
     add.addEventListener('keydown', ev => { if (ev.key === 'Enter') doAdd(); });
     props.append(h('div', { class: 'addrow' }, add, h('button', { onclick: doAdd }, 'Add')));
 
-    props.append(h('div', { class: 'section' }, 'Fonts (.otf, .woff, .woff2, .ttf — file or URL)'));
+    props.append(h('div', { class: 'section' }, 'Fonts — editor only (.otf, .woff, .woff2, .ttf — not exported to App JSON)'));
     const fontChips = h('div', { class: 'chips' });
     (p.fonts || []).forEach(f => {
       const ext = (Object.entries(EXT_TO_FMT).find(([, fmt]) => fmt === f.format) || [])[0] || '';
       const meta = [ext, f.weight && f.weight !== 'normal' ? f.weight : '', f.display || ''].filter(Boolean).join(' ');
-      const label = `${f.name}${meta ? ` (${meta})` : ''}${f.outputUrl ? ' ↦' : ''}`;
+      const label = `${f.name}${meta ? ` (${meta})` : ''}`;
       const mainPart = f.url
         ? h('button', {
-            title: `Click to edit ${f.name}\nEditor URL: ${f.url}${f.outputUrl ? `\nApp Output URL: ${f.outputUrl}` : ''}`,
+            title: `Click to edit ${f.name}\nURL: ${f.url} (editor only)`,
             onclick: () => promptLoadUrlFont(null, f)
           }, label)
         : h('span', { style: 'padding:0 2px;', title: f.fileName || f.name }, label);
@@ -6397,8 +6373,6 @@
 
   function buildGeneralCss(p) {
     const cssBlocks = [];
-    const fontCss = buildFontFaceCss(p, true);
-    if (fontCss) cssBlocks.push(fontCss);
     const animCss = buildKeyframesCss(p, false);
     if (animCss) cssBlocks.push(animCss);
     (p.classes || []).forEach(c => {
