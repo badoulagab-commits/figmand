@@ -1820,7 +1820,7 @@
             },
             {
               "p": "overflow",
-              "v": "hidden"
+              "v": "auto"
             },
             {
               "p": "justify-content",
@@ -1904,7 +1904,7 @@
           "rules": []
         }
       ],
-      "css": "width: 100%; position: absolute; height: 100%; padding-right: 1.5vw; display: block; overflow: hidden; justify-content: center; align-items: flex-start; font-family: 'sst-ultralight'; font-size: 3.2vh; font-weight: 100; text-shadow: .5px 0 white, -.5px 0 white ;"
+      "css": "width: 100%; position: absolute; height: 100%; padding-right: 1.5vw; display: block; overflow: auto; justify-content: center; align-items: flex-start; font-family: 'sst-ultralight'; font-size: 3.2vh; font-weight: 100; text-shadow: .5px 0 white, -.5px 0 white ;"
     },
     {
       "id": "cmxr6sfvez1art",
