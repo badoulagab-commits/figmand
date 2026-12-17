@@ -15425,7 +15425,7 @@
               "tag": "div",
               "text": "",
               "onclick": "",
-              "onfocus": "window.app.nav = 0;",
+              "onfocus": "const target = document.querySelector('#app > #background > #animbg');\nif (target) {\n  target.classList.add('footer-state-progress');\n}",
               "onCreate": "",
               "parent": "",
               "customKeys": {},
