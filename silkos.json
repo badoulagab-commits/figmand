@@ -12042,7 +12042,7 @@
                   "id": "gmxr7akuepwn7l",
                   "name": "Background & Border",
                   "disabled": false,
-                  "expanded": false,
+                  "expanded": true,
                   "props": [
                     "background-color",
                     "background-image",
