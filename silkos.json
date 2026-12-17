@@ -11553,7 +11553,7 @@
                   "rules": [
                     {
                       "p": "transition",
-                      "v": "opacity "
+                      "v": "opacity .1s ease-in-out"
                     }
                   ]
                 },
