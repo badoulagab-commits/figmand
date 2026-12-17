@@ -9840,12 +9840,7 @@
                                     "filter",
                                     "cursor"
                                   ],
-                                  "rules": [
-                                    {
-                                      "p": "background",
-                                      "v": "linear-gradient(90deg, transparent, white)"
-                                    }
-                                  ]
+                                  "rules": []
                                 },
                                 {
                                   "id": "gmxnfc6z77rb3g",
