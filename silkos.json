@@ -13280,9 +13280,15 @@
                         "transform-origin",
                         "margin-bottom",
                         "justify-items",
-                        "padding-right"
+                        "padding-right",
+                        "pading-top"
                       ],
-                      "rules": []
+                      "rules": [
+                        {
+                          "p": "pading-top",
+                          "v": "2vh"
+                        }
+                      ]
                     }
                   ],
                   "states": {},
