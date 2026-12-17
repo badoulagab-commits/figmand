@@ -83,7 +83,51 @@
       "fileName": "./fonts/sst-ultralight.woff"
     }
   ],
-  "savedGroups": [],
+  "savedGroups": [
+    {
+      "id": "sgmxr6coi0li3b2",
+      "name": "Size & Position",
+      "props": [
+        "position",
+        "left",
+        "top",
+        "right",
+        "bottom",
+        "width",
+        "height",
+        "z-index",
+        "margin",
+        "padding",
+        "padding-right"
+      ],
+      "rules": [
+        {
+          "p": "width",
+          "v": "100%"
+        },
+        {
+          "p": "left",
+          "v": "0px"
+        },
+        {
+          "p": "top",
+          "v": "0px"
+        },
+        {
+          "p": "position",
+          "v": "absolute"
+        },
+        {
+          "p": "height",
+          "v": "100%"
+        },
+        {
+          "p": "padding-right",
+          "v": "1vw"
+        }
+      ]
+    }
+  ],
   "cssFolders": [
     {
       "id": "fld_mxptit8a0zg18",
