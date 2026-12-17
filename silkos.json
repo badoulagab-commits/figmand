@@ -9468,7 +9468,7 @@
                           "kind": "element",
                           "name": "txt",
                           "tag": "div",
-                          "text": "State",
+                          "text": "Console",
                           "onclick": "",
                           "onfocus": "",
                           "onCreate": "",
