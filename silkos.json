@@ -1664,6 +1664,159 @@
         }
       ],
       "css": "position: absolute; width: 24vw; height: 24vh; left: 38vw; top: 38vh;"
+    },
+    {
+      "id": "cmxr6n1jarmj7p",
+      "name": "scroll-list-y",
+      "folderId": null,
+      "groups": [
+        {
+          "id": "gmxnfc6z6ob82o",
+          "name": "Size & Position",
+          "disabled": false,
+          "expanded": true,
+          "props": [
+            "position",
+            "left",
+            "top",
+            "right",
+            "bottom",
+            "width",
+            "height",
+            "z-index",
+            "margin",
+            "padding",
+            "padding-right"
+          ],
+          "rules": [
+            {
+              "p": "width",
+              "v": "100%"
+            },
+            {
+              "p": "position",
+              "v": "absolute"
+            },
+            {
+              "p": "height",
+              "v": "100%"
+            },
+            {
+              "p": "padding-right",
+              "v": "1.5vw"
+            }
+          ]
+        },
+        {
+          "id": "gmxnfc6z6zlyxd",
+          "name": "Layout & View",
+          "disabled": false,
+          "expanded": true,
+          "props": [
+            "display",
+            "overflow",
+            "flex-direction",
+            "justify-content",
+            "align-items",
+            "flex-wrap",
+            "align-content",
+            "gap",
+            "flex",
+            "visibility",
+            "opacity"
+          ],
+          "rules": [
+            {
+              "p": "display",
+              "v": "block"
+            },
+            {
+              "p": "overflow",
+              "v": "hidden"
+            },
+            {
+              "p": "justify-content",
+              "v": "center"
+            },
+            {
+              "p": "align-items",
+              "v": "flex-start"
+            }
+          ]
+        },
+        {
+          "id": "gmxnfc6z6lvg2g",
+          "name": "Text & Font",
+          "disabled": false,
+          "expanded": true,
+          "props": [
+            "font-family",
+            "font-size",
+            "font-weight",
+            "line-height",
+            "letter-spacing",
+            "text-align",
+            "color",
+            "text-shadow"
+          ],
+          "rules": [
+            {
+              "p": "font-family",
+              "v": "'sst-ultralight'"
+            },
+            {
+              "p": "font-size",
+              "v": "3.2vh"
+            },
+            {
+              "p": "font-weight",
+              "v": "100"
+            },
+            {
+              "p": "text-shadow",
+              "v": ".5px 0 white, -.5px 0 white "
+            }
+          ]
+        },
+        {
+          "id": "gmxnfc6z604qt2",
+          "name": "Background & Border",
+          "disabled": false,
+          "expanded": true,
+          "props": [
+            "background-color",
+            "background-image",
+            "background-size",
+            "background-position",
+            "background-repeat",
+            "background",
+            "border",
+            "border-radius",
+            "box-shadow",
+            "outline",
+            "filter",
+            "cursor"
+          ],
+          "rules": []
+        },
+        {
+          "id": "gmxnfc6z67tko9",
+          "name": "Transform & Animation",
+          "disabled": false,
+          "expanded": false,
+          "props": [
+            "transform",
+            "translate",
+            "scale",
+            "rotate",
+            "transition",
+            "animation",
+            "object-fit"
+          ],
+          "rules": []
+        }
+      ],
+      "css": "width: 100%; position: absolute; height: 100%; padding-right: 1.5vw; display: block; overflow: hidden; justify-content: center; align-items: flex-start; font-family: 'sst-ultralight'; font-size: 3.2vh; font-weight: 100; text-shadow: .5px 0 white, -.5px 0 white ;"
     }
   ],
   "customCss": "::-webkit-scrollbar {\n  width: 1.2vw;            \n}\n\n::-webkit-scrollbar-track {\n  background: transparent;\n}\n\n::-webkit-scrollbar-thumb {\n  background: rgba(255, 255, 255, 0.5);\n  border: .5vw solid transparent;  \n  background-clip: padding-box;\n}\n\n::-webkit-scrollbar-thumb:hover {\n  background: rgba(255, 255, 255, 0.8);\n  background-clip: padding-box;\n}\n*{\nflex-shrink:0;\n}",
