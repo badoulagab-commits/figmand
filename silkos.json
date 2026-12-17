@@ -9687,6 +9687,10 @@
                         {
                           "p": "text-shadow",
                           "v": "-.5px .5px grey, .5px -.5px grey"
+                        },
+                        {
+                          "p": "color",
+                          "v": "rgba(255, 255, 255, 0.42)"
                         }
                       ]
                     },
