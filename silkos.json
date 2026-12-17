@@ -14737,7 +14737,7 @@
       "id": "sc_mxpuplm6thxpk",
       "name": "init",
       "bg": "badoulagab-commits/silk-os",
-      "customCss": "",
+      "customCss": "    font-family: \"SST\",\"SCE Rodin Cattleya JPN\",\"SST-PC\",\"SST-PC-JP\",sans-serif;\n",
       "previewStates": {
         "onCreate": {
           "enabled": false,
