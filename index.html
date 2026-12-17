@@ -238,20 +238,33 @@
   #githubBtn[data-gh="dirty"] .gh-dot { background:#f59e0b; opacity:1; }
   #githubBtn[data-gh="syncing"] .gh-dot { background:var(--accent); opacity:1; }
   #githubBtn[data-gh="error"] .gh-dot { background:#ef4444; opacity:1; }
-  .gh-grid { display:grid; grid-template-columns:1fr 150px; gap:0 10px; }
+  .gh-grid { display:grid; grid-template-columns:1fr 165px; gap:0 10px; }
   .gh-token-row { display:flex; gap:6px; align-items:center; }
-  .gh-token-row input { flex:1; min-width:0; margin-bottom:0 !important; }
-  .gh-token-row button { flex:none; padding:6px 9px; font-size:.8rem; }
+  .gh-token-row input,
+  .gh-token-row select { flex:1; min-width:0; margin-bottom:0 !important; }
+  .gh-token-row button { flex:none; padding:6px 9px; font-size:.8rem; white-space:nowrap; }
+  .gh-repo-stack { display:flex; flex-direction:column; gap:5px; }
+  .gh-repo-stack input,
+  .gh-repo-stack select { width:100%; margin-bottom:0 !important; }
+  .gh-note { font-size:.76rem; color:var(--muted); margin-top:4px; line-height:1.35; }
   .gh-chk-row { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin:6px 0 10px; font-size:.82rem; }
   .gh-chk-row label { display:inline-flex; align-items:center; gap:6px; cursor:pointer; user-select:none; }
   .gh-chk-row input[type="checkbox"] { width:auto; margin:0; cursor:pointer; }
-  .gh-file-list { max-height:175px; overflow-y:auto; border:1px solid var(--line); border-radius:6px; background:var(--bg); margin-bottom:10px; }
+  .gh-file-list { max-height:165px; overflow-y:auto; border:1px solid var(--line); border-radius:6px; background:var(--bg); margin-bottom:10px; }
   .gh-file-row { display:flex; align-items:center; gap:8px; padding:5px 8px; border-bottom:1px solid var(--line); font-size:.82rem; cursor:pointer; }
   .gh-file-row:last-child { border-bottom:0; }
   .gh-file-row:hover { background:var(--hover); }
   .gh-file-row.active { background:var(--sel); font-weight:600; }
   .gh-file-path { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-family:ui-monospace,Consolas,monospace; }
   .gh-file-row button { padding:2px 8px; font-size:.75rem; flex:none; }
+  .gh-map-list { border:1px solid var(--line); border-radius:6px; background:var(--bg); margin-bottom:10px; font-size:.78rem; }
+  .gh-map-row { display:flex; align-items:center; gap:8px; padding:4px 8px; border-bottom:1px solid var(--line); cursor:pointer; }
+  .gh-map-row:last-child { border-bottom:0; }
+  .gh-map-row:hover { background:var(--hover); }
+  .gh-map-row.active { background:var(--sel); }
+  .gh-map-sc { font-weight:600; flex:none; }
+  .gh-map-path { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-family:ui-monospace,Consolas,monospace; color:var(--muted); text-align:right; }
+  .gh-map-path.set { color:var(--text); }
   .gh-status-pill { font-size:.76rem; padding:2px 8px; border-radius:999px; border:1px solid var(--line); color:var(--muted); }
   .gh-status-pill[data-gh="synced"] { color:#22c55e; border-color:rgba(34,197,94,.45); }
   .gh-status-pill[data-gh="dirty"] { color:#f59e0b; border-color:rgba(245,158,11,.45); }
@@ -755,7 +768,8 @@
       };
       const ok = h('button', { onclick: () => done(inp ? inp.value : true) }, okLabel);
       const cancel = h('button', { onclick: () => done(inp ? null : false) }, 'Cancel');
-      back = h('div', { class: 'modal-back' },
+      const depth = document.querySelectorAll('.modal-back').length;
+      back = h('div', { class: 'modal-back', style: `z-index:${200 + depth * 2};` },
         h('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true' },
           h('p', {}, message), ...(inp ? [inp] : []), h('div', { class: 'actions' }, cancel, ok)));
       document.addEventListener('keydown', onKey, true);
@@ -1340,36 +1354,129 @@
   const P = () => state.project;
   const GH_SYNC_KEY = 'sd.ghSync';
   const defaultGhConfig = () => ({
-    repo: '', branch: 'main', path: '', appPath: '', syncAppJson: false,
-    autoSync: false, rememberToken: true, token: '', lastSha: '', lastAppSha: '', appShas: {}, lastSyncedAt: 0, dirty: false
+    repo: '', branch: 'main', path: '',
+    autoSync: false, lastSha: '', lastSyncedAt: 0, dirty: false,
+    appRepo: '', appBranch: 'main', appPath: '', appScenarioPaths: {},
+    syncAppJson: false, appAutoSync: false,
+    lastAppSha: '', appShas: {}, lastAppSyncedAt: 0, appDirty: false
   });
-  const ghConfig = Object.assign(defaultGhConfig(), store.get(GH_SYNC_KEY, {}) || {});
-  let ghSessionToken = ghConfig.token || '';
-  const ghState = { dirty: !!ghConfig.dirty, syncing: false, error: '', branches: [], files: [], repoInfo: null, autoTimer: null };
-  const getGhToken = () => (ghSessionToken || ghConfig.token || '').trim();
+  const _rawStoredGh = store.get(GH_SYNC_KEY, {}) || {};
+  const _hadLegacyToken = Object.prototype.hasOwnProperty.call(_rawStoredGh, 'token') && !!_rawStoredGh.token;
+  delete _rawStoredGh.token;
+  delete _rawStoredGh.rememberToken;
+  const ghConfig = Object.assign(defaultGhConfig(), _rawStoredGh);
+  if (!ghConfig.appScenarioPaths || typeof ghConfig.appScenarioPaths !== 'object' || Array.isArray(ghConfig.appScenarioPaths)) {
+    ghConfig.appScenarioPaths = {};
+  }
+  if (!ghConfig.appShas || typeof ghConfig.appShas !== 'object' || Array.isArray(ghConfig.appShas)) {
+    ghConfig.appShas = {};
+  }
+  if (!ghConfig.appRepo && ghConfig.syncAppJson && ghConfig.repo) {
+    ghConfig.appRepo = ghConfig.repo;
+    ghConfig.appBranch = ghConfig.branch || 'main';
+  }
+  if (ghConfig.syncAppJson && ghConfig.autoSync && !Object.prototype.hasOwnProperty.call(_rawStoredGh, 'appAutoSync')) {
+    ghConfig.appAutoSync = true;
+  }
+  if (_hadLegacyToken) store.set(GH_SYNC_KEY, { ...ghConfig });
+  // Keep GitHub PAT strictly in memory for the current session (never persisted to localStorage)
+  let ghSessionToken = '';
+  const ghState = {
+    dirty: !!ghConfig.dirty,
+    appDirty: !!ghConfig.appDirty,
+    syncing: false,
+    pendingAuto: false,
+    error: '',
+    userLogin: '',
+    repos: [],
+    branches: [],
+    files: [],
+    repoInfo: null,
+    appBranches: [],
+    appFiles: [],
+    appRepoInfo: null,
+    lastAppContent: {},
+    autoTimer: null
+  };
+  const getGhToken = () => (ghSessionToken || '').trim();
   const isGhConnected = () => !!(ghConfig.repo && ghConfig.path);
+  const getGhAppRepo = () => String(ghConfig.appRepo || '').trim();
+  const getGhAppBranch = () => String(ghConfig.appBranch || 'main').trim() || 'main';
+  const ghAppShaKey = (repo, branch, path) => `${repo}@${branch}:${path}`;
+  function getGhAppPathForScenario(sc, p = P()) {
+    if (!sc) return '';
+    const map = ghConfig.appScenarioPaths || {};
+    const mapped = typeof map[sc.id] === 'string' ? map[sc.id].trim().replace(/^\/+/, '') : '';
+    if (mapped) return mapped;
+    const base = String(ghConfig.appPath || '').trim().replace(/^\/+/, '');
+    if (!base) return '';
+    const scenarios = (p && Array.isArray(p.scenarios)) ? p.scenarios : [];
+    if (base.endsWith('/')) return `${base}${slug(sc.name || 'main')}.json`;
+    if (scenarios.length <= 1) return base;
+    return '';
+  }
+  function setGhAppPathForScenario(sc, rawPath, p = P()) {
+    if (!sc) return;
+    if (!ghConfig.appScenarioPaths || typeof ghConfig.appScenarioPaths !== 'object' || Array.isArray(ghConfig.appScenarioPaths)) {
+      ghConfig.appScenarioPaths = {};
+    }
+    const clean = String(rawPath || '').trim().replace(/^\/+/, '');
+    if (clean) ghConfig.appScenarioPaths[sc.id] = clean;
+    else delete ghConfig.appScenarioPaths[sc.id];
+    const scenarios = (p && Array.isArray(p.scenarios)) ? p.scenarios : [];
+    if (scenarios.length <= 1) ghConfig.appPath = clean;
+  }
+  function getMappedAppScenarios(p = P()) {
+    const scenarios = (p && Array.isArray(p.scenarios)) ? p.scenarios : [];
+    const out = [];
+    for (const sc of scenarios) {
+      const targetPath = getGhAppPathForScenario(sc, p);
+      if (targetPath) out.push({ sc, path: targetPath });
+    }
+    return out;
+  }
+  const isGhAppConnected = (p = P()) => !!(getGhAppRepo() && getMappedAppScenarios(p).length > 0);
+  const hasAnyGhAutoSync = (p = P()) => !!((ghConfig.autoSync && isGhConnected()) || (ghConfig.appAutoSync && isGhAppConnected(p)));
   function saveGhConfig() {
     ghConfig.dirty = !!ghState.dirty;
-    const toStore = { ...ghConfig, token: ghConfig.rememberToken ? getGhToken() : '' };
-    store.set(GH_SYNC_KEY, toStore);
+    ghConfig.appDirty = !!ghState.appDirty;
+    const { token: _dropTok, rememberToken: _dropRem, ...safeStore } = ghConfig;
+    store.set(GH_SYNC_KEY, safeStore);
   }
   function updateGhButtonUI() {
     const btn = $('githubBtn');
     const lbl = $('githubBtnLabel');
     if (!btn || !lbl) return;
+    const edConn = isGhConnected();
+    const appConn = isGhAppConnected();
+    const anyConn = edConn || appConn;
+    const anyDirty = (edConn && ghState.dirty) || (appConn && ghState.appDirty);
+    const anySynced = (edConn && ghConfig.lastSha) || (appConn && ghConfig.lastAppSyncedAt);
     let mode = 'idle', text = 'GitHub';
     if (ghState.syncing) { mode = 'syncing'; text = 'Syncing…'; }
     else if (ghState.error) { mode = 'error'; text = 'GitHub !'; }
-    else if (isGhConnected()) {
-      if (ghState.dirty) { mode = 'dirty'; text = 'GitHub •'; }
-      else if (ghConfig.lastSha) { mode = 'synced'; text = 'GitHub ✓'; }
+    else if (anyConn) {
+      if (anyDirty) { mode = 'dirty'; text = 'GitHub •'; }
+      else if (anySynced) { mode = 'synced'; text = 'GitHub ✓'; }
       else { mode = 'dirty'; text = 'GitHub'; }
     }
     btn.dataset.gh = mode;
     lbl.textContent = text;
-    btn.title = ghState.error
-      ? `GitHub Sync error: ${ghState.error}`
-      : (isGhConnected() ? `GitHub: ${ghConfig.repo} (${ghConfig.branch || 'main'}) → ${ghConfig.path}` : 'GitHub Repo Sync (Pull / Push / Auto-sync)');
+    if (ghState.error) {
+      btn.title = `GitHub Sync error: ${ghState.error}`;
+    } else if (anyConn) {
+      const lines = [];
+      if (edConn) lines.push(`Editor: ${ghConfig.repo} (${ghConfig.branch || 'main'}) → ${ghConfig.path}${ghConfig.autoSync ? ' [Auto]' : ''}`);
+      if (appConn) {
+        const mapped = getMappedAppScenarios();
+        const summary = mapped.length === 1 ? mapped[0].path : `${mapped.length} scenario files`;
+        lines.push(`App JSON: ${getGhAppRepo()} (${getGhAppBranch()}) → ${summary}${ghConfig.appAutoSync ? ' [Auto]' : ''}`);
+      }
+      if (hasAnyGhAutoSync() && !getGhToken()) lines.push('Enter GitHub token in this session to enable auto-commit.');
+      btn.title = lines.join('\n');
+    } else {
+      btn.title = 'GitHub Repo Sync (Editor & App JSON Auto-commit)';
+    }
   }
   function saveCurrentWithQuotaFallback() {
     const proj = P();
@@ -1389,13 +1496,15 @@
     const savedLocal = saveCurrentWithQuotaFallback();
     if (markGhDirty) {
       const wasDirty = ghState.dirty;
+      const wasAppDirty = ghState.appDirty;
       ghState.dirty = true;
+      ghState.appDirty = true;
       ghState.error = '';
-      if (!wasDirty) saveGhConfig();
+      if (!wasDirty || !wasAppDirty) saveGhConfig();
       updateGhButtonUI();
-      if (ghConfig.autoSync && isGhConnected() && getGhToken()) scheduleGitHubAutoSync();
+      if (hasAnyGhAutoSync() && getGhToken()) scheduleGitHubAutoSync();
     }
-    if (!savedLocal && !(isGhConnected() && ghConfig.autoSync && getGhToken())) {
+    if (!savedLocal && !(hasAnyGhAutoSync() && getGhToken())) {
       say('Local storage full — use GitHub Sync to save your work safely');
     }
     return savedLocal;
@@ -6225,18 +6334,24 @@
       if (!ok) return;
     }
     clearTimeout(ghState.autoTimer); ghState.autoTimer = null;
-    ghConfig.lastSha = ''; ghConfig.lastAppSha = ''; ghConfig.appShas = {}; saveGhConfig();
-    ghState.dirty = false; ghState.error = '';
+    ghConfig.lastSha = ''; ghConfig.lastAppSha = ''; ghConfig.appShas = {};
+    ghConfig.appPath = ''; ghConfig.appScenarioPaths = {}; ghConfig.lastAppSyncedAt = 0;
+    ghState.dirty = false; ghState.appDirty = false; ghState.lastAppContent = {}; ghState.error = '';
+    saveGhConfig();
     state.project = freshProject(); resetView();
     persist(false); renderAll(); resetHistory(); updateGhButtonUI(); say('New project');
   }
   function openProject(p, label, opts = {}) {
     clearTimeout(ghState.autoTimer); ghState.autoTimer = null;
     if (!opts.fromGitHub) {
-      ghConfig.lastSha = ''; ghConfig.lastAppSha = ''; ghConfig.appShas = {}; saveGhConfig();
+      ghConfig.lastSha = ''; ghConfig.lastAppSha = ''; ghConfig.appShas = {};
+      ghConfig.appPath = ''; ghConfig.appScenarioPaths = {}; ghConfig.lastAppSyncedAt = 0;
       ghState.dirty = false;
     }
+    ghState.appDirty = false;
+    ghState.lastAppContent = {};
     ghState.error = '';
+    saveGhConfig();
     state.project = p; resetView();
     state.expanded.models = true; state.expanded.scenarios = true;
     persist(false); renderAll(); resetHistory(); updateGhButtonUI(); say('Loaded ' + label);
@@ -6751,21 +6866,44 @@
     urlIn.select();
   }
 
+  function isValidGhRepo(raw) {
+    const s = String(raw || '').trim();
+    if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(s)) return false;
+    const [owner, repo] = s.split('/');
+    return owner !== '.' && owner !== '..' && repo !== '.' && repo !== '..';
+  }
+  function isValidGhBranch(raw) {
+    const s = String(raw || '').trim();
+    if (!s || s.startsWith('/') || s.endsWith('/') || s.endsWith('.lock') || s.includes('..') || s.includes('//') || s.includes('@{')) return false;
+    return !/[\x00-\x20\x7f~^:?*\[\\]/.test(s);
+  }
+  function normalizeGitHubPath(raw) {
+    const s = String(raw || '').trim().replace(/^\/+|\/+$/g, '');
+    if (!s) return '';
+    if (/[\x00-\x1f\x7f\\]/.test(s)) return '';
+    const segs = s.split('/').filter(Boolean);
+    if (!segs.length || segs.some(seg => seg === '.' || seg === '..')) return '';
+    return segs.join('/');
+  }
   function parseGitHubInput(raw) {
     const val = String(raw || '').trim();
     if (!val) return { repo: '' };
     const cleanSlug = s => s.replace(/\.git$/i, '').replace(/^\/+|\/+$/g, '');
+    const safeDecode = s => { try { return decodeURIComponent(s || ''); } catch { return ''; } };
     if (/^https?:\/\//i.test(val)) {
       let u;
       try { u = new URL(val); } catch { return { repo: '' }; }
       if (u.hostname === 'github.com' || u.hostname === 'www.github.com') {
         const parts = u.pathname.split('/').filter(Boolean);
         if (parts.length >= 2) {
-          const repo = `${parts[0]}/${cleanSlug(parts[1])}`;
+          const repo = `${safeDecode(parts[0])}/${cleanSlug(safeDecode(parts[1]))}`;
+          if (!isValidGhRepo(repo)) return { repo: '' };
           if (parts[2] === 'blob' || parts[2] === 'raw' || parts[2] === 'tree') {
             const hasRefs = parts[3] === 'refs' && (parts[4] === 'heads' || parts[4] === 'tags') && parts.length >= 6;
             const bIdx = hasRefs ? 5 : 3;
-            return { repo, branch: decodeURIComponent(parts[bIdx] || ''), path: parts.slice(bIdx + 1).map(decodeURIComponent).join('/') };
+            const branch = safeDecode(parts[bIdx]);
+            const path = normalizeGitHubPath(parts.slice(bIdx + 1).map(safeDecode).join('/'));
+            return { repo, branch: isValidGhBranch(branch) ? branch : '', path };
           }
           return { repo };
         }
@@ -6773,21 +6911,28 @@
       if (u.hostname === 'raw.githubusercontent.com') {
         const parts = u.pathname.split('/').filter(Boolean);
         if (parts.length >= 4) {
+          const repo = `${safeDecode(parts[0])}/${safeDecode(parts[1])}`;
+          if (!isValidGhRepo(repo)) return { repo: '' };
           const hasRefs = parts[2] === 'refs' && (parts[3] === 'heads' || parts[3] === 'tags') && parts.length >= 5;
           const bIdx = hasRefs ? 4 : 2;
-          return { repo: `${parts[0]}/${parts[1]}`, branch: decodeURIComponent(parts[bIdx]), path: parts.slice(bIdx + 1).map(decodeURIComponent).join('/') };
+          const branch = safeDecode(parts[bIdx]);
+          const path = normalizeGitHubPath(parts.slice(bIdx + 1).map(safeDecode).join('/'));
+          return { repo, branch: isValidGhBranch(branch) ? branch : '', path };
         }
       }
       return { repo: '' };
     }
     const cleaned = cleanSlug(val);
-    if (/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(cleaned)) return { repo: cleaned };
+    if (isValidGhRepo(cleaned)) return { repo: cleaned };
     return { repo: '' };
   }
 
-  const encodeGitHubPath = p => String(p || '').trim().replace(/^\/+/, '').split('/').filter(Boolean).map(encodeURIComponent).join('/');
+  const encodeGitHubPath = p => {
+    const norm = normalizeGitHubPath(p);
+    return norm ? norm.split('/').map(encodeURIComponent).join('/') : '';
+  };
   const defaultScenarioAppPath = (editorPath, scName) => {
-    const clean = String(editorPath || '').trim().replace(/^\/+/, '');
+    const clean = normalizeGitHubPath(editorPath);
     const dir = clean.includes('/') ? clean.slice(0, clean.lastIndexOf('/') + 1) : '';
     const base = (clean.split('/').pop() || 'app').replace(/\.json$/i, '') || 'app';
     return `${dir}${base}-scenario-${slug(scName || 'main')}.json`;
@@ -6808,6 +6953,9 @@
   }
 
   async function ghApi(endpoint, opts = {}) {
+    if (typeof endpoint !== 'string' || !endpoint.startsWith('/') || endpoint.startsWith('//')) {
+      throw new Error('Invalid GitHub API endpoint.');
+    }
     const token = getGhToken();
     const headers = {
       Accept: opts.raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json',
@@ -6852,50 +7000,99 @@
     return data;
   }
 
-  async function ghConnectAndList() {
-    const parsed = parseGitHubInput(ghConfig.repo);
-    if (!parsed.repo) throw new Error('Enter repository as owner/repo (or paste a GitHub URL).');
-    ghConfig.repo = parsed.repo;
-    if (parsed.branch && !ghConfig.branch) ghConfig.branch = parsed.branch;
-    if (parsed.path && !ghConfig.path) ghConfig.path = parsed.path;
-
-    const repoData = await ghApi(`/repos/${ghConfig.repo}`);
-    ghState.repoInfo = repoData;
-    if (!ghConfig.branch) ghConfig.branch = repoData.default_branch || 'main';
-
+  async function ghFetchUserRepos() {
+    const token = getGhToken();
+    if (!token) throw new Error('Enter your GitHub Personal Access Token first to load repositories.');
+    const list = await ghApi('/user/repos?per_page=100&sort=updated&affiliation=owner,collaborator,organization_member');
+    ghState.repos = (Array.isArray(list) ? list : [])
+      .filter(r => r && typeof r.full_name === 'string' && isValidGhRepo(r.full_name))
+      .map(r => ({
+        full_name: r.full_name,
+        private: !!r.private,
+        default_branch: isValidGhBranch(r.default_branch) ? r.default_branch : 'main'
+      }));
     try {
-      const branches = await ghApi(`/repos/${ghConfig.repo}/branches?per_page=100`);
-      ghState.branches = Array.isArray(branches) ? branches.map(b => b.name) : [];
-      if (ghState.branches.length && ghState.branches.length < 100 && !ghState.branches.includes(ghConfig.branch)) {
-        ghConfig.branch = repoData.default_branch || ghState.branches[0];
-      }
+      const me = await ghApi('/user');
+      ghState.userLogin = (me && typeof me.login === 'string') ? me.login : '';
     } catch {
-      ghState.branches = ghConfig.branch ? [ghConfig.branch] : [];
+      ghState.userLogin = '';
+    }
+    return ghState.repos;
+  }
+
+  async function ghConnectRepoTree(rawRepo, rawBranch) {
+    const parsed = parseGitHubInput(rawRepo);
+    if (!parsed.repo || !isValidGhRepo(parsed.repo)) {
+      throw new Error('Enter or select a repository as owner/repo (or paste a GitHub URL).');
+    }
+    const repo = parsed.repo;
+    let branch = String(rawBranch || '').trim() || parsed.branch || '';
+    if (branch && !isValidGhBranch(branch)) {
+      throw new Error('Invalid GitHub branch name.');
     }
 
+    const repoData = await ghApi(`/repos/${repo}`);
+    if (!branch) branch = isValidGhBranch(repoData.default_branch) ? repoData.default_branch : 'main';
+
+    let branches = [];
     try {
-      const treeResp = await ghApi(`/repos/${ghConfig.repo}/git/trees/${encodeURIComponent(ghConfig.branch)}?recursive=1`);
+      const rawBranches = await ghApi(`/repos/${repo}/branches?per_page=100`);
+      branches = Array.isArray(rawBranches) ? rawBranches.map(b => b.name).filter(isValidGhBranch) : [];
+      if (branches.length && branches.length < 100 && !branches.includes(branch)) {
+        branch = (repoData.default_branch && branches.includes(repoData.default_branch)) ? repoData.default_branch : branches[0];
+      }
+    } catch {
+      branches = branch ? [branch] : [];
+    }
+
+    let files = [];
+    try {
+      const treeResp = await ghApi(`/repos/${repo}/git/trees/${encodeURIComponent(branch)}?recursive=1`);
       const items = Array.isArray(treeResp && treeResp.tree) ? treeResp.tree : [];
-      ghState.files = items
+      files = items
         .filter(it => it && it.type === 'blob' && /\.json$/i.test(it.path))
         .map(it => ({ path: it.path, sha: it.sha, size: it.size || 0 }))
         .sort((a, b) => a.path.localeCompare(b.path));
     } catch (err) {
-      if (err && err.status === 409) ghState.files = [];
+      if (err && err.status === 409) files = [];
       else throw err;
     }
+    return { repo, branch, parsedPath: parsed.path || '', repoInfo: repoData, branches, files };
+  }
+
+  async function ghConnectAndList() {
+    const res = await ghConnectRepoTree(ghConfig.repo, ghConfig.branch);
+    ghConfig.repo = res.repo;
+    ghConfig.branch = res.branch;
+    if (res.parsedPath && !ghConfig.path) ghConfig.path = res.parsedPath;
+    ghState.repoInfo = res.repoInfo;
+    ghState.branches = res.branches;
+    ghState.files = res.files;
     saveGhConfig();
     updateGhButtonUI();
     return ghState.files;
   }
 
+  async function ghConnectAppRepoAndList() {
+    const res = await ghConnectRepoTree(ghConfig.appRepo, ghConfig.appBranch);
+    ghConfig.appRepo = res.repo;
+    ghConfig.appBranch = res.branch;
+    ghState.appRepoInfo = res.repoInfo;
+    ghState.appBranches = res.branches;
+    ghState.appFiles = res.files;
+    saveGhConfig();
+    updateGhButtonUI();
+    return res;
+  }
+
   async function ghPullFile(targetPath) {
     const parsed = parseGitHubInput(ghConfig.repo);
-    if (!parsed.repo) throw new Error('Enter a GitHub repository first.');
+    if (!parsed.repo || !isValidGhRepo(parsed.repo)) throw new Error('Enter a GitHub repository first.');
     ghConfig.repo = parsed.repo;
-    const branch = (ghConfig.branch || 'main').trim();
-    const path = encodeGitHubPath(targetPath || ghConfig.path).split('/').map(decodeURIComponent).join('/');
-    if (!path) throw new Error('Select or enter a JSON file path.');
+    const branch = (ghConfig.branch || 'main').trim() || 'main';
+    if (!isValidGhBranch(branch)) throw new Error('Invalid GitHub branch name.');
+    const path = normalizeGitHubPath(targetPath || ghConfig.path);
+    if (!path) throw new Error('Select or enter a valid JSON file path.');
 
     ghState.syncing = true;
     ghState.error = '';
@@ -6993,12 +7190,17 @@
     }
   }
 
-  async function ghCommitAutoResolve(repo, targetPath, branch, jsonObj, commitMsg) {
+  async function ghCommitAutoResolve(repo, targetPath, branch, textOrObj, commitMsg) {
     let text;
-    try { text = JSON.stringify(jsonObj, null, 2); }
-    catch { text = JSON.stringify(jsonObj); }
+    if (typeof textOrObj === 'string') {
+      text = textOrObj;
+    } else {
+      try { text = JSON.stringify(textOrObj, null, 2); }
+      catch { text = JSON.stringify(textOrObj); }
+    }
     if (!ghConfig.appShas || typeof ghConfig.appShas !== 'object') ghConfig.appShas = {};
-    const known = ghConfig.appShas[targetPath] || '';
+    const shaKey = ghAppShaKey(repo, branch, targetPath);
+    const known = ghConfig.appShas[shaKey] || '';
     const res = await ghCommitSingleFile(repo, targetPath, branch, text, commitMsg, known, null)
       .catch(async err => {
         if (err && err.isConflict) {
@@ -7007,21 +7209,153 @@
         }
         throw err;
       });
-    if (res && res.sha) ghConfig.appShas[targetPath] = res.sha;
+    if (res && res.sha) ghConfig.appShas[shaKey] = res.sha;
     return res;
   }
 
-  async function ghPushProject({ commitMessage = '', isAuto = false } = {}) {
+  function flushPendingGhAutoSync() {
+    if (ghState.pendingAuto) {
+      ghState.pendingAuto = false;
+      if (hasAnyGhAutoSync() && getGhToken()) scheduleGitHubAutoSync();
+    }
+  }
+
+  async function ghPushAppJson({ scenarioId = null, customText = null, commitMessage = '', isAuto = false, _nested = false } = {}) {
+    if (!_nested) {
+      clearTimeout(ghState.autoTimer); ghState.autoTimer = null;
+      if (ghState.syncing) {
+        if (isAuto) ghState.pendingAuto = true;
+        return { committed: 0, skipped: 0 };
+      }
+    }
+    const parsed = parseGitHubInput(getGhAppRepo());
+    if (!parsed.repo || !isValidGhRepo(parsed.repo)) {
+      throw new Error('Select a GitHub repository for the App JSON output.');
+    }
+    const appRepo = parsed.repo;
+    const appBranch = getGhAppBranch();
+    if (!isValidGhBranch(appBranch)) throw new Error('Invalid branch name for App JSON repository.');
+    const token = getGhToken();
+    if (!token) throw new Error('Enter your GitHub Personal Access Token (with Contents: Read & write) to commit.');
+
+    const p = P();
+    const allMapped = getMappedAppScenarios(p);
+    let targets = [];
+    if (scenarioId) {
+      const sc = getScenario(scenarioId);
+      if (!sc) throw new Error('Selected scenario was not found.');
+      const targetPath = normalizeGitHubPath(getGhAppPathForScenario(sc, p));
+      if (!targetPath) throw new Error(`Select or enter a target file path for scenario "${sc.name}".`);
+      targets = [{ sc, path: targetPath }];
+    } else {
+      targets = allMapped.map(t => ({ sc: t.sc, path: normalizeGitHubPath(t.path) })).filter(t => t.path);
+      if (!targets.length) throw new Error('Select a target file for the App JSON output first.');
+    }
+
+    if (customText !== null) {
+      let check;
+      try { check = JSON.parse(customText); }
+      catch (e) { throw new Error('Invalid JSON: ' + e.message); }
+      if (!check || typeof check !== 'object' || !Array.isArray(check.items)) {
+        throw new Error('TV App JSON must contain an "items" array.');
+      }
+    }
+
+    const edRepo = ghConfig.repo;
+    const edBranch = (ghConfig.branch || 'main').trim() || 'main';
+    const edPath = normalizeGitHubPath(ghConfig.path);
+    for (const t of targets) {
+      if (edRepo && edPath && appRepo === edRepo && appBranch === edBranch && t.path === edPath) {
+        throw new Error(`App JSON target "${t.path}" cannot be the same file as your Editor JSON.`);
+      }
+    }
+
+    ghConfig.appRepo = appRepo;
+    ghConfig.appBranch = appBranch;
+    if (!ghConfig.appShas || typeof ghConfig.appShas !== 'object') ghConfig.appShas = {};
+
+    if (!_nested) {
+      ghState.syncing = true;
+      ghState.error = '';
+      updateGhButtonUI();
+    }
+
+    let committed = 0;
+    let skipped = 0;
+    let lastCommittedPath = '';
+    try {
+      const confirmOverwrite = isAuto ? null : (message => modal({ message, okLabel: 'Overwrite remote' }));
+      for (const { sc, path: targetPath } of targets) {
+        let text;
+        if (customText !== null && scenarioId) {
+          text = customText;
+        } else {
+          const built = buildScenarioAppJson(p, sc);
+          try { text = JSON.stringify(built, null, 2); }
+          catch { text = JSON.stringify(built); }
+        }
+        const shaKey = ghAppShaKey(appRepo, appBranch, targetPath);
+        if (isAuto && ghState.lastAppContent[shaKey] === text) {
+          skipped++;
+          continue;
+        }
+        const msg = (commitMessage || '').trim() || `Update App JSON (${sc.name || targetPath}) via Screen Designer`;
+        let res;
+        if (isAuto) {
+          res = await ghCommitAutoResolve(appRepo, targetPath, appBranch, text, msg);
+        } else {
+          const knownSha = ghConfig.appShas[shaKey] || '';
+          res = await ghCommitSingleFile(appRepo, targetPath, appBranch, text, msg, knownSha, confirmOverwrite);
+          if (res && res.cancelled) return { committed, skipped, cancelled: true };
+          if (res && res.sha) ghConfig.appShas[shaKey] = res.sha;
+        }
+        ghState.lastAppContent[shaKey] = text;
+        lastCommittedPath = targetPath;
+        committed++;
+        if (ghState.appRepoInfo && ghState.appRepoInfo.full_name === appRepo && !ghState.appFiles.some(f => f.path === targetPath)) {
+          ghState.appFiles.push({ path: targetPath, sha: (res && res.sha) || '', size: text.length });
+          ghState.appFiles.sort((a, b) => a.path.localeCompare(b.path));
+        }
+      }
+
+      if (committed > 0 || (isAuto && skipped === targets.length)) {
+        if (committed > 0) ghConfig.lastAppSyncedAt = Date.now();
+        if (!scenarioId || targets.length >= allMapped.length) ghState.appDirty = false;
+        ghState.error = '';
+        saveGhConfig();
+        if (committed > 0 && !_nested) {
+          say(committed === 1 ? `Committed ${lastCommittedPath} to ${appRepo}` : `Committed ${committed} App JSON files to ${appRepo}`);
+        }
+      }
+      return { committed, skipped, path: lastCommittedPath };
+    } catch (err) {
+      ghState.error = err && err.message ? err.message : 'App JSON commit failed';
+      if (isAuto && !_nested) say('App JSON auto-commit paused: ' + ghState.error);
+      throw err;
+    } finally {
+      if (!_nested) {
+        ghState.syncing = false;
+        updateGhButtonUI();
+        flushPendingGhAutoSync();
+      }
+    }
+  }
+
+  async function ghPushProject({ commitMessage = '', isAuto = false, includeAppJson = false } = {}) {
     clearTimeout(ghState.autoTimer); ghState.autoTimer = null;
-    if (ghState.syncing) return false;
+    if (ghState.syncing) {
+      if (isAuto) ghState.pendingAuto = true;
+      return false;
+    }
     const parsed = parseGitHubInput(ghConfig.repo);
-    if (!parsed.repo) throw new Error('Enter a GitHub repository (owner/repo).');
+    if (!parsed.repo || !isValidGhRepo(parsed.repo)) throw new Error('Enter a GitHub repository (owner/repo).');
     ghConfig.repo = parsed.repo;
     const token = getGhToken();
     if (!token) throw new Error('Enter a GitHub Personal Access Token (with Contents: Read & write) to commit.');
-    const branch = (ghConfig.branch || 'main').trim();
-    const path = encodeGitHubPath(ghConfig.path || `${slug(P().name)}.json`).split('/').map(decodeURIComponent).join('/');
-    if (!path) throw new Error('Enter a file path in the repo (e.g. projects/screen.json).');
+    const branch = (ghConfig.branch || 'main').trim() || 'main';
+    if (!isValidGhBranch(branch)) throw new Error('Invalid GitHub branch name.');
+    const path = normalizeGitHubPath(ghConfig.path || `${slug(P().name)}.json`);
+    if (!path) throw new Error('Enter a valid file path in the repo (e.g. projects/screen.json).');
     ghConfig.path = path;
     ghConfig.branch = branch;
 
@@ -7041,22 +7375,8 @@
       if (edRes.cancelled) return false;
       ghConfig.lastSha = edRes.sha || ghConfig.lastSha;
 
-      if (ghConfig.syncAppJson) {
-        const scenarios = p.scenarios || [];
-        const customBase = (ghConfig.appPath || '').trim().replace(/^\/+/, '');
-        for (const sc of scenarios) {
-          let scPath;
-          if (customBase) {
-            if (customBase.endsWith('/')) scPath = `${customBase}${slug(sc.name || 'main')}.json`;
-            else if (scenarios.length === 1) scPath = customBase;
-            else scPath = defaultScenarioAppPath(customBase, sc.name);
-          } else {
-            scPath = defaultScenarioAppPath(path, sc.name);
-          }
-          if (scPath && scPath !== path) {
-            await ghCommitAutoResolve(ghConfig.repo, scPath, branch, buildScenarioAppJson(p, sc), `${msg} (Scenario: ${sc.name})`);
-          }
-        }
+      if ((includeAppJson || ghConfig.syncAppJson) && isGhAppConnected(p)) {
+        await ghPushAppJson({ commitMessage, isAuto, _nested: true });
       }
 
       ghConfig.lastSyncedAt = Date.now();
@@ -7076,29 +7396,51 @@
     } finally {
       ghState.syncing = false;
       updateGhButtonUI();
+      flushPendingGhAutoSync();
     }
   }
 
   function scheduleGitHubAutoSync() {
     clearTimeout(ghState.autoTimer);
-    if (!ghConfig.autoSync || !isGhConnected() || !getGhToken()) return;
-    ghState.autoTimer = setTimeout(() => {
-      if (!ghState.dirty || ghState.syncing) return;
-      ghPushProject({ isAuto: true }).catch(() => {});
+    if (!hasAnyGhAutoSync() || !getGhToken()) return;
+    ghState.autoTimer = setTimeout(async () => {
+      if (ghState.syncing) { ghState.pendingAuto = true; return; }
+      if (!getGhToken()) return;
+      const runEditor = ghConfig.autoSync && isGhConnected() && ghState.dirty;
+      const runApp = ghConfig.appAutoSync && isGhAppConnected() && ghState.appDirty;
+      if (runEditor) {
+        try { await ghPushProject({ isAuto: true, includeAppJson: runApp }); } catch {}
+      } else if (runApp) {
+        try { await ghPushAppJson({ isAuto: true }); } catch {}
+      }
     }, 2500);
   }
 
-  function openGitHubModal() {
+  function openGitHubModal(rawOpts = {}) {
+    const opts = (rawOpts && typeof rawOpts === 'object' && !('target' in rawOpts) && !('currentTarget' in rawOpts)) ? rawOpts : {};
     closeMenu();
     closeColorPop();
     const prev = document.activeElement;
+    const p = P();
+    const scenarios = (p && Array.isArray(p.scenarios) && p.scenarios.length) ? p.scenarios : [activeScenario()];
+    let selectedScId = (opts.scenarioId && getScenario(opts.scenarioId)) ? opts.scenarioId : activeScenario().id;
+    let activeTab = (opts.tab === 'app' || opts.tab === 'editor')
+      ? opts.tab
+      : ((isGhAppConnected(p) || !isGhConnected()) ? 'app' : 'editor');
+
     const errEl = h('div', { class: 'err', hidden: true });
     const pillEl = h('span', { class: 'gh-status-pill' });
+    const acctEl = h('span', { class: 'muted', style: 'font-size:.78rem;' });
 
-    const repoIn = h('input', { type: 'text', value: ghConfig.repo || '', placeholder: 'username/repo or GitHub URL', spellcheck: false, 'aria-label': 'GitHub Repository' });
-    const branchIn = h('input', { type: 'text', value: ghConfig.branch || 'main', placeholder: 'main', spellcheck: false, 'aria-label': 'Branch', list: 'ghBranchList' });
-    const branchList = h('datalist', { id: 'ghBranchList' });
-    const tokenIn = h('input', { type: 'password', value: getGhToken(), placeholder: 'ghp_... or github_pat_... (Contents: Read & write)', spellcheck: false, autocomplete: 'off', 'aria-label': 'GitHub Personal Access Token' });
+    // Shared GitHub PAT (in memory only)
+    const tokenIn = h('input', {
+      type: 'password',
+      value: getGhToken(),
+      placeholder: 'ghp_... or github_pat_... (Contents: Read & write)',
+      spellcheck: false,
+      autocomplete: 'off',
+      'aria-label': 'GitHub Personal Access Token'
+    });
     let tokenShown = false;
     const showTokBtn = h('button', {
       type: 'button',
@@ -7108,81 +7450,218 @@
         showTokBtn.textContent = tokenShown ? 'Hide' : 'Show';
       }
     }, 'Show');
-    const remTokChk = h('input', { type: 'checkbox', checked: !!ghConfig.rememberToken });
+    const loadReposBtn = h('button', { type: 'button', title: 'Fetch repositories accessible by this token' }, 'Load repos');
 
-    const pathIn = h('input', { type: 'text', value: ghConfig.path || '', placeholder: 'projects/my-screen.json', spellcheck: false, 'aria-label': 'File path in repo' });
-    const useProjNameBtn = h('button', {
-      type: 'button', style: 'flex:none; padding:6px 9px; font-size:.78rem;',
-      onclick: () => {
-        const curDir = pathIn.value.includes('/') ? pathIn.value.slice(0, pathIn.value.lastIndexOf('/') + 1) : '';
-        pathIn.value = curDir + slug(P().name) + '.json';
-        syncInputsToConfig();
-      }
-    }, 'Use project name');
-    const appJsonChk = h('input', { type: 'checkbox', checked: !!ghConfig.syncAppJson });
-    const appPathIn = h('input', { type: 'text', value: ghConfig.appPath || '', placeholder: 'auto: <file>-scenario-<name>.json', spellcheck: false, 'aria-label': 'Scenario App JSON path' });
-    const appPathWrap = h('label', { class: 'field', style: ghConfig.syncAppJson ? 'margin-bottom:8px;' : 'display:none; margin-bottom:8px;' },
-      h('span', {}, 'Scenario App JSON path / folder (optional)'), appPathIn);
-    const autoChk = h('input', { type: 'checkbox', checked: !!ghConfig.autoSync });
-    const msgIn = h('input', { type: 'text', value: '', placeholder: `Update ${P().name || 'screen'} via Screen Designer`, spellcheck: false, 'aria-label': 'Commit message' });
+    // Tab buttons
+    const appTabBtn = h('button', { type: 'button', onclick: () => switchTab('app') }, 'App JSON Output (TV)');
+    const edTabBtn = h('button', { type: 'button', onclick: () => switchTab('editor') }, 'Editor JSON');
 
-    const filterIn = h('input', { type: 'search', value: '', placeholder: 'Filter JSON files in repo…', style: 'margin-bottom:6px;' });
+    // --- App JSON Output (TV) tab controls ---
+    const appScSel = h('select', { 'aria-label': 'Scenario to commit' },
+      ...scenarios.map(sc => h('option', { value: sc.id, selected: sc.id === selectedScId }, sc.name))
+    );
+    const appRepoSel = h('select', { 'aria-label': 'Select App JSON repository' });
+    const appRepoIn = h('input', { type: 'text', value: getGhAppRepo(), placeholder: 'owner/repo or GitHub URL', spellcheck: false, 'aria-label': 'App JSON repository' });
+    const sameAsEdBtn = h('button', {
+      type: 'button', style: 'flex:none; padding:5px 8px; font-size:.76rem;',
+      title: 'Use the same repository & branch as Editor JSON'
+    }, 'Same as Editor');
+    const appBranchIn = h('input', { type: 'text', value: getGhAppBranch(), placeholder: 'main', spellcheck: false, 'aria-label': 'App JSON branch', list: 'ghAppBranchList' });
+    const appBranchList = h('datalist', { id: 'ghAppBranchList' });
+    const appConnectBtn = h('button', { type: 'button' }, 'Load files');
+    const appFilterIn = h('input', { type: 'search', value: '', placeholder: 'Filter JSON files in repo…', style: 'margin-bottom:6px;', 'aria-label': 'Filter App JSON repo files' });
+    const appFileListEl = h('div', { class: 'gh-file-list' });
+    const appTargetLabel = h('span', {}, 'Target file path');
+    const appTargetPathIn = h('input', { type: 'text', value: getGhAppPathForScenario(getScenario(selectedScId), p), placeholder: 'e.g. assets/init.json', spellcheck: false, 'aria-label': 'App JSON target file path' });
+    const useScNameBtn = h('button', { type: 'button', style: 'flex:none; padding:6px 9px; font-size:.78rem;' }, 'Use scenario name');
+    const clearPathBtn = h('button', { type: 'button', style: 'flex:none; padding:6px 9px; font-size:.78rem;', title: 'Remove target file for this scenario' }, 'Clear');
+    const appMapWrap = h('div', {});
+    const appAutoChk = h('input', { type: 'checkbox', checked: !!ghConfig.appAutoSync });
+    const appMsgIn = h('input', { type: 'text', value: '', placeholder: 'Update App JSON via Screen Designer', spellcheck: false, 'aria-label': 'App JSON commit message' });
+
+    // --- Editor JSON tab controls ---
+    const edRepoSel = h('select', { 'aria-label': 'Select Editor JSON repository' });
+    const repoIn = h('input', { type: 'text', value: ghConfig.repo || '', placeholder: 'owner/repo or GitHub URL', spellcheck: false, 'aria-label': 'Editor repository' });
+    const branchIn = h('input', { type: 'text', value: ghConfig.branch || 'main', placeholder: 'main', spellcheck: false, 'aria-label': 'Editor branch', list: 'ghBranchList' });
+    const branchList = h('datalist', { id: 'ghBranchList' });
+    const edConnectBtn = h('button', { type: 'button' }, 'Load files');
+    const filterIn = h('input', { type: 'search', value: '', placeholder: 'Filter JSON files in repo…', style: 'margin-bottom:6px;', 'aria-label': 'Filter Editor repo files' });
     const fileListEl = h('div', { class: 'gh-file-list' });
+    const pathIn = h('input', { type: 'text', value: ghConfig.path || '', placeholder: 'projects/my-screen.json', spellcheck: false, 'aria-label': 'Editor file path in repo' });
+    const useProjNameBtn = h('button', { type: 'button', style: 'flex:none; padding:6px 9px; font-size:.78rem;' }, 'Use project name');
+    const autoChk = h('input', { type: 'checkbox', checked: !!ghConfig.autoSync });
+    const syncAppChk = h('input', { type: 'checkbox', checked: !!ghConfig.syncAppJson });
+    const msgIn = h('input', { type: 'text', value: '', placeholder: `Update ${p.name || 'screen'} via Screen Designer`, spellcheck: false, 'aria-label': 'Editor commit message' });
 
+    // Footer buttons
     let back, busy = false;
-    const connectBtn = h('button', { type: 'button' }, 'Connect / Refresh');
     const pullBtn = h('button', { type: 'button' }, 'Pull from GitHub');
-    const pushBtn = h('button', { type: 'button', style: 'background:var(--accent); color:var(--surface); border-color:var(--accent);' }, 'Push (Commit)');
-    const disconnectBtn = h('button', { type: 'button', title: 'Clear saved GitHub repo link' }, 'Disconnect');
+    const clearAppBtn = h('button', { type: 'button', title: 'Clear App JSON target repository and file mappings' }, 'Clear target');
+    const disconnectBtn = h('button', { type: 'button', title: 'Clear saved GitHub links and session token' }, 'Disconnect');
     const closeBtn = h('button', { type: 'button' }, 'Close');
+    const commitAllAppBtn = h('button', { type: 'button' }, 'Commit All');
+    const commitAppBtn = h('button', { type: 'button', style: 'background:var(--accent); color:var(--surface); border-color:var(--accent);' }, 'Commit App JSON');
+    const pushBtn = h('button', { type: 'button', style: 'background:var(--accent); color:var(--surface); border-color:var(--accent);' }, 'Push (Commit)');
 
-    const syncInputsToConfig = () => {
-      const parsed = parseGitHubInput(repoIn.value);
-      if (parsed.repo && parsed.repo !== repoIn.value.trim()) {
-        repoIn.value = parsed.repo;
-        if (parsed.branch) branchIn.value = parsed.branch;
-        if (parsed.path) pathIn.value = parsed.path;
+    const populateRepoSelect = (sel, curRepo) => {
+      sel.replaceChildren();
+      const hasRepos = ghState.repos.length > 0;
+      sel.append(h('option', { value: '' }, hasRepos ? '— Select a repository —' : '— Click "Load repos" above to browse —'));
+      let matched = false;
+      ghState.repos.forEach(r => {
+        const isSel = r.full_name === curRepo;
+        if (isSel) matched = true;
+        sel.append(h('option', { value: r.full_name, selected: isSel }, r.private ? `${r.full_name} (private)` : r.full_name));
+      });
+      if (curRepo && !matched && hasRepos) {
+        sel.append(h('option', { value: curRepo, selected: true }, `${curRepo} (custom)`));
       }
-      const nextRepo = parsed.repo || repoIn.value.trim();
-      const nextBranch = branchIn.value.trim() || 'main';
-      const nextPath = pathIn.value.trim().replace(/^\/+/, '');
-      if (nextRepo !== ghConfig.repo || nextBranch !== ghConfig.branch || nextPath !== ghConfig.path) {
-        ghConfig.lastSha = '';
-        ghConfig.lastAppSha = '';
-        ghConfig.appShas = {};
-      }
-      ghConfig.repo = nextRepo;
-      ghConfig.branch = nextBranch;
-      ghConfig.path = nextPath;
-      ghConfig.syncAppJson = appJsonChk.checked;
-      ghConfig.appPath = appPathIn.value.trim().replace(/^\/+/, '');
-      ghConfig.autoSync = autoChk.checked;
-      ghConfig.rememberToken = remTokChk.checked;
-      ghSessionToken = tokenIn.value.trim();
-      if (ghConfig.rememberToken) ghConfig.token = ghSessionToken;
-      else ghConfig.token = '';
-      saveGhConfig();
-      updateGhButtonUI();
-      refreshStatusPill();
+      if (!curRepo) sel.value = '';
     };
 
-    const refreshStatusPill = () => {
-      if (busy) { pillEl.textContent = 'Working…'; pillEl.dataset.gh = 'syncing'; }
-      else if (ghState.error) { pillEl.textContent = 'Sync error'; pillEl.dataset.gh = 'error'; }
-      else if (!ghConfig.repo) { pillEl.textContent = 'Not connected'; pillEl.dataset.gh = 'idle'; }
-      else if (ghState.dirty) { pillEl.textContent = 'Local changes not pushed'; pillEl.dataset.gh = 'dirty'; }
-      else if (ghConfig.lastSha && ghConfig.lastSyncedAt) {
-        const t = new Date(ghConfig.lastSyncedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        pillEl.textContent = `Synced at ${t}`; pillEl.dataset.gh = 'synced';
+    const renderRepoSelects = () => {
+      populateRepoSelect(appRepoSel, getGhAppRepo());
+      populateRepoSelect(edRepoSel, ghConfig.repo || '');
+      if (ghState.userLogin) {
+        acctEl.textContent = `Signed in as @${ghState.userLogin} · ${ghState.repos.length} repo${ghState.repos.length === 1 ? '' : 's'}`;
+      } else if (ghState.repos.length) {
+        acctEl.textContent = `${ghState.repos.length} repo${ghState.repos.length === 1 ? '' : 's'} loaded`;
       } else {
-        pillEl.textContent = `${ghConfig.repo} @ ${ghConfig.branch || 'main'}`; pillEl.dataset.gh = 'idle';
+        acctEl.textContent = '';
       }
-      pullBtn.disabled = busy || !ghConfig.repo || !(pathIn.value.trim());
-      pushBtn.disabled = busy || !ghConfig.repo || !getGhToken();
     };
 
     const renderBranches = () => {
       branchList.replaceChildren(...ghState.branches.map(b => h('option', { value: b })));
+      appBranchList.replaceChildren(...ghState.appBranches.map(b => h('option', { value: b })));
+    };
+
+    const refreshStatusPill = () => {
+      const appConn = isGhAppConnected(p);
+      const edConn = isGhConnected();
+      const mapped = getMappedAppScenarios(p);
+      const curSc = getScenario(selectedScId) || scenarios[0];
+      const curAppPath = normalizeGitHubPath(appTargetPathIn.value);
+
+      appTabBtn.textContent = 'App JSON Output (TV)' + (appConn ? (ghConfig.appAutoSync ? ' · Auto' : ' · ✓') : '');
+      edTabBtn.textContent = 'Editor JSON' + (edConn ? (ghConfig.autoSync ? ' · Auto' : ' · ✓') : '');
+      appTabBtn.setAttribute('aria-pressed', String(activeTab === 'app'));
+      edTabBtn.setAttribute('aria-pressed', String(activeTab === 'editor'));
+
+      if (busy) { pillEl.textContent = 'Working…'; pillEl.dataset.gh = 'syncing'; }
+      else if (ghState.error) { pillEl.textContent = 'Sync error'; pillEl.dataset.gh = 'error'; }
+      else if (activeTab === 'app') {
+        if (!getGhAppRepo()) { pillEl.textContent = 'No target repo'; pillEl.dataset.gh = 'idle'; }
+        else if (!mapped.length) { pillEl.textContent = 'Select a target file'; pillEl.dataset.gh = 'idle'; }
+        else if (ghState.appDirty) { pillEl.textContent = 'App JSON changes pending'; pillEl.dataset.gh = 'dirty'; }
+        else if (ghConfig.lastAppSyncedAt) {
+          const t = new Date(ghConfig.lastAppSyncedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          pillEl.textContent = `App JSON synced at ${t}`; pillEl.dataset.gh = 'synced';
+        } else {
+          pillEl.textContent = `${getGhAppRepo()} @ ${getGhAppBranch()}`; pillEl.dataset.gh = 'idle';
+        }
+      } else {
+        if (!ghConfig.repo) { pillEl.textContent = 'Not connected'; pillEl.dataset.gh = 'idle'; }
+        else if (ghState.dirty) { pillEl.textContent = 'Local changes not pushed'; pillEl.dataset.gh = 'dirty'; }
+        else if (ghConfig.lastSha && ghConfig.lastSyncedAt) {
+          const t = new Date(ghConfig.lastSyncedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          pillEl.textContent = `Synced at ${t}`; pillEl.dataset.gh = 'synced';
+        } else {
+          pillEl.textContent = `${ghConfig.repo} @ ${ghConfig.branch || 'main'}`; pillEl.dataset.gh = 'idle';
+        }
+      }
+
+      sameAsEdBtn.hidden = !(ghConfig.repo && (ghConfig.repo !== getGhAppRepo() || (ghConfig.branch || 'main') !== getGhAppBranch()));
+      appTargetLabel.textContent = `Target file path (${curSc ? curSc.name : 'scenario'})`;
+      appMsgIn.placeholder = `Update App JSON (${curSc ? curSc.name : 'main'}) via Screen Designer`;
+
+      const hasTok = !!getGhToken();
+      pullBtn.disabled = busy || !ghConfig.repo || !pathIn.value.trim();
+      pushBtn.disabled = busy || !ghConfig.repo || !hasTok;
+      commitAppBtn.disabled = busy || !getGhAppRepo() || !curAppPath || !hasTok;
+      commitAppBtn.textContent = busy && activeTab === 'app' ? 'Committing…' : (scenarios.length > 1 ? `Commit ${curSc ? curSc.name : 'Scenario'}` : 'Commit App JSON');
+      commitAllAppBtn.hidden = activeTab !== 'app' || mapped.length <= 1;
+      commitAllAppBtn.disabled = busy || !getGhAppRepo() || !mapped.length || !hasTok;
+      commitAllAppBtn.textContent = `Commit All (${mapped.length})`;
+
+      pullBtn.hidden = activeTab !== 'editor';
+      pushBtn.hidden = activeTab !== 'editor';
+      clearAppBtn.hidden = activeTab !== 'app';
+      clearAppBtn.disabled = busy || (!getGhAppRepo() && !mapped.length);
+      commitAppBtn.hidden = activeTab !== 'app';
+      syncAppChk.disabled = !appConn;
+    };
+
+    const renderAppMappings = () => {
+      appMapWrap.replaceChildren();
+      if (scenarios.length <= 1) return;
+      const list = h('div', { class: 'gh-map-list' });
+      scenarios.forEach(sc => {
+        const tp = getGhAppPathForScenario(sc, p);
+        const row = h('div', {
+          class: 'gh-map-row' + (sc.id === selectedScId ? ' active' : ''),
+          onclick: () => {
+            selectedScId = sc.id;
+            appScSel.value = sc.id;
+            appTargetPathIn.value = getGhAppPathForScenario(sc, p);
+            renderAppFiles();
+            renderAppMappings();
+            refreshStatusPill();
+          }
+        },
+          h('span', { class: 'gh-map-sc' }, sc.name),
+          h('span', { class: 'gh-map-path' + (tp ? ' set' : ''), title: tp || 'Not mapped' }, tp || '(not selected)')
+        );
+        list.append(row);
+      });
+      appMapWrap.append(list);
+    };
+
+    const syncInputsToConfig = () => {
+      ghSessionToken = tokenIn.value.trim();
+
+      // Editor inputs
+      const parsedEd = parseGitHubInput(repoIn.value);
+      if (parsedEd.repo && parsedEd.repo !== repoIn.value.trim()) {
+        repoIn.value = parsedEd.repo;
+        if (parsedEd.branch) branchIn.value = parsedEd.branch;
+        if (parsedEd.path) pathIn.value = parsedEd.path;
+      }
+      const nextEdRepo = parsedEd.repo || repoIn.value.trim();
+      const nextEdBranch = branchIn.value.trim() || 'main';
+      const nextEdPath = pathIn.value.trim().replace(/^\/+/, '');
+      if (nextEdRepo !== ghConfig.repo || nextEdBranch !== ghConfig.branch || nextEdPath !== ghConfig.path) {
+        ghConfig.lastSha = '';
+      }
+      ghConfig.repo = nextEdRepo;
+      ghConfig.branch = nextEdBranch;
+      ghConfig.path = nextEdPath;
+      ghConfig.autoSync = autoChk.checked;
+      ghConfig.syncAppJson = syncAppChk.checked;
+
+      // App JSON inputs
+      const parsedApp = parseGitHubInput(appRepoIn.value);
+      if (parsedApp.repo && parsedApp.repo !== appRepoIn.value.trim()) {
+        appRepoIn.value = parsedApp.repo;
+        if (parsedApp.branch) appBranchIn.value = parsedApp.branch;
+        if (parsedApp.path) appTargetPathIn.value = parsedApp.path;
+      }
+      const nextAppRepo = parsedApp.repo || appRepoIn.value.trim();
+      const nextAppBranch = appBranchIn.value.trim() || 'main';
+      const curSc = getScenario(selectedScId) || scenarios[0];
+      if (nextAppRepo !== ghConfig.appRepo || nextAppBranch !== ghConfig.appBranch) {
+        ghState.lastAppContent = {};
+      }
+      ghConfig.appRepo = nextAppRepo;
+      ghConfig.appBranch = nextAppBranch;
+      setGhAppPathForScenario(curSc, appTargetPathIn.value, p);
+      ghConfig.appAutoSync = appAutoChk.checked;
+
+      saveGhConfig();
+      renderRepoSelects();
+      renderAppMappings();
+      updateGhButtonUI();
+      refreshStatusPill();
     };
 
     const renderFiles = () => {
@@ -7191,7 +7670,7 @@
       const filtered = ghState.files.filter(f => !q || f.path.toLowerCase().includes(q));
       if (!ghState.files.length) {
         fileListEl.append(h('div', { class: 'muted', style: 'padding:10px; font-size:.8rem;' },
-          ghState.repoInfo ? 'No .json files in this branch yet — enter a path below and Push to create one.' : 'Click "Connect / Refresh" to list JSON files from your repo.'));
+          ghState.repoInfo ? 'No .json files in this branch yet — enter a path below and Push to create one.' : 'Select a repository or click "Load files" to browse JSON files.'));
         return;
       }
       if (!filtered.length) {
@@ -7221,9 +7700,63 @@
       });
     };
 
+    const renderAppFiles = () => {
+      appFileListEl.replaceChildren();
+      const q = appFilterIn.value.trim().toLowerCase();
+      const filtered = ghState.appFiles.filter(f => !q || f.path.toLowerCase().includes(q));
+      if (!ghState.appFiles.length) {
+        appFileListEl.append(h('div', { class: 'muted', style: 'padding:10px; font-size:.8rem;' },
+          ghState.appRepoInfo ? 'No .json files in this branch yet — type a file path below (e.g. app.json) to create one on commit.' : 'Select a repository or click "Load files" to browse existing JSON files.'));
+        return;
+      }
+      if (!filtered.length) {
+        appFileListEl.append(h('div', { class: 'muted', style: 'padding:10px; font-size:.8rem;' }, 'No matching .json files.'));
+        return;
+      }
+      const curTarget = normalizeGitHubPath(appTargetPathIn.value);
+      filtered.forEach(f => {
+        const active = curTarget === f.path;
+        const pickBtn = h('button', {
+          type: 'button',
+          onclick: ev => {
+            ev.stopPropagation();
+            appTargetPathIn.value = f.path;
+            syncInputsToConfig();
+            renderAppFiles();
+          }
+        }, active ? 'Selected' : 'Select');
+        const row = h('div', {
+          class: 'gh-file-row' + (active ? ' active' : ''),
+          onclick: () => {
+            appTargetPathIn.value = f.path;
+            syncInputsToConfig();
+            renderAppFiles();
+          }
+        }, h('span', { class: 'gh-file-path', title: f.path }, f.path), pickBtn);
+        appFileListEl.append(row);
+      });
+    };
+
+    const appPane = h('div', {});
+    const edPane = h('div', {});
+    const switchTab = nextTab => {
+      activeTab = nextTab;
+      appPane.hidden = activeTab !== 'app';
+      edPane.hidden = activeTab !== 'editor';
+      showErr('');
+      refreshStatusPill();
+      if (activeTab === 'app' && getGhAppRepo() && (!ghState.appRepoInfo || ghState.appRepoInfo.full_name !== getGhAppRepo())) {
+        doConnectApp();
+      } else if (activeTab === 'editor' && ghConfig.repo && (!ghState.repoInfo || ghState.repoInfo.full_name !== ghConfig.repo)) {
+        doConnectEd();
+      }
+    };
+
     const setBusy = flag => {
       busy = flag;
-      connectBtn.disabled = flag;
+      loadReposBtn.disabled = flag;
+      appConnectBtn.disabled = flag;
+      edConnectBtn.disabled = flag;
       disconnectBtn.disabled = flag;
       closeBtn.disabled = flag;
       refreshStatusPill();
@@ -7234,21 +7767,65 @@
       errEl.hidden = !msg;
     };
 
-    const doConnect = async () => {
+    const doLoadRepos = async () => {
       if (busy) return;
       showErr('');
       syncInputsToConfig();
+      if (!getGhToken()) { showErr('Paste your GitHub Personal Access Token first.'); tokenIn.focus(); return; }
       setBusy(true);
-      connectBtn.textContent = 'Connecting…';
+      loadReposBtn.textContent = 'Loading…';
+      try {
+        await ghFetchUserRepos();
+        renderRepoSelects();
+        if (!ghState.repos.length) showErr('No repositories returned for this token. Check token permissions or enter owner/repo manually.');
+      } catch (err) {
+        showErr(err && err.message ? err.message : 'Failed to load repositories.');
+      } finally {
+        loadReposBtn.textContent = 'Load repos';
+        setBusy(false);
+      }
+    };
+
+    const doConnectEd = async () => {
+      if (busy) return;
+      showErr('');
+      syncInputsToConfig();
+      if (!ghConfig.repo) { showErr('Select or enter a repository (owner/repo).'); return; }
+      setBusy(true);
+      edConnectBtn.textContent = 'Loading…';
       try {
         await ghConnectAndList();
         branchIn.value = ghConfig.branch;
         renderBranches();
         renderFiles();
       } catch (err) {
-        showErr(err && err.message ? err.message : 'Failed to connect to GitHub repository.');
+        showErr(err && err.message ? err.message : 'Failed to load repository files.');
       } finally {
-        connectBtn.textContent = 'Connect / Refresh';
+        edConnectBtn.textContent = 'Load files';
+        setBusy(false);
+      }
+    };
+
+    const doConnectApp = async () => {
+      if (busy) return;
+      showErr('');
+      syncInputsToConfig();
+      if (!getGhAppRepo()) { showErr('Select or enter a repository (owner/repo).'); return; }
+      setBusy(true);
+      appConnectBtn.textContent = 'Loading…';
+      try {
+        const res = await ghConnectAppRepoAndList();
+        appBranchIn.value = ghConfig.appBranch;
+        if (res.parsedPath && !appTargetPathIn.value.trim()) {
+          appTargetPathIn.value = res.parsedPath;
+          syncInputsToConfig();
+        }
+        renderBranches();
+        renderAppFiles();
+      } catch (err) {
+        showErr(err && err.message ? err.message : 'Failed to load repository files.');
+      } finally {
+        appConnectBtn.textContent = 'Load files';
         setBusy(false);
       }
     };
@@ -7257,8 +7834,8 @@
       if (busy) return;
       showErr('');
       syncInputsToConfig();
-      const target = overridePath || pathIn.value.trim();
-      if (!target) { showErr('Select or enter a JSON file path.'); return; }
+      const target = normalizeGitHubPath(overridePath || pathIn.value.trim());
+      if (!target) { showErr('Select or enter a valid JSON file path.'); return; }
       if (ghState.dirty && allProjectElements().length) {
         const ok = await modal({ message: `Replace your unsaved local changes with "${target}" from GitHub?`, okLabel: 'Pull & Replace' });
         if (!ok) return;
@@ -7304,92 +7881,295 @@
       }
     };
 
-    [repoIn, branchIn, tokenIn, pathIn, appPathIn].forEach(inp => inp.addEventListener('change', syncInputsToConfig));
-    remTokChk.addEventListener('change', syncInputsToConfig);
-    autoChk.addEventListener('change', syncInputsToConfig);
-    appJsonChk.addEventListener('change', () => {
-      appPathWrap.style.display = appJsonChk.checked ? 'block' : 'none';
+    const doCommitApp = async (allScenarios = false) => {
+      if (busy) return;
+      showErr('');
       syncInputsToConfig();
+      setBusy(true);
+      try {
+        const res = await ghPushAppJson({
+          scenarioId: allScenarios ? null : selectedScId,
+          commitMessage: appMsgIn.value,
+          isAuto: false
+        });
+        if (res && !res.cancelled) {
+          appMsgIn.value = '';
+          renderAppFiles();
+          renderAppMappings();
+        }
+      } catch (err) {
+        showErr(err && err.message ? err.message : 'Failed to commit App JSON.');
+      } finally {
+        setBusy(false);
+      }
+    };
+
+    // Event bindings
+    tokenIn.addEventListener('input', () => { ghSessionToken = tokenIn.value.trim(); refreshStatusPill(); updateGhButtonUI(); });
+    tokenIn.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); doLoadRepos(); } });
+    loadReposBtn.addEventListener('click', doLoadRepos);
+
+    appScSel.addEventListener('change', () => {
+      selectedScId = appScSel.value;
+      appTargetPathIn.value = getGhAppPathForScenario(getScenario(selectedScId), p);
+      renderAppFiles();
+      renderAppMappings();
+      refreshStatusPill();
     });
+    appRepoSel.addEventListener('change', () => {
+      const val = appRepoSel.value;
+      if (!val) return;
+      appRepoIn.value = val;
+      const meta = ghState.repos.find(r => r.full_name === val);
+      appBranchIn.value = (meta && meta.default_branch) ? meta.default_branch : '';
+      ghState.appFiles = [];
+      ghState.appBranches = [];
+      ghState.appRepoInfo = null;
+      syncInputsToConfig();
+      doConnectApp();
+    });
+    sameAsEdBtn.addEventListener('click', () => {
+      appRepoIn.value = ghConfig.repo || '';
+      appBranchIn.value = ghConfig.branch || 'main';
+      ghState.appFiles = [];
+      ghState.appRepoInfo = null;
+      syncInputsToConfig();
+      doConnectApp();
+    });
+    appBranchIn.addEventListener('change', () => {
+      syncInputsToConfig();
+      if (getGhAppRepo() && ghState.appRepoInfo) doConnectApp();
+    });
+    appTargetPathIn.addEventListener('input', () => {
+      const curSc = getScenario(selectedScId) || scenarios[0];
+      setGhAppPathForScenario(curSc, appTargetPathIn.value, p);
+      refreshStatusPill();
+    });
+    appTargetPathIn.addEventListener('change', () => { syncInputsToConfig(); renderAppFiles(); });
+    useScNameBtn.addEventListener('click', () => {
+      const curSc = getScenario(selectedScId) || scenarios[0];
+      const curDir = appTargetPathIn.value.includes('/') ? appTargetPathIn.value.slice(0, appTargetPathIn.value.lastIndexOf('/') + 1) : '';
+      appTargetPathIn.value = curDir + slug((curSc && curSc.name) || 'app') + '.json';
+      syncInputsToConfig();
+      renderAppFiles();
+    });
+    clearPathBtn.addEventListener('click', () => {
+      appTargetPathIn.value = '';
+      syncInputsToConfig();
+      renderAppFiles();
+    });
+    appAutoChk.addEventListener('change', () => {
+      syncInputsToConfig();
+      if (ghConfig.appAutoSync && !getGhToken()) {
+        showErr('Auto-commit is enabled — paste your GitHub token in this session to start committing on edits.');
+      } else {
+        showErr('');
+      }
+    });
+    appFilterIn.addEventListener('input', renderAppFiles);
+    appConnectBtn.addEventListener('click', doConnectApp);
+    appRepoIn.addEventListener('change', syncInputsToConfig);
+    commitAppBtn.addEventListener('click', () => doCommitApp(false));
+    commitAllAppBtn.addEventListener('click', () => doCommitApp(true));
+    clearAppBtn.addEventListener('click', () => {
+      clearTimeout(ghState.autoTimer); ghState.autoTimer = null;
+      ghConfig.appRepo = ''; ghConfig.appBranch = 'main'; ghConfig.appPath = '';
+      ghConfig.appScenarioPaths = {}; ghConfig.appAutoSync = false; ghConfig.appShas = {};
+      ghConfig.lastAppSyncedAt = 0; ghConfig.syncAppJson = false;
+      ghState.appBranches = []; ghState.appFiles = []; ghState.appRepoInfo = null;
+      ghState.appDirty = false; ghState.lastAppContent = {};
+      appRepoIn.value = ''; appBranchIn.value = 'main'; appTargetPathIn.value = '';
+      appAutoChk.checked = false; syncAppChk.checked = false;
+      saveGhConfig(); updateGhButtonUI();
+      renderRepoSelects(); renderBranches(); renderAppFiles(); renderAppMappings(); refreshStatusPill(); showErr('');
+      say('Cleared App JSON GitHub target');
+    });
+
+    edRepoSel.addEventListener('change', () => {
+      const val = edRepoSel.value;
+      if (!val) return;
+      repoIn.value = val;
+      const meta = ghState.repos.find(r => r.full_name === val);
+      branchIn.value = (meta && meta.default_branch) ? meta.default_branch : '';
+      ghState.files = [];
+      ghState.branches = [];
+      ghState.repoInfo = null;
+      syncInputsToConfig();
+      doConnectEd();
+    });
+    branchIn.addEventListener('change', () => {
+      syncInputsToConfig();
+      if (ghConfig.repo && ghState.repoInfo) doConnectEd();
+    });
+    [repoIn, pathIn].forEach(inp => inp.addEventListener('change', syncInputsToConfig));
+    useProjNameBtn.addEventListener('click', () => {
+      const curDir = pathIn.value.includes('/') ? pathIn.value.slice(0, pathIn.value.lastIndexOf('/') + 1) : '';
+      pathIn.value = curDir + slug(P().name) + '.json';
+      syncInputsToConfig();
+      renderFiles();
+    });
+    autoChk.addEventListener('change', syncInputsToConfig);
+    syncAppChk.addEventListener('change', syncInputsToConfig);
     filterIn.addEventListener('input', renderFiles);
-    connectBtn.addEventListener('click', doConnect);
+    edConnectBtn.addEventListener('click', doConnectEd);
     pullBtn.addEventListener('click', () => doPull());
     pushBtn.addEventListener('click', doPush);
+
     disconnectBtn.addEventListener('click', () => {
       clearTimeout(ghState.autoTimer); ghState.autoTimer = null;
       Object.assign(ghConfig, defaultGhConfig());
       ghSessionToken = '';
-      ghState.branches = []; ghState.files = []; ghState.repoInfo = null; ghState.error = ''; ghState.dirty = false;
+      ghState.userLogin = ''; ghState.repos = [];
+      ghState.branches = []; ghState.files = []; ghState.repoInfo = null;
+      ghState.appBranches = []; ghState.appFiles = []; ghState.appRepoInfo = null;
+      ghState.error = ''; ghState.dirty = false; ghState.appDirty = false; ghState.lastAppContent = {};
       saveGhConfig(); updateGhButtonUI();
-      repoIn.value = ''; branchIn.value = 'main'; tokenIn.value = ''; pathIn.value = ''; appPathIn.value = '';
-      appJsonChk.checked = false; autoChk.checked = false; appPathWrap.style.display = 'none';
-      renderBranches(); renderFiles(); refreshStatusPill(); showErr('');
+      tokenIn.value = ''; repoIn.value = ''; branchIn.value = 'main'; pathIn.value = '';
+      appRepoIn.value = ''; appBranchIn.value = 'main'; appTargetPathIn.value = '';
+      autoChk.checked = false; syncAppChk.checked = false; appAutoChk.checked = false;
+      renderRepoSelects(); renderBranches(); renderFiles(); renderAppFiles(); renderAppMappings(); refreshStatusPill(); showErr('');
       say('Disconnected from GitHub');
     });
 
+    // Build tab panes
+    appPane.append(
+      h('label', { class: 'field', style: 'margin-bottom:8px;' }, h('span', {}, 'Scenario'), appScSel),
+      h('div', { class: 'gh-grid' },
+        h('div', { class: 'field', style: 'margin-bottom:8px;' },
+          h('div', { style: 'display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:4px;' },
+            h('span', { style: 'font-size:.8rem; color:var(--muted);' }, 'Target Repository'),
+            sameAsEdBtn
+          ),
+          h('div', { class: 'gh-repo-stack' }, appRepoSel, appRepoIn)
+        ),
+        h('div', { class: 'field', style: 'margin-bottom:8px;' },
+          h('span', {}, 'Branch'),
+          h('div', { class: 'gh-repo-stack' },
+            h('div', {}, appBranchIn, appBranchList),
+            appConnectBtn
+          )
+        )
+      ),
+      h('div', { class: 'section', style: 'margin-top:4px;' }, 'JSON files in target repository'),
+      appFilterIn,
+      appFileListEl,
+      h('div', { class: 'field', style: 'margin-bottom:8px;' },
+        appTargetLabel,
+        h('div', { class: 'gh-token-row' }, appTargetPathIn, useScNameBtn, clearPathBtn)
+      ),
+      appMapWrap,
+      h('div', { class: 'gh-chk-row' },
+        h('label', {}, appAutoChk, 'Auto-commit App JSON on changes'),
+        h('span', { class: 'muted', style: 'font-size:.76rem;' }, 'Commits automatically 2.5s after edits')
+      ),
+      h('label', { class: 'field', style: 'margin-bottom:8px;' }, h('span', {}, 'Commit message (optional)'), appMsgIn)
+    );
+
+    edPane.append(
+      h('div', { class: 'gh-grid' },
+        h('div', { class: 'field', style: 'margin-bottom:8px;' },
+          h('span', {}, 'Repository'),
+          h('div', { class: 'gh-repo-stack' }, edRepoSel, repoIn)
+        ),
+        h('div', { class: 'field', style: 'margin-bottom:8px;' },
+          h('span', {}, 'Branch'),
+          h('div', { class: 'gh-repo-stack' },
+            h('div', {}, branchIn, branchList),
+            edConnectBtn
+          )
+        )
+      ),
+      h('div', { class: 'section', style: 'margin-top:4px;' }, 'JSON files in repository'),
+      filterIn,
+      fileListEl,
+      h('div', { class: 'field', style: 'margin-bottom:8px;' },
+        h('span', {}, 'File path (Editor JSON in repo)'),
+        h('div', { class: 'gh-token-row' }, pathIn, useProjNameBtn)
+      ),
+      h('div', { class: 'gh-chk-row' },
+        h('label', {}, autoChk, 'Auto-commit Editor JSON on changes'),
+        h('label', { title: 'Also push mapped App JSON files whenever you push Editor JSON' }, syncAppChk, 'Also commit mapped App JSON')
+      ),
+      h('label', { class: 'field', style: 'margin-bottom:8px;' }, h('span', {}, 'Commit message (optional)'), msgIn)
+    );
+
+    const isTopModal = () => {
+      const all = document.querySelectorAll('.modal-back');
+      return all.length && all[all.length - 1] === back;
+    };
     const close = () => {
       if (busy) return;
       document.removeEventListener('keydown', onKey, true);
       back.remove();
+      if (typeof opts.onTargetChange === 'function') opts.onTargetChange();
       try { prev && prev.focus && prev.focus(); } catch {}
     };
     closeBtn.addEventListener('click', close);
-    const onKey = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); close(); } };
+    const onKey = ev => { if (isTopModal() && ev.key === 'Escape') { ev.stopPropagation(); close(); } };
 
-    back = h('div', { class: 'modal-back', onclick: ev => { if (ev.target === back) close(); } },
+    const depth = document.querySelectorAll('.modal-back').length;
+    back = h('div', { class: 'modal-back', style: `z-index:${200 + depth * 2};`, onclick: ev => { if (ev.target === back) close(); } },
       h('div', { class: 'modal modal-wide', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'GitHub Repo Sync' },
         h('div', { style: 'display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; flex-wrap:wrap;' },
           h('span', { style: 'font-weight:600; font-size:1rem;' }, 'GitHub Repo Sync'),
           pillEl
         ),
         h('div', { class: 'modal-scroll' },
-          h('div', { class: 'gh-grid' },
-            h('label', { class: 'field' }, h('span', {}, 'Repository (owner/repo or URL)'), repoIn),
-            h('label', { class: 'field' }, h('span', {}, 'Branch'), branchIn, branchList)
-          ),
-          h('div', { class: 'field' },
-            h('span', {}, 'GitHub Token (PAT — required for commits & private repos)'),
-            h('div', { class: 'gh-token-row' }, tokenIn, showTokBtn, connectBtn)
-          ),
-          h('div', { class: 'gh-chk-row' },
-            h('label', {}, remTokChk, 'Remember token on this device'),
-            h('a', {
-              href: 'https://github.com/settings/personal-access-tokens/new',
-              target: '_blank', rel: 'noopener noreferrer',
-              style: 'color:var(--accent); text-decoration:none; font-size:.8rem;'
-            }, 'Create fine-grained token (Contents: Read & write) ↗')
-          ),
-          h('div', { class: 'section', style: 'margin-top:6px;' }, 'JSON files in repository'),
-          filterIn,
-          fileListEl,
           h('div', { class: 'field', style: 'margin-bottom:8px;' },
-            h('span', {}, 'File path (Editor JSON in repo)'),
-            h('div', { class: 'gh-token-row' }, pathIn, useProjNameBtn)
+            h('span', {}, 'GitHub Token (PAT — Contents: Read & write)'),
+            h('div', { class: 'gh-token-row' }, tokenIn, showTokBtn, loadReposBtn),
+            h('div', { class: 'gh-chk-row', style: 'margin:4px 0 2px;' },
+              h('span', { class: 'gh-note', style: 'margin:0;' }, 'Kept in memory for this session only (not saved to browser storage).'),
+              acctEl,
+              h('a', {
+                href: 'https://github.com/settings/personal-access-tokens/new',
+                target: '_blank', rel: 'noopener noreferrer',
+                style: 'color:var(--accent); text-decoration:none; font-size:.78rem;'
+              }, 'Create token ↗')
+            )
           ),
-          h('div', { class: 'gh-chk-row' },
-            h('label', {}, appJsonChk, 'Also commit Scenario App JSONs (TV)'),
-            h('label', {}, autoChk, 'Auto-commit on changes')
-          ),
-          appPathWrap,
-          h('label', { class: 'field', style: 'margin-bottom:8px;' }, h('span', {}, 'Commit message (optional)'), msgIn),
+          h('div', { class: 'modal-tabs' }, appTabBtn, edTabBtn),
+          appPane,
+          edPane,
           errEl
         ),
         h('div', { class: 'actions', style: 'margin-top:8px;' },
           pullBtn,
+          clearAppBtn,
           disconnectBtn,
           h('span', { class: 'spacer' }),
           closeBtn,
+          commitAllAppBtn,
+          commitAppBtn,
           pushBtn
         )
       )
     );
+    appPane.hidden = activeTab !== 'app';
+    edPane.hidden = activeTab !== 'editor';
+    renderRepoSelects();
     renderBranches();
     renderFiles();
+    renderAppFiles();
+    renderAppMappings();
     refreshStatusPill();
     document.addEventListener('keydown', onKey, true);
     document.body.append(back);
-    if (ghConfig.repo && !ghState.repoInfo) doConnect();
-    repoIn.focus();
+    const maybeLoadActiveRepo = () => {
+      if (activeTab === 'app' && getGhAppRepo() && (!ghState.appRepoInfo || ghState.appRepoInfo.full_name !== getGhAppRepo())) {
+        doConnectApp();
+      } else if (activeTab === 'editor' && ghConfig.repo && (!ghState.repoInfo || ghState.repoInfo.full_name !== ghConfig.repo)) {
+        doConnectEd();
+      }
+    };
+    if (getGhToken() && !ghState.repos.length) {
+      doLoadRepos().then(maybeLoadActiveRepo);
+    } else {
+      maybeLoadActiveRepo();
+    }
+    if (!getGhToken()) tokenIn.focus();
+    else if (activeTab === 'app') appRepoSel.focus();
+    else edRepoSel.focus();
   }
 
   function showShortcutsModal() {
@@ -8186,17 +8966,31 @@
       ta.focus();
     });
 
+    let ghCommitBtn;
     function syncTabUI() {
       scTab.setAttribute('aria-pressed', String(mode === 'scenario'));
       edTab.setAttribute('aria-pressed', String(mode === 'editor'));
       scPick.hidden = mode !== 'scenario';
       if (mode === 'scenario') {
         const scObj = getScenario(selectedScId) || activeScenario();
-        hintEl.textContent = `TV App JSON for Scenario "${scObj.name}": general css + extracted items[] (all models are flattened into plain elements with overrides applied).`;
+        const appRepo = getGhAppRepo();
+        const appTarget = getGhAppPathForScenario(scObj, p);
+        const ghSuffix = (appRepo && appTarget)
+          ? ` · GitHub target: ${appRepo}/${appTarget}${ghConfig.appAutoSync ? ' (auto-commit)' : ''}`
+          : '';
+        hintEl.textContent = `TV App JSON for Scenario "${scObj.name}": general css + extracted items[] (all models are flattened into plain elements with overrides applied).${ghSuffix}`;
         ta.value = scenarioDrafts[scObj.id] || '';
+        if (ghCommitBtn) {
+          ghCommitBtn.hidden = false;
+          ghCommitBtn.textContent = (appRepo && appTarget) ? 'Commit to GitHub' : 'Commit to GitHub…';
+          ghCommitBtn.title = (appRepo && appTarget)
+            ? `Commit directly to ${appRepo} (${getGhAppBranch()}) → ${appTarget}`
+            : 'Choose a GitHub repository and file for this App JSON output';
+        }
       } else {
         hintEl.textContent = 'Full v2 Editor output: preserves folders, models, scenarios, overrides, classes, animations, and settings.';
         ta.value = drafts.editor;
+        if (ghCommitBtn) ghCommitBtn.hidden = true;
       }
       errEl.hidden = true;
       errEl.textContent = '';
@@ -8211,6 +9005,10 @@
     }
 
     let back;
+    const isTopModal = () => {
+      const all = document.querySelectorAll('.modal-back');
+      return all.length && all[all.length - 1] === back;
+    };
     const close = () => {
       document.removeEventListener('keydown', onKey, true);
       back.remove();
@@ -8238,6 +9036,46 @@
         errEl.textContent = 'Invalid JSON: ' + e.message;
         errEl.hidden = false;
         ta.focus();
+      }
+    };
+    const commitOutToGitHub = async () => {
+      errEl.hidden = true;
+      errEl.textContent = '';
+      if (mode !== 'scenario') return;
+      let parsed;
+      try { parsed = JSON.parse(ta.value); }
+      catch (e) {
+        errEl.textContent = 'Invalid JSON: ' + e.message;
+        errEl.hidden = false;
+        ta.focus();
+        return;
+      }
+      if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.items)) {
+        errEl.textContent = 'TV App JSON must contain an "items" array.';
+        errEl.hidden = false;
+        ta.focus();
+        return;
+      }
+      scenarioDrafts[selectedScId] = ta.value;
+      const scObj = getScenario(selectedScId) || activeScenario();
+      const targetPath = normalizeGitHubPath(getGhAppPathForScenario(scObj, p));
+      if (!getGhToken() || !getGhAppRepo() || !targetPath) {
+        openGitHubModal({ tab: 'app', scenarioId: scObj.id, onTargetChange: syncTabUI });
+        return;
+      }
+      ghCommitBtn.disabled = true;
+      ghCommitBtn.textContent = 'Committing…';
+      let failed = false;
+      try {
+        await ghPushAppJson({ scenarioId: scObj.id, customText: ta.value, isAuto: false });
+      } catch (e) {
+        failed = true;
+        errEl.textContent = (e && e.message) ? e.message : 'Failed to commit to GitHub.';
+        errEl.hidden = false;
+      } finally {
+        ghCommitBtn.disabled = false;
+        if (!failed) syncTabUI();
+        else ghCommitBtn.textContent = 'Commit to GitHub';
       }
     };
     const save = () => {
@@ -8295,13 +9133,15 @@
       close();
     };
     const onKey = ev => {
+      if (!isTopModal()) return;
       if (ev.key === 'Escape') { ev.stopPropagation(); close(); }
       if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') { ev.preventDefault(); ev.stopPropagation(); save(); }
     };
 
-    syncTabUI();
     const copyBtn = h('button', { type: 'button', onclick: copyOut }, 'Copy');
     const dlBtn = h('button', { type: 'button', onclick: downloadOut }, 'Download .json');
+    ghCommitBtn = h('button', { type: 'button', onclick: commitOutToGitHub }, 'Commit to GitHub…');
+    syncTabUI();
     const closeBtn = h('button', { type: 'button', onclick: close }, 'Close');
     const saveBtn = h('button', {
       type: 'button', onclick: save,
@@ -8314,7 +9154,7 @@
         hintEl,
         ta,
         errEl,
-        h('div', { class: 'actions' }, copyBtn, dlBtn, h('span', { class: 'spacer' }), closeBtn, saveBtn)
+        h('div', { class: 'actions' }, copyBtn, dlBtn, ghCommitBtn, h('span', { class: 'spacer' }), closeBtn, saveBtn)
       )
     );
     document.addEventListener('keydown', onKey, true);
@@ -8782,7 +9622,7 @@ function renderFromJson(json, doc = document) {
   $('stageBackScBtn').addEventListener('click', () => selectScenario(activeScenario().id));
   $('previewBtn').addEventListener('click', () => openFullscreenPreview());
   $('showOutputBtn').addEventListener('click', showOutputModal);
-  $('githubBtn').addEventListener('click', openGitHubModal);
+  $('githubBtn').addEventListener('click', () => openGitHubModal());
   $('fxSoundBtn').addEventListener('click', () => { location.href = 'https://badoulagab-commits.github.io/fxstudio/'; });
   $('infoBtn').addEventListener('click', showInfoModal);
   $('fileBtn').addEventListener('click', ev => {
@@ -8795,7 +9635,11 @@ function renderFromJson(json, doc = document) {
       { sep: true },
       { label: 'Open FXSound (FXSound.html)', action: () => { location.href = 'FXSound.html'; } },
       { sep: true },
-      { label: 'GitHub Repo Sync…', action: openGitHubModal },
+      { label: 'GitHub Repo Sync…', action: () => openGitHubModal() },
+      { label: 'GitHub: Auto-commit App JSON…', action: () => openGitHubModal({ tab: 'app', scenarioId: curSc.id }) },
+      ...(isGhAppConnected() ? [
+        { label: `GitHub: Commit App JSON (${curSc.name})`, disabled: !getGhToken() || ghState.syncing || !getGhAppPathForScenario(curSc), action: () => { ghPushAppJson({ scenarioId: curSc.id }).catch(err => say(err.message)); } }
+      ] : []),
       ...(isGhConnected() ? [
         { label: 'GitHub: Push commit (Ctrl+Shift+S)', disabled: !getGhToken() || ghState.syncing, action: () => { ghPushProject().catch(err => say(err.message)); } },
         { label: 'GitHub: Pull latest', disabled: ghState.syncing, action: () => { ghPullFile().catch(err => say(err.message)); } }
@@ -8841,8 +9685,13 @@ function renderFromJson(json, doc = document) {
 
     if (mod && key === 's' && e.shiftKey) {
       e.preventDefault(); flushHistory();
-      if (isGhConnected() && getGhToken()) ghPushProject().catch(err => say(err.message));
-      else openGitHubModal();
+      if (getGhToken() && isGhConnected()) {
+        ghPushProject({ includeAppJson: isGhAppConnected() }).catch(err => say(err.message));
+      } else if (getGhToken() && isGhAppConnected()) {
+        ghPushAppJson().catch(err => say(err.message));
+      } else {
+        openGitHubModal();
+      }
       return;
     }
     if (mod && key === 's') { e.preventDefault(); flushHistory(); saveProject(); return; }
