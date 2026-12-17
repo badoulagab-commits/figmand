@@ -9458,7 +9458,9 @@
                       "onCreate": "",
                       "parent": "",
                       "customKeys": {},
-                      "classes": [],
+                      "classes": [
+                        "cmxrdmmpg2sso5"
+                      ],
                       "groups": [
                         {
                           "id": "gmxnfc6z73502e",
