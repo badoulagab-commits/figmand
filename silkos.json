@@ -20749,11 +20749,11 @@
                                 },
                                 {
                                   "p": "font-weight",
-                                  "v": "normal"
+                                  "v": "200"
                                 },
                                 {
                                   "p": "font-family",
-                                  "v": "'SST-PC-JP'"
+                                  "v": "'SST-PC'"
                                 }
                               ]
                             },
