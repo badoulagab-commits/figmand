@@ -21953,6 +21953,10 @@
                                         {
                                           "p": "font-family",
                                           "v": "'sst-ultralight'"
+                                        },
+                                        {
+                                          "p": "text-shadow",
+                                          "v": "0 0"
                                         }
                                       ]
                                     },
