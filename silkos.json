@@ -20743,10 +20743,6 @@
                                   "v": "6vh"
                                 },
                                 {
-                                  "p": "font-family",
-                                  "v": "'SST-PC'"
-                                },
-                                {
                                   "p": "font-weight",
                                   "v": "300"
                                 }
