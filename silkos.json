@@ -222,6 +222,12 @@
       "name": "navigation",
       "parentId": null,
       "expanded": false
+    },
+    {
+      "id": "fld_mxr7rc61v875h",
+      "name": "scenes",
+      "parentId": null,
+      "expanded": true
     }
   ],
   "animations": [
