@@ -11881,7 +11881,7 @@
               "id": "gmxr75kqc9mgbp",
               "name": "Layout & View",
               "disabled": false,
-              "expanded": false,
+              "expanded": true,
               "props": [
                 "display",
                 "overflow",
