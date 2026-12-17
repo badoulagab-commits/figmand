@@ -21846,7 +21846,7 @@
                                   "tag": "div",
                                   "text": "",
                                   "onclick": "",
-                                  "onfocus": "",
+                                  "onfocus": "e.target.textContent = 'hellloooooooooooooooooooooooooooooooooo';",
                                   "onscroll": "",
                                   "onCreate": "",
                                   "parent": "",
@@ -23171,8 +23171,8 @@
                                   ],
                                   "states": {
                                     "focus": {
-                                      "enabled": true,
-                                      "inherit": true,
+                                      "enabled": false,
+                                      "inherit": false,
                                       "groups": [
                                         {
                                           "id": "gmxp0p2ugcp52r",
