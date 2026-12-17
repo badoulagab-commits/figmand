@@ -11857,7 +11857,16 @@
                 "margin",
                 "padding"
               ],
-              "rules": []
+              "rules": [
+                {
+                  "p": "position",
+                  "v": "absolute"
+                },
+                {
+                  "p": "left",
+                  "v": "4vw"
+                }
+              ]
             },
             {
               "id": "gmxr75kqc9mgbp",
