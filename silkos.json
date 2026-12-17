@@ -11550,7 +11550,12 @@
                     "animation",
                     "object-fit"
                   ],
-                  "rules": []
+                  "rules": [
+                    {
+                      "p": "transition",
+                      "v": "opacity "
+                    }
+                  ]
                 },
                 {
                   "id": "gmxr6dnauw95ey",
