@@ -183,7 +183,7 @@
       "id": "fld_mxq8nd9b6o0sp",
       "name": "loader",
       "parentId": null,
-      "expanded": true
+      "expanded": false
     }
   ],
   "modelFolders": [
@@ -11363,7 +11363,12 @@
                     "visibility",
                     "opacity"
                   ],
-                  "rules": []
+                  "rules": [
+                    {
+                      "p": "opacity",
+                      "v": "0"
+                    }
+                  ]
                 },
                 {
                   "id": "gmxr6dnauavxaw",
