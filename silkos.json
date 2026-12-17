@@ -21953,10 +21953,6 @@
                                         {
                                           "p": "font-family",
                                           "v": "'sst-ultralight'"
-                                        },
-                                        {
-                                          "p": "text-shadow",
-                                          "v": "0 0"
                                         }
                                       ]
                                     },
@@ -22481,7 +22477,7 @@
                                           "id": "gmxnfc6z7s457c",
                                           "name": "Transform & Animation",
                                           "disabled": false,
-                                          "expanded": false,
+                                          "expanded": true,
                                           "props": [
                                             "transform",
                                             "translate",
