@@ -11847,8 +11847,7 @@
                 "height",
                 "z-index",
                 "margin",
-                "padding",
-                "padding-top"
+                "padding"
               ],
               "rules": [
                 {
@@ -11870,10 +11869,6 @@
                 {
                   "p": "top",
                   "v": "15vh"
-                },
-                {
-                  "p": "padding-top",
-                  "v": "4vh"
                 }
               ]
             },
