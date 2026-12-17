@@ -227,13 +227,13 @@
       "id": "fld_mxr63zz11dcfq",
       "name": "buttons",
       "parentId": null,
-      "expanded": false
+      "expanded": true
     },
     {
       "id": "fld_mxr64gjieq07b",
       "name": "navigation",
       "parentId": null,
-      "expanded": true
+      "expanded": false
     },
     {
       "id": "fld_mxr7rc61v875h",
@@ -7701,7 +7701,7 @@
               "actions": [
                 {
                   "id": "pamxp0p7kamix35",
-                  "targetId": "emxp0dmraal6cd",
+                  "targetId": "emxqhjcm0apixr",
                   "op": "addClass",
                   "classId": "cmxp5uwx7nt5ss",
                   "text": ""
