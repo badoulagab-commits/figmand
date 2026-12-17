@@ -13143,6 +13143,10 @@
                         {
                           "p": "overflow",
                           "v": "auto"
+                        },
+                        {
+                          "p": "display",
+                          "v": "flex"
                         }
                       ]
                     },
