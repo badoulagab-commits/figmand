@@ -9694,7 +9694,7 @@
                         },
                         {
                           "p": "text-shadow",
-                          "v": "-1px .3px white"
+                          "v": "1px 1px white"
                         }
                       ]
                     },
