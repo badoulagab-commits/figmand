@@ -4824,10 +4824,6 @@
                     {
                       "p": "color",
                       "v": "rgba(0, 0, 0, 1)"
-                    },
-                    {
-                      "p": "font-family",
-                      "v": "'sst-medium'"
                     }
                   ]
                 },
