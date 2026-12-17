@@ -21949,12 +21949,7 @@
                                         "color",
                                         "text-shadow"
                                       ],
-                                      "rules": [
-                                        {
-                                          "p": "font-family",
-                                          "v": "'sst-ultralight'"
-                                        }
-                                      ]
+                                      "rules": []
                                     },
                                     {
                                       "id": "gmxnfc6z6ew4lf",
