@@ -12818,10 +12818,6 @@
                         {
                           "p": "font-weight",
                           "v": "100"
-                        },
-                        {
-                          "p": "text-shadow",
-                          "v": "2px .3px white"
                         }
                       ]
                     },
