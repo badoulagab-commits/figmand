@@ -7113,10 +7113,6 @@
                     {
                       "p": "font-weight",
                       "v": "100"
-                    },
-                    {
-                      "p": "font-family",
-                      "v": "'sst-light'"
                     }
                   ]
                 },
@@ -30796,10 +30792,6 @@
                                 "text-shadow"
                               ],
                               "rules": [
-                                {
-                                  "p": "font-family",
-                                  "v": "'sst-ultralight'"
-                                },
                                 {
                                   "p": "font-size",
                                   "v": "2.5vh"
