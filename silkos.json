@@ -260,7 +260,7 @@
       "folderId": "fld_mxptme6bdr3vh",
       "steps": [
         {
-          "id": "kmxn3cslp9x60g",
+          "id": "kmxs1r7yv9vc46",
           "offset": "0%",
           "rules": [
             {
@@ -274,7 +274,7 @@
           ]
         },
         {
-          "id": "kmxn3cslpskmtx",
+          "id": "kmxs1r7ywqrcf8",
           "offset": "100%",
           "rules": [
             {
@@ -295,7 +295,7 @@
       "folderId": "fld_mxptme6bdr3vh",
       "steps": [
         {
-          "id": "kmxn66vat4x2z1",
+          "id": "kmxs1r7ywck162",
           "offset": "0%",
           "rules": [
             {
@@ -305,7 +305,7 @@
           ]
         },
         {
-          "id": "kmxn66vat8kscv",
+          "id": "kmxs1r7yweck4d",
           "offset": "100%",
           "rules": [
             {
@@ -322,7 +322,7 @@
       "folderId": "fld_mxptn3wdquyd5",
       "steps": [
         {
-          "id": "kmxozhazyeriv6",
+          "id": "kmxs1r7ywio1da",
           "offset": "0%",
           "rules": [
             {
@@ -336,7 +336,7 @@
           ]
         },
         {
-          "id": "kmxozhazyjat91",
+          "id": "kmxs1r7yxlb0sv",
           "offset": "10%",
           "rules": [
             {
@@ -350,7 +350,7 @@
           ]
         },
         {
-          "id": "kmxozur1ba9seg",
+          "id": "kmxs1r7yx5gwfu",
           "offset": "40%",
           "rules": [
             {
@@ -364,7 +364,7 @@
           ]
         },
         {
-          "id": "kmxp1pn7d99ega",
+          "id": "kmxs1r7yx2mh78",
           "offset": "80%",
           "rules": [
             {
@@ -378,7 +378,7 @@
           ]
         },
         {
-          "id": "kmxp1raqfdx9xf",
+          "id": "kmxs1r7yxcehnj",
           "offset": "100%",
           "rules": [
             {
@@ -399,7 +399,7 @@
       "folderId": "fld_mxptn3wdquyd5",
       "steps": [
         {
-          "id": "kmxp02bt2lppx0",
+          "id": "kmxs1r7yxne2hn",
           "offset": "0%",
           "rules": [
             {
@@ -409,7 +409,7 @@
           ]
         },
         {
-          "id": "kmxp02bt25q6i4",
+          "id": "kmxs1r7yxabtlu",
           "offset": "100%",
           "rules": [
             {
@@ -426,7 +426,7 @@
       "folderId": "fld_mxptn3wdquyd5",
       "steps": [
         {
-          "id": "kmxp02bt2lppx0",
+          "id": "kmxs1r7yxy1ndz",
           "offset": "0%",
           "rules": [
             {
@@ -436,7 +436,7 @@
           ]
         },
         {
-          "id": "kmxp02bt25q6i4",
+          "id": "kmxs1r7yxz58ph",
           "offset": "100%",
           "rules": [
             {
@@ -453,7 +453,7 @@
       "folderId": "fld_mxptn3wdquyd5",
       "steps": [
         {
-          "id": "kmxozhazyeriv6",
+          "id": "kmxs1r7yycc1vc",
           "offset": "0%",
           "rules": [
             {
@@ -467,7 +467,7 @@
           ]
         },
         {
-          "id": "kmxozhazyjat91",
+          "id": "kmxs1r7yy2yig0",
           "offset": "10%",
           "rules": [
             {
@@ -481,7 +481,7 @@
           ]
         },
         {
-          "id": "kmxozur1ba9seg",
+          "id": "kmxs1r7yye2yef",
           "offset": "40%",
           "rules": [
             {
@@ -495,7 +495,7 @@
           ]
         },
         {
-          "id": "kmxp1pn7d99ega",
+          "id": "kmxs1r7yyi1zpp",
           "offset": "80%",
           "rules": [
             {
@@ -509,7 +509,7 @@
           ]
         },
         {
-          "id": "kmxp1raqfdx9xf",
+          "id": "kmxs1r7yyqx36m",
           "offset": "100%",
           "rules": [
             {
@@ -530,7 +530,7 @@
       "folderId": "fld_mxq8nd9b6o0sp",
       "steps": [
         {
-          "id": "kmxq8nfr5imm4x",
+          "id": "kmxs1r7yyf1tlv",
           "offset": "0%",
           "rules": [
             {
@@ -544,7 +544,7 @@
           ]
         },
         {
-          "id": "kmxq8nfr527evk",
+          "id": "kmxs1r7yynb0pp",
           "offset": "50%",
           "rules": [
             {
@@ -554,7 +554,7 @@
           ]
         },
         {
-          "id": "kmxq8qk7n8d75t",
+          "id": "kmxs1r7yy3sd2w",
           "offset": "100%",
           "rules": [
             {
@@ -575,7 +575,7 @@
       "folderId": "fld_mxrdscjy4zy9z",
       "steps": [
         {
-          "id": "kmxrdsfbjzgtt3",
+          "id": "kmxs1r7yznrscy",
           "offset": "0%",
           "rules": [
             {
@@ -585,7 +585,7 @@
           ]
         },
         {
-          "id": "kmxrdsfbjhcjk4",
+          "id": "kmxs1r7yzfyxcq",
           "offset": "90%",
           "rules": [
             {
@@ -595,7 +595,7 @@
           ]
         },
         {
-          "id": "kmxrdtlw5j7cf7",
+          "id": "kmxs1r7yzohyph",
           "offset": "100%",
           "rules": [
             {
@@ -614,7 +614,7 @@
       "folderId": "fld_mxptj3hhn0ki8",
       "groups": [
         {
-          "id": "gmxn0247zih9rj",
+          "id": "gmxs1r7z1vw5lx",
           "name": "Size & Position",
           "disabled": false,
           "expanded": true,
@@ -654,7 +654,7 @@
           ]
         },
         {
-          "id": "gmxn0247z3ee26",
+          "id": "gmxs1r7z1pcy4o",
           "name": "Layout & View",
           "disabled": false,
           "expanded": false,
@@ -674,7 +674,7 @@
           "rules": []
         },
         {
-          "id": "gmxn0247z0ca6z",
+          "id": "gmxs1r7z15rt92",
           "name": "Text & Font",
           "disabled": false,
           "expanded": false,
@@ -691,10 +691,10 @@
           "rules": []
         },
         {
-          "id": "gmxn0247znknre",
+          "id": "gmxs1r7z1j63mk",
           "name": "Background & Border",
           "disabled": false,
-          "expanded": true,
+          "expanded": false,
           "props": [
             "background-color",
             "background-image",
@@ -712,7 +712,7 @@
           "rules": []
         },
         {
-          "id": "gmxn0247zr3yxs",
+          "id": "gmxs1r7z196qmf",
           "name": "Transform & Animation",
           "disabled": false,
           "expanded": false,
@@ -726,6 +726,20 @@
             "object-fit"
           ],
           "rules": []
+        },
+        {
+          "id": "gmxs1r7z4o53fg",
+          "name": "Other",
+          "disabled": false,
+          "expanded": false,
+          "props": [
+            "-webkit-text-stroke",
+            "transform-origin",
+            "margin-bottom",
+            "justify-items",
+            "padding-right"
+          ],
+          "rules": []
         }
       ],
       "css": "position: fixed; width: 100vw; height: 100vh; top: 0px; left: 0px;"
@@ -736,7 +750,7 @@
       "folderId": "fld_mxptj3hhn0ki8",
       "groups": [
         {
-          "id": "gmxn0y9gullkav",
+          "id": "gmxs1r7z5iy0tm",
           "name": "Size & Position",
           "disabled": false,
           "expanded": true,
@@ -776,10 +790,10 @@
           ]
         },
         {
-          "id": "gmxn0y9gu9v7p5",
+          "id": "gmxs1r7z5aqi0m",
           "name": "Layout & View",
           "disabled": false,
-          "expanded": true,
+          "expanded": false,
           "props": [
             "display",
             "overflow",
@@ -796,7 +810,7 @@
           "rules": []
         },
         {
-          "id": "gmxn0y9gu91gn1",
+          "id": "gmxs1r7z5fbute",
           "name": "Text & Font",
           "disabled": false,
           "expanded": false,
@@ -813,7 +827,7 @@
           "rules": []
         },
         {
-          "id": "gmxn0y9guw50a4",
+          "id": "gmxs1r7z5r49y0",
           "name": "Background & Border",
           "disabled": false,
           "expanded": true,
@@ -829,9 +843,7 @@
             "box-shadow",
             "outline",
             "filter",
-            "cursor",
-            "clip-path",
-            "mask-image"
+            "cursor"
           ],
           "rules": [
             {
@@ -841,10 +853,10 @@
           ]
         },
         {
-          "id": "gmxn0y9gu3qhyo",
+          "id": "gmxs1r7z50q4l4",
           "name": "Transform & Animation",
           "disabled": false,
-          "expanded": true,
+          "expanded": false,
           "props": [
             "transform",
             "translate",
@@ -852,8 +864,21 @@
             "rotate",
             "transition",
             "animation",
-            "object-fit",
-            "transform-origin"
+            "object-fit"
+          ],
+          "rules": []
+        },
+        {
+          "id": "gmxs1r7z589lie",
+          "name": "Other",
+          "disabled": false,
+          "expanded": false,
+          "props": [
+            "-webkit-text-stroke",
+            "transform-origin",
+            "margin-bottom",
+            "justify-items",
+            "padding-right"
           ],
           "rules": []
         }
@@ -866,7 +891,7 @@
       "folderId": "fld_mxptlc0qhh5xq",
       "groups": [
         {
-          "id": "gmxoz1sfcfoqzy",
+          "id": "gmxs1r7z6z5qp4",
           "name": "Size & Position",
           "disabled": false,
           "expanded": true,
@@ -885,10 +910,10 @@
           "rules": []
         },
         {
-          "id": "gmxoz1sfdh3lb7",
+          "id": "gmxs1r7z6ldkn6",
           "name": "Layout & View",
           "disabled": false,
-          "expanded": true,
+          "expanded": false,
           "props": [
             "display",
             "overflow",
@@ -905,7 +930,7 @@
           "rules": []
         },
         {
-          "id": "gmxoz1sfdw57ii",
+          "id": "gmxs1r7z6sa7vh",
           "name": "Text & Font",
           "disabled": false,
           "expanded": false,
@@ -922,10 +947,10 @@
           "rules": []
         },
         {
-          "id": "gmxoz1sfdeo7na",
+          "id": "gmxs1r7z6gf3pv",
           "name": "Background & Border",
           "disabled": false,
-          "expanded": true,
+          "expanded": false,
           "props": [
             "background-color",
             "background-image",
@@ -943,7 +968,7 @@
           "rules": []
         },
         {
-          "id": "gmxoz1sfdcbo33",
+          "id": "gmxs1r7z6xp2pg",
           "name": "Transform & Animation",
           "disabled": false,
           "expanded": true,
@@ -964,12 +989,16 @@
           ]
         },
         {
-          "id": "gmxoz1sfecn4hc",
+          "id": "gmxs1r7z6z1w10",
           "name": "Other",
           "disabled": false,
           "expanded": false,
           "props": [
-            "-webkit-text-stroke"
+            "-webkit-text-stroke",
+            "transform-origin",
+            "margin-bottom",
+            "justify-items",
+            "padding-right"
           ],
           "rules": []
         }
@@ -982,7 +1011,7 @@
       "folderId": "fld_mxptlc0qhh5xq",
       "groups": [
         {
-          "id": "gmxoz2t2a5gxym",
+          "id": "gmxs1r7z78rfpb",
           "name": "Size & Position",
           "disabled": false,
           "expanded": true,
@@ -1001,7 +1030,7 @@
           "rules": []
         },
         {
-          "id": "gmxoz2t2bxkkih",
+          "id": "gmxs1r7z7jg4y2",
           "name": "Layout & View",
           "disabled": false,
           "expanded": false,
@@ -1021,7 +1050,7 @@
           "rules": []
         },
         {
-          "id": "gmxoz2t2bo12mk",
+          "id": "gmxs1r7z72hosm",
           "name": "Text & Font",
           "disabled": false,
           "expanded": false,
@@ -1038,138 +1067,7 @@
           "rules": []
         },
         {
-          "id": "gmxoz2t2bpfbrc",
-          "name": "Background & Border",
-          "disabled": false,
-          "expanded": true,
-          "props": [
-            "background-color",
-            "background-image",
-            "background-size",
-            "background-position",
-            "background-repeat",
-            "background",
-            "border",
-            "border-radius",
-            "box-shadow",
-            "outline",
-            "filter",
-            "cursor",
-            "border-left"
-          ],
-          "rules": [
-            {
-              "p": "border-radius",
-              "v": "0 25% 25% 0"
-            },
-            {
-              "p": "background",
-              "v": "linear-gradient(90deg,transparent,white)"
-            }
-          ]
-        },
-        {
-          "id": "gmxoz2t2bqkml9",
-          "name": "Transform & Animation",
-          "disabled": false,
-          "expanded": true,
-          "props": [
-            "transform",
-            "translate",
-            "scale",
-            "rotate",
-            "transition",
-            "animation",
-            "object-fit",
-            "transform-origin"
-          ],
-          "rules": [
-            {
-              "p": "animation",
-              "v": "wave_lr .4s ease-in forwards"
-            },
-            {
-              "p": "transform",
-              "v": "scaleY(1)"
-            }
-          ]
-        },
-        {
-          "id": "gmxoz2t2bnz2ji",
-          "name": "Other",
-          "disabled": false,
-          "expanded": false,
-          "props": [
-            "-webkit-text-stroke"
-          ],
-          "rules": []
-        }
-      ],
-      "css": "border-radius: 0 25% 25% 0; background: linear-gradient(90deg,transparent,white); animation: wave_lr .4s ease-in forwards; transform: scaleY(1);"
-    },
-    {
-      "id": "cmxp2jd2ymm2pv",
-      "name": "wave-c-r",
-      "folderId": "fld_mxptlc0qhh5xq",
-      "groups": [
-        {
-          "id": "gmxoz1sfcfoqzy",
-          "name": "Size & Position",
-          "disabled": false,
-          "expanded": true,
-          "props": [
-            "position",
-            "left",
-            "top",
-            "right",
-            "bottom",
-            "width",
-            "height",
-            "z-index",
-            "margin",
-            "padding"
-          ],
-          "rules": []
-        },
-        {
-          "id": "gmxoz1sfdh3lb7",
-          "name": "Layout & View",
-          "disabled": false,
-          "expanded": true,
-          "props": [
-            "display",
-            "overflow",
-            "flex-direction",
-            "justify-content",
-            "align-items",
-            "flex-wrap",
-            "align-content",
-            "gap",
-            "flex",
-            "visibility",
-            "opacity"
-          ],
-          "rules": []
-        },
-        {
-          "id": "gmxoz1sfdw57ii",
-          "name": "Text & Font",
-          "disabled": false,
-          "expanded": false,
-          "props": [
-            "font-family",
-            "font-size",
-            "font-weight",
-            "line-height",
-            "letter-spacing",
-            "text-align",
-            "color",
-            "text-shadow"
-          ],
-          "rules": []
-        },
-        {
-          "id": "gmxoz1sfdeo7na",
+          "id": "gmxs1r7z7forcb",
           "name": "Background & Border",
           "disabled": false,
           "expanded": true,
@@ -1187,10 +1085,143 @@
             "filter",
             "cursor"
           ],
+          "rules": [
+            {
+              "p": "border-radius",
+              "v": "0 25% 25% 0"
+            },
+            {
+              "p": "background",
+              "v": "linear-gradient(90deg,transparent,white)"
+            }
+          ]
+        },
+        {
+          "id": "gmxs1r7z7730am",
+          "name": "Transform & Animation",
+          "disabled": false,
+          "expanded": true,
+          "props": [
+            "transform",
+            "translate",
+            "scale",
+            "rotate",
+            "transition",
+            "animation",
+            "object-fit"
+          ],
+          "rules": [
+            {
+              "p": "animation",
+              "v": "wave_lr .4s ease-in forwards"
+            },
+            {
+              "p": "transform",
+              "v": "scaleY(1)"
+            }
+          ]
+        },
+        {
+          "id": "gmxs1r7z7sqxqb",
+          "name": "Other",
+          "disabled": false,
+          "expanded": false,
+          "props": [
+            "-webkit-text-stroke",
+            "transform-origin",
+            "margin-bottom",
+            "justify-items",
+            "padding-right"
+          ],
+          "rules": []
+        }
+      ],
+      "css": "border-radius: 0 25% 25% 0; background: linear-gradient(90deg,transparent,white); animation: wave_lr .4s ease-in forwards; transform: scaleY(1);"
+    },
+    {
+      "id": "cmxp2jd2ymm2pv",
+      "name": "wave-c-r",
+      "folderId": "fld_mxptlc0qhh5xq",
+      "groups": [
+        {
+          "id": "gmxs1r7z71cqv1",
+          "name": "Size & Position",
+          "disabled": false,
+          "expanded": true,
+          "props": [
+            "position",
+            "left",
+            "top",
+            "right",
+            "bottom",
+            "width",
+            "height",
+            "z-index",
+            "margin",
+            "padding"
+          ],
           "rules": []
         },
         {
-          "id": "gmxoz1sfdcbo33",
+          "id": "gmxs1r7z7swu6f",
+          "name": "Layout & View",
+          "disabled": false,
+          "expanded": false,
+          "props": [
+            "display",
+            "overflow",
+            "flex-direction",
+            "justify-content",
+            "align-items",
+            "flex-wrap",
+            "align-content",
+            "gap",
+            "flex",
+            "visibility",
+            "opacity"
+          ],
+          "rules": []
+        },
+        {
+          "id": "gmxs1r7z7o0hzc",
+          "name": "Text & Font",
+          "disabled": false,
+          "expanded": false,
+          "props": [
+            "font-family",
+            "font-size",
+            "font-weight",
+            "line-height",
+            "letter-spacing",
+            "text-align",
+            "color",
+            "text-shadow"
+          ],
+          "rules": []
+        },
+        {
+          "id": "gmxs1r7z7rrn3q",
+          "name": "Background & Border",
+          "disabled": false,
+          "expanded": false,
+          "props": [
+            "background-color",
+            "background-image",
+            "background-size",
+            "background-position",
+            "background-repeat",
+            "background",
+            "border",
+            "border-radius",
+            "box-shadow",
+            "outline",
+            "filter",
+            "cursor"
+          ],
+          "rules": []
+        },
+        {
+          "id": "gmxs1r7z78hiy2",
           "name": "Transform & Animation",
           "disabled": false,
           "expanded": true,
@@ -1215,12 +1246,16 @@
           ]
         },
         {
-          "id": "gmxoz1sfecn4hc",
+          "id": "gmxs1r7z8cd89x",
           "name": "Other",
           "disabled": false,
           "expanded": false,
           "props": [
-            "-webkit-text-stroke"
+            "-webkit-text-stroke",
+            "transform-origin",
+            "margin-bottom",
+            "justify-items",
+            "padding-right"
           ],
           "rules": []
         }
@@ -1233,7 +1268,7 @@
       "folderId": "fld_mxptlc0qhh5xq",
       "groups": [
         {
-          "id": "gmxoz2t2a5gxym",
+          "id": "gmxs1r7z871sw9",
           "name": "Size & Position",
           "disabled": false,
           "expanded": true,
@@ -1252,7 +1287,7 @@
           "rules": []
         },
         {
-          "id": "gmxoz2t2bxkkih",
+          "id": "gmxs1r7z8q6k3c",
           "name": "Layout & View",
           "disabled": false,
           "expanded": false,
@@ -1272,7 +1307,7 @@
           "rules": []
         },
         {
-          "id": "gmxoz2t2bo12mk",
+          "id": "gmxs1r7z8drtzc",
           "name": "Text & Font",
           "disabled": false,
           "expanded": false,
@@ -1289,142 +1324,7 @@
           "rules": []
         },
         {
-          "id": "gmxoz2t2bpfbrc",
-          "name": "Background & Border",
-          "disabled": false,
-          "expanded": true,
-          "props": [
-            "background-color",
-            "background-image",
-            "background-size",
-            "background-position",
-            "background-repeat",
-            "background",
-            "border",
-            "border-radius",
-            "box-shadow",
-            "outline",
-            "filter",
-            "cursor",
-            "border-left"
-          ],
-          "rules": [
-            {
-              "p": "border-radius",
-              "v": "25% 25% 25% 25%"
-            },
-            {
-              "p": "background",
-              "v": "linear-gradient(180deg,transparent,white)"
-            }
-          ]
-        },
-        {
-          "id": "gmxoz2t2bqkml9",
-          "name": "Transform & Animation",
-          "disabled": false,
-          "expanded": true,
-          "props": [
-            "transform",
-            "translate",
-            "scale",
-            "rotate",
-            "transition",
-            "animation",
-            "object-fit",
-            "transform-origin"
-          ],
-          "rules": [
-            {
-              "p": "animation",
-              "v": "wave_ud .4s ease-in forwards"
-            },
-            {
-              "p": "transform",
-              "v": "scaleX(1)"
-            },
-            {
-              "p": "transform-origin",
-              "v": "top"
-            }
-          ]
-        },
-        {
-          "id": "gmxoz2t2bnz2ji",
-          "name": "Other",
-          "disabled": false,
-          "expanded": false,
-          "props": [
-            "-webkit-text-stroke"
-          ],
-          "rules": []
-        }
-      ],
-      "css": "border-radius: 25% 25% 25% 25%; background: linear-gradient(180deg,transparent,white); animation: wave_ud .4s ease-in forwards; transform: scaleX(1); transform-origin: top;"
-    },
-    {
-      "id": "cmxp5uwx7nt5ss",
-      "name": "wave-c-u",
-      "folderId": "fld_mxptlc0qhh5xq",
-      "groups": [
-        {
-          "id": "gmxoz1sfcfoqzy",
-          "name": "Size & Position",
-          "disabled": false,
-          "expanded": true,
-          "props": [
-            "position",
-            "left",
-            "top",
-            "right",
-            "bottom",
-            "width",
-            "height",
-            "z-index",
-            "margin",
-            "padding"
-          ],
-          "rules": []
-        },
-        {
-          "id": "gmxoz1sfdh3lb7",
-          "name": "Layout & View",
-          "disabled": false,
-          "expanded": true,
-          "props": [
-            "display",
-            "overflow",
-            "flex-direction",
-            "justify-content",
-            "align-items",
-            "flex-wrap",
-            "align-content",
-            "gap",
-            "flex",
-            "visibility",
-            "opacity"
-          ],
-          "rules": []
-        },
-        {
-          "id": "gmxoz1sfdw57ii",
-          "name": "Text & Font",
-          "disabled": false,
-          "expanded": false,
-          "props": [
-            "font-family",
-            "font-size",
-            "font-weight",
-            "line-height",
-            "letter-spacing",
-            "text-align",
-            "color",
-            "text-shadow"
-          ],
-          "rules": []
-        },
-        {
-          "id": "gmxoz1sfdeo7na",
+          "id": "gmxs1r7z8rebp5",
           "name": "Background & Border",
           "disabled": false,
           "expanded": true,
@@ -1442,10 +1342,148 @@
             "filter",
             "cursor"
           ],
+          "rules": [
+            {
+              "p": "border-radius",
+              "v": "25% 25% 25% 25%"
+            },
+            {
+              "p": "background",
+              "v": "linear-gradient(180deg,transparent,white)"
+            }
+          ]
+        },
+        {
+          "id": "gmxs1r7z8ghndi",
+          "name": "Transform & Animation",
+          "disabled": false,
+          "expanded": true,
+          "props": [
+            "transform",
+            "translate",
+            "scale",
+            "rotate",
+            "transition",
+            "animation",
+            "object-fit"
+          ],
+          "rules": [
+            {
+              "p": "animation",
+              "v": "wave_ud .4s ease-in forwards"
+            },
+            {
+              "p": "transform",
+              "v": "scaleX(1)"
+            }
+          ]
+        },
+        {
+          "id": "gmxs1r7z84p761",
+          "name": "Other",
+          "disabled": false,
+          "expanded": true,
+          "props": [
+            "-webkit-text-stroke",
+            "transform-origin",
+            "margin-bottom",
+            "justify-items",
+            "padding-right"
+          ],
+          "rules": [
+            {
+              "p": "transform-origin",
+              "v": "top"
+            }
+          ]
+        }
+      ],
+      "css": "border-radius: 25% 25% 25% 25%; background: linear-gradient(180deg,transparent,white); animation: wave_ud .4s ease-in forwards; transform: scaleX(1); transform-origin: top;"
+    },
+    {
+      "id": "cmxp5uwx7nt5ss",
+      "name": "wave-c-u",
+      "folderId": "fld_mxptlc0qhh5xq",
+      "groups": [
+        {
+          "id": "gmxs1r7z88ce2z",
+          "name": "Size & Position",
+          "disabled": false,
+          "expanded": true,
+          "props": [
+            "position",
+            "left",
+            "top",
+            "right",
+            "bottom",
+            "width",
+            "height",
+            "z-index",
+            "margin",
+            "padding"
+          ],
           "rules": []
         },
         {
-          "id": "gmxoz1sfdcbo33",
+          "id": "gmxs1r7z8jw6m6",
+          "name": "Layout & View",
+          "disabled": false,
+          "expanded": false,
+          "props": [
+            "display",
+            "overflow",
+            "flex-direction",
+            "justify-content",
+            "align-items",
+            "flex-wrap",
+            "align-content",
+            "gap",
+            "flex",
+            "visibility",
+            "opacity"
+          ],
+          "rules": []
+        },
+        {
+          "id": "gmxs1r7z8zp576",
+          "name": "Text & Font",
+          "disabled": false,
+          "expanded": false,
+          "props": [
+            "font-family",
+            "font-size",
+            "font-weight",
+            "line-height",
+            "letter-spacing",
+            "text-align",
+            "color",
+            "text-shadow"
+          ],
+          "rules": []
+        },
+        {
+          "id": "gmxs1r7z8p23zl",
+          "name": "Background & Border",
+          "disabled": false,
+          "expanded": false,
+          "props": [
+            "background-color",
+            "background-image",
+            "background-size",
+            "background-position",
+            "background-repeat",
+            "background",
+            "border",
+            "border-radius",
+            "box-shadow",
+            "outline",
+            "filter",
+            "cursor"
+          ],
+          "rules": []
+        },
+        {
+          "id": "gmxs1r7z8u2sf9",
           "name": "Transform & Animation",
           "disabled": false,
           "expanded": true,
@@ -1470,12 +1508,16 @@
           ]
         },
         {
-          "id": "gmxoz1sfecn4hc",
+          "id": "gmxs1r7z9wby1o",
           "name": "Other",
           "disabled": false,
           "expanded": false,
           "props": [
-            "-webkit-text-stroke"
+            "-webkit-text-stroke",
+            "transform-origin",
+            "margin-bottom",
+            "justify-items",
+            "padding-right"
           ],
           "rules": []
         }
@@ -1488,7 +1530,7 @@
       "folderId": "fld_mxptlc0qhh5xq",
       "groups": [
         {
-          "id": "gmxoz1sfcfoqzy",
+          "id": "gmxs1r7z9xfwdy",
           "name": "Size & Position",
           "disabled": false,
           "expanded": true,
@@ -1507,10 +1549,10 @@
           "rules": []
         },
         {
-          "id": "gmxoz1sfdh3lb7",
+          "id": "gmxs1r7z9nqvdb",
           "name": "Layout & View",
           "disabled": false,
-          "expanded": true,
+          "expanded": false,
           "props": [
             "display",
             "overflow",
@@ -1527,7 +1569,7 @@
           "rules": []
         },
         {
-          "id": "gmxoz1sfdw57ii",
+          "id": "gmxs1r7z9qg8mi",
           "name": "Text & Font",
           "disabled": false,
           "expanded": false,
@@ -1544,10 +1586,10 @@
           "rules": []
         },
         {
-          "id": "gmxoz1sfdeo7na",
+          "id": "gmxs1r7z9ji2rk",
           "name": "Background & Border",
           "disabled": false,
-          "expanded": true,
+          "expanded": false,
           "props": [
             "background-color",
             "background-image",
@@ -1565,7 +1607,7 @@
           "rules": []
         },
         {
-          "id": "gmxoz1sfdcbo33",
+          "id": "gmxs1r7z9vudxo",
           "name": "Transform & Animation",
           "disabled": false,
           "expanded": true,
@@ -1586,12 +1628,16 @@
           ]
         },
         {
-          "id": "gmxoz1sfecn4hc",
+          "id": "gmxs1r7z9noyiy",
           "name": "Other",
           "disabled": false,
           "expanded": false,
           "props": [
-            "-webkit-text-stroke"
+            "-webkit-text-stroke",
+            "transform-origin",
+            "margin-bottom",
+            "justify-items",
+            "padding-right"
           ],
           "rules": []
         }
@@ -1604,7 +1650,7 @@
       "folderId": null,
       "groups": [
         {
-          "id": "gmxq8104zq85eh",
+          "id": "gmxs1r7z99tmwb",
           "name": "Size & Position",
           "disabled": false,
           "expanded": true,
@@ -1644,7 +1690,7 @@
           ]
         },
         {
-          "id": "gmxq8104z3g8le",
+          "id": "gmxs1r7z9u0j4a",
           "name": "Layout & View",
           "disabled": false,
           "expanded": false,
@@ -1664,7 +1710,7 @@
           "rules": []
         },
         {
-          "id": "gmxq8104zvy6nb",
+          "id": "gmxs1r7z9awivc",
           "name": "Text & Font",
           "disabled": false,
           "expanded": false,
@@ -1681,10 +1727,10 @@
           "rules": []
         },
         {
-          "id": "gmxq8104zyvowv",
+          "id": "gmxs1r7z9hacio",
           "name": "Background & Border",
           "disabled": false,
-          "expanded": true,
+          "expanded": false,
           "props": [
             "background-color",
             "background-image",
@@ -1702,7 +1748,7 @@
           "rules": []
         },
         {
-          "id": "gmxq8104zpxzs6",
+          "id": "gmxs1r7z9b7ovd",
           "name": "Transform & Animation",
           "disabled": false,
           "expanded": false,
@@ -1718,13 +1764,16 @@
           "rules": []
         },
         {
-          "id": "gmxq8104z6vhaf",
+          "id": "gmxs1r7z9ds62q",
           "name": "Other",
           "disabled": false,
           "expanded": false,
           "props": [
             "-webkit-text-stroke",
-            "transform-origin"
+            "transform-origin",
+            "margin-bottom",
+            "justify-items",
+            "padding-right"
           ],
           "rules": []
         }
@@ -1737,7 +1786,7 @@
       "folderId": null,
       "groups": [
         {
-          "id": "gmxnfc6z6ob82o",
+          "id": "gmxs1r7zad6tkd",
           "name": "Size & Position",
           "disabled": false,
           "expanded": true,
@@ -1751,8 +1800,7 @@
             "height",
             "z-index",
             "margin",
-            "padding",
-            "padding-right"
+            "padding"
           ],
           "rules": [
             {
@@ -1766,15 +1814,11 @@
             {
               "p": "height",
               "v": "100%"
-            },
-            {
-              "p": "padding-right",
-              "v": "1.5vw"
             }
           ]
         },
         {
-          "id": "gmxnfc6z6zlyxd",
+          "id": "gmxs1r7zax0xq1",
           "name": "Layout & View",
           "disabled": false,
           "expanded": true,
@@ -1789,8 +1833,7 @@
             "gap",
             "flex",
             "visibility",
-            "opacity",
-            "mask-edge-fade"
+            "opacity"
           ],
           "rules": [
             {
@@ -1808,15 +1851,11 @@
             {
               "p": "align-items",
               "v": "flex-start"
-            },
-            {
-              "p": "mask-edge-fade",
-              "v": "15% 15%"
             }
           ]
         },
         {
-          "id": "gmxnfc6z6lvg2g",
+          "id": "gmxs1r7za4c7bn",
           "name": "Text & Font",
           "disabled": false,
           "expanded": true,
@@ -1846,10 +1885,10 @@
           ]
         },
         {
-          "id": "gmxnfc6z604qt2",
+          "id": "gmxs1r7za6yeye",
           "name": "Background & Border",
           "disabled": false,
-          "expanded": true,
+          "expanded": false,
           "props": [
             "background-color",
             "background-image",
@@ -1867,7 +1906,7 @@
           "rules": []
         },
         {
-          "id": "gmxnfc6z67tko9",
+          "id": "gmxs1r7zawkpxc",
           "name": "Transform & Animation",
           "disabled": false,
           "expanded": false,
@@ -1881,9 +1920,32 @@
             "object-fit"
           ],
           "rules": []
+        },
+        {
+          "id": "gmxs1r7za92o00",
+          "name": "Other",
+          "disabled": false,
+          "expanded": true,
+          "props": [
+            "-webkit-text-stroke",
+            "transform-origin",
+            "margin-bottom",
+            "justify-items",
+            "padding-right"
+          ],
+          "rules": [
+            {
+              "p": "padding-right",
+              "v": "1.5vw"
+            },
+            {
+              "p": "mask-edge-fade",
+              "v": "15% 15%"
+            }
+          ]
         }
       ],
-      "css": "width: 100%; position: absolute; height: 100%; padding-right: 1.5vw; display: block; overflow: auto; justify-content: center; align-items: flex-start; mask-edge-fade: 15% 15%; font-family: 'sst-ultralight'; font-size: 3.2vh; font-weight: 100;"
+      "css": "width: 100%; position: absolute; height: 100%; display: block; overflow: auto; justify-content: center; align-items: flex-start; font-family: 'sst-ultralight'; font-size: 3.2vh; font-weight: 100; padding-right: 1.5vw; mask-edge-fade: 15% 15%;"
     },
     {
       "id": "cmxr6sfvez1art",
@@ -1891,7 +1953,7 @@
       "folderId": null,
       "groups": [
         {
-          "id": "gmxr6sfve7nvcz",
+          "id": "gmxs1r7zagj6rd",
           "name": "Size & Position",
           "disabled": false,
           "expanded": true,
@@ -1910,7 +1972,7 @@
           "rules": []
         },
         {
-          "id": "gmxr6sfvefpzii",
+          "id": "gmxs1r7zaxv9w7",
           "name": "Layout & View",
           "disabled": false,
           "expanded": true,
@@ -1935,7 +1997,7 @@
           ]
         },
         {
-          "id": "gmxr6sfvexnq8k",
+          "id": "gmxs1r7za5w5r1",
           "name": "Text & Font",
           "disabled": false,
           "expanded": false,
@@ -1952,7 +2014,7 @@
           "rules": []
         },
         {
-          "id": "gmxr6sfvelqakr",
+          "id": "gmxs1r7za9utrl",
           "name": "Background & Border",
           "disabled": false,
           "expanded": false,
@@ -1973,10 +2035,10 @@
           "rules": []
         },
         {
-          "id": "gmxr6sfverksgc",
+          "id": "gmxs1r7zaa5f3d",
           "name": "Transform & Animation",
           "disabled": false,
-          "expanded": true,
+          "expanded": false,
           "props": [
             "transform",
             "translate",
@@ -1989,7 +2051,7 @@
           "rules": []
         },
         {
-          "id": "gmxr6sfveer8oh",
+          "id": "gmxs1r7zadfjwa",
           "name": "Other",
           "disabled": false,
           "expanded": false,
@@ -2011,7 +2073,7 @@
       "folderId": null,
       "groups": [
         {
-          "id": "gmxnfc6z73502e",
+          "id": "gmxs1r7za54clp",
           "name": "Size & Position",
           "disabled": false,
           "expanded": true,
@@ -2025,8 +2087,7 @@
             "height",
             "z-index",
             "margin",
-            "padding",
-            "margin-right"
+            "padding"
           ],
           "rules": [
             {
@@ -2040,15 +2101,11 @@
             {
               "p": "height",
               "v": "100%"
-            },
-            {
-              "p": "margin-right",
-              "v": "1vw"
             }
           ]
         },
         {
-          "id": "gmxnfc6z710ffy",
+          "id": "gmxs1r7zabzfwv",
           "name": "Layout & View",
           "disabled": false,
           "expanded": true,
@@ -2089,100 +2146,7 @@
           ]
         },
         {
-          "id": "gmxnfc6z7usngk",
-          "name": "Text & Font",
-          "disabled": false,
-          "expanded": true,
-          "props": [
-            "font-family",
-            "font-size",
-            "font-weight",
-            "line-height",
-            "letter-spacing",
-            "text-align",
-            "color",
-            "text-shadow"
-          ],
-          "rules": []
-        },
-        {
-          "id": "gmxnfc6z7aan1d",
-          "name": "Background & Border",
-          "disabled": false,
-          "expanded": true,
-          "props": [
-            "background-color",
-            "background-image",
-            "background-size",
-            "background-position",
-            "background-repeat",
-            "background",
-            "border",
-            "border-radius",
-            "box-shadow",
-            "outline",
-            "filter",
-            "cursor"
-          ],
-          "rules": []
-        },
-        {
-          "id": "gmxnfc6z7stggl",
-          "name": "Transform & Animation",
-          "disabled": false,
-          "expanded": false,
-          "props": [
-            "transform",
-            "translate",
-            "scale",
-            "rotate",
-            "transition",
-            "animation",
-            "object-fit"
-          ],
-          "rules": []
-        },
-        {
-          "id": "gmxrdied9q4cd4",
-          "name": "Size & Position",
-          "disabled": false,
-          "expanded": true,
-          "props": [
-            "position",
-            "left",
-            "top",
-            "right",
-            "bottom",
-            "width",
-            "height",
-            "z-index",
-            "margin",
-            "padding"
-          ],
-          "rules": []
-        },
-        {
-          "id": "gmxrdied9xa52i",
-          "name": "Layout & View",
-          "disabled": false,
-          "expanded": false,
-          "props": [
-            "display",
-            "overflow",
-            "flex-direction",
-            "justify-content",
-            "align-items",
-            "flex-wrap",
-            "align-content",
-            "gap",
-            "flex",
-            "visibility",
-            "opacity"
-          ],
-          "rules": []
-        },
-        {
-          "id": "gmxrdied94yjrh",
+          "id": "gmxs1r7za46v77",
           "name": "Text & Font",
           "disabled": false,
           "expanded": false,
@@ -2199,7 +2163,7 @@
           "rules": []
         },
         {
-          "id": "gmxrdied9ewe37",
+          "id": "gmxs1r7zaq7v19",
           "name": "Background & Border",
           "disabled": false,
           "expanded": false,
@@ -2220,7 +2184,7 @@
           "rules": []
         },
         {
-          "id": "gmxrdied9t4xoc",
+          "id": "gmxs1r7zb26ucs",
           "name": "Transform & Animation",
           "disabled": false,
           "expanded": false,
@@ -2236,10 +2200,10 @@
           "rules": []
         },
         {
-          "id": "gmxrdied9k4wwr",
+          "id": "gmxs1r7zbt6v7d",
           "name": "Other",
           "disabled": false,
-          "expanded": false,
+          "expanded": true,
           "props": [
             "-webkit-text-stroke",
             "transform-origin",
@@ -2247,10 +2211,15 @@
             "justify-items",
             "padding-right"
           ],
-          "rules": []
+          "rules": [
+            {
+              "p": "margin-right",
+              "v": "1vw"
+            }
+          ]
         }
       ],
-      "css": "position: relative; width: 10vw; height: 100%; margin-right: 1vw; display: flex; overflow: visible; flex-direction: column; justify-content: flex-end; align-items: center;"
+      "css": "position: relative; width: 10vw; height: 100%; display: flex; overflow: visible; flex-direction: column; justify-content: flex-end; align-items: center; margin-right: 1vw;"
     },
     {
       "id": "cmxrdo0e1jalbq",
@@ -2258,7 +2227,7 @@
       "folderId": null,
       "groups": [
         {
-          "id": "gmxnfc6z7q72fe",
+          "id": "gmxs1r7zb2nzwv",
           "name": "Size & Position",
           "disabled": false,
           "expanded": true,
@@ -2290,7 +2259,7 @@
           ]
         },
         {
-          "id": "gmxnfc6z7zldb5",
+          "id": "gmxs1r7zbmknns",
           "name": "Layout & View",
           "disabled": false,
           "expanded": true,
@@ -2319,7 +2288,7 @@
           ]
         },
         {
-          "id": "gmxnfc6z7s8e5i",
+          "id": "gmxs1r7zb602kc",
           "name": "Text & Font",
           "disabled": false,
           "expanded": false,
@@ -2336,7 +2305,7 @@
           "rules": []
         },
         {
-          "id": "gmxnfc6z7367qq",
+          "id": "gmxs1r7zb43vh2",
           "name": "Background & Border",
           "disabled": false,
           "expanded": true,
@@ -2362,7 +2331,7 @@
           ]
         },
         {
-          "id": "gmxnfc6z7cmmjr",
+          "id": "gmxs1r7zb6147d",
           "name": "Transform & Animation",
           "disabled": false,
           "expanded": false,
@@ -2376,6 +2345,20 @@
             "object-fit"
           ],
           "rules": []
+        },
+        {
+          "id": "gmxs1r7zbmwjr6",
+          "name": "Other",
+          "disabled": false,
+          "expanded": false,
+          "props": [
+            "-webkit-text-stroke",
+            "transform-origin",
+            "margin-bottom",
+            "justify-items",
+            "padding-right"
+          ],
+          "rules": []
         }
       ],
       "css": "height: .5vh; width: 10vw; position: relative; overflow: hidden; display: block; background: rgba(255, 255, 255, .1);"
@@ -2386,7 +2369,7 @@
       "folderId": null,
       "groups": [
         {
-          "id": "gmxnfc6z7et9j2",
+          "id": "gmxs1r7zcymqio",
           "name": "Size & Position",
           "disabled": false,
           "expanded": true,
@@ -2418,7 +2401,7 @@
           ]
         },
         {
-          "id": "gmxnfc6z7oh4sd",
+          "id": "gmxs1r7zcxu1ak",
           "name": "Layout & View",
           "disabled": false,
           "expanded": false,
@@ -2438,7 +2421,7 @@
           "rules": []
         },
         {
-          "id": "gmxnfc6z7wq5y6",
+          "id": "gmxs1r7zcgfntx",
           "name": "Text & Font",
           "disabled": false,
           "expanded": false,
@@ -2455,7 +2438,7 @@
           "rules": []
         },
         {
-          "id": "gmxnfc6z78c8wn",
+          "id": "gmxs1r7zcvac12",
           "name": "Background & Border",
           "disabled": false,
           "expanded": true,
@@ -2481,7 +2464,7 @@
           ]
         },
         {
-          "id": "gmxnfc6z77rb3g",
+          "id": "gmxs1r7zcrmqeb",
           "name": "Transform & Animation",
           "disabled": false,
           "expanded": true,
@@ -2502,11 +2485,17 @@
           ]
         },
         {
-          "id": "gmxnfc6z7lrkfm",
+          "id": "gmxs1r7zczdamz",
           "name": "Other",
           "disabled": false,
           "expanded": true,
-          "props": [],
+          "props": [
+            "-webkit-text-stroke",
+            "transform-origin",
+            "margin-bottom",
+            "justify-items",
+            "padding-right"
+          ],
           "rules": [
             {
               "p": "transform-origin",
@@ -2523,7 +2512,7 @@
       "folderId": null,
       "groups": [
         {
-          "id": "gmxnfc6z7cogpo",
+          "id": "gmxs1r7zc3nggl",
           "name": "Size & Position",
           "disabled": false,
           "expanded": true,
@@ -2559,7 +2548,7 @@
           ]
         },
         {
-          "id": "gmxnfc6z764uc4",
+          "id": "gmxs1r7zcl9828",
           "name": "Layout & View",
           "disabled": false,
           "expanded": true,
@@ -2592,7 +2581,7 @@
           ]
         },
         {
-          "id": "gmxnfc6z7ndgqf",
+          "id": "gmxs1r7zc8wn58",
           "name": "Text & Font",
           "disabled": false,
           "expanded": false,
@@ -2609,7 +2598,7 @@
           "rules": []
         },
         {
-          "id": "gmxnfc6z77qqtz",
+          "id": "gmxs1r7zc4262e",
           "name": "Background & Border",
           "disabled": false,
           "expanded": false,
@@ -2630,100 +2619,7 @@
           "rules": []
         },
         {
-          "id": "gmxnfc6z7a0uv1",
-          "name": "Transform & Animation",
-          "disabled": false,
-          "expanded": false,
-          "props": [
-            "transform",
-            "translate",
-            "scale",
-            "rotate",
-            "transition",
-            "animation",
-            "object-fit"
-          ],
-          "rules": []
-        },
-        {
-          "id": "gmxr7akue3sufb",
-          "name": "Size & Position",
-          "disabled": false,
-          "expanded": true,
-          "props": [
-            "position",
-            "left",
-            "top",
-            "right",
-            "bottom",
-            "width",
-            "height",
-            "z-index",
-            "margin",
-            "padding"
-          ],
-          "rules": []
-        },
-        {
-          "id": "gmxr7akuesvkrf",
-          "name": "Layout & View",
-          "disabled": false,
-          "expanded": false,
-          "props": [
-            "display",
-            "overflow",
-            "flex-direction",
-            "justify-content",
-            "align-items",
-            "flex-wrap",
-            "align-content",
-            "gap",
-            "flex",
-            "visibility",
-            "opacity"
-          ],
-          "rules": []
-        },
-        {
-          "id": "gmxr7akue8utzb",
-          "name": "Text & Font",
-          "disabled": false,
-          "expanded": false,
-          "props": [
-            "font-family",
-            "font-size",
-            "font-weight",
-            "line-height",
-            "letter-spacing",
-            "text-align",
-            "color",
-            "text-shadow"
-          ],
-          "rules": []
-        },
-        {
-          "id": "gmxr7akuepwn7l",
-          "name": "Background & Border",
-          "disabled": false,
-          "expanded": true,
-          "props": [
-            "background-color",
-            "background-image",
-            "background-size",
-            "background-position",
-            "background-repeat",
-            "background",
-            "border",
-            "border-radius",
-            "box-shadow",
-            "outline",
-            "filter",
-            "cursor"
-          ],
-          "rules": []
-        },
-        {
-          "id": "gmxr7akueo1md5",
+          "id": "gmxs1r7zc5g9ui",
           "name": "Transform & Animation",
           "disabled": false,
           "expanded": true,
@@ -2744,7 +2640,7 @@
           ]
         },
         {
-          "id": "gmxr7akuft2814",
+          "id": "gmxs1r7zc5pysv",
           "name": "Other",
           "disabled": false,
           "expanded": false,
@@ -2761,7 +2657,7 @@
       "css": "position: absolute; width: 100%; height: 15%; bottom: 0px; display: flex; justify-content: space-between; align-items: flex-end; animation: show_opac 2s ease forwards;"
     }
   ],
-  "customCss": "::-webkit-scrollbar {\n  width: 0vw;            \n}\n\n::-webkit-scrollbar-track {\n  background: transparent;\n}\n\n\n*{\nflex-shrink:0;\n}",
+  "customCss": "::-webkit-scrollbar {\n  width: 0vw;            \n}\n::-webkit-scrollbar-track {\n  background: transparent;\n}\n*{\nflex-shrink:0;\n}",
   "models": [
     {
       "id": "m_mxptqux2iut4c",
@@ -17743,7 +17639,7 @@
                           "id": "gmxnfc6z7ndgqf",
                           "name": "Text & Font",
                           "disabled": false,
-                          "expanded": false,
+                          "expanded": true,
                           "props": [
                             "font-family",
                             "font-size",
@@ -17754,7 +17650,12 @@
                             "color",
                             "text-shadow"
                           ],
-                          "rules": []
+                          "rules": [
+                            {
+                              "p": "font-family",
+                              "v": "'sst-ultralight'"
+                            }
+                          ]
                         },
                         {
                           "id": "gmxnfc6z77qqtz",
@@ -17884,7 +17785,12 @@
                             "animation",
                             "object-fit"
                           ],
-                          "rules": []
+                          "rules": [
+                            {
+                              "p": "object-fit",
+                              "v": "https://github.com/badoulagab-commits/figmand"
+                            }
+                          ]
                         },
                         {
                           "id": "gmxr7akuft2814",
@@ -20837,9 +20743,7 @@
                                 "line-height",
                                 "letter-spacing",
                                 "text-align",
-                                "color",
-                                "text-shadow",
-                                "-webkit-text-stroke"
+                                "color"
                               ],
                               "rules": [
                                 {
@@ -20849,10 +20753,6 @@
                                 {
                                   "p": "font-family",
                                   "v": "'sst-medium'"
-                                },
-                                {
-                                  "p": "font-weight",
-                                  "v": "100"
                                 }
                               ]
                             },
