@@ -14736,7 +14736,7 @@
     {
       "id": "sc_mxpuplm6thxpk",
       "name": "init",
-      "bg": "",
+      "bg": "badoulagab-commits/silk-os",
       "customCss": "",
       "previewStates": {
         "onCreate": {
@@ -20752,7 +20752,7 @@
                                 },
                                 {
                                   "p": "font-family",
-                                  "v": "'sst-medium'"
+                                  "v": "'sst-ultralight'"
                                 }
                               ]
                             },
