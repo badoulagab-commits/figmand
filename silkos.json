@@ -9933,7 +9933,9 @@
                           "onCreate": "",
                           "parent": "",
                           "customKeys": {},
-                          "classes": [],
+                          "classes": [
+                            "cmxrdo0e1jalbq"
+                          ],
                           "groups": [
                             {
                               "id": "gmxnfc6z7q72fe",
@@ -9952,28 +9954,7 @@
                                 "margin",
                                 "padding"
                               ],
-                              "rules": [
-                                {
-                                  "p": "height",
-                                  "v": ".5vh"
-                                },
-                                {
-                                  "p": "width",
-                                  "v": "10vw"
-                                },
-                                {
-                                  "p": "position",
-                                  "v": "relative"
-                                },
-                                {
-                                  "p": "left",
-                                  "v": "0px"
-                                },
-                                {
-                                  "p": "top",
-                                  "v": "0px"
-                                }
-                              ]
+                              "rules": []
                             },
                             {
                               "id": "gmxnfc6z7zldb5",
@@ -9993,16 +9974,7 @@
                                 "visibility",
                                 "opacity"
                               ],
-                              "rules": [
-                                {
-                                  "p": "overflow",
-                                  "v": "hidden"
-                                },
-                                {
-                                  "p": "display",
-                                  "v": "block"
-                                }
-                              ]
+                              "rules": []
                             },
                             {
                               "id": "gmxnfc6z7s8e5i",
@@ -10040,12 +10012,7 @@
                                 "filter",
                                 "cursor"
                               ],
-                              "rules": [
-                                {
-                                  "p": "background",
-                                  "v": "rgba(255, 255, 255, .1)"
-                                }
-                              ]
+                              "rules": []
                             },
                             {
                               "id": "gmxnfc6z7cmmjr",
