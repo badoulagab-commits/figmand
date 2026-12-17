@@ -8570,20 +8570,22 @@
       "folderId": "fld_mxr7rl0up0d9v",
       "elements": [
         {
-          "id": "emxr7rq4ayq849",
-          "kind": "element",
-          "name": "model",
-          "tag": "div",
-          "text": "",
-          "onclick": "",
-          "onfocus": "",
-          "onCreate": "",
+          "id": "inst_mxr7s4e07gkth",
+          "kind": "instance",
+          "modelId": "m_mxr75kqc4euu4",
+          "name": "scene",
           "parent": "",
+          "tag": null,
+          "text": null,
+          "onclick": null,
+          "onfocus": null,
+          "onCreate": null,
+          "addClasses": [],
+          "removeClasses": [],
           "customKeys": {},
-          "classes": [],
           "groups": [
             {
-              "id": "gmxr7rq4a51lqz",
+              "id": "gmxr7s4e4pck6v",
               "name": "Size & Position",
               "disabled": false,
               "expanded": true,
@@ -8599,31 +8601,10 @@
                 "margin",
                 "padding"
               ],
-              "rules": [
-                {
-                  "p": "position",
-                  "v": "absolute"
-                },
-                {
-                  "p": "left",
-                  "v": "40px"
-                },
-                {
-                  "p": "top",
-                  "v": "40px"
-                },
-                {
-                  "p": "width",
-                  "v": "220px"
-                },
-                {
-                  "p": "height",
-                  "v": "140px"
-                }
-              ]
+              "rules": []
             },
             {
-              "id": "gmxr7rq4a7y0rc",
+              "id": "gmxr7s4e4c25k6",
               "name": "Layout & View",
               "disabled": false,
               "expanded": false,
@@ -8643,7 +8624,7 @@
               "rules": []
             },
             {
-              "id": "gmxr7rq4ahqvp6",
+              "id": "gmxr7s4e4f4meb",
               "name": "Text & Font",
               "disabled": false,
               "expanded": false,
@@ -8660,10 +8641,10 @@
               "rules": []
             },
             {
-              "id": "gmxr7rq4ax4z2y",
+              "id": "gmxr7s4e467isn",
               "name": "Background & Border",
               "disabled": false,
-              "expanded": true,
+              "expanded": false,
               "props": [
                 "background-color",
                 "background-image",
@@ -8678,19 +8659,10 @@
                 "filter",
                 "cursor"
               ],
-              "rules": [
-                {
-                  "p": "background-color",
-                  "v": "#2aa5b5"
-                },
-                {
-                  "p": "border-radius",
-                  "v": "8px"
-                }
-              ]
+              "rules": []
             },
             {
-              "id": "gmxr7rq4a34yko",
+              "id": "gmxr7s4e451yfi",
               "name": "Transform & Animation",
               "disabled": false,
               "expanded": false,
@@ -8706,7 +8678,7 @@
               "rules": []
             },
             {
-              "id": "gmxr7rq4adyin8",
+              "id": "gmxr7s4e42pbdc",
               "name": "Other",
               "disabled": false,
               "expanded": false,
@@ -8721,6 +8693,7 @@
             }
           ],
           "states": {},
+          "childOverrides": {},
           "children": []
         }
       ]
