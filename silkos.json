@@ -1811,7 +1811,8 @@
             "gap",
             "flex",
             "visibility",
-            "opacity"
+            "opacity",
+            "mask-edge-fade"
           ],
           "rules": [
             {
@@ -1829,6 +1830,10 @@
             {
               "p": "align-items",
               "v": "flex-start"
+            },
+            {
+              "p": "mask-edge-fade",
+              "v": "50 px 50px"
             }
           ]
         },
@@ -1904,7 +1909,7 @@
           "rules": []
         }
       ],
-      "css": "width: 100%; position: absolute; height: 100%; padding-right: 1.5vw; display: block; overflow: auto; justify-content: center; align-items: flex-start; font-family: 'sst-ultralight'; font-size: 3.2vh; font-weight: 100; text-shadow: .5px 0 white, -.5px 0 white ;"
+      "css": "width: 100%; position: absolute; height: 100%; padding-right: 1.5vw; display: block; overflow: auto; justify-content: center; align-items: flex-start; mask-edge-fade: 50 px 50px; font-family: 'sst-ultralight'; font-size: 3.2vh; font-weight: 100; text-shadow: .5px 0 white, -.5px 0 white ;"
     },
     {
       "id": "cmxr6sfvez1art",
