@@ -13283,12 +13283,7 @@
                         "padding-right",
                         "pading-top"
                       ],
-                      "rules": [
-                        {
-                          "p": "pading-top",
-                          "v": "2vh"
-                        }
-                      ]
+                      "rules": []
                     }
                   ],
                   "states": {},
