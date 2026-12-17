@@ -9601,7 +9601,7 @@
                   "rules": [
                     {
                       "p": "animation",
-                      "v": "show_opac 10.6s ease forwards"
+                      "v": "show_opac .6s ease forwards"
                     }
                   ]
                 },
