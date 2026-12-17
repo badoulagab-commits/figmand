@@ -11882,7 +11882,7 @@
               "id": "gmxqpiuvuyqiqw",
               "name": "Layout & View",
               "disabled": false,
-              "expanded": false,
+              "expanded": true,
               "props": [
                 "display",
                 "overflow",
