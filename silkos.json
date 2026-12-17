@@ -11206,7 +11206,7 @@
                 },
                 {
                   "p": "overflow",
-                  "v": "hidden"
+                  "v": "scroll"
                 },
                 {
                   "p": "justify-content",
