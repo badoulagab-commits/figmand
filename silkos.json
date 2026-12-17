@@ -21846,7 +21846,7 @@
                                   "tag": "div",
                                   "text": "",
                                   "onclick": "this.textContent = 'hellloooooooooooooooooooooooooooooooooo';",
-                                  "onfocus": "e.target.textContent = 'hellloooooooooooooooooooooooooooooooooo';",
+                                  "onfocus": "this.textContent = 'hellloooooooooooooooooooooooooooooooooo';",
                                   "onscroll": "",
                                   "onCreate": "",
                                   "parent": "",
