@@ -13147,6 +13147,14 @@
                         {
                           "p": "display",
                           "v": "flex"
+                        },
+                        {
+                          "p": "justify-content",
+                          "v": "flex-start"
+                        },
+                        {
+                          "p": "align-items",
+                          "v": "flex-start"
                         }
                       ]
                     },
