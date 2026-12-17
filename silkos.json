@@ -215,7 +215,7 @@
       "id": "fld_mxr63zz11dcfq",
       "name": "buttons",
       "parentId": null,
-      "expanded": false
+      "expanded": true
     },
     {
       "id": "fld_mxr64gjieq07b",
@@ -7294,7 +7294,6 @@
       "elements": [
         {
           "id": "emxr62vqqjxukl",
-          "kind": "element",
           "name": "wave-c",
           "tag": "div",
           "text": "",
@@ -7439,7 +7438,6 @@
           "children": [
             {
               "id": "emxr62vqq1e88z",
-              "kind": "element",
               "name": "wave",
               "tag": "div",
               "text": "",
@@ -7592,9 +7590,11 @@
                 }
               ],
               "states": {},
-              "children": []
+              "children": [],
+              "kind": "element"
             }
-          ]
+          ],
+          "kind": "element"
         }
       ]
     },
@@ -7605,7 +7605,6 @@
       "elements": [
         {
           "id": "emxr67uixpjg4k",
-          "kind": "element",
           "name": "scroll-list-y",
           "tag": "div",
           "text": "",
@@ -7840,7 +7839,6 @@
           "children": [
             {
               "id": "emxr6dnauu74ih",
-              "kind": "element",
               "name": "scroll-bar",
               "tag": "div",
               "text": "",
@@ -7996,9 +7994,11 @@
                 }
               ],
               "states": {},
-              "children": []
+              "children": [],
+              "kind": "element"
             }
-          ]
+          ],
+          "kind": "element"
         }
       ]
     },
@@ -8009,7 +8009,6 @@
       "elements": [
         {
           "id": "emxr75kqbqs9mp",
-          "kind": "element",
           "name": "layout",
           "tag": "div",
           "text": "",
@@ -8417,7 +8416,6 @@
             },
             {
               "id": "emxr7j6a1qwzwj",
-              "kind": "element",
               "name": "main",
               "tag": "div",
               "text": "",
@@ -8558,9 +8556,11 @@
                 }
               ],
               "states": {},
-              "children": []
+              "children": [],
+              "kind": "element"
             }
-          ]
+          ],
+          "kind": "element"
         }
       ]
     },
@@ -8856,7 +8856,6 @@
           "children": [
             {
               "id": "inst_mxqpnlduzi09k",
-              "kind": "element",
               "name": "logo",
               "tag": "div",
               "text": "XFLOW",
@@ -9120,14 +9119,14 @@
                 }
               ],
               "states": {},
-              "children": []
+              "children": [],
+              "kind": "element"
             }
           ],
           "kind": "element"
         },
         {
           "id": "emxr5rrqx3wwnk",
-          "kind": "element",
           "name": "app",
           "tag": "div",
           "text": "",
@@ -9389,7 +9388,6 @@
           "children": [
             {
               "id": "inst_mxr5rrqx8b0bj",
-              "kind": "element",
               "name": "background",
               "tag": "div",
               "text": "",
@@ -9625,7 +9623,6 @@
               "children": [
                 {
                   "id": "inst_mxr5rrqxkbinr",
-                  "kind": "element",
                   "name": "animbg",
                   "tag": "div",
                   "text": "",
@@ -9840,7 +9837,6 @@
                   "children": [
                     {
                       "id": "emxrby83bbtqk6",
-                      "kind": "element",
                       "name": "sun",
                       "tag": "div",
                       "text": "",
@@ -9985,7 +9981,6 @@
                       "children": [
                         {
                           "id": "emxrby83camx4v",
-                          "kind": "element",
                           "name": "rays",
                           "tag": "div",
                           "text": "",
@@ -10125,7 +10120,6 @@
                           "children": [
                             {
                               "id": "emxrby83c6ymju",
-                              "kind": "element",
                               "name": "ray1",
                               "tag": "div",
                               "text": "",
@@ -10247,11 +10241,11 @@
                                 }
                               ],
                               "states": {},
-                              "children": []
+                              "children": [],
+                              "kind": "element"
                             },
                             {
                               "id": "emxrby83cp67iw",
-                              "kind": "element",
                               "name": "ray2",
                               "tag": "div",
                               "text": "",
@@ -10373,11 +10367,11 @@
                                 }
                               ],
                               "states": {},
-                              "children": []
+                              "children": [],
+                              "kind": "element"
                             },
                             {
                               "id": "emxrby83c115m6",
-                              "kind": "element",
                               "name": "ray3",
                               "tag": "div",
                               "text": "",
@@ -10504,11 +10498,11 @@
                                 }
                               ],
                               "states": {},
-                              "children": []
+                              "children": [],
+                              "kind": "element"
                             },
                             {
                               "id": "emxrby83cyhzk2",
-                              "kind": "element",
                               "name": "ray4",
                               "tag": "div",
                               "text": "",
@@ -10635,11 +10629,11 @@
                                 }
                               ],
                               "states": {},
-                              "children": []
+                              "children": [],
+                              "kind": "element"
                             },
                             {
                               "id": "emxrby83cpywdm",
-                              "kind": "element",
                               "name": "ray5",
                               "tag": "div",
                               "text": "",
@@ -10766,11 +10760,11 @@
                                 }
                               ],
                               "states": {},
-                              "children": []
+                              "children": [],
+                              "kind": "element"
                             },
                             {
                               "id": "emxrby83c536zg",
-                              "kind": "element",
                               "name": "ray6",
                               "tag": "div",
                               "text": "",
@@ -10892,15 +10886,17 @@
                                 }
                               ],
                               "states": {},
-                              "children": []
+                              "children": [],
+                              "kind": "element"
                             }
-                          ]
+                          ],
+                          "kind": "element"
                         }
-                      ]
+                      ],
+                      "kind": "element"
                     },
                     {
                       "id": "emxrby83c7el12",
-                      "kind": "element",
                       "name": "floor",
                       "tag": "div",
                       "text": "",
@@ -11037,15 +11033,17 @@
                         }
                       ],
                       "states": {},
-                      "children": []
+                      "children": [],
+                      "kind": "element"
                     }
-                  ]
+                  ],
+                  "kind": "element"
                 }
-              ]
+              ],
+              "kind": "element"
             },
             {
               "id": "emxr5rrqyw974n",
-              "kind": "element",
               "name": "scene",
               "tag": "div",
               "text": "",
@@ -11171,11 +11169,11 @@
                 }
               ],
               "states": {},
-              "children": []
+              "children": [],
+              "kind": "element"
             },
             {
               "id": "inst_mxr5rrqyqa3et",
-              "kind": "element",
               "name": "loader",
               "tag": "div",
               "text": "",
@@ -11307,8 +11305,7 @@
               "children": [
                 {
                   "id": "emxrbx8515w61l",
-                  "kind": "element",
-                  "name": "background",
+                  "name": "background-2",
                   "tag": "div",
                   "text": "",
                   "onclick": "",
@@ -11535,7 +11532,6 @@
                   "children": [
                     {
                       "id": "emxrbx851nk2wq",
-                      "kind": "element",
                       "name": "l-24",
                       "tag": "div",
                       "text": "",
@@ -11677,7 +11673,6 @@
                       "children": [
                         {
                           "id": "emxrbx851r1jhn",
-                          "kind": "element",
                           "name": "text",
                           "tag": "div",
                           "text": "Please wait ...",
@@ -11813,11 +11808,11 @@
                             }
                           ],
                           "states": {},
-                          "children": []
+                          "children": [],
+                          "kind": "element"
                         },
                         {
                           "id": "emxrbx8519jjnc",
-                          "kind": "element",
                           "name": "loading",
                           "tag": "div",
                           "text": "",
@@ -11955,7 +11950,6 @@
                           "children": [
                             {
                               "id": "emxrbx851hipts",
-                              "kind": "element",
                               "name": "load-bar",
                               "tag": "div",
                               "text": "",
@@ -12108,19 +12102,23 @@
                                 }
                               ],
                               "states": {},
-                              "children": []
+                              "children": [],
+                              "kind": "element"
                             }
-                          ]
+                          ],
+                          "kind": "element"
                         }
-                      ]
+                      ],
+                      "kind": "element"
                     }
-                  ]
+                  ],
+                  "kind": "element"
                 }
-              ]
+              ],
+              "kind": "element"
             },
             {
               "id": "emxr5rrqyed95b",
-              "kind": "element",
               "name": "forground",
               "tag": "div",
               "text": "",
@@ -12246,9 +12244,11 @@
                 }
               ],
               "states": {},
-              "children": []
+              "children": [],
+              "kind": "element"
             }
-          ]
+          ],
+          "kind": "element"
         }
       ]
     }
