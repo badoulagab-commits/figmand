@@ -17654,6 +17654,10 @@
                             {
                               "p": "font-family",
                               "v": "'SST-PC'"
+                            },
+                            {
+                              "p": "font-weight",
+                              "v": "100"
                             }
                           ]
                         },
