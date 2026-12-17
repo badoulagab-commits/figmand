@@ -20501,7 +20501,12 @@
                             "color",
                             "text-shadow"
                           ],
-                          "rules": []
+                          "rules": [
+                            {
+                              "p": "font-weight",
+                              "v": "100"
+                            }
+                          ]
                         },
                         {
                           "id": "gmxnfc6z7k38z7",
@@ -20736,7 +20741,7 @@
                                 },
                                 {
                                   "p": "font-weight",
-                                  "v": "300"
+                                  "v": "100"
                                 }
                               ]
                             },
