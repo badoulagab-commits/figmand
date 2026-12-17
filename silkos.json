@@ -2469,7 +2469,7 @@
           "rules": [
             {
               "p": "transform",
-              "v": "scaleX(0.33)"
+              "v": "scaleX(0)"
             }
           ]
         },
@@ -2487,7 +2487,7 @@
           ]
         }
       ],
-      "css": "height: 100%; width: 100%; position: relative; background-color: rgba(255, 255, 255, 1); transform: scaleX(0.33); transform-origin: left;"
+      "css": "height: 100%; width: 100%; position: relative; background-color: rgba(255, 255, 255, 1); transform: scaleX(0); transform-origin: left;"
     }
   ],
   "customCss": "::-webkit-scrollbar {\n  width: 1.2vw;            \n}\n\n::-webkit-scrollbar-track {\n  background: transparent;\n}\n\n::-webkit-scrollbar-thumb {\n  background: rgba(255, 255, 255, 0.5);\n  border: .5vw solid transparent;  \n  background-clip: padding-box;\n}\n\n::-webkit-scrollbar-thumb:hover {\n  background: rgba(255, 255, 255, 0.8);\n  background-clip: padding-box;\n}\n*{\nflex-shrink:0;\n}",
@@ -11345,7 +11345,9 @@
                               "onCreate": "",
                               "parent": "",
                               "customKeys": {},
-                              "classes": [],
+                              "classes": [
+                                "cmxrdoinlafc2z"
+                              ],
                               "groups": [
                                 {
                                   "id": "gmxnfc6z7et9j2",
