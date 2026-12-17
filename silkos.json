@@ -9735,7 +9735,12 @@
                         "margin",
                         "padding"
                       ],
-                      "rules": []
+                      "rules": [
+                        {
+                          "p": "z-index",
+                          "v": "0"
+                        }
+                      ]
                     },
                     {
                       "id": "gmxq79dnohnzei",
