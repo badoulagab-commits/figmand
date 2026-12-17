@@ -1837,10 +1837,6 @@
             {
               "p": "font-weight",
               "v": "100"
-            },
-            {
-              "p": "text-shadow",
-              "v": ".5px 0 white, -.5px 0 white "
             }
           ]
         },
@@ -1882,7 +1878,7 @@
           "rules": []
         }
       ],
-      "css": "width: 100%; position: absolute; height: 100%; padding-right: 1.5vw; display: block; overflow: auto; justify-content: center; align-items: flex-start; mask-edge-fade: 15% 15%; font-family: 'sst-ultralight'; font-size: 3.2vh; font-weight: 100; text-shadow: .5px 0 white, -.5px 0 white ;"
+      "css": "width: 100%; position: absolute; height: 100%; padding-right: 1.5vw; display: block; overflow: auto; justify-content: center; align-items: flex-start; mask-edge-fade: 15% 15%; font-family: 'sst-ultralight'; font-size: 3.2vh; font-weight: 100;"
     },
     {
       "id": "cmxr6sfvez1art",
