@@ -15236,10 +15236,6 @@
               ],
               "rules": [
                 {
-                  "p": "font-family",
-                  "v": "'sst-ultralight'"
-                },
-                {
                   "p": "font-size",
                   "v": "1vh"
                 },
