@@ -21404,6 +21404,10 @@
                                     {
                                       "p": "font-family",
                                       "v": "'sst-ultralight'"
+                                    },
+                                    {
+                                      "p": "font-weight",
+                                      "v": "100"
                                     }
                                   ]
                                 },
