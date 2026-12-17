@@ -11322,7 +11322,12 @@
                     "margin",
                     "padding"
                   ],
-                  "rules": []
+                  "rules": [
+                    {
+                      "p": "position",
+                      "v": "absolute"
+                    }
+                  ]
                 },
                 {
                   "id": "gmxr6dnaud28jz",
