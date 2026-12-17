@@ -20745,7 +20745,7 @@
                               "rules": [
                                 {
                                   "p": "font-size",
-                                  "v": "6vh"
+                                  "v": "5vh"
                                 },
                                 {
                                   "p": "font-weight",
