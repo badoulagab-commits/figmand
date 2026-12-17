@@ -39,7 +39,7 @@
   "fonts": [
     {
       "id": "fmxoob4fpuof3l",
-      "name": "SST-PC",
+      "name": "SST-PC-JP",
       "format": "opentype",
       "weight": "400",
       "style": "normal",
@@ -20206,7 +20206,7 @@
                                         },
                                         {
                                           "p": "font-weight",
-                                          "v": "400"
+                                          "v": "600"
                                         }
                                       ]
                                     },
