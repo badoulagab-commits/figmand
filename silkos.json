@@ -539,6 +539,33 @@
           ]
         }
       ]
+    },
+    {
+      "id": "amxr6pzzj06hga",
+      "name": "anim",
+      "folderId": null,
+      "steps": [
+        {
+          "id": "kmxr6pzzjftynj",
+          "offset": "0%",
+          "rules": [
+            {
+              "p": "opacity",
+              "v": "0"
+            }
+          ]
+        },
+        {
+          "id": "kmxr6pzzjkv3zd",
+          "offset": "100%",
+          "rules": [
+            {
+              "p": "opacity",
+              "v": "1"
+            }
+          ]
+        }
+      ]
     }
   ],
   "classes": [
@@ -11287,7 +11314,9 @@
           "onCreate": "",
           "parent": "",
           "customKeys": {},
-          "classes": [],
+          "classes": [
+            "cmxr6n1jarmj7p"
+          ],
           "groups": [
             {
               "id": "gmxnfc6z6ob82o",
