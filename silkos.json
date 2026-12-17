@@ -11401,7 +11401,12 @@
                     "filter",
                     "cursor"
                   ],
-                  "rules": []
+                  "rules": [
+                    {
+                      "p": "border-radius",
+                      "v": "50px"
+                    }
+                  ]
                 },
                 {
                   "id": "gmxr6dnaud9hap",
