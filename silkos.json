@@ -11540,7 +11540,7 @@
                   "id": "gmxr6dnaud9hap",
                   "name": "Transform & Animation",
                   "disabled": false,
-                  "expanded": false,
+                  "expanded": true,
                   "props": [
                     "transform",
                     "translate",
