@@ -968,6 +968,7 @@
       text: String(e.text ?? e.innerHTML ?? ''),
       onclick: String(e.onclick || ''),
       onfocus: String(e.onfocus || ''),
+      onscroll: String(e.onscroll || ''),
       onCreate: String(e.onCreate || ''),
       parent: legacyKeepParent ? String(e.parent || '') : '',
       customKeys: cleanCustomKeys(e.customKeys),
@@ -989,6 +990,7 @@
     else if (ov.innerHTML !== null && ov.innerHTML !== undefined) out.text = String(ov.innerHTML);
     if (ov.onclick !== null && ov.onclick !== undefined) out.onclick = String(ov.onclick);
     if (ov.onfocus !== null && ov.onfocus !== undefined) out.onfocus = String(ov.onfocus);
+    if (ov.onscroll !== null && ov.onscroll !== undefined) out.onscroll = String(ov.onscroll);
     if (ov.onCreate !== null && ov.onCreate !== undefined) out.onCreate = String(ov.onCreate);
     if (Array.isArray(ov.addClasses)) {
       const ac = [...new Set(ov.addClasses.map(String))].filter(id => classIds.has(id));
@@ -1038,6 +1040,7 @@
           text: (n.text !== null && n.text !== undefined) ? String(n.text) : (n.innerHTML !== null && n.innerHTML !== undefined ? String(n.innerHTML) : null),
           onclick: (n.onclick !== null && n.onclick !== undefined) ? String(n.onclick) : null,
           onfocus: (n.onfocus !== null && n.onfocus !== undefined) ? String(n.onfocus) : null,
+          onscroll: (n.onscroll !== null && n.onscroll !== undefined) ? String(n.onscroll) : null,
           onCreate: (n.onCreate !== null && n.onCreate !== undefined) ? String(n.onCreate) : null,
           addClasses: [...new Set((Array.isArray(n.addClasses) ? n.addClasses.map(String) : []).filter(id => classIds.has(id)))],
           removeClasses: [...new Set((Array.isArray(n.removeClasses) ? n.removeClasses.map(String) : []).filter(id => classIds.has(id)))],
@@ -1261,6 +1264,7 @@
             text: String(it.innerHTML ?? it.text ?? ''),
             onclick: String(it.onclick || ''),
             onfocus: String(it.onfocus || ''),
+            onscroll: String(it.onscroll || ''),
             onCreate: String(it.onCreate || ''),
             parent: par ? '' : (pRaw && pRaw !== 'body' ? pRaw : ''),
             customKeys: cleanCustomKeys(it.customKeys),
@@ -1295,7 +1299,7 @@
           modelId: model.id,
           name: uniqueName(rootEl.name, scUsed),
           parent: extParent,
-          tag: null, text: null, onclick: null, onfocus: null, onCreate: null,
+          tag: null, text: null, onclick: null, onfocus: null, onscroll: null, onCreate: null,
           addClasses: [], removeClasses: [],
           customKeys: {}, groups: [], states: {}, childOverrides: {},
           children: []
@@ -1625,6 +1629,7 @@
       text: (extraOv.text !== null && extraOv.text !== undefined) ? extraOv.text : baseOv.text,
       onclick: (extraOv.onclick !== null && extraOv.onclick !== undefined) ? extraOv.onclick : baseOv.onclick,
       onfocus: (extraOv.onfocus !== null && extraOv.onfocus !== undefined) ? extraOv.onfocus : baseOv.onfocus,
+      onscroll: (extraOv.onscroll !== null && extraOv.onscroll !== undefined) ? extraOv.onscroll : baseOv.onscroll,
       onCreate: (extraOv.onCreate !== null && extraOv.onCreate !== undefined) ? extraOv.onCreate : baseOv.onCreate,
       addClasses: mergeClassLists(baseOv.addClasses, extraOv.addClasses, []),
       removeClasses: [...new Set([...(baseOv.removeClasses || []), ...(extraOv.removeClasses || [])])],
@@ -1664,6 +1669,7 @@
       text: (ov && ov.text !== null && ov.text !== undefined) ? ov.text : (mc.text || ''),
       onclick: (ov && ov.onclick !== null && ov.onclick !== undefined) ? ov.onclick : (mc.onclick || ''),
       onfocus: (ov && ov.onfocus !== null && ov.onfocus !== undefined) ? ov.onfocus : (mc.onfocus || ''),
+      onscroll: (ov && ov.onscroll !== null && ov.onscroll !== undefined) ? ov.onscroll : (mc.onscroll || ''),
       onCreate: (ov && ov.onCreate !== null && ov.onCreate !== undefined) ? ov.onCreate : (mc.onCreate || ''),
       parent: mc.parent || '',
       customKeys,
@@ -1694,6 +1700,7 @@
         text: (merged.text !== null && merged.text !== undefined) ? merged.text : (cyclic ? '(cyclic model)' : '(missing model)'),
         onclick: merged.onclick || '',
         onfocus: merged.onfocus || '',
+        onscroll: merged.onscroll || '',
         onCreate: merged.onCreate || '',
         parent: n.parent || '',
         customKeys: cleanCustomKeys(merged.customKeys),
@@ -1730,6 +1737,7 @@
         text: (merged.text !== null && merged.text !== undefined) ? merged.text : (mc.text || ''),
         onclick: (merged.onclick !== null && merged.onclick !== undefined) ? merged.onclick : (mc.onclick || ''),
         onfocus: (merged.onfocus !== null && merged.onfocus !== undefined) ? merged.onfocus : (mc.onfocus || ''),
+        onscroll: (merged.onscroll !== null && merged.onscroll !== undefined) ? merged.onscroll : (mc.onscroll || ''),
         onCreate: (merged.onCreate !== null && merged.onCreate !== undefined) ? merged.onCreate : (mc.onCreate || ''),
         parent: n.parent || '',
         customKeys,
@@ -1756,6 +1764,7 @@
       text: (merged.text !== null && merged.text !== undefined) ? merged.text : '',
       onclick: merged.onclick || '',
       onfocus: merged.onfocus || '',
+      onscroll: merged.onscroll || '',
       onCreate: merged.onCreate || '',
       parent: n.parent || '',
       customKeys: cleanCustomKeys(merged.customKeys),
@@ -1782,6 +1791,7 @@
       text: n.text || '',
       onclick: n.onclick || '',
       onfocus: n.onfocus || '',
+      onscroll: n.onscroll || '',
       onCreate: n.onCreate || '',
       parent: n.parent || '',
       customKeys: cleanCustomKeys(n.customKeys),
@@ -2601,7 +2611,7 @@
           name: uniqueName(cleanName(src.name, 'instance'), usedNames),
           parent: src.parent || '',
           tag: src.tag || null, text: src.text ?? null,
-          onclick: src.onclick ?? null, onfocus: src.onfocus ?? null, onCreate: src.onCreate ?? null,
+          onclick: src.onclick ?? null, onfocus: src.onfocus ?? null, onscroll: src.onscroll ?? null, onCreate: src.onCreate ?? null,
           addClasses: (src.addClasses || []).slice(), removeClasses: (src.removeClasses || []).slice(),
           customKeys: cleanCustomKeys(src.customKeys),
           groups: cloneGroups(src.groups || []),
@@ -2625,7 +2635,7 @@
         kind: 'element',
         name: uniqueName(cleanName(src.name, 'el'), usedNames),
         tag: src.tag || 'div', text: src.text || '',
-        onclick: src.onclick || '', onfocus: src.onfocus || '', onCreate: src.onCreate || '',
+        onclick: src.onclick || '', onfocus: src.onfocus || '', onscroll: src.onscroll || '', onCreate: src.onCreate || '',
         parent: src.parent || '', customKeys: cleanCustomKeys(src.customKeys),
         classes: (src.classes || []).slice(),
         groups: cloneGroups(src.groups), states: clonedStates, children: []
@@ -2685,7 +2695,7 @@
           name: uniqueName(cleanName(n.name, 'instance'), usedNames),
           parent: n.parent || '',
           tag: n.tag || null, text: n.text ?? null,
-          onclick: n.onclick ?? null, onfocus: n.onfocus ?? null, onCreate: n.onCreate ?? null,
+          onclick: n.onclick ?? null, onfocus: n.onfocus ?? null, onscroll: n.onscroll ?? null, onCreate: n.onCreate ?? null,
           addClasses: (n.addClasses || []).slice(), removeClasses: (n.removeClasses || []).slice(),
           customKeys: cleanCustomKeys(n.customKeys),
           groups: cloneGroups(n.groups || []),
@@ -2701,7 +2711,7 @@
         id: 'e' + uid(), kind: 'element',
         name: uniqueName(cleanName(n.name, 'el'), usedNames),
         tag: n.tag || 'div', text: n.text || '',
-        onclick: n.onclick || '', onfocus: n.onfocus || '', onCreate: n.onCreate || '',
+        onclick: n.onclick || '', onfocus: n.onfocus || '', onscroll: n.onscroll || '', onCreate: n.onCreate || '',
         parent: n.parent || '', customKeys: cleanCustomKeys(n.customKeys),
         classes: (n.classes || []).slice(), groups: cloneGroups(n.groups || []),
         states: cloneStates(n.states || {}), children: []
@@ -2765,7 +2775,7 @@
       modelId: model.id,
       name,
       parent: '',
-      tag: null, text: null, onclick: null, onfocus: null, onCreate: null,
+      tag: null, text: null, onclick: null, onfocus: null, onscroll: null, onCreate: null,
       addClasses: [], removeClasses: [],
       customKeys: {}, groups: [], states: {}, childOverrides: {},
       children: []
@@ -2833,6 +2843,7 @@
       text: r.text || '',
       onclick: r.onclick || '',
       onfocus: r.onfocus || '',
+      onscroll: r.onscroll || '',
       onCreate: r.onCreate || '',
       parent: r.parent || '',
       customKeys: cleanCustomKeys(r.customKeys),
@@ -2866,7 +2877,7 @@
       id: info.e.id, kind: 'instance', modelId: model.id,
       name: uniqueName(info.e.name, targetUsed.filter(x => x.id !== info.e.id)),
       parent: info.e.parent || '',
-      tag: null, text: null, onclick: null, onfocus: null, onCreate: null,
+      tag: null, text: null, onclick: null, onfocus: null, onscroll: null, onCreate: null,
       addClasses: [], removeClasses: [], customKeys: {}, groups: [], states: {}, childOverrides: {},
       children: []
     };
@@ -2892,7 +2903,7 @@
     return {
       id: 'e' + uid(), kind: 'element',
       name: uniqueName(baseName, pool), tag: 'div', text: '',
-      onclick: '', onfocus: '', onCreate: '', parent: '', customKeys: {}, classes: [],
+      onclick: '', onfocus: '', onscroll: '', onCreate: '', parent: '', customKeys: {}, classes: [],
       groups: rulesToGroups([
         { p: 'position', v: 'absolute' },
         { p: 'left', v: Math.round(x) + 'px' }, { p: 'top', v: Math.round(y) + 'px' },
@@ -2934,7 +2945,7 @@
         name: uniqueName(rawName, [...allElements(), ...made]),
         parent: src.parent || '',
         tag: src.tag || null, text: src.text ?? null,
-        onclick: src.onclick ?? null, onfocus: src.onfocus ?? null, onCreate: src.onCreate ?? null,
+        onclick: src.onclick ?? null, onfocus: src.onfocus ?? null, onscroll: src.onscroll ?? null, onCreate: src.onCreate ?? null,
         addClasses: (src.addClasses || []).slice(), removeClasses: (src.removeClasses || []).slice(),
         customKeys: cleanCustomKeys(src.customKeys),
         groups: cloneGroups(src.groups || []),
@@ -2954,7 +2965,7 @@
       }
     });
     const copy = { id: newId, kind: 'element', name: uniqueName(rawName, [...allElements(), ...made]),
-                   tag: src.tag, text: src.text, onclick: src.onclick || '', onfocus: src.onfocus || '',
+                   tag: src.tag, text: src.text, onclick: src.onclick || '', onfocus: src.onfocus || '', onscroll: src.onscroll || '',
                    onCreate: src.onCreate || '', parent: src.parent || '', customKeys: cleanCustomKeys(src.customKeys), classes: (src.classes || []).slice(),
                    groups: cloneGroups(src.groups), states: clonedStates, children: [] };
     made.push(copy);
@@ -2966,7 +2977,7 @@
       return {
         kind: 'instance', modelId: e.modelId, name: e.name, parent: e.parent || '',
         tag: e.tag || null, text: e.text ?? null,
-        onclick: e.onclick ?? null, onfocus: e.onfocus ?? null, onCreate: e.onCreate ?? null,
+        onclick: e.onclick ?? null, onfocus: e.onfocus ?? null, onscroll: e.onscroll ?? null, onCreate: e.onCreate ?? null,
         addClasses: (e.addClasses || []).slice(), removeClasses: (e.removeClasses || []).slice(),
         customKeys: cleanCustomKeys(e.customKeys),
         groups: cloneGroups(e.groups || []), states: cloneStates(e.states || {}),
@@ -2975,7 +2986,7 @@
       };
     }
     return {
-      kind: 'element', name: e.name, tag: e.tag, text: e.text, onclick: e.onclick || '', onfocus: e.onfocus || '',
+      kind: 'element', name: e.name, tag: e.tag, text: e.text, onclick: e.onclick || '', onfocus: e.onfocus || '', onscroll: e.onscroll || '',
       onCreate: e.onCreate || '', parent: e.parent || '', customKeys: cleanCustomKeys(e.customKeys), classes: (e.classes || []).slice(),
       groups: cloneGroups(e.groups), states: cloneStates(e.states),
       children: (e.children || []).map(snapshotRawEl)
@@ -4736,7 +4747,7 @@
       h('button', { type: 'button', class: 'danger', title: 'Remove element (Delete)', onclick: () => removeElement(e.id) }, 'Remove')
     ));
 
-    // type (tag, default div) + innerHTML/text + onclick/onfocus
+    // type (tag, default div) + innerHTML/text + onclick/onfocus/onscroll
     const typeSel = h('select', { 'aria-label': 'Type' }, ...TAGS.map(t => h('option', { value: t, selected: t === e.tag }, t)));
     typeSel.addEventListener('change', () => { e.tag = typeSel.value; persist(); recordHistory(); renderStage(); });
     const textIn = h('input', { type: 'text', value: e.text, placeholder: 'optional', spellcheck: false });
@@ -4779,14 +4790,16 @@
       makeFnField('onclick', 'onclick', () => e.onclick || '', v => { e.onclick = v; persist(); recordHistory(); }),
       makeFnField('onfocus', 'onfocus', () => e.onfocus || '', v => { e.onfocus = v; persist(); recordHistory(); })));
 
+    props.append(h('div', { class: 'grid2' },
+      makeFnField('onscroll', 'onscroll', () => e.onscroll || '', v => { e.onscroll = v; persist(); recordHistory(); }),
+      makeFnField('onCreate', 'onCreate', () => e.onCreate || '', v => { e.onCreate = v; persist(); recordHistory(); }, { placeholder: '() => true' })));
+
     const info = findEl(e.id);
     const treeParPh = info && info.parent ? `#${info.parent.name} (from tree)` : 'body or #existingId';
     const parentIn = h('input', { type: 'text', value: e.parent || '', placeholder: treeParPh, spellcheck: false, title: 'Custom parent CSS selector (e.g. #container from another JSON)' });
     parentIn.addEventListener('input', () => { e.parent = parentIn.value; persist(); scheduleHistory(); });
     parentIn.addEventListener('blur', flushHistory);
-    props.append(h('div', { class: 'grid2' },
-      makeFnField('onCreate', 'onCreate', () => e.onCreate || '', v => { e.onCreate = v; persist(); recordHistory(); }, { placeholder: '() => true' }),
-      h('label', { class: 'field' }, h('span', {}, 'Parent selector'), parentIn)));
+    props.append(h('label', { class: 'field' }, h('span', {}, 'Parent selector'), parentIn));
 
     // custom keys (key: value pairs exported as item.customKeys)
     props.append(h('div', { class: 'section' }, 'Custom keys'));
@@ -5062,18 +5075,20 @@
       () => { inst.onfocus = null; persist(); recordHistory(); });
     props.append(h('div', { class: 'grid2' }, onclickRow, onfocusRow));
 
+    const onscrollRow = makeFnOverrideRow('onscroll override', 'onscroll', inst.onscroll, mRoot ? mRoot.onscroll : '',
+      val => { inst.onscroll = val; persist(); recordHistory(); },
+      () => { inst.onscroll = null; persist(); recordHistory(); });
     const onCreateRow = makeFnOverrideRow('onCreate override', 'onCreate', inst.onCreate, mRoot ? mRoot.onCreate : '',
       val => { inst.onCreate = val; persist(); recordHistory(); },
       () => { inst.onCreate = null; persist(); recordHistory(); }, '() => true');
+    props.append(h('div', { class: 'grid2' }, onscrollRow, onCreateRow));
+
     const info = findEl(inst.id);
     const treeParPh = info && info.parent ? `#${info.parent.name} (from tree)` : 'body or #existingId';
     const parentIn = h('input', { type: 'text', value: inst.parent || '', placeholder: treeParPh, spellcheck: false });
     parentIn.addEventListener('input', () => { inst.parent = parentIn.value; persist(); scheduleHistory(); });
     parentIn.addEventListener('blur', flushHistory);
-    props.append(h('div', { class: 'grid2' },
-      onCreateRow,
-      h('label', { class: 'field' }, h('span', {}, 'Parent selector'), parentIn)
-    ));
+    props.append(h('label', { class: 'field' }, h('span', {}, 'Parent selector'), parentIn));
 
     // Class overrides (Model inherited + Added/Removed)
     props.append(h('div', { class: 'section' }, 'CSS Classes (Model + Instance overrides)'));
@@ -5198,6 +5213,7 @@
           (existingOv.tag && existingOv.tag !== mc.tag) ||
           (existingOv.onclick !== null && existingOv.onclick !== undefined) ||
           (existingOv.onfocus !== null && existingOv.onfocus !== undefined) ||
+          (existingOv.onscroll !== null && existingOv.onscroll !== undefined) ||
           (existingOv.onCreate !== null && existingOv.onCreate !== undefined) ||
           (existingOv.addClasses && existingOv.addClasses.length) ||
           (existingOv.removeClasses && existingOv.removeClasses.length) ||
@@ -6308,6 +6324,7 @@
         class: (spec.classes || []).map(cid => classMap.get(cid)).filter(Boolean).join(' '),
         onclick: spec.onclick || '',
         onfocus: spec.onfocus || '',
+        onscroll: spec.onscroll || '',
         onCreate: spec.onCreate || '',
         innerHTML: spec.text || '',
         parent: parentStr
@@ -6339,6 +6356,7 @@
             classes: mergeClassLists([], merged.addClasses, merged.removeClasses),
             onclick: merged.onclick || '',
             onfocus: merged.onfocus || '',
+            onscroll: merged.onscroll || '',
             onCreate: merged.onCreate || '',
             text: (merged.text !== null && merged.text !== undefined) ? merged.text : '',
             customKeys: cleanCustomKeys(merged.customKeys),
@@ -6364,6 +6382,7 @@
             classes: mergeClassLists(mc.classes, merged.addClasses, merged.removeClasses),
             onclick: (merged.onclick !== null && merged.onclick !== undefined) ? merged.onclick : (mc.onclick || ''),
             onfocus: (merged.onfocus !== null && merged.onfocus !== undefined) ? merged.onfocus : (mc.onfocus || ''),
+            onscroll: (merged.onscroll !== null && merged.onscroll !== undefined) ? merged.onscroll : (mc.onscroll || ''),
             onCreate: (merged.onCreate !== null && merged.onCreate !== undefined) ? merged.onCreate : (mc.onCreate || ''),
             text: (merged.text !== null && merged.text !== undefined) ? merged.text : (mc.text || ''),
             customKeys: { ...cleanCustomKeys(mc.customKeys), ...cleanCustomKeys(merged.customKeys) },
@@ -6377,6 +6396,7 @@
             classes: mergeClassLists([], merged.addClasses, merged.removeClasses),
             onclick: merged.onclick || '',
             onfocus: merged.onfocus || '',
+            onscroll: merged.onscroll || '',
             onCreate: merged.onCreate || '',
             text: (merged.text !== null && merged.text !== undefined) ? merged.text : '',
             customKeys: cleanCustomKeys(merged.customKeys),
@@ -6400,6 +6420,7 @@
         classes: ov ? mergeClassLists(n.classes, ov.addClasses, ov.removeClasses) : (n.classes || []),
         onclick: (ov && ov.onclick !== null && ov.onclick !== undefined) ? ov.onclick : (n.onclick || ''),
         onfocus: (ov && ov.onfocus !== null && ov.onfocus !== undefined) ? ov.onfocus : (n.onfocus || ''),
+        onscroll: (ov && ov.onscroll !== null && ov.onscroll !== undefined) ? ov.onscroll : (n.onscroll || ''),
         onCreate: (ov && ov.onCreate !== null && ov.onCreate !== undefined) ? ov.onCreate : (n.onCreate || ''),
         text: (ov && ov.text !== null && ov.text !== undefined) ? ov.text : (n.text || ''),
         customKeys: ov ? { ...cleanCustomKeys(n.customKeys), ...cleanCustomKeys(ov.customKeys) } : cleanCustomKeys(n.customKeys),
@@ -7401,14 +7422,15 @@
     );
     document.body.append(back);
   }
-  /* ---------- Visual Function Editor (onclick / onfocus / onCreate) ---------- */
+  /* ---------- Visual Function Editor (onclick / onfocus / onscroll / onCreate) ---------- */
   const FN_ACTION_OPS = [
     { value: 'addClass', label: 'Add class(es)' },
     { value: 'removeClass', label: 'Remove class(es)' },
     { value: 'setText', label: 'Change textContent' },
     { value: 'setAttr', label: 'Add / set custom key' },
     { value: 'setOnclick', label: 'Change onclick' },
-    { value: 'setOnfocus', label: 'Change onfocus' }
+    { value: 'setOnfocus', label: 'Change onfocus' },
+    { value: 'setOnscroll', label: 'Change onscroll' }
   ];
 
   function jsStr(s) {
@@ -7579,6 +7601,8 @@
         stmt = `__T__.setAttribute('onclick', ${jsStr(act.value ?? '')});`;
       } else if (act.op === 'setOnfocus') {
         stmt = `__T__.setAttribute('onfocus', ${jsStr(act.value ?? '')});`;
+      } else if (act.op === 'setOnscroll') {
+        stmt = `__T__.setAttribute('onscroll', ${jsStr(act.value ?? '')});`;
       } else {
         return;
       }
@@ -7648,6 +7672,7 @@
         if (!args || args.length !== 2) return null;
         if (args[0] === 'onclick') return { op: 'setOnclick', value: args[1] };
         if (args[0] === 'onfocus') return { op: 'setOnfocus', value: args[1] };
+        if (args[0] === 'onscroll') return { op: 'setOnscroll', value: args[1] };
         return { op: 'setAttr', key: args[0], value: args[1] };
       }
       return null;
@@ -7843,7 +7868,7 @@
       actCountEl.textContent = draft.actions.length ? `(${draft.actions.length})` : '';
       if (!draft.actions.length) {
         actListEl.append(h('div', { class: 'muted', style: 'font-size:.8rem; padding:4px 2px;' },
-          'No target actions yet — click "+ Add action" to pick an element and update its classes, text, attributes, onclick, or onfocus.'));
+          'No target actions yet — click "+ Add action" to pick an element and update its classes, text, attributes, onclick, onfocus, or onscroll.'));
         syncPreview();
         return;
       }
@@ -7916,8 +7941,8 @@
             kIn.addEventListener('input', () => { act.key = kIn.value; syncPreview(); });
             vIn.addEventListener('input', () => { act.value = vIn.value; syncPreview(); });
             valSlot.append(kIn, vIn);
-          } else if (act.op === 'setOnclick' || act.op === 'setOnfocus') {
-            const subHook = act.op === 'setOnclick' ? 'onclick' : 'onfocus';
+          } else if (act.op === 'setOnclick' || act.op === 'setOnfocus' || act.op === 'setOnscroll') {
+            const subHook = act.op === 'setOnclick' ? 'onclick' : (act.op === 'setOnfocus' ? 'onfocus' : 'onscroll');
             const fnTa = h('textarea', {
               value: act.value ?? '', spellcheck: false,
               placeholder: `New ${subHook} function code`, 'aria-label': `New ${subHook} code`
@@ -7946,7 +7971,7 @@
           act.op = opSel.value;
           if ((prevOp === 'addClass' || prevOp === 'removeClass') && (act.op === 'addClass' || act.op === 'removeClass')) {
             // keep class list
-          } else if ((prevOp === 'setOnclick' || prevOp === 'setOnfocus') && (act.op === 'setOnclick' || act.op === 'setOnfocus')) {
+          } else if (['setOnclick', 'setOnfocus', 'setOnscroll'].includes(prevOp) && ['setOnclick', 'setOnfocus', 'setOnscroll'].includes(act.op)) {
             // keep handler code
           } else {
             act.value = '';
@@ -8322,6 +8347,7 @@ function renderFromJson(json, doc = document) {
     if (item.class) el.classList.add(...item.class.trim().split(/\\s+/));
     if (item.onclick) el.setAttribute('onclick', item.onclick);
     if (item.onfocus) el.setAttribute('onfocus', item.onfocus);
+    if (item.onscroll) el.setAttribute('onscroll', item.onscroll);
     if (item.css && el.id) {
       const sel = '#' + el.id;
       if (item.css.default) styleBlocks.push(\`\${sel} { \${item.css.default} }\`);
