@@ -11405,6 +11405,10 @@
                     {
                       "p": "border-radius",
                       "v": "50px"
+                    },
+                    {
+                      "p": "background-color",
+                      "v": "rgba(248, 250, 252, 0.14)"
                     }
                   ]
                 },
