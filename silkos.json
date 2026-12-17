@@ -13211,7 +13211,7 @@
                       "id": "gmxrinzft0aicn",
                       "name": "Text & Font",
                       "disabled": false,
-                      "expanded": false,
+                      "expanded": true,
                       "props": [
                         "font-family",
                         "font-size",
