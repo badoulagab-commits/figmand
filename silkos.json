@@ -81,7 +81,7 @@
       "id": "fmxoohrcwkkk8r",
       "name": "SST-PC",
       "format": "woff",
-      "weight": "100",
+      "weight": "200",
       "style": "normal",
       "url": "./fonts/sst-ultralight.woff",
       "outputUrl": "http://127.0.0.1:8765/app/fonts/sst-ultralight.woff",
