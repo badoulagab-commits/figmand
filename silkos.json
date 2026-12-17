@@ -21098,7 +21098,16 @@
                             "color",
                             "text-shadow"
                           ],
-                          "rules": []
+                          "rules": [
+                            {
+                              "p": "font-family",
+                              "v": "'sst-ultralight'"
+                            },
+                            {
+                              "p": "font-weight",
+                              "v": "100"
+                            }
+                          ]
                         },
                         {
                           "id": "gmxr7j6a17rr3w",
