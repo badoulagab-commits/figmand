@@ -12251,7 +12251,16 @@
                     "margin",
                     "padding"
                   ],
-                  "rules": []
+                  "rules": [
+                    {
+                      "p": "position",
+                      "v": "absolute"
+                    },
+                    {
+                      "p": "left",
+                      "v": "0px"
+                    }
+                  ]
                 },
                 {
                   "id": "gmxr7j6a1aj1ia",
