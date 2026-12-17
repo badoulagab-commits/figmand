@@ -19808,6 +19808,10 @@
                                 {
                                   "p": "font-size",
                                   "v": "2vh"
+                                },
+                                {
+                                  "p": "font-weight",
+                                  "v": "bold"
                                 }
                               ]
                             },
