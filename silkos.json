@@ -11326,6 +11326,10 @@
                     {
                       "p": "position",
                       "v": "absolute"
+                    },
+                    {
+                      "p": "right",
+                      "v": "0px"
                     }
                   ]
                 },
