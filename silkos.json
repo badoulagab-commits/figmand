@@ -9644,24 +9644,7 @@
                     "margin",
                     "padding"
                   ],
-                  "rules": [
-                    {
-                      "p": "position",
-                      "v": "absolute"
-                    },
-                    {
-                      "p": "width",
-                      "v": "100%"
-                    },
-                    {
-                      "p": "height",
-                      "v": "15%"
-                    },
-                    {
-                      "p": "bottom",
-                      "v": "0px"
-                    }
-                  ]
+                  "rules": []
                 },
                 {
                   "id": "gmxnfc6z764uc4",
@@ -9681,20 +9664,7 @@
                     "visibility",
                     "opacity"
                   ],
-                  "rules": [
-                    {
-                      "p": "display",
-                      "v": "flex"
-                    },
-                    {
-                      "p": "justify-content",
-                      "v": "space-between"
-                    },
-                    {
-                      "p": "align-items",
-                      "v": "flex-end"
-                    }
-                  ]
+                  "rules": []
                 },
                 {
                   "id": "gmxnfc6z7ndgqf",
@@ -9841,12 +9811,7 @@
                     "animation",
                     "object-fit"
                   ],
-                  "rules": [
-                    {
-                      "p": "animation",
-                      "v": "show_opac 1s ease forwards"
-                    }
-                  ]
+                  "rules": []
                 },
                 {
                   "id": "gmxr7akuft2814",
