@@ -608,11 +608,11 @@
         },
         {
           "id": "kmxrdsfbjhcjk4",
-          "offset": "100%",
+          "offset": "90%",
           "rules": [
             {
               "p": "opacity",
-              "v": "1"
+              "v": "0"
             }
           ]
         },
