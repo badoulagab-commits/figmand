@@ -21400,7 +21400,12 @@
                                     "color",
                                     "text-shadow"
                                   ],
-                                  "rules": []
+                                  "rules": [
+                                    {
+                                      "p": "font-family",
+                                      "v": "'sst-ultralight'"
+                                    }
+                                  ]
                                 },
                                 {
                                   "id": "gmxnfc6z604qt2",
