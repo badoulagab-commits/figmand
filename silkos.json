@@ -565,33 +565,6 @@
       ]
     },
     {
-      "id": "amxr6pzzj06hga",
-      "name": "scroll_bar_show",
-      "folderId": null,
-      "steps": [
-        {
-          "id": "kmxr6pzzjftynj",
-          "offset": "0%",
-          "rules": [
-            {
-              "p": "opacity",
-              "v": "0"
-            }
-          ]
-        },
-        {
-          "id": "kmxr6pzzjkv3zd",
-          "offset": "100%",
-          "rules": [
-            {
-              "p": "opacity",
-              "v": "1"
-            }
-          ]
-        }
-      ]
-    },
-    {
       "id": "amxrdsfbjd1m4o",
       "name": "show_opac",
       "folderId": "fld_mxrdscjy4zy9z",
