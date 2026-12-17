@@ -20756,7 +20756,7 @@
                                 },
                                 {
                                   "p": "font-weight",
-                                  "v": "100"
+                                  "v": "600"
                                 }
                               ]
                             },
@@ -21003,7 +21003,7 @@
                           "rules": [
                             {
                               "p": "font-family",
-                              "v": "'sst-ultralight'"
+                              "v": "'SST-PC'"
                             },
                             {
                               "p": "font-weight",
