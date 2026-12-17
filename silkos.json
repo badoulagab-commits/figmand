@@ -12169,7 +12169,7 @@
                   "id": "gmxr7hy6axa2bi",
                   "name": "Background & Border",
                   "disabled": false,
-                  "expanded": false,
+                  "expanded": true,
                   "props": [
                     "background-color",
                     "background-image",
