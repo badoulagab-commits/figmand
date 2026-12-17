@@ -5848,7 +5848,7 @@
       presetsBtn,
       clearBtn
     ));
-    props.append(h('div', { class: 'sub' }, 'Exported inside Models App JSON css — supports ::-webkit-scrollbar, ::selection, *, :root, @media, etc.'));
+    props.append(h('div', { class: 'sub' }, 'Exported inside Scenario TV JSON css — supports ::-webkit-scrollbar, ::selection, *, :root, @media, etc.'));
 
     const selListId = 'customSelSuggestions';
     const selList = h('datalist', { id: selListId },
@@ -6186,110 +6186,161 @@
     return { default: defaultCss, ...statesOut };
   }
 
-  function buildAppOverrideOut(ov, classMap) {
-    const out = {};
-    if (ov.tag) out.type = ov.tag;
-    const addNames = (ov.addClasses || []).map(cid => classMap.get(cid)).filter(Boolean);
-    const remNames = (ov.removeClasses || []).map(cid => classMap.get(cid)).filter(Boolean);
-    if (addNames.length) out.classAdd = addNames.join(' ');
-    if (remNames.length) out.classRemove = remNames.join(' ');
-    if (ov.onclick !== null && ov.onclick !== undefined) out.onclick = ov.onclick;
-    if (ov.onfocus !== null && ov.onfocus !== undefined) out.onfocus = ov.onfocus;
-    if (ov.onCreate !== null && ov.onCreate !== undefined) out.onCreate = ov.onCreate;
-    if (ov.text !== null && ov.text !== undefined) out.innerHTML = ov.text;
-    const ck = cleanCustomKeys(ov.customKeys);
-    if (Object.keys(ck).length) out.customKeys = ck;
-    const cssObj = buildElementCssOutput(ov);
-    if (cssObj) out.css = cssObj;
-    return out;
-  }
-
-  function serializeNodeListToAppItems(list, p, onModelRef = null) {
+  // Resolve a scenario into a flat list of plain extracted elements (models are editor-only)
+  function extractScenarioItems(p, targetSc) {
     const classMap = new Map((p.classes || []).map(c => [c.id, c.name]));
+    const modelById = new Map((p.models || []).map(m => [m.id, m]));
+    const usedIds = new Set();
     const items = [];
-    const walk = (arr, parentName) => {
-      (arr || []).forEach(n => {
-        const customParent = (n.parent || '').trim();
-        const parentStr = customParent || (parentName ? '#' + parentName : '');
-        if (n.kind === 'instance' || n.modelId) {
-          const model = (p.models || []).find(m => m.id === n.modelId) || null;
-          if (model && onModelRef) onModelRef(model);
-          const item = {
-            entry: 'model',
-            model: model ? model.name : '',
-            id: n.name,
-            parent: parentStr
-          };
-          Object.assign(item, buildAppOverrideOut(n, classMap));
-          if (model && n.childOverrides && typeof n.childOverrides === 'object') {
-            const ovMap = {};
-            const mEls = model.elements || [];
-            const singleInlineRoot = mEls.length === 1 && mEls[0].kind !== 'instance' && !mEls[0].modelId;
-            const startEls = singleInlineRoot ? (mEls[0].children || []) : mEls;
-            walkTreeList(startEls).forEach(mc => {
-              const rawOv = n.childOverrides[mc.id] || n.childOverrides[mc.name];
-              if (!rawOv) return;
-              const childOut = buildAppOverrideOut(rawOv, classMap);
-              if (Object.keys(childOut).length) ovMap[mc.name] = childOut;
-            });
-            if (Object.keys(ovMap).length) item.overrides = ovMap;
-          }
-          items.push(item);
-          walk(n.children || [], n.name);
-        } else {
-          const item = {
-            entry: 'element',
-            type: n.tag || 'div',
-            id: n.name,
-            class: (n.classes || []).map(cid => classMap.get(cid)).filter(Boolean).join(' '),
-            onclick: n.onclick || '',
-            onfocus: n.onfocus || '',
-            onCreate: n.onCreate || '',
-            innerHTML: n.text || '',
-            parent: parentStr
-          };
-          const ck = cleanCustomKeys(n.customKeys);
-          if (Object.keys(ck).length) item.customKeys = ck;
-          const cssObj = buildElementCssOutput(n);
-          if (cssObj) item.css = cssObj;
-          items.push(item);
-          walk(n.children || [], n.name);
-        }
-      });
+
+    const allocId = rawName => {
+      const base = cleanName(rawName, 'el');
+      if (!usedIds.has(base)) { usedIds.add(base); return base; }
+      let n = 2;
+      while (usedIds.has(`${base}-${n}`)) n++;
+      const next = `${base}-${n}`;
+      usedIds.add(next);
+      return next;
     };
-    walk(list, null);
+
+    const resolveParentStr = (rawParent, fallbackParentId, localIdMap) => {
+      const custom = String(rawParent || '').trim();
+      if (custom) {
+        if (localIdMap && custom.startsWith('#')) {
+          const mapped = localIdMap.get(custom.slice(1));
+          if (mapped) return '#' + mapped;
+        }
+        return custom;
+      }
+      return fallbackParentId ? '#' + fallbackParentId : '';
+    };
+
+    const pushElement = (spec, id, parentStr) => {
+      const item = {
+        type: spec.tag || 'div',
+        id,
+        class: (spec.classes || []).map(cid => classMap.get(cid)).filter(Boolean).join(' '),
+        onclick: spec.onclick || '',
+        onfocus: spec.onfocus || '',
+        onCreate: spec.onCreate || '',
+        innerHTML: spec.text || '',
+        parent: parentStr
+      };
+      const ck = cleanCustomKeys(spec.customKeys);
+      if (Object.keys(ck).length) item.customKeys = ck;
+      const cssObj = buildElementCssOutput(spec);
+      if (cssObj) item.css = cssObj;
+      items.push(item);
+    };
+
+    const emitNode = (n, parentId, idPrefix, modelScope, stack) => {
+      const ov = (modelScope && modelScope.instMerged && modelScope.instMerged.childOverrides)
+        ? (modelScope.instMerged.childOverrides[n.id] || modelScope.instMerged.childOverrides[n.name] || null)
+        : null;
+      const localIdMap = modelScope ? modelScope.localIdMap : null;
+
+      if (n.kind === 'instance' || n.modelId) {
+        const merged = ov ? mergeOverrideNodes(n, ov) : n;
+        const baseName = merged.name || n.name || 'instance';
+        const instId = allocId(idPrefix ? `${idPrefix}_${baseName}` : baseName);
+        if (localIdMap && n.name) localIdMap.set(n.name, instId);
+        const parentStr = resolveParentStr(n.parent, parentId, localIdMap);
+        const model = modelById.get(n.modelId) || null;
+
+        if (!model || stack.has(model.id)) {
+          pushElement({
+            tag: merged.tag || 'div',
+            classes: mergeClassLists([], merged.addClasses, merged.removeClasses),
+            onclick: merged.onclick || '',
+            onfocus: merged.onfocus || '',
+            onCreate: merged.onCreate || '',
+            text: (merged.text !== null && merged.text !== undefined) ? merged.text : '',
+            customKeys: cleanCustomKeys(merged.customKeys),
+            groups: merged.groups || [],
+            states: merged.states || {}
+          }, instId, parentStr);
+          (n.children || []).forEach(c => emitNode(c, instId, idPrefix, modelScope, stack));
+          return;
+        }
+
+        const nextStack = new Set(stack);
+        nextStack.add(model.id);
+        const childLocalMap = new Map();
+        const innerScope = { instMerged: merged, localIdMap: childLocalMap };
+        const mEls = model.elements || [];
+        const singleInlineRoot = mEls.length === 1 && mEls[0].kind !== 'instance' && !mEls[0].modelId;
+
+        if (singleInlineRoot) {
+          const mc = mEls[0];
+          if (mc.name) childLocalMap.set(mc.name, instId);
+          pushElement({
+            tag: merged.tag || mc.tag || 'div',
+            classes: mergeClassLists(mc.classes, merged.addClasses, merged.removeClasses),
+            onclick: (merged.onclick !== null && merged.onclick !== undefined) ? merged.onclick : (mc.onclick || ''),
+            onfocus: (merged.onfocus !== null && merged.onfocus !== undefined) ? merged.onfocus : (mc.onfocus || ''),
+            onCreate: (merged.onCreate !== null && merged.onCreate !== undefined) ? merged.onCreate : (mc.onCreate || ''),
+            text: (merged.text !== null && merged.text !== undefined) ? merged.text : (mc.text || ''),
+            customKeys: { ...cleanCustomKeys(mc.customKeys), ...cleanCustomKeys(merged.customKeys) },
+            groups: [...(mc.groups || []), ...(merged.groups || [])],
+            states: mergeStates(mc.states, merged.states || {})
+          }, instId, parentStr);
+          (mc.children || []).forEach(c => emitNode(c, instId, instId, innerScope, nextStack));
+        } else {
+          pushElement({
+            tag: merged.tag || 'div',
+            classes: mergeClassLists([], merged.addClasses, merged.removeClasses),
+            onclick: merged.onclick || '',
+            onfocus: merged.onfocus || '',
+            onCreate: merged.onCreate || '',
+            text: (merged.text !== null && merged.text !== undefined) ? merged.text : '',
+            customKeys: cleanCustomKeys(merged.customKeys),
+            groups: merged.groups || [],
+            states: merged.states || {}
+          }, instId, parentStr);
+          mEls.forEach(me => emitNode(me, instId, instId, innerScope, nextStack));
+        }
+
+        // Extra children attached directly onto the instance belong to the enclosing scope
+        (n.children || []).forEach(c => emitNode(c, instId, idPrefix, modelScope, nextStack));
+        return;
+      }
+
+      const rawName = n.name || 'el';
+      const elId = allocId(idPrefix ? `${idPrefix}_${rawName}` : rawName);
+      if (localIdMap && n.name) localIdMap.set(n.name, elId);
+      const parentStr = resolveParentStr(n.parent, parentId, localIdMap);
+      pushElement({
+        tag: (ov && ov.tag) ? ov.tag : (n.tag || 'div'),
+        classes: ov ? mergeClassLists(n.classes, ov.addClasses, ov.removeClasses) : (n.classes || []),
+        onclick: (ov && ov.onclick !== null && ov.onclick !== undefined) ? ov.onclick : (n.onclick || ''),
+        onfocus: (ov && ov.onfocus !== null && ov.onfocus !== undefined) ? ov.onfocus : (n.onfocus || ''),
+        onCreate: (ov && ov.onCreate !== null && ov.onCreate !== undefined) ? ov.onCreate : (n.onCreate || ''),
+        text: (ov && ov.text !== null && ov.text !== undefined) ? ov.text : (n.text || ''),
+        customKeys: ov ? { ...cleanCustomKeys(n.customKeys), ...cleanCustomKeys(ov.customKeys) } : cleanCustomKeys(n.customKeys),
+        groups: [...(n.groups || []), ...((ov && ov.groups) ? ov.groups : [])],
+        states: mergeStates(n.states, ov ? (ov.states || {}) : {})
+      }, elId, parentStr);
+      (n.children || []).forEach(c => emitNode(c, elId, idPrefix, modelScope, stack));
+    };
+
+    (targetSc.nodes || []).forEach(n => emitNode(n, null, '', null, new Set()));
     return items;
   }
 
-  // Models App JSON (load once into SharedPreferences in TV app)
-  function buildModelsAppJson(p) {
-    const models = {};
-    (p.models || []).forEach(m => {
-      models[m.name] = { items: serializeNodeListToAppItems(m.elements || [], p) };
-    });
-    return {
-      css: buildGeneralCss(p),
-      models
-    };
-  }
-
-  // Lightweight Scenario App JSON (uses model pointers + overrides only)
+  // Scenario TV App JSON (general css + extracted plain elements, no model pointers)
   function buildScenarioAppJson(p, sc = activeScenario()) {
     const targetSc = sc || (p.scenarios && p.scenarios[0]) || freshScenario('Main');
-    const modelsUsedSet = new Set();
-    const items = serializeNodeListToAppItems(targetSc.nodes || [], p, model => {
-      collectTransitiveModelIds(model.id).forEach(mid => {
-        const tm = getModel(mid);
-        if (tm) modelsUsedSet.add(tm.name);
-      });
-    });
-
-    const out = { scenario: targetSc.name };
-    if (targetSc.bg) out.bg = targetSc.bg;
-    if (targetSc.customCss && targetSc.customCss.trim()) out.css = targetSc.customCss.trim();
-    out.modelsUsed = [...modelsUsedSet];
-    out.items = items;
-    return out;
+    const cssParts = [];
+    const generalCss = buildGeneralCss(p);
+    if (generalCss) cssParts.push(generalCss);
+    const scCustom = String(targetSc.customCss || '').trim();
+    if (scCustom) cssParts.push(scCustom);
+    const scBg = String(targetSc.bg || '').trim();
+    if (scBg) cssParts.push(`body { background-color: ${scBg}; }`);
+    return {
+      css: cssParts.join('\n'),
+      items: extractScenarioItems(p, targetSc)
+    };
   }
 
   // Full Editor JSON v2 output
@@ -6416,9 +6467,6 @@
   }
   function saveProject() {
     if (downloadJson(buildEditorJson(P()), '', 'Editor Project')) addRecent(P());
-  }
-  function exportModelsAppJson() {
-    downloadJson(buildModelsAppJson(P()), '-models', 'Models App JSON');
   }
   function exportScenarioAppJson(sc = activeScenario()) {
     downloadJson(buildScenarioAppJson(P(), sc), '-scenario-' + slug(sc.name), 'Scenario App JSON');
@@ -6631,11 +6679,6 @@
   }
 
   const encodeGitHubPath = p => String(p || '').trim().replace(/^\/+/, '').split('/').filter(Boolean).map(encodeURIComponent).join('/');
-  const defaultModelsAppPath = p => {
-    const clean = String(p || '').trim().replace(/^\/+/, '');
-    if (!clean) return '';
-    return /\.json$/i.test(clean) ? clean.replace(/\.json$/i, '-models.json') : clean + '-models.json';
-  };
   const defaultScenarioAppPath = (editorPath, scName) => {
     const clean = String(editorPath || '').trim().replace(/^\/+/, '');
     const dir = clean.includes('/') ? clean.slice(0, clean.lastIndexOf('/') + 1) : '';
@@ -6892,13 +6935,18 @@
       ghConfig.lastSha = edRes.sha || ghConfig.lastSha;
 
       if (ghConfig.syncAppJson) {
-        const modelsPath = (ghConfig.appPath || '').trim() || defaultModelsAppPath(path);
-        if (modelsPath && modelsPath !== path) {
-          await ghCommitAutoResolve(ghConfig.repo, modelsPath, branch, buildModelsAppJson(p), `${msg} (Models App JSON)`);
-        }
-        for (const sc of (p.scenarios || [])) {
-          const scPath = defaultScenarioAppPath(path, sc.name);
-          if (scPath && scPath !== path && scPath !== modelsPath) {
+        const scenarios = p.scenarios || [];
+        const customBase = (ghConfig.appPath || '').trim().replace(/^\/+/, '');
+        for (const sc of scenarios) {
+          let scPath;
+          if (customBase) {
+            if (customBase.endsWith('/')) scPath = `${customBase}${slug(sc.name || 'main')}.json`;
+            else if (scenarios.length === 1) scPath = customBase;
+            else scPath = defaultScenarioAppPath(customBase, sc.name);
+          } else {
+            scPath = defaultScenarioAppPath(path, sc.name);
+          }
+          if (scPath && scPath !== path) {
             await ghCommitAutoResolve(ghConfig.repo, scPath, branch, buildScenarioAppJson(p, sc), `${msg} (Scenario: ${sc.name})`);
           }
         }
@@ -6965,9 +7013,9 @@
       }
     }, 'Use project name');
     const appJsonChk = h('input', { type: 'checkbox', checked: !!ghConfig.syncAppJson });
-    const appPathIn = h('input', { type: 'text', value: ghConfig.appPath || '', placeholder: 'auto: <file>-models.json (+ <file>-scenario-<name>.json)', spellcheck: false, 'aria-label': 'Models App JSON path' });
+    const appPathIn = h('input', { type: 'text', value: ghConfig.appPath || '', placeholder: 'auto: <file>-scenario-<name>.json', spellcheck: false, 'aria-label': 'Scenario App JSON path' });
     const appPathWrap = h('label', { class: 'field', style: ghConfig.syncAppJson ? 'margin-bottom:8px;' : 'display:none; margin-bottom:8px;' },
-      h('span', {}, 'Models App JSON path (optional; Scenarios save alongside it)'), appPathIn);
+      h('span', {}, 'Scenario App JSON path / folder (optional)'), appPathIn);
     const autoChk = h('input', { type: 'checkbox', checked: !!ghConfig.autoSync });
     const msgIn = h('input', { type: 'text', value: '', placeholder: `Update ${P().name || 'screen'} via Screen Designer`, spellcheck: false, 'aria-label': 'Commit message' });
 
@@ -7212,7 +7260,7 @@
             h('div', { class: 'gh-token-row' }, pathIn, useProjNameBtn)
           ),
           h('div', { class: 'gh-chk-row' },
-            h('label', {}, appJsonChk, 'Also commit Models + Scenario App JSONs'),
+            h('label', {}, appJsonChk, 'Also commit Scenario App JSONs (TV)'),
             h('label', {}, autoChk, 'Auto-commit on changes')
           ),
           appPathWrap,
@@ -7275,14 +7323,17 @@
     const p = P();
     const scenarios = p.scenarios || [];
     let selectedScId = activeScenario().id;
-    const origModelsApp = buildModelsAppJson(p);
     const origEditor = buildEditorJson(p);
     let mode = 'scenario';
 
     const scenarioDrafts = {};
-    scenarios.forEach(sc => { scenarioDrafts[sc.id] = JSON.stringify(buildScenarioAppJson(p, sc), null, 2); });
+    const origScenarioCss = {};
+    scenarios.forEach(sc => {
+      const built = buildScenarioAppJson(p, sc);
+      origScenarioCss[sc.id] = built.css;
+      scenarioDrafts[sc.id] = JSON.stringify(built, null, 2);
+    });
     const drafts = {
-      models: JSON.stringify(origModelsApp, null, 2),
       editor: JSON.stringify(origEditor, null, 2)
     };
 
@@ -7290,8 +7341,7 @@
     const hintEl = h('div', { class: 'hint-line' });
     const ta = h('textarea', { spellcheck: false, 'aria-label': 'Output JSON' });
 
-    const scTab = h('button', { type: 'button', onclick: () => switchMode('scenario') }, 'Scenario Output (TV)');
-    const modelsTab = h('button', { type: 'button', onclick: () => switchMode('models') }, 'Models Output (TV)');
+    const scTab = h('button', { type: 'button', onclick: () => switchMode('scenario') }, 'App Output (TV)');
     const edTab = h('button', { type: 'button', onclick: () => switchMode('editor') }, 'Editor Output');
     const scPick = h('select', {
       'aria-label': 'Scenario for output',
@@ -7306,16 +7356,12 @@
 
     function syncTabUI() {
       scTab.setAttribute('aria-pressed', String(mode === 'scenario'));
-      modelsTab.setAttribute('aria-pressed', String(mode === 'models'));
       edTab.setAttribute('aria-pressed', String(mode === 'editor'));
       scPick.hidden = mode !== 'scenario';
       if (mode === 'scenario') {
         const scObj = getScenario(selectedScId) || activeScenario();
-        hintEl.textContent = `Lightweight output for Scenario "${scObj.name}": model pointers + overrides + modelsUsed list (pairs with Models JSON cached in SharedPreferences).`;
+        hintEl.textContent = `TV App JSON for Scenario "${scObj.name}": general css + extracted items[] (all models are flattened into plain elements with overrides applied).`;
         ta.value = scenarioDrafts[scObj.id] || '';
-      } else if (mode === 'models') {
-        hintEl.textContent = 'Shared TV Models output: load once & save in SharedPreferences — includes general css (fonts, animations, classes) + models dictionary.';
-        ta.value = drafts.models;
       } else {
         hintEl.textContent = 'Full v2 Editor output: preserves folders, models, scenarios, overrides, classes, animations, and settings.';
         ta.value = drafts.editor;
@@ -7341,7 +7387,7 @@
     const copyOut = async () => {
       try {
         await navigator.clipboard.writeText(ta.value);
-        say('Copied ' + (mode === 'scenario' ? 'Scenario App' : mode === 'models' ? 'Models App' : 'Editor') + ' JSON');
+        say('Copied ' + (mode === 'scenario' ? 'Scenario App' : 'Editor') + ' JSON');
       } catch (e) {
         ta.select();
         say('Select and copy manually');
@@ -7353,8 +7399,6 @@
         if (mode === 'scenario') {
           const scObj = getScenario(selectedScId) || activeScenario();
           downloadJson(parsed, '-scenario-' + slug(scObj.name), 'Scenario App JSON');
-        } else if (mode === 'models') {
-          downloadJson(parsed, '-models', 'Models App JSON');
         } else {
           downloadJson(parsed, '', 'Editor Project');
         }
@@ -7386,29 +7430,30 @@
         }
         state.project = next;
         resetView();
-      } else if (mode === 'models') {
-        if (!parsed || typeof parsed !== 'object' || typeof parsed.models !== 'object') {
-          errEl.textContent = 'Models App JSON must be an object with "css" and "models".';
-          errEl.hidden = false;
-          ta.focus();
-          return;
-        }
-        if (typeof parsed.css === 'string' && parsed.css !== origModelsApp.css) {
-          p.animations = parseCssKeyframes(parsed.css, p.animations);
-          p.classes = parseCssClasses(parsed.css, p.classes, p.common);
-          p.customCss = parseCustomGeneralCss(parsed.css);
-        }
       } else {
         if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.items)) {
-          errEl.textContent = 'Scenario App JSON must contain an "items" array.';
+          errEl.textContent = 'TV App JSON must contain an "items" array.';
           errEl.hidden = false;
           ta.focus();
           return;
         }
         const scObj = getScenario(selectedScId);
-        if (scObj) {
-          if (typeof parsed.bg === 'string') scObj.bg = parsed.bg;
-          if (typeof parsed.css === 'string') scObj.customCss = parsed.css;
+        if (typeof parsed.css === 'string' && parsed.css !== origScenarioCss[selectedScId]) {
+          let generalPart = parsed.css;
+          const scBg = String((scObj && scObj.bg) || '').trim();
+          if (scBg) {
+            const bgRule = `body { background-color: ${scBg}; }`;
+            if (generalPart.trimEnd().endsWith(bgRule)) {
+              generalPart = generalPart.trimEnd().slice(0, -bgRule.length).trimEnd();
+            }
+          }
+          const scCustom = String((scObj && scObj.customCss) || '').trim();
+          if (scCustom && generalPart.trimEnd().endsWith(scCustom)) {
+            generalPart = generalPart.trimEnd().slice(0, -scCustom.length).trimEnd();
+          }
+          p.animations = parseCssKeyframes(generalPart, p.animations);
+          p.classes = parseCssClasses(generalPart, p.classes, p.common);
+          p.customCss = parseCustomGeneralCss(generalPart);
         }
       }
       persist();
@@ -7433,7 +7478,7 @@
     back = h('div', { class: 'modal-back', onclick: ev => { if (ev.target === back) close(); } },
       h('div', { class: 'modal modal-wide', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Output JSON' },
         h('p', { style: 'font-weight:600; margin-bottom:8px;' }, 'Output JSON'),
-        h('div', { class: 'modal-tabs' }, scTab, modelsTab, edTab, scPick),
+        h('div', { class: 'modal-tabs' }, scTab, edTab, scPick),
         hintEl,
         ta,
         errEl,
@@ -7449,140 +7494,44 @@
     closeColorPop();
     const prev = document.activeElement;
     const sampleFn =
-`// 1) Load modelsJson ONCE and cache it in SharedPreferences / memory:
-//    modelsStore = JSON.parse(prefs.getString("ui_models_json"));
-// 2) For each screen/page, load its lightweight scenarioJson and render:
-function renderScenarioFromJson(scenarioJson, modelsStore, doc = document) {
-  if (!scenarioJson || !modelsStore) return;
+`// Renders a Scenario TV App JSON ({ css, items }) directly into the DOM.
+// All models are already extracted into plain elements in items[].
+function renderFromJson(json, doc = document) {
+  if (!json) return;
   const styleBlocks = [];
-  if (modelsStore.css) styleBlocks.push(modelsStore.css);
-  if (scenarioJson.css) styleBlocks.push(scenarioJson.css);
-  if (scenarioJson.bg) styleBlocks.push(\`body { background-color: \${scenarioJson.bg}; }\`);
+  if (json.css) styleBlocks.push(json.css);
 
-  const nodesById = {};
-  const pushCss = (id, cssObj) => {
-    if (!cssObj || !id) return;
-    const sel = '#' + CSS.escape(id);
-    if (cssObj.default) styleBlocks.push(\`\${sel} { \${cssObj.default} }\`);
-    for (const [st, cssText] of Object.entries(cssObj)) {
-      if (st !== 'default' && cssText) styleBlocks.push(\`\${sel}\${st} { \${cssText} }\`);
-    }
-  };
-  const appendItem = (item, fallbackParent) => {
+  const nodes = {};
+  for (const item of (json.items || [])) {
     let create = true;
     if (item.onCreate) {
       const fn = typeof item.onCreate === 'function' ? item.onCreate : new Function('item', 'return (' + item.onCreate + ')')();
       create = typeof fn === 'function' ? fn(item) : Boolean(fn);
     }
-    if (!create) return null;
+    if (!create) continue;
+
     const el = doc.createElement(item.type || 'div');
     if (item.id) el.id = item.id;
     if (item.class) el.classList.add(...item.class.trim().split(/\\s+/));
     if (item.onclick) el.setAttribute('onclick', item.onclick);
     if (item.onfocus) el.setAttribute('onfocus', item.onfocus);
-    pushCss(el.id, item.css);
+    if (item.css && el.id) {
+      const sel = '#' + el.id;
+      if (item.css.default) styleBlocks.push(\`\${sel} { \${item.css.default} }\`);
+      for (const [st, cssText] of Object.entries(item.css)) {
+        if (st !== 'default' && cssText) styleBlocks.push(\`\${sel}\${st} { \${cssText} }\`);
+      }
+    }
     el.innerHTML = item.innerHTML || '';
-    if (item.customKeys) for (const [k, v] of Object.entries(item.customKeys)) el.setAttribute(k, v);
-    const parent = (item.parent && (nodesById[item.parent.replace(/^#/, '')] || doc.querySelector(item.parent))) || fallbackParent || doc.body;
+    if (item.customKeys) {
+      for (const [k, v] of Object.entries(item.customKeys)) el.setAttribute(k, v);
+    }
+    if (el.id) nodes['#' + el.id] = el;
+    const parent = (item.parent && nodes[item.parent]) || doc.body;
     parent.appendChild(el);
-    if (el.id) nodesById[el.id] = el;
-    return el;
-  };
-
-  const mergeEntry = (baseItem, ov, runtimeId, runtimeParent) => {
-    const baseCls = (baseItem.class || '').trim().split(/\\s+/).filter(Boolean);
-    const remSet = new Set(((ov && ov.classRemove) || '').trim().split(/\\s+/).filter(Boolean));
-    const addCls = ((ov && ov.classAdd) || '').trim().split(/\\s+/).filter(Boolean);
-    const clsList = [...baseCls.filter(c => !remSet.has(c)), ...addCls.filter(c => !baseCls.includes(c))];
-    return {
-      ...baseItem,
-      id: runtimeId,
-      type: (ov && ov.type) || baseItem.type,
-      class: clsList.join(' '),
-      onclick: ov && ov.onclick !== undefined ? ov.onclick : baseItem.onclick,
-      onfocus: ov && ov.onfocus !== undefined ? ov.onfocus : baseItem.onfocus,
-      onCreate: ov && ov.onCreate !== undefined ? ov.onCreate : baseItem.onCreate,
-      innerHTML: ov && ov.innerHTML !== undefined ? ov.innerHTML : baseItem.innerHTML,
-      customKeys: { ...(baseItem.customKeys || {}), ...((ov && ov.customKeys) || {}) },
-      parent: runtimeParent
-    };
-  };
-
-  const expandModelEntry = (entry, fallbackParent, stack = new Set()) => {
-    const modelName = entry.model;
-    const tpl = modelName && modelsStore.models && modelsStore.models[modelName];
-    if (!tpl || stack.has(modelName)) return;
-    const nextStack = new Set(stack);
-    nextStack.add(modelName);
-
-    const tplItems = tpl.items || [];
-    const topItems = tplItems.filter(x => !x.parent);
-    const isModelEntry = x => x.entry === 'model' || (!x.entry && x.model);
-    const singleRoot = topItems.length === 1 && !isModelEntry(topItems[0]);
-
-    if (!singleRoot) {
-      const wrap = appendItem({
-        type: entry.type || 'div',
-        id: entry.id,
-        class: entry.classAdd || '',
-        onclick: entry.onclick || '',
-        onfocus: entry.onfocus || '',
-        onCreate: entry.onCreate || '',
-        innerHTML: entry.innerHTML || '',
-        customKeys: entry.customKeys,
-        css: entry.css,
-        parent: entry.parent
-      }, fallbackParent);
-      if (!wrap) return;
-    }
-
-    const localIdMap = {};
-    tplItems.forEach((mItem, idx) => {
-      const isRoot = singleRoot && idx === 0 && !mItem.parent;
-      const ov = isRoot ? entry : (entry.overrides && entry.overrides[mItem.id]);
-      const runtimeId = isRoot ? (entry.id || mItem.id) : \`\${entry.id}_\${mItem.id}\`;
-      localIdMap[mItem.id] = runtimeId;
-
-      let runtimeParent = singleRoot ? entry.parent : \`#\${entry.id}\`;
-      if (!isRoot && mItem.parent) {
-        const rawP = mItem.parent.startsWith('#') ? mItem.parent.slice(1) : null;
-        runtimeParent = (rawP && localIdMap[rawP]) ? ('#' + localIdMap[rawP]) : mItem.parent;
-      }
-
-      if (isModelEntry(mItem)) {
-        const nestedRem = new Set([...((mItem.classRemove || '').trim().split(/\\s+/)), ...(((ov && ov.classRemove) || '').trim().split(/\\s+/))].filter(Boolean));
-        const nestedAdd = [...((mItem.classAdd || '').trim().split(/\\s+/)), ...(((ov && ov.classAdd) || '').trim().split(/\\s+/))].filter(Boolean);
-        const nestedEntry = {
-          ...mItem,
-          id: runtimeId,
-          parent: runtimeParent,
-          type: (ov && ov.type) || mItem.type,
-          classAdd: [...new Set(nestedAdd.filter(c => !nestedRem.has(c)))].join(' '),
-          classRemove: [...nestedRem].join(' '),
-          onclick: ov && ov.onclick !== undefined ? ov.onclick : mItem.onclick,
-          onfocus: ov && ov.onfocus !== undefined ? ov.onfocus : mItem.onfocus,
-          onCreate: ov && ov.onCreate !== undefined ? ov.onCreate : mItem.onCreate,
-          innerHTML: ov && ov.innerHTML !== undefined ? ov.innerHTML : mItem.innerHTML,
-          customKeys: { ...(mItem.customKeys || {}), ...((ov && ov.customKeys) || {}) }
-        };
-        expandModelEntry(nestedEntry, fallbackParent, nextStack);
-        if (ov && ov.css) pushCss(runtimeId, ov.css);
-      } else {
-        const merged = mergeEntry(mItem, ov, runtimeId, runtimeParent);
-        const el = appendItem(merged, fallbackParent);
-        if (el && ov && ov.css) pushCss(el.id, ov.css);
-      }
-    });
-  };
-
-  for (const entry of (scenarioJson.items || [])) {
-    if (entry.entry === 'model' || (!entry.entry && entry.model)) {
-      expandModelEntry(entry, doc.body);
-    } else {
-      appendItem(entry, doc.body);
-    }
   }
-  return styleBlocks.join('\\n');
+
+  return { css: styleBlocks.join('\\n'), nodes };
 }`;
     let back;
     const close = () => {
@@ -7592,21 +7541,21 @@ function renderScenarioFromJson(scenarioJson, modelsStore, doc = document) {
     };
     const onKey = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); close(); } };
     const copyFn = async () => {
-      try { await navigator.clipboard.writeText(sampleFn); say('Copied scenario loader'); }
+      try { await navigator.clipboard.writeText(sampleFn); say('Copied renderFromJson snippet'); }
       catch (e) { say('Copy failed — select code manually'); }
     };
     back = h('div', { class: 'modal-back', onclick: ev => { if (ev.target === back) close(); } },
       h('div', { class: 'modal modal-wide', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'How to Use' },
-        h('p', { style: 'font-weight:600; margin-bottom:8px;' }, 'How to Use: Models & Scenarios Architecture'),
+        h('p', { style: 'font-weight:600; margin-bottom:8px;' }, 'How to Use: Models & Scenarios'),
         h('div', { class: 'modal-scroll' },
           h('div', { class: 'hint-line' },
-            '1. Organize saved CSS classes, @keyframes animations, and reusable component Models inside folders in the left sidebar.'),
+            '1. Organize saved CSS classes, @keyframes animations, and reusable component Models (including nested Models) inside folders in the left sidebar.'),
           h('div', { class: 'hint-line' },
             '2. Build each page inside Scenarios by implementing Models (+ Model) and adjusting per-instance overrides (ID, text, classes, CSS, child overrides).'),
           h('div', { class: 'hint-line' },
-            '3. Export Models App JSON once and cache it in SharedPreferences on the TV. Export each Scenario App JSON separately — it only stores model pointers and overrides.'),
+            '3. Models stay linked and reusable inside the editor. When exporting for TV, each Scenario App JSON automatically extracts all models into plain elements with just general css and items[].'),
           h('div', { class: 'hint-line', style: 'margin-bottom:6px;' },
-            '4. Reference snippet for rendering a Scenario using your cached Models JSON:'),
+            '4. Reference snippet for rendering a Scenario TV JSON:'),
           h('pre', {}, h('code', {}, sampleFn))
         ),
         h('div', { class: 'actions' },
@@ -8020,8 +7969,7 @@ function renderScenarioFromJson(scenarioJson, modelsStore, doc = document) {
       ] : []),
       { sep: true },
       { label: 'Download Editor JSON (Ctrl+S)', action: saveProject },
-      { label: 'Download Models App JSON', action: exportModelsAppJson },
-      { label: `Download Scenario JSON (${curSc.name})`, action: () => exportScenarioAppJson(curSc) },
+      { label: `Download Scenario App JSON (${curSc.name})`, action: () => exportScenarioAppJson(curSc) },
       { label: 'Keyboard shortcuts…', action: showShortcutsModal },
       { sep: true }, { heading: 'Recent' }
     ];
