@@ -227,13 +227,13 @@
       "id": "fld_mxr7rc61v875h",
       "name": "scenes",
       "parentId": null,
-      "expanded": false
+      "expanded": true
     },
     {
       "id": "fld_mxr7rl0up0d9v",
       "name": "startup",
       "parentId": "fld_mxr7rc61v875h",
-      "expanded": true
+      "expanded": false
     }
   ],
   "animations": [
