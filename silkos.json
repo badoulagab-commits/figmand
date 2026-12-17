@@ -189,7 +189,7 @@
       "id": "fld_mxrds5k75pq3w",
       "name": "show",
       "parentId": null,
-      "expanded": false
+      "expanded": true
     },
     {
       "id": "fld_mxrdscjy4zy9z",
@@ -239,7 +239,7 @@
       "id": "fld_mxr7rc61v875h",
       "name": "scenes",
       "parentId": null,
-      "expanded": true
+      "expanded": false
     },
     {
       "id": "fld_mxr7rl0up0d9v",
