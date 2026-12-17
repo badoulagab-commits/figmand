@@ -13028,7 +13028,12 @@
                     "filter",
                     "cursor"
                   ],
-                  "rules": []
+                  "rules": [
+                    {
+                      "p": "border",
+                      "v": "1px solid"
+                    }
+                  ]
                 },
                 {
                   "id": "gmxr7j6a1f34y4",
