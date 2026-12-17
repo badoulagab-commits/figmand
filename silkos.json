@@ -190,6 +190,12 @@
       "name": "show",
       "parentId": null,
       "expanded": true
+    },
+    {
+      "id": "fld_mxrdscjy4zy9z",
+      "name": "opacity",
+      "parentId": "fld_mxrds5k75pq3w",
+      "expanded": true
     }
   ],
   "modelFolders": [
@@ -575,6 +581,33 @@
         },
         {
           "id": "kmxr6pzzjkv3zd",
+          "offset": "100%",
+          "rules": [
+            {
+              "p": "opacity",
+              "v": "1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "amxrdsfbjd1m4o",
+      "name": "anim",
+      "folderId": "fld_mxrdscjy4zy9z",
+      "steps": [
+        {
+          "id": "kmxrdsfbjzgtt3",
+          "offset": "0%",
+          "rules": [
+            {
+              "p": "opacity",
+              "v": "0"
+            }
+          ]
+        },
+        {
+          "id": "kmxrdsfbjhcjk4",
           "offset": "100%",
           "rules": [
             {
