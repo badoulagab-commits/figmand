@@ -11124,6 +11124,10 @@
                 {
                   "p": "position",
                   "v": "absolute"
+                },
+                {
+                  "p": "height",
+                  "v": "100%"
                 }
               ]
             },
