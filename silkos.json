@@ -11307,32 +11307,7 @@
                 "padding",
                 "padding-right"
               ],
-              "rules": [
-                {
-                  "p": "width",
-                  "v": "100%"
-                },
-                {
-                  "p": "left",
-                  "v": "0px"
-                },
-                {
-                  "p": "top",
-                  "v": "0px"
-                },
-                {
-                  "p": "position",
-                  "v": "absolute"
-                },
-                {
-                  "p": "height",
-                  "v": "100%"
-                },
-                {
-                  "p": "padding-right",
-                  "v": "1.5vw"
-                }
-              ]
+              "rules": []
             },
             {
               "id": "gmxnfc6z6zlyxd",
@@ -11352,24 +11327,7 @@
                 "visibility",
                 "opacity"
               ],
-              "rules": [
-                {
-                  "p": "display",
-                  "v": "block"
-                },
-                {
-                  "p": "overflow",
-                  "v": "hidden"
-                },
-                {
-                  "p": "justify-content",
-                  "v": "center"
-                },
-                {
-                  "p": "align-items",
-                  "v": "flex-start"
-                }
-              ]
+              "rules": []
             },
             {
               "id": "gmxnfc6z6lvg2g",
@@ -11386,24 +11344,7 @@
                 "color",
                 "text-shadow"
               ],
-              "rules": [
-                {
-                  "p": "font-family",
-                  "v": "'sst-ultralight'"
-                },
-                {
-                  "p": "font-size",
-                  "v": "3.2vh"
-                },
-                {
-                  "p": "font-weight",
-                  "v": "100"
-                },
-                {
-                  "p": "text-shadow",
-                  "v": ".5px 0 white, -.5px 0 white "
-                }
-              ]
+              "rules": []
             },
             {
               "id": "gmxnfc6z604qt2",
