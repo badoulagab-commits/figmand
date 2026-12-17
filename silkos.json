@@ -2223,6 +2223,134 @@
         }
       ],
       "css": "position: relative; width: 10vw; height: 100%; margin-right: 1vw; display: flex; overflow: visible; flex-direction: column; justify-content: flex-end; align-items: center;"
+    },
+    {
+      "id": "cmxrdo0e1jalbq",
+      "name": "footer-state-progress",
+      "folderId": null,
+      "groups": [
+        {
+          "id": "gmxnfc6z7q72fe",
+          "name": "Size & Position",
+          "disabled": false,
+          "expanded": true,
+          "props": [
+            "position",
+            "left",
+            "top",
+            "right",
+            "bottom",
+            "width",
+            "height",
+            "z-index",
+            "margin",
+            "padding"
+          ],
+          "rules": [
+            {
+              "p": "height",
+              "v": ".5vh"
+            },
+            {
+              "p": "width",
+              "v": "10vw"
+            },
+            {
+              "p": "position",
+              "v": "relative"
+            }
+          ]
+        },
+        {
+          "id": "gmxnfc6z7zldb5",
+          "name": "Layout & View",
+          "disabled": false,
+          "expanded": true,
+          "props": [
+            "display",
+            "overflow",
+            "flex-direction",
+            "justify-content",
+            "align-items",
+            "flex-wrap",
+            "align-content",
+            "gap",
+            "flex",
+            "visibility",
+            "opacity"
+          ],
+          "rules": [
+            {
+              "p": "overflow",
+              "v": "hidden"
+            },
+            {
+              "p": "display",
+              "v": "block"
+            }
+          ]
+        },
+        {
+          "id": "gmxnfc6z7s8e5i",
+          "name": "Text & Font",
+          "disabled": false,
+          "expanded": false,
+          "props": [
+            "font-family",
+            "font-size",
+            "font-weight",
+            "line-height",
+            "letter-spacing",
+            "text-align",
+            "color",
+            "text-shadow"
+          ],
+          "rules": []
+        },
+        {
+          "id": "gmxnfc6z7367qq",
+          "name": "Background & Border",
+          "disabled": false,
+          "expanded": true,
+          "props": [
+            "background-color",
+            "background-image",
+            "background-size",
+            "background-position",
+            "background-repeat",
+            "background",
+            "border",
+            "border-radius",
+            "box-shadow",
+            "outline",
+            "filter",
+            "cursor"
+          ],
+          "rules": [
+            {
+              "p": "background",
+              "v": "rgba(255, 255, 255, .1)"
+            }
+          ]
+        },
+        {
+          "id": "gmxnfc6z7cmmjr",
+          "name": "Transform & Animation",
+          "disabled": false,
+          "expanded": false,
+          "props": [
+            "transform",
+            "translate",
+            "scale",
+            "rotate",
+            "transition",
+            "animation",
+            "object-fit"
+          ],
+          "rules": []
+        }
+      ],
+      "css": "height: .5vh; width: 10vw; position: relative; overflow: hidden; display: block; background: rgba(255, 255, 255, .1);"
     }
   ],
   "customCss": "::-webkit-scrollbar {\n  width: 1.2vw;            \n}\n\n::-webkit-scrollbar-track {\n  background: transparent;\n}\n\n::-webkit-scrollbar-thumb {\n  background: rgba(255, 255, 255, 0.5);\n  border: .5vw solid transparent;  \n  background-clip: padding-box;\n}\n\n::-webkit-scrollbar-thumb:hover {\n  background: rgba(255, 255, 255, 0.8);\n  background-clip: padding-box;\n}\n*{\nflex-shrink:0;\n}",
@@ -10748,7 +10876,9 @@
                       "onCreate": "",
                       "parent": "",
                       "customKeys": {},
-                      "classes": [],
+                      "classes": [
+                        "cmxrdmmpg2sso5"
+                      ],
                       "groups": [
                         {
                           "id": "gmxnfc6z73502e",
