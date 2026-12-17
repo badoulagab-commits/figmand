@@ -9686,7 +9686,7 @@
                         },
                         {
                           "p": "text-shadow",
-                          "v": ".5px -.5px white, -.5px .5px white "
+                          "v": ".5px .5px white, -.5px 22.5px white "
                         }
                       ]
                     },
