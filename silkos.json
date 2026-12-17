@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "name": "silkos",
-  "counter": 108,
+  "counter": 164,
   "screen": {
     "w": 1920,
     "h": 1080,
@@ -44,8 +44,8 @@
       "weight": "100 900",
       "style": "normal",
       "url": "./fonts/SCE-RDC-R-JPN.otf",
-      "fileName": "./fonts/SCE-RDC-R-JPN.otf",
-      "outputUrl": "http://127.0.0.1:8765/app/fonts/SCE-RDC-R-JPN.otf"
+      "outputUrl": "http://127.0.0.1:8765/app/fonts/SCE-RDC-R-JPN.otf",
+      "fileName": "./fonts/SCE-RDC-R-JPN.otf"
     },
     {
       "id": "fmxooeeb24yn9p",
@@ -54,8 +54,8 @@
       "weight": "100 900",
       "style": "normal",
       "url": "./fonts/sst-light.woff",
-      "fileName": "./fonts/sst-light.woff",
-      "outputUrl": "http://127.0.0.1:8765/app/fonts/sst-light.woff"
+      "outputUrl": "http://127.0.0.1:8765/app/fonts/sst-light.woff",
+      "fileName": "./fonts/sst-light.woff"
     },
     {
       "id": "fmxoogmmylz4yt",
@@ -64,8 +64,8 @@
       "weight": "100 900",
       "style": "normal",
       "url": "./fonts/sst-medium.woff",
-      "fileName": "./fonts/sst-medium.woff",
-      "outputUrl": "http://127.0.0.1:8765/app/fonts/sst-medium.woff"
+      "outputUrl": "http://127.0.0.1:8765/app/fonts/sst-medium.woff",
+      "fileName": "./fonts/sst-medium.woff"
     },
     {
       "id": "fmxooh9qpe70y4",
@@ -74,18 +74,18 @@
       "weight": "100 900",
       "style": "normal",
       "url": "./fonts/sst-roman.woff",
-      "fileName": "./fonts/sst-roman.woff",
-      "outputUrl": "http://127.0.0.1:8765/app/fonts/sst-roman.woff"
+      "outputUrl": "http://127.0.0.1:8765/app/fonts/sst-roman.woff",
+      "fileName": "./fonts/sst-roman.woff"
     },
     {
       "id": "fmxoohrcwkkk8r",
       "name": "sst-ultralight",
       "format": "woff",
-      "weight": "100 900",
+      "weight": "100",
       "style": "normal",
       "url": "./fonts/sst-ultralight.woff",
-      "fileName": "./fonts/sst-ultralight.woff",
-      "outputUrl": "http://127.0.0.1:8765/app/fonts/sst-ultralight.woff"
+      "outputUrl": "http://127.0.0.1:8765/app/fonts/sst-ultralight.woff",
+      "fileName": "./fonts/sst-ultralight.woff"
     }
   ],
   "savedGroups": [
@@ -138,7 +138,7 @@
       "id": "fld_mxptit8a0zg18",
       "name": "commun",
       "parentId": null,
-      "expanded": true
+      "expanded": false
     },
     {
       "id": "fld_mxptj3hhn0ki8",
@@ -13282,7 +13282,6 @@
                   "children": [
                     {
                       "id": "inst_mxrkin3xhpruo",
-                      "kind": "element",
                       "name": "scroll-y",
                       "tag": "div",
                       "text": "",
@@ -13634,7 +13633,6 @@
                       "children": [
                         {
                           "id": "emxrkism6vjcvu",
-                          "kind": "element",
                           "name": "scroll-bar",
                           "tag": "div",
                           "text": "",
@@ -13796,7 +13794,8 @@
                             }
                           ],
                           "states": {},
-                          "children": []
+                          "children": [],
+                          "kind": "element"
                         },
                         {
                           "id": "inst_mxrkm7rbr52bi",
@@ -14822,7 +14821,8 @@
                           "childOverrides": {},
                           "children": []
                         }
-                      ]
+                      ],
+                      "kind": "element"
                     }
                   ],
                   "kind": "element"
@@ -14840,7 +14840,7 @@
     {
       "id": "sc_mxpuplm6thxpk",
       "name": "init",
-      "bg": "",
+      "bg": "https://github.com/badoulagab-commits/figmand",
       "customCss": "",
       "previewStates": {
         "onCreate": {
@@ -17329,7 +17329,6 @@
               "children": [
                 {
                   "id": "inst_mxrnuikhd1e46",
-                  "kind": "element",
                   "name": "startup",
                   "tag": "div",
                   "text": "",
@@ -17688,7 +17687,6 @@
                   "children": [
                     {
                       "id": "emxrnuott54f8c",
-                      "kind": "element",
                       "name": "footerLayout",
                       "tag": "div",
                       "text": "",
@@ -17907,7 +17905,6 @@
                       "children": [
                         {
                           "id": "emxrnuotuchtd8",
-                          "kind": "element",
                           "name": "left",
                           "tag": "div",
                           "text": "",
@@ -18052,7 +18049,6 @@
                           "children": [
                             {
                               "id": "emxrnuotu22i72",
-                              "kind": "element",
                               "name": "footerStates",
                               "tag": "div",
                               "text": "",
@@ -18272,7 +18268,6 @@
                               "children": [
                                 {
                                   "id": "emxrnuotubw8m6",
-                                  "kind": "element",
                                   "name": "txt",
                                   "tag": "div",
                                   "text": "Console",
@@ -18397,11 +18392,11 @@
                                     }
                                   ],
                                   "states": {},
-                                  "children": []
+                                  "children": [],
+                                  "kind": "element"
                                 },
                                 {
                                   "id": "emxrnuotu1eawa",
-                                  "kind": "element",
                                   "name": "state-progress",
                                   "tag": "div",
                                   "text": "",
@@ -18513,7 +18508,6 @@
                                   "children": [
                                     {
                                       "id": "emxrnuotuplqsx",
-                                      "kind": "element",
                                       "name": "progress-bar",
                                       "tag": "div",
                                       "text": "",
@@ -18635,15 +18629,17 @@
                                         }
                                       ],
                                       "states": {},
-                                      "children": []
+                                      "children": [],
+                                      "kind": "element"
                                     }
-                                  ]
+                                  ],
+                                  "kind": "element"
                                 }
-                              ]
+                              ],
+                              "kind": "element"
                             },
                             {
                               "id": "emxrnuotuj55g7",
-                              "kind": "element",
                               "name": "footerStates-2",
                               "tag": "div",
                               "text": "",
@@ -18863,7 +18859,6 @@
                               "children": [
                                 {
                                   "id": "emxrnuotuypw3j",
-                                  "kind": "element",
                                   "name": "txt-2",
                                   "tag": "div",
                                   "text": "",
@@ -18988,11 +18983,11 @@
                                     }
                                   ],
                                   "states": {},
-                                  "children": []
+                                  "children": [],
+                                  "kind": "element"
                                 },
                                 {
                                   "id": "emxrnuotu8zqvt",
-                                  "kind": "element",
                                   "name": "state-progress-2",
                                   "tag": "div",
                                   "text": "",
@@ -19104,7 +19099,6 @@
                                   "children": [
                                     {
                                       "id": "emxrnuotu2usaq",
-                                      "kind": "element",
                                       "name": "progress-bar-2",
                                       "tag": "div",
                                       "text": "",
@@ -19221,15 +19215,17 @@
                                         }
                                       ],
                                       "states": {},
-                                      "children": []
+                                      "children": [],
+                                      "kind": "element"
                                     }
-                                  ]
+                                  ],
+                                  "kind": "element"
                                 }
-                              ]
+                              ],
+                              "kind": "element"
                             },
                             {
                               "id": "emxrnuotuxxt4m",
-                              "kind": "element",
                               "name": "footerStates-3",
                               "tag": "div",
                               "text": "",
@@ -19449,7 +19445,6 @@
                               "children": [
                                 {
                                   "id": "emxrnuotupw3aq",
-                                  "kind": "element",
                                   "name": "txt-3",
                                   "tag": "div",
                                   "text": "",
@@ -19574,11 +19569,11 @@
                                     }
                                   ],
                                   "states": {},
-                                  "children": []
+                                  "children": [],
+                                  "kind": "element"
                                 },
                                 {
                                   "id": "emxrnuotuxfy6w",
-                                  "kind": "element",
                                   "name": "state-progress-3",
                                   "tag": "div",
                                   "text": "",
@@ -19690,7 +19685,6 @@
                                   "children": [
                                     {
                                       "id": "emxrnuotuxsgu5",
-                                      "kind": "element",
                                       "name": "progress-bar-3",
                                       "tag": "div",
                                       "text": "",
@@ -19807,17 +19801,20 @@
                                         }
                                       ],
                                       "states": {},
-                                      "children": []
+                                      "children": [],
+                                      "kind": "element"
                                     }
-                                  ]
+                                  ],
+                                  "kind": "element"
                                 }
-                              ]
+                              ],
+                              "kind": "element"
                             }
-                          ]
+                          ],
+                          "kind": "element"
                         },
                         {
                           "id": "emxrnuotupuhpn",
-                          "kind": "element",
                           "name": "right",
                           "tag": "div",
                           "text": "",
@@ -19954,7 +19951,6 @@
                           "children": [
                             {
                               "id": "emxrnuotur43co",
-                              "kind": "element",
                               "name": "footerBtnGuides",
                               "tag": "div",
                               "text": "",
@@ -20202,7 +20198,6 @@
                               "children": [
                                 {
                                   "id": "emxrnuotuuy7qe",
-                                  "kind": "element",
                                   "name": "ch1",
                                   "tag": "div",
                                   "text": "OK",
@@ -20370,11 +20365,11 @@
                                     }
                                   ],
                                   "states": {},
-                                  "children": []
+                                  "children": [],
+                                  "kind": "element"
                                 },
                                 {
                                   "id": "emxrnuotuirflw",
-                                  "kind": "element",
                                   "name": "ch2",
                                   "tag": "div",
                                   "text": "SELECT",
@@ -20495,17 +20490,20 @@
                                     }
                                   ],
                                   "states": {},
-                                  "children": []
+                                  "children": [],
+                                  "kind": "element"
                                 }
-                              ]
+                              ],
+                              "kind": "element"
                             }
-                          ]
+                          ],
+                          "kind": "element"
                         }
-                      ]
+                      ],
+                      "kind": "element"
                     },
                     {
                       "id": "emxrnuotu3h6pn",
-                      "kind": "element",
                       "name": "headerLayout",
                       "tag": "div",
                       "text": "",
@@ -20764,7 +20762,6 @@
                       "children": [
                         {
                           "id": "emxrnuotulm92w",
-                          "kind": "element",
                           "name": "header-title",
                           "tag": "div",
                           "text": "Select Your Language",
@@ -20851,7 +20848,7 @@
                                 },
                                 {
                                   "p": "font-family",
-                                  "v": "'sst-ultralight'"
+                                  "v": "'sst-medium'"
                                 },
                                 {
                                   "p": "font-weight",
@@ -21005,13 +21002,14 @@
                             }
                           ],
                           "states": {},
-                          "children": []
+                          "children": [],
+                          "kind": "element"
                         }
-                      ]
+                      ],
+                      "kind": "element"
                     },
                     {
                       "id": "emxrnuotux77df",
-                      "kind": "element",
                       "name": "main",
                       "tag": "div",
                       "text": "",
@@ -21165,7 +21163,6 @@
                       "children": [
                         {
                           "id": "emxrnuotuthaup",
-                          "kind": "element",
                           "name": "layout",
                           "tag": "div",
                           "text": "",
@@ -21328,7 +21325,6 @@
                           "children": [
                             {
                               "id": "emxrnuotvjwa2j",
-                              "kind": "element",
                               "name": "scroll-y",
                               "tag": "div",
                               "text": "",
@@ -21680,7 +21676,6 @@
                               "children": [
                                 {
                                   "id": "emxrnuotvtsnhp",
-                                  "kind": "element",
                                   "name": "scroll-bar",
                                   "tag": "div",
                                   "text": "",
@@ -21842,11 +21837,11 @@
                                     }
                                   ],
                                   "states": {},
-                                  "children": []
+                                  "children": [],
+                                  "kind": "element"
                                 },
                                 {
                                   "id": "emxrnuotwx6rgy",
-                                  "kind": "element",
                                   "name": "setting-li-y",
                                   "tag": "div",
                                   "text": "",
@@ -22246,7 +22241,6 @@
                                   "children": [
                                     {
                                       "id": "emxrnuotw7zz3x",
-                                      "kind": "element",
                                       "name": "check",
                                       "tag": "div",
                                       "text": "",
@@ -22366,12 +22360,12 @@
                                         }
                                       ],
                                       "states": {},
-                                      "children": []
+                                      "children": [],
+                                      "kind": "element"
                                     },
                                     {
                                       "id": "emxrnuotw0vtzu",
-                                      "kind": "element",
-                                      "name": "txt",
+                                      "name": "txt-4",
                                       "tag": "div",
                                       "text": "English (United States)",
                                       "onclick": "",
@@ -22487,11 +22481,11 @@
                                         }
                                       ],
                                       "states": {},
-                                      "children": []
+                                      "children": [],
+                                      "kind": "element"
                                     },
                                     {
                                       "id": "emxrnuotwrv4ab",
-                                      "kind": "element",
                                       "name": "wave-c",
                                       "tag": "div",
                                       "text": "",
@@ -22743,7 +22737,6 @@
                                       "children": [
                                         {
                                           "id": "emxrnuotwa00ac",
-                                          "kind": "element",
                                           "name": "wave",
                                           "tag": "div",
                                           "text": "",
@@ -22897,15 +22890,17 @@
                                             }
                                           ],
                                           "states": {},
-                                          "children": []
+                                          "children": [],
+                                          "kind": "element"
                                         }
-                                      ]
+                                      ],
+                                      "kind": "element"
                                     }
-                                  ]
+                                  ],
+                                  "kind": "element"
                                 },
                                 {
                                   "id": "emxrnuotwulzkp",
-                                  "kind": "element",
                                   "name": "setting-li-y-2",
                                   "tag": "div",
                                   "text": "",
@@ -23305,8 +23300,7 @@
                                   "children": [
                                     {
                                       "id": "emxrnuotw2mhm2",
-                                      "kind": "element",
-                                      "name": "check",
+                                      "name": "check-2",
                                       "tag": "div",
                                       "text": "",
                                       "onclick": "",
@@ -23425,12 +23419,12 @@
                                         }
                                       ],
                                       "states": {},
-                                      "children": []
+                                      "children": [],
+                                      "kind": "element"
                                     },
                                     {
                                       "id": "emxrnuotw4jjwh",
-                                      "kind": "element",
-                                      "name": "txt",
+                                      "name": "txt-5",
                                       "tag": "div",
                                       "text": "English (United States)",
                                       "onclick": "",
@@ -23546,12 +23540,12 @@
                                         }
                                       ],
                                       "states": {},
-                                      "children": []
+                                      "children": [],
+                                      "kind": "element"
                                     },
                                     {
                                       "id": "emxrnuotwl0u8l",
-                                      "kind": "element",
-                                      "name": "wave-c",
+                                      "name": "wave-c-2",
                                       "tag": "div",
                                       "text": "",
                                       "onclick": "",
@@ -23802,8 +23796,7 @@
                                       "children": [
                                         {
                                           "id": "emxrnuotwez5gw",
-                                          "kind": "element",
-                                          "name": "wave",
+                                          "name": "wave-2",
                                           "tag": "div",
                                           "text": "",
                                           "onclick": "",
@@ -23956,15 +23949,17 @@
                                             }
                                           ],
                                           "states": {},
-                                          "children": []
+                                          "children": [],
+                                          "kind": "element"
                                         }
-                                      ]
+                                      ],
+                                      "kind": "element"
                                     }
-                                  ]
+                                  ],
+                                  "kind": "element"
                                 },
                                 {
                                   "id": "emxrnuotwe1wpn",
-                                  "kind": "element",
                                   "name": "setting-li-y-3",
                                   "tag": "div",
                                   "text": "",
@@ -24364,8 +24359,7 @@
                                   "children": [
                                     {
                                       "id": "emxrnuotwzd371",
-                                      "kind": "element",
-                                      "name": "check",
+                                      "name": "check-3",
                                       "tag": "div",
                                       "text": "",
                                       "onclick": "",
@@ -24484,12 +24478,12 @@
                                         }
                                       ],
                                       "states": {},
-                                      "children": []
+                                      "children": [],
+                                      "kind": "element"
                                     },
                                     {
                                       "id": "emxrnuotwfasca",
-                                      "kind": "element",
-                                      "name": "txt",
+                                      "name": "txt-6",
                                       "tag": "div",
                                       "text": "English (United States)",
                                       "onclick": "",
@@ -24605,12 +24599,12 @@
                                         }
                                       ],
                                       "states": {},
-                                      "children": []
+                                      "children": [],
+                                      "kind": "element"
                                     },
                                     {
                                       "id": "emxrnuotwlyulj",
-                                      "kind": "element",
-                                      "name": "wave-c",
+                                      "name": "wave-c-3",
                                       "tag": "div",
                                       "text": "",
                                       "onclick": "",
@@ -24861,8 +24855,7 @@
                                       "children": [
                                         {
                                           "id": "emxrnuotw6oj3h",
-                                          "kind": "element",
-                                          "name": "wave",
+                                          "name": "wave-3",
                                           "tag": "div",
                                           "text": "",
                                           "onclick": "",
@@ -25015,15 +25008,17 @@
                                             }
                                           ],
                                           "states": {},
-                                          "children": []
+                                          "children": [],
+                                          "kind": "element"
                                         }
-                                      ]
+                                      ],
+                                      "kind": "element"
                                     }
-                                  ]
+                                  ],
+                                  "kind": "element"
                                 },
                                 {
                                   "id": "emxrnuotwyle3b",
-                                  "kind": "element",
                                   "name": "setting-li-y-4",
                                   "tag": "div",
                                   "text": "",
@@ -25423,8 +25418,7 @@
                                   "children": [
                                     {
                                       "id": "emxrnuotwbpluc",
-                                      "kind": "element",
-                                      "name": "check",
+                                      "name": "check-4",
                                       "tag": "div",
                                       "text": "",
                                       "onclick": "",
@@ -25543,12 +25537,12 @@
                                         }
                                       ],
                                       "states": {},
-                                      "children": []
+                                      "children": [],
+                                      "kind": "element"
                                     },
                                     {
                                       "id": "emxrnuotwtd3qf",
-                                      "kind": "element",
-                                      "name": "txt",
+                                      "name": "txt-7",
                                       "tag": "div",
                                       "text": "English (United States)",
                                       "onclick": "",
@@ -25664,12 +25658,12 @@
                                         }
                                       ],
                                       "states": {},
-                                      "children": []
+                                      "children": [],
+                                      "kind": "element"
                                     },
                                     {
                                       "id": "emxrnuotwsrpih",
-                                      "kind": "element",
-                                      "name": "wave-c",
+                                      "name": "wave-c-4",
                                       "tag": "div",
                                       "text": "",
                                       "onclick": "",
@@ -25920,8 +25914,7 @@
                                       "children": [
                                         {
                                           "id": "emxrnuotweqcnp",
-                                          "kind": "element",
-                                          "name": "wave",
+                                          "name": "wave-4",
                                           "tag": "div",
                                           "text": "",
                                           "onclick": "",
@@ -26074,15 +26067,17 @@
                                             }
                                           ],
                                           "states": {},
-                                          "children": []
+                                          "children": [],
+                                          "kind": "element"
                                         }
-                                      ]
+                                      ],
+                                      "kind": "element"
                                     }
-                                  ]
+                                  ],
+                                  "kind": "element"
                                 },
                                 {
                                   "id": "emxrnuotwhy9xx",
-                                  "kind": "element",
                                   "name": "setting-li-y-5",
                                   "tag": "div",
                                   "text": "",
@@ -26482,8 +26477,7 @@
                                   "children": [
                                     {
                                       "id": "emxrnuotwna17o",
-                                      "kind": "element",
-                                      "name": "check",
+                                      "name": "check-5",
                                       "tag": "div",
                                       "text": "",
                                       "onclick": "",
@@ -26602,12 +26596,12 @@
                                         }
                                       ],
                                       "states": {},
-                                      "children": []
+                                      "children": [],
+                                      "kind": "element"
                                     },
                                     {
                                       "id": "emxrnuotwh4rdk",
-                                      "kind": "element",
-                                      "name": "txt",
+                                      "name": "txt-8",
                                       "tag": "div",
                                       "text": "English (United States)",
                                       "onclick": "",
@@ -26723,12 +26717,12 @@
                                         }
                                       ],
                                       "states": {},
-                                      "children": []
+                                      "children": [],
+                                      "kind": "element"
                                     },
                                     {
                                       "id": "emxrnuotw8wetu",
-                                      "kind": "element",
-                                      "name": "wave-c",
+                                      "name": "wave-c-5",
                                       "tag": "div",
                                       "text": "",
                                       "onclick": "",
@@ -26979,8 +26973,7 @@
                                       "children": [
                                         {
                                           "id": "emxrnuotw3ei92",
-                                          "kind": "element",
-                                          "name": "wave",
+                                          "name": "wave-5",
                                           "tag": "div",
                                           "text": "",
                                           "onclick": "",
@@ -27133,15 +27126,17 @@
                                             }
                                           ],
                                           "states": {},
-                                          "children": []
+                                          "children": [],
+                                          "kind": "element"
                                         }
-                                      ]
+                                      ],
+                                      "kind": "element"
                                     }
-                                  ]
+                                  ],
+                                  "kind": "element"
                                 },
                                 {
                                   "id": "emxrnuotw9ucov",
-                                  "kind": "element",
                                   "name": "setting-li-y-6",
                                   "tag": "div",
                                   "text": "",
@@ -27541,8 +27536,7 @@
                                   "children": [
                                     {
                                       "id": "emxrnuotw714xq",
-                                      "kind": "element",
-                                      "name": "check",
+                                      "name": "check-6",
                                       "tag": "div",
                                       "text": "",
                                       "onclick": "",
@@ -27661,12 +27655,12 @@
                                         }
                                       ],
                                       "states": {},
-                                      "children": []
+                                      "children": [],
+                                      "kind": "element"
                                     },
                                     {
                                       "id": "emxrnuotwfap74",
-                                      "kind": "element",
-                                      "name": "txt",
+                                      "name": "txt-9",
                                       "tag": "div",
                                       "text": "English (United States)",
                                       "onclick": "",
@@ -27782,12 +27776,12 @@
                                         }
                                       ],
                                       "states": {},
-                                      "children": []
+                                      "children": [],
+                                      "kind": "element"
                                     },
                                     {
                                       "id": "emxrnuotwidcnd",
-                                      "kind": "element",
-                                      "name": "wave-c",
+                                      "name": "wave-c-6",
                                       "tag": "div",
                                       "text": "",
                                       "onclick": "",
@@ -28038,8 +28032,7 @@
                                       "children": [
                                         {
                                           "id": "emxrnuotwsr2mg",
-                                          "kind": "element",
-                                          "name": "wave",
+                                          "name": "wave-6",
                                           "tag": "div",
                                           "text": "",
                                           "onclick": "",
@@ -28192,15 +28185,17 @@
                                             }
                                           ],
                                           "states": {},
-                                          "children": []
+                                          "children": [],
+                                          "kind": "element"
                                         }
-                                      ]
+                                      ],
+                                      "kind": "element"
                                     }
-                                  ]
+                                  ],
+                                  "kind": "element"
                                 },
                                 {
                                   "id": "emxrnuotw1gye4",
-                                  "kind": "element",
                                   "name": "setting-li-y-7",
                                   "tag": "div",
                                   "text": "",
@@ -28600,8 +28595,7 @@
                                   "children": [
                                     {
                                       "id": "emxrnuotwu8vo4",
-                                      "kind": "element",
-                                      "name": "check",
+                                      "name": "check-7",
                                       "tag": "div",
                                       "text": "",
                                       "onclick": "",
@@ -28720,12 +28714,12 @@
                                         }
                                       ],
                                       "states": {},
-                                      "children": []
+                                      "children": [],
+                                      "kind": "element"
                                     },
                                     {
                                       "id": "emxrnuotwbf3yg",
-                                      "kind": "element",
-                                      "name": "txt",
+                                      "name": "txt-10",
                                       "tag": "div",
                                       "text": "English (United States)",
                                       "onclick": "",
@@ -28841,12 +28835,12 @@
                                         }
                                       ],
                                       "states": {},
-                                      "children": []
+                                      "children": [],
+                                      "kind": "element"
                                     },
                                     {
                                       "id": "emxrnuotwsqfve",
-                                      "kind": "element",
-                                      "name": "wave-c",
+                                      "name": "wave-c-7",
                                       "tag": "div",
                                       "text": "",
                                       "onclick": "",
@@ -29097,8 +29091,7 @@
                                       "children": [
                                         {
                                           "id": "emxrnuotwwvgnt",
-                                          "kind": "element",
-                                          "name": "wave",
+                                          "name": "wave-7",
                                           "tag": "div",
                                           "text": "",
                                           "onclick": "",
@@ -29251,15 +29244,17 @@
                                             }
                                           ],
                                           "states": {},
-                                          "children": []
+                                          "children": [],
+                                          "kind": "element"
                                         }
-                                      ]
+                                      ],
+                                      "kind": "element"
                                     }
-                                  ]
+                                  ],
+                                  "kind": "element"
                                 },
                                 {
                                   "id": "emxrnuotxsvy8q",
-                                  "kind": "element",
                                   "name": "setting-li-y-8",
                                   "tag": "div",
                                   "text": "",
@@ -29659,8 +29654,7 @@
                                   "children": [
                                     {
                                       "id": "emxrnuotx8sst5",
-                                      "kind": "element",
-                                      "name": "check",
+                                      "name": "check-8",
                                       "tag": "div",
                                       "text": "",
                                       "onclick": "",
@@ -29779,12 +29773,12 @@
                                         }
                                       ],
                                       "states": {},
-                                      "children": []
+                                      "children": [],
+                                      "kind": "element"
                                     },
                                     {
                                       "id": "emxrnuotxaqad7",
-                                      "kind": "element",
-                                      "name": "txt",
+                                      "name": "txt-11",
                                       "tag": "div",
                                       "text": "English (United States)",
                                       "onclick": "",
@@ -29900,12 +29894,12 @@
                                         }
                                       ],
                                       "states": {},
-                                      "children": []
+                                      "children": [],
+                                      "kind": "element"
                                     },
                                     {
                                       "id": "emxrnuotxzahf1",
-                                      "kind": "element",
-                                      "name": "wave-c",
+                                      "name": "wave-c-8",
                                       "tag": "div",
                                       "text": "",
                                       "onclick": "",
@@ -30156,8 +30150,7 @@
                                       "children": [
                                         {
                                           "id": "emxrnuotxuykqb",
-                                          "kind": "element",
-                                          "name": "wave",
+                                          "name": "wave-8",
                                           "tag": "div",
                                           "text": "",
                                           "onclick": "",
@@ -30310,19 +30303,26 @@
                                             }
                                           ],
                                           "states": {},
-                                          "children": []
+                                          "children": [],
+                                          "kind": "element"
                                         }
-                                      ]
+                                      ],
+                                      "kind": "element"
                                     }
-                                  ]
+                                  ],
+                                  "kind": "element"
                                 }
-                              ]
+                              ],
+                              "kind": "element"
                             }
-                          ]
+                          ],
+                          "kind": "element"
                         }
-                      ]
+                      ],
+                      "kind": "element"
                     }
-                  ]
+                  ],
+                  "kind": "element"
                 }
               ],
               "kind": "element"
