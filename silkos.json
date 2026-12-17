@@ -14974,7 +14974,7 @@
                   "id": "gmxptqux2jpqw4",
                   "name": "Text & Font",
                   "disabled": false,
-                  "expanded": false,
+                  "expanded": true,
                   "props": [
                     "font-family",
                     "font-size",
