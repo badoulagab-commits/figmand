@@ -2760,7 +2760,7 @@
       "css": "position: absolute; width: 100%; height: 15%; bottom: 0px; display: flex; justify-content: space-between; align-items: flex-end; animation: show_opac 2s ease forwards;"
     }
   ],
-  "customCss": "::-webkit-scrollbar {\n  width: 1.2vw;            \n}\n\n::-webkit-scrollbar-track {\n  background: transparent;\n}\n\n::-webkit-scrollbar-thumb {\n  background: rgba(255, 255, 255, 0.5);\n  border: .5vw solid transparent;  \n  background-clip: padding-box;\n}\n\n::-webkit-scrollbar-thumb:hover {\n  background: rgba(255, 255, 255, 0.8);\n  background-clip: padding-box;\n}\n*{\nflex-shrink:0;\n}",
+  "customCss": "\n*{\nflex-shrink:0;\n}",
   "models": [
     {
       "id": "m_mxptqux2iut4c",
