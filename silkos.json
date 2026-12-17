@@ -10553,7 +10553,7 @@
                                   "rules": [
                                     {
                                       "p": "transform",
-                                      "v": "scaleX(0.33)"
+                                      "v": "scaleX(0)"
                                     }
                                   ]
                                 },
