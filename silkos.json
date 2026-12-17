@@ -171,6 +171,12 @@
       "name": "buttons",
       "parentId": null,
       "expanded": true
+    },
+    {
+      "id": "fld_mxr64gjieq07b",
+      "name": "navigation",
+      "parentId": null,
+      "expanded": true
     }
   ],
   "animations": [
