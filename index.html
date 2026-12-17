@@ -50,7 +50,7 @@
   button:focus-visible, input:focus-visible, select:focus-visible, .row:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
   button[aria-pressed="true"] { background:var(--accent); color:var(--surface); border-color:var(--accent); }
 
-  .popup { position:fixed; z-index:50; min-width:210px; max-height:60vh; overflow-y:auto;
+  .popup { position:fixed; z-index:260; min-width:210px; max-height:60vh; overflow-y:auto;
            background:var(--surface); border:1px solid var(--line); border-radius:8px;
            box-shadow:0 6px 20px rgba(0,0,0,.2); padding:4px; }
   .popup button { display:block; width:100%; text-align:left; border:0; background:none; border-radius:4px; }
@@ -273,6 +273,45 @@
   .ov-row-head { display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:3px; }
   .ov-row-head span { font-size:.8rem; color:var(--muted); }
   .ov-reset { padding:1px 6px; font-size:.7rem; }
+
+  /* function editor trigger & overlay */
+  .fn-field-btn { width:100%; display:flex; align-items:center; gap:6px; text-align:left;
+                  font:12.5px ui-monospace,Consolas,monospace; color:var(--text); background:var(--bg);
+                  border:1px solid var(--line); border-radius:6px; padding:6px 8px; min-height:31px; }
+  .fn-field-btn:hover { border-color:var(--accent); color:var(--text); }
+  .fn-field-btn.has-val { border-color:color-mix(in srgb, var(--accent) 45%, var(--line)); }
+  .fn-field-preview { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .fn-field-preview.is-empty { color:var(--muted); font-style:italic; }
+  .fn-field-tag { flex:none; font:600 .68rem ui-monospace,Consolas,monospace; color:var(--muted);
+                  border:1px solid var(--line); border-radius:4px; padding:0 4px; line-height:1.45; }
+  .fn-field-btn:hover .fn-field-tag, .fn-field-btn.has-val .fn-field-tag { color:var(--accent); border-color:var(--accent); }
+  .fn-ed { display:flex; flex-direction:column; gap:10px; padding-right:2px; }
+  .fn-ed input, .fn-ed select { margin-bottom:0; }
+  .fn-ed textarea { min-height:66px; flex:0 0 auto; margin-bottom:0; font-size:12.5px; line-height:1.45; padding:8px; tab-size:2; }
+  .fn-ed-block { border:1px solid var(--line); border-radius:7px; padding:9px 10px; background:var(--bg); display:flex; flex-direction:column; gap:7px; }
+  .fn-ed-block-head { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+  .fn-ed-block-head > span { font-size:.8rem; font-weight:600; color:var(--text); }
+  .fn-ed-block-head .fn-sub { font-size:.75rem; color:var(--muted); font-weight:400; margin-left:6px; }
+  .fn-ed-block-head button { padding:3px 9px; font-size:.78rem; }
+  .fn-act-list { display:flex; flex-direction:column; gap:8px; }
+  .fn-act-card { border:1px solid var(--line); border-radius:6px; padding:8px; background:var(--surface); display:flex; flex-direction:column; gap:6px; }
+  .fn-act-top { display:flex; align-items:center; gap:6px; }
+  .fn-act-top .fn-act-num { font:600 .72rem ui-monospace,Consolas,monospace; color:var(--muted); min-width:20px; }
+  .fn-act-top .fn-filter { width:150px; flex:none; font-size:.78rem; padding:3px 7px; }
+  .fn-act-top .opt2 { padding:2px 6px; border:0; background:none; line-height:1.2; opacity:.75; flex:none; font-size:.82rem; }
+  .fn-act-top .opt2:hover { opacity:1; }
+  .fn-act-sel-hint { font:11.5px ui-monospace,Consolas,monospace; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .fn-act-row { display:flex; gap:6px; align-items:flex-start; flex-wrap:wrap; }
+  .fn-act-row .fn-op-sel { width:175px; flex:none; font-size:.82rem; }
+  .fn-act-val { flex:1; min-width:180px; display:flex; gap:5px; align-items:flex-start; }
+  .fn-act-val input, .fn-act-val textarea { flex:1; min-width:0; font:12.5px ui-monospace,Consolas,monospace; }
+  .fn-act-val textarea { min-height:42px; }
+  .fn-act-val button { flex:none; padding:5px 8px; font-size:.76rem; white-space:nowrap; }
+  .fn-preview-wrap { display:flex; flex-direction:column; gap:5px; }
+  .fn-preview-wrap pre { margin-bottom:0; max-height:180px; font-size:12px; color:var(--text); }
+  .fn-ed-chk { display:inline-flex; align-items:center; gap:6px; font-size:.8rem; color:var(--muted); cursor:pointer; user-select:none; }
+  .fn-ed-chk input { width:auto; margin:0; cursor:pointer; }
+  @media (max-width:600px) { .fn-act-row .fn-op-sel { width:100%; } .fn-act-top .fn-filter { width:110px; } }
 
   /* stage */
   main { grid-area:main; display:flex; flex-direction:column; padding:16px; min-width:0; min-height:0; }
@@ -4712,26 +4751,41 @@
       h('label', { class: 'field' }, h('span', {}, 'Type'), typeSel),
       h('label', { class: 'field' }, h('span', {}, 'innerHTML / Text'), textIn)));
 
-    const onclickIn = h('input', { type: 'text', value: e.onclick || '', placeholder: 'optional', spellcheck: false });
-    onclickIn.addEventListener('input', () => { e.onclick = onclickIn.value; persist(); scheduleHistory(); });
-    onclickIn.addEventListener('blur', flushHistory);
-    const onfocusIn = h('input', { type: 'text', value: e.onfocus || '', placeholder: 'optional', spellcheck: false });
-    onfocusIn.addEventListener('input', () => { e.onfocus = onfocusIn.value; persist(); scheduleHistory(); });
-    onfocusIn.addEventListener('blur', flushHistory);
+    const makeFnField = (label, hookName, getVal, setVal, opts = {}) => {
+      const val = getVal();
+      const hasVal = typeof val === 'string' && val.trim().length > 0;
+      const singleLine = hasVal ? val.trim().replace(/\s+/g, ' ') : '';
+      const placeholder = opts.placeholder || 'Click to edit…';
+      const btn = h('button', {
+        type: 'button',
+        class: 'fn-field-btn' + (hasVal ? ' has-val' : ''),
+        title: hasVal ? val : `Click to edit ${label} function`,
+        onclick: () => openFunctionEditor({
+          hookName,
+          ownerLabel: opts.ownerLabel || ('#' + e.name),
+          initialValue: (val !== null && val !== undefined) ? val : (opts.inheritedValue || ''),
+          onSave: nextVal => {
+            setVal(nextVal);
+            renderProps();
+          }
+        })
+      },
+        h('span', { class: 'fn-field-preview' + (hasVal ? '' : ' is-empty') }, hasVal ? singleLine : placeholder),
+        h('span', { class: 'fn-field-tag' }, hasVal ? 'Edit' : 'fx')
+      );
+      return h('div', { class: 'field' }, h('span', {}, label), btn);
+    };
     props.append(h('div', { class: 'grid2' },
-      h('label', { class: 'field' }, h('span', {}, 'onclick'), onclickIn),
-      h('label', { class: 'field' }, h('span', {}, 'onfocus'), onfocusIn)));
+      makeFnField('onclick', 'onclick', () => e.onclick || '', v => { e.onclick = v; persist(); recordHistory(); }),
+      makeFnField('onfocus', 'onfocus', () => e.onfocus || '', v => { e.onfocus = v; persist(); recordHistory(); })));
 
-    const onCreateIn = h('input', { type: 'text', value: e.onCreate || '', placeholder: '() => true', spellcheck: false });
-    onCreateIn.addEventListener('input', () => { e.onCreate = onCreateIn.value; persist(); scheduleHistory(); });
-    onCreateIn.addEventListener('blur', flushHistory);
     const info = findEl(e.id);
     const treeParPh = info && info.parent ? `#${info.parent.name} (from tree)` : 'body or #existingId';
     const parentIn = h('input', { type: 'text', value: e.parent || '', placeholder: treeParPh, spellcheck: false, title: 'Custom parent CSS selector (e.g. #container from another JSON)' });
     parentIn.addEventListener('input', () => { e.parent = parentIn.value; persist(); scheduleHistory(); });
     parentIn.addEventListener('blur', flushHistory);
     props.append(h('div', { class: 'grid2' },
-      h('label', { class: 'field' }, h('span', {}, 'onCreate'), onCreateIn),
+      makeFnField('onCreate', 'onCreate', () => e.onCreate || '', v => { e.onCreate = v; persist(); recordHistory(); }, { placeholder: '() => true' }),
       h('label', { class: 'field' }, h('span', {}, 'Parent selector'), parentIn)));
 
     // custom keys (key: value pairs exported as item.customKeys)
@@ -4968,17 +5022,49 @@
       textRow
     ));
 
-    const onclickRow = makeOverrideRow('onclick override', inst.onclick, mRoot ? mRoot.onclick : '',
-      val => { inst.onclick = val; persist(); scheduleHistory(); },
+    const makeFnOverrideRow = (label, hookName, curVal, inheritedVal, onSet, onReset, fallbackPh = 'Click to edit…') => {
+      const isOv = curVal !== null && curVal !== undefined && curVal !== '';
+      const hasCur = curVal !== null && curVal !== undefined;
+      const previewSrc = isOv ? curVal : (inheritedVal || '');
+      const singleLine = previewSrc.trim().replace(/\s+/g, ' ');
+      const btn = h('button', {
+        type: 'button',
+        class: 'fn-field-btn' + (isOv ? ' has-val' : ''),
+        title: previewSrc || `Click to edit ${label}`,
+        onclick: () => openFunctionEditor({
+          hookName,
+          ownerLabel: '#' + inst.name,
+          initialValue: hasCur ? curVal : (inheritedVal || ''),
+          onSave: nextVal => { onSet(nextVal); renderProps(); }
+        })
+      },
+        h('span', { class: 'fn-field-preview' + (singleLine ? '' : ' is-empty') },
+          isOv ? singleLine : (singleLine ? `${singleLine} (model)` : fallbackPh)),
+        h('span', { class: 'fn-field-tag' }, isOv ? 'Edit' : 'fx')
+      );
+      const resetBtn = h('button', {
+        type: 'button', class: 'ov-reset',
+        hidden: !hasCur,
+        title: 'Reset to model value',
+        onclick: () => { onReset(); renderProps(); }
+      }, '↺');
+      return h('div', { class: 'field' },
+        h('div', { class: 'ov-row-head' }, h('span', {}, label), isOv ? h('span', { class: 'ov-badge' }, 'overridden') : '', resetBtn),
+        btn
+      );
+    };
+
+    const onclickRow = makeFnOverrideRow('onclick override', 'onclick', inst.onclick, mRoot ? mRoot.onclick : '',
+      val => { inst.onclick = val; persist(); recordHistory(); },
       () => { inst.onclick = null; persist(); recordHistory(); });
-    const onfocusRow = makeOverrideRow('onfocus override', inst.onfocus, mRoot ? mRoot.onfocus : '',
-      val => { inst.onfocus = val; persist(); scheduleHistory(); },
+    const onfocusRow = makeFnOverrideRow('onfocus override', 'onfocus', inst.onfocus, mRoot ? mRoot.onfocus : '',
+      val => { inst.onfocus = val; persist(); recordHistory(); },
       () => { inst.onfocus = null; persist(); recordHistory(); });
     props.append(h('div', { class: 'grid2' }, onclickRow, onfocusRow));
 
-    const onCreateRow = makeOverrideRow('onCreate override', inst.onCreate, mRoot ? mRoot.onCreate : '',
-      val => { inst.onCreate = val; persist(); scheduleHistory(); },
-      () => { inst.onCreate = null; persist(); recordHistory(); });
+    const onCreateRow = makeFnOverrideRow('onCreate override', 'onCreate', inst.onCreate, mRoot ? mRoot.onCreate : '',
+      val => { inst.onCreate = val; persist(); recordHistory(); },
+      () => { inst.onCreate = null; persist(); recordHistory(); }, '() => true');
     const info = findEl(inst.id);
     const treeParPh = info && info.parent ? `#${info.parent.name} (from tree)` : 'body or #existingId';
     const parentIn = h('input', { type: 'text', value: inst.parent || '', placeholder: treeParPh, spellcheck: false });
@@ -7315,6 +7401,727 @@
     );
     document.body.append(back);
   }
+  /* ---------- Visual Function Editor (onclick / onfocus / onCreate) ---------- */
+  const FN_ACTION_OPS = [
+    { value: 'addClass', label: 'Add class(es)' },
+    { value: 'removeClass', label: 'Remove class(es)' },
+    { value: 'setText', label: 'Change textContent' },
+    { value: 'setAttr', label: 'Add / set custom key' },
+    { value: 'setOnclick', label: 'Change onclick' },
+    { value: 'setOnfocus', label: 'Change onfocus' }
+  ];
+
+  function jsStr(s) {
+    return "'" + String(s ?? '')
+      .replace(/\\/g, '\\\\')
+      .replace(/'/g, "\\'")
+      .replace(/\r/g, '\\r')
+      .replace(/\n/g, '\\n')
+      .replace(/\t/g, '\\t')
+      .replace(/\u2028/g, '\\u2028')
+      .replace(/\u2029/g, '\\u2029') + "'";
+  }
+
+  function unescapeJsStr(lit) {
+    const raw = String(lit || '').trim();
+    if (raw.length < 2) return null;
+    const q = raw[0];
+    if ((q !== "'" && q !== '"') || raw[raw.length - 1] !== q) return null;
+    let out = '';
+    for (let i = 1; i < raw.length - 1; i++) {
+      const ch = raw[i];
+      if (ch === '\\') {
+        i++;
+        if (i >= raw.length - 1) return null;
+        const esc = raw[i];
+        if (esc === 'n') out += '\n';
+        else if (esc === 'r') out += '\r';
+        else if (esc === 't') out += '\t';
+        else if (esc === 'b') out += '\b';
+        else if (esc === 'f') out += '\f';
+        else if (esc === 'v') out += '\v';
+        else if (esc === '0') out += '\0';
+        else if (esc === 'u') {
+          const hex = raw.slice(i + 1, i + 5);
+          if (!/^[0-9a-fA-F]{4}$/.test(hex)) return null;
+          out += String.fromCharCode(parseInt(hex, 16));
+          i += 4;
+        } else if (esc === 'x') {
+          const hex = raw.slice(i + 1, i + 3);
+          if (!/^[0-9a-fA-F]{2}$/.test(hex)) return null;
+          out += String.fromCharCode(parseInt(hex, 16));
+          i += 2;
+        } else {
+          out += esc;
+        }
+      } else if (ch === q) {
+        return null;
+      } else {
+        out += ch;
+      }
+    }
+    return out;
+  }
+
+  function parseJsStrArgs(argsSrc) {
+    const s = String(argsSrc || '').trim();
+    if (!s) return [];
+    const out = [];
+    let i = 0;
+    while (i < s.length) {
+      while (i < s.length && /\s/.test(s[i])) i++;
+      if (i >= s.length) break;
+      const q = s[i];
+      if (q !== "'" && q !== '"') return null;
+      let j = i + 1;
+      while (j < s.length && s[j] !== q) {
+        if (s[j] === '\\') j += 2;
+        else j++;
+      }
+      if (j >= s.length) return null;
+      const val = unescapeJsStr(s.slice(i, j + 1));
+      if (val === null) return null;
+      out.push(val);
+      i = j + 1;
+      while (i < s.length && /\s/.test(s[i])) i++;
+      if (i < s.length) {
+        if (s[i] !== ',') return null;
+        i++;
+      }
+    }
+    return out;
+  }
+
+  function collectElementPathsFromItems(items) {
+    const byId = new Map();
+    (items || []).forEach(it => { if (it && it.id) byId.set(it.id, it); });
+    const cache = new Map();
+    const buildChain = (id, seen = new Set()) => {
+      if (cache.has(id)) return cache.get(id);
+      if (seen.has(id)) return { pathSegs: [id], selSegs: ['#' + id] };
+      const it = byId.get(id);
+      if (!it) return { pathSegs: [id], selSegs: ['#' + id] };
+      const nextSeen = new Set(seen);
+      nextSeen.add(id);
+      const rawParent = String(it.parent || '').trim();
+      let res;
+      if (rawParent && rawParent.startsWith('#') && byId.has(rawParent.slice(1))) {
+        const up = buildChain(rawParent.slice(1), nextSeen);
+        res = { pathSegs: [...up.pathSegs, it.id], selSegs: [...up.selSegs, '#' + it.id] };
+      } else if (rawParent) {
+        const labelSeg = rawParent.startsWith('#') ? rawParent.slice(1) : rawParent;
+        res = { pathSegs: [labelSeg, it.id], selSegs: [rawParent, '#' + it.id] };
+      } else {
+        res = { pathSegs: [it.id], selSegs: ['#' + it.id] };
+      }
+      cache.set(id, res);
+      return res;
+    };
+    return (items || []).filter(it => it && it.id).map(it => {
+      const chain = buildChain(it.id);
+      return {
+        id: it.id,
+        path: chain.pathSegs.join('/'),
+        selector: chain.selSegs.join(' > ')
+      };
+    });
+  }
+
+  function collectProjectElementPathGroups(p = P()) {
+    const groups = [];
+    const curModel = activeModel();
+    const curSc = activeScenario();
+    const addGroup = (label, nodes) => {
+      const items = extractScenarioItems(p, { nodes: nodes || [] });
+      const entries = collectElementPathsFromItems(items);
+      if (entries.length) groups.push({ label, entries });
+    };
+    if (curModel) addGroup(`Model: ${curModel.name} (current)`, curModel.elements);
+    if (curSc) addGroup(`Scenario: ${curSc.name}${curModel ? ' (active)' : ' (current)'}`, curSc.nodes);
+    (p.scenarios || []).forEach(sc => {
+      if (curSc && sc.id === curSc.id) return;
+      addGroup(`Scenario: ${sc.name}`, sc.nodes);
+    });
+    if (!curModel) {
+      (p.models || []).forEach(m => addGroup(`Model: ${m.name}`, m.elements));
+    } else {
+      (p.models || []).forEach(m => {
+        if (m.id === curModel.id) return;
+        addGroup(`Model: ${m.name}`, m.elements);
+      });
+    }
+    return groups;
+  }
+
+  function compileFunctionBuilder({ before = '', actions = [], after = '', wrapOnCreate = false }) {
+    const sections = [];
+    const beforeTrim = String(before || '').trim();
+    if (beforeTrim) sections.push(beforeTrim);
+
+    // Group consecutive actions targeting the same selector into one if (target) block
+    const grouped = [];
+    (actions || []).forEach(act => {
+      const sel = String((act && act.selector) || '').trim();
+      if (!sel) return;
+      let stmt = '';
+      if (act.op === 'addClass' || act.op === 'removeClass') {
+        const clsList = String(act.value || '').trim().split(/\s+/).filter(Boolean);
+        if (!clsList.length) return;
+        const method = act.op === 'addClass' ? 'add' : 'remove';
+        stmt = `__T__.classList.${method}(${clsList.map(jsStr).join(', ')});`;
+      } else if (act.op === 'setText') {
+        stmt = `__T__.textContent = ${jsStr(act.value ?? '')};`;
+      } else if (act.op === 'setAttr') {
+        const k = String(act.key || '').trim();
+        if (!k) return;
+        stmt = `__T__.setAttribute(${jsStr(k)}, ${jsStr(act.value ?? '')});`;
+      } else if (act.op === 'setOnclick') {
+        stmt = `__T__.setAttribute('onclick', ${jsStr(act.value ?? '')});`;
+      } else if (act.op === 'setOnfocus') {
+        stmt = `__T__.setAttribute('onfocus', ${jsStr(act.value ?? '')});`;
+      } else {
+        return;
+      }
+      const prev = grouped[grouped.length - 1];
+      if (prev && prev.selector === sel) prev.stmts.push(stmt);
+      else grouped.push({ selector: sel, stmts: [stmt] });
+    });
+
+    if (grouped.length) {
+      const blockLines = grouped.map((g, idx) => {
+        const varName = idx === 0 ? 'target' : `target${idx + 1}`;
+        const body = g.stmts.map(st => '  ' + st.replace(/^__T__/, varName)).join('\n');
+        return `const ${varName} = document.querySelector(${jsStr(g.selector)});\nif (${varName}) {\n${body}\n}`;
+      });
+      sections.push(blockLines.join('\n'));
+    }
+
+    const afterTrim = String(after || '').trim();
+    if (afterTrim) sections.push(afterTrim);
+
+    let body = sections.join('\n\n');
+    if (wrapOnCreate) {
+      const hasReturn = /(?:^|[;\n\r{}])\s*return\b/.test(body);
+      const inner = body ? (hasReturn ? body : `${body}\nreturn true;`) : 'return true;';
+      return `(item) => {\n${inner.split('\n').map(l => '  ' + l).join('\n')}\n}`;
+    }
+    return body;
+  }
+
+  function parseFunctionCodeToBuilder(code, hookName = 'onclick') {
+    const raw = String(code || '');
+    const trimmed = raw.trim();
+    let wrapOnCreate = false;
+    let body = trimmed;
+
+    if (hookName === 'onCreate') {
+      const wm = trimmed.match(/^\(\s*item\s*\)\s*=>\s*\{([\s\S]*)\}$/);
+      if (wm) {
+        wrapOnCreate = true;
+        body = wm[1].replace(/^\r?\n/, '').replace(/\r?\n$/, '')
+          .split(/\r?\n/).map(l => l.startsWith('  ') ? l.slice(2) : l).join('\n').trim();
+        body = body.replace(/\n?return true;$/, '').trim();
+      } else if (!trimmed) {
+        wrapOnCreate = false;
+      }
+    }
+
+    const parseStmt = (line, varName) => {
+      const t = line.trim();
+      if (!t.startsWith(varName + '.')) return null;
+      const rest = t.slice(varName.length + 1).replace(/;$/, '');
+      const cm = rest.match(/^classList\.(add|remove)\(([\s\S]*)\)$/);
+      if (cm) {
+        const args = parseJsStrArgs(cm[2]);
+        if (!args || !args.length) return null;
+        return { op: cm[1] === 'add' ? 'addClass' : 'removeClass', value: args.join(' ') };
+      }
+      const tm = rest.match(/^textContent\s*=\s*([\s\S]+)$/);
+      if (tm) {
+        const val = unescapeJsStr(tm[1]);
+        if (val === null) return null;
+        return { op: 'setText', value: val };
+      }
+      const am = rest.match(/^setAttribute\(([\s\S]*)\)$/);
+      if (am) {
+        const args = parseJsStrArgs(am[1]);
+        if (!args || args.length !== 2) return null;
+        if (args[0] === 'onclick') return { op: 'setOnclick', value: args[1] };
+        if (args[0] === 'onfocus') return { op: 'setOnfocus', value: args[1] };
+        return { op: 'setAttr', key: args[0], value: args[1] };
+      }
+      return null;
+    };
+
+    const safeBlockRe = /const\s+(target\d*)\s*=\s*document\.querySelector\(('(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*")\);\s*if\s*\(\1\)\s*\{([\s\S]*?)\n\}/g;
+    const matches = [];
+    let m;
+    while ((m = safeBlockRe.exec(body)) !== null) {
+      const varName = m[1];
+      const selector = unescapeJsStr(m[2]);
+      if (selector === null) continue;
+      const innerLines = m[3].split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (!innerLines.length) continue;
+      const parsedActs = [];
+      let allOk = true;
+      for (const ln of innerLines) {
+        const act = parseStmt(ln, varName);
+        if (!act) { allOk = false; break; }
+        parsedActs.push({ selector, ...act });
+      }
+      if (allOk) matches.push({ start: m.index, end: safeBlockRe.lastIndex, actions: parsedActs });
+    }
+
+    if (!matches.length) {
+      return { before: wrapOnCreate ? body : raw, actions: [], after: '', wrapOnCreate };
+    }
+
+    // Take the largest contiguous (whitespace-only separated) run of matched blocks so nothing between blocks is lost
+    let bestRun = [matches[0]];
+    let curRun = [matches[0]];
+    for (let i = 1; i < matches.length; i++) {
+      const between = body.slice(matches[i - 1].end, matches[i].start);
+      if (/^\s*$/.test(between)) {
+        curRun.push(matches[i]);
+      } else {
+        if (curRun.length > bestRun.length) bestRun = curRun;
+        curRun = [matches[i]];
+      }
+    }
+    if (curRun.length > bestRun.length) bestRun = curRun;
+
+    const first = bestRun[0];
+    const last = bestRun[bestRun.length - 1];
+    return {
+      before: body.slice(0, first.start).trim(),
+      actions: bestRun.flatMap(r => r.actions),
+      after: body.slice(last.end).trim(),
+      wrapOnCreate
+    };
+  }
+
+  function validateGeneratedJs(code, hookName) {
+    const s = String(code || '').trim();
+    if (!s) return null;
+    try {
+      if (hookName === 'onCreate') {
+        new Function('item', 'return (' + s + ')');
+      } else {
+        new Function('event', s);
+      }
+      return null;
+    } catch (err) {
+      return err && err.message ? err.message : 'Invalid JavaScript syntax';
+    }
+  }
+
+  function openFunctionEditor({ hookName = 'onclick', ownerLabel = '', initialValue = '', onSave }) {
+    flushHistory();
+    closeMenu();
+    closeColorPop();
+    const prev = document.activeElement;
+    const p = P();
+    const pathGroups = collectProjectElementPathGroups(p);
+    const allEntries = pathGroups.flatMap(g => g.entries);
+    const defaultSelector = allEntries.length ? allEntries[0].selector : '';
+
+    const parsed = parseFunctionCodeToBuilder(initialValue, hookName);
+    const draft = {
+      before: parsed.before,
+      actions: parsed.actions.map(a => ({
+        selector: a.selector || defaultSelector,
+        op: a.op || 'addClass',
+        key: a.key || '',
+        value: a.value ?? ''
+      })),
+      after: parsed.after,
+      wrapOnCreate: hookName === 'onCreate' ? (parsed.wrapOnCreate || (!String(initialValue || '').trim())) : false
+    };
+    const isInitialRawUnwrappedOnCreate = hookName === 'onCreate' && !parsed.wrapOnCreate && String(initialValue || '').trim().length > 0 && !parsed.actions.length;
+    if (isInitialRawUnwrappedOnCreate) draft.wrapOnCreate = false;
+
+    const errEl = h('div', { class: 'err', hidden: true });
+    const previewCode = h('code', {});
+    const previewPre = h('pre', {}, previewCode);
+
+    const beforeTa = h('textarea', {
+      value: draft.before,
+      spellcheck: false,
+      placeholder: hookName === 'onCreate' ? '// Optional JS at start (e.g. console.log(item));' : '// Optional JS executed before the target actions…',
+      'aria-label': 'Custom code before'
+    });
+    const afterTa = h('textarea', {
+      value: draft.after,
+      spellcheck: false,
+      placeholder: hookName === 'onCreate' ? '// Optional JS at end (e.g. return true;)' : '// Optional JS executed after the target actions…',
+      'aria-label': 'Custom code after'
+    });
+
+    const wrapChk = h('input', { type: 'checkbox', checked: !!draft.wrapOnCreate });
+    const getCompiled = () => {
+      const shouldWrap = hookName === 'onCreate' && wrapChk.checked && (
+        draft.actions.length > 0 || draft.before.trim().length > 0 || draft.after.trim().length > 0
+      );
+      return compileFunctionBuilder({
+        before: draft.before,
+        actions: draft.actions,
+        after: draft.after,
+        wrapOnCreate: shouldWrap
+      });
+    };
+
+    const syncPreview = () => {
+      const out = getCompiled();
+      previewCode.textContent = out || '// (empty — nothing will run)';
+      const syntaxErr = validateGeneratedJs(out, hookName);
+      if (syntaxErr) {
+        errEl.textContent = 'Syntax warning: ' + syntaxErr;
+        errEl.hidden = false;
+      } else {
+        errEl.textContent = '';
+        errEl.hidden = true;
+      }
+    };
+
+    beforeTa.addEventListener('input', () => { draft.before = beforeTa.value; syncPreview(); });
+    afterTa.addEventListener('input', () => { draft.after = afterTa.value; syncPreview(); });
+    wrapChk.addEventListener('change', () => { draft.wrapOnCreate = wrapChk.checked; syncPreview(); });
+
+    const actListEl = h('div', { class: 'fn-act-list' });
+    const actCountEl = h('span', { class: 'fn-sub' });
+
+    const openClassPicker = (anchor, currentVal, onPick) => {
+      const allCls = (P().classes || []);
+      if (!allCls.length) {
+        openMenu(anchor, [{ label: 'No saved CSS classes yet', disabled: true, action() {} }]);
+        return;
+      }
+      const existing = new Set(String(currentVal || '').trim().split(/\s+/).filter(Boolean));
+      openMenu(anchor, allCls.map(c => ({
+        label: `.${c.name}` + (existing.has(c.name) ? ' (added)' : ''),
+        disabled: existing.has(c.name),
+        action: () => {
+          existing.add(c.name);
+          onPick([...existing].join(' '));
+        }
+      })));
+    };
+
+    const buildTargetSelect = (act, filterText) => {
+      const q = String(filterText || '').trim().toLowerCase();
+      const sel = h('select', { 'aria-label': 'Choose target element' });
+      let matchedCurrent = false;
+      pathGroups.forEach(g => {
+        const filtered = q
+          ? g.entries.filter(en => en.path.toLowerCase().includes(q) || en.selector.toLowerCase().includes(q))
+          : g.entries;
+        if (!filtered.length) return;
+        const og = h('optgroup', { label: g.label });
+        filtered.forEach(en => {
+          const isSel = en.selector === act.selector;
+          if (isSel) matchedCurrent = true;
+          og.append(h('option', { value: en.selector, selected: isSel }, en.path));
+        });
+        sel.append(og);
+      });
+      if (!matchedCurrent && act.selector) {
+        const known = allEntries.find(en => en.selector === act.selector);
+        const fallbackLabel = known ? `${known.path} (selected)` : `${act.selector.replace(/#/g, '').replace(/\s*>\s*/g, '/')} (custom)`;
+        sel.insertBefore(
+          h('option', { value: act.selector, selected: true }, fallbackLabel),
+          sel.firstChild
+        );
+      }
+      if (!sel.children.length) {
+        sel.append(h('option', { value: '' }, 'No elements found'));
+      }
+      return sel;
+    };
+
+    const renderActions = () => {
+      actListEl.replaceChildren();
+      actCountEl.textContent = draft.actions.length ? `(${draft.actions.length})` : '';
+      if (!draft.actions.length) {
+        actListEl.append(h('div', { class: 'muted', style: 'font-size:.8rem; padding:4px 2px;' },
+          'No target actions yet — click "+ Add action" to pick an element and update its classes, text, attributes, onclick, or onfocus.'));
+        syncPreview();
+        return;
+      }
+
+      draft.actions.forEach((act, idx) => {
+        const filterIn = h('input', {
+          type: 'search', class: 'fn-filter', placeholder: 'Filter elements…',
+          'aria-label': 'Filter target elements'
+        });
+        let targetSel = buildTargetSelect(act, '');
+        const selHint = h('div', { class: 'fn-act-sel-hint' },
+          act.selector ? `document.querySelector(${jsStr(act.selector)})` : 'Select a target element');
+
+        const bindTargetSel = sEl => {
+          sEl.addEventListener('change', () => {
+            act.selector = sEl.value;
+            selHint.textContent = act.selector ? `document.querySelector(${jsStr(act.selector)})` : 'Select a target element';
+            syncPreview();
+          });
+        };
+        bindTargetSel(targetSel);
+
+        const selSlot = h('div', {}, targetSel);
+        filterIn.addEventListener('input', () => {
+          const nextSel = buildTargetSelect(act, filterIn.value);
+          bindTargetSel(nextSel);
+          targetSel = nextSel;
+          selSlot.replaceChildren(nextSel);
+        });
+
+        const opSel = h('select', { class: 'fn-op-sel', 'aria-label': 'Action type' },
+          ...FN_ACTION_OPS.map(o => h('option', { value: o.value, selected: o.value === act.op }, o.label))
+        );
+        const valSlot = h('div', { class: 'fn-act-val' });
+
+        const renderValInputs = () => {
+          valSlot.replaceChildren();
+          if (act.op === 'addClass' || act.op === 'removeClass') {
+            const clsIn = h('input', {
+              type: 'text', value: act.value || '', spellcheck: false,
+              placeholder: 'class1 class2', 'aria-label': 'Class names (space separated)'
+            });
+            clsIn.addEventListener('input', () => { act.value = clsIn.value; syncPreview(); });
+            const pickBtn = h('button', {
+              type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': 'false',
+              title: 'Pick from saved CSS classes',
+              onclick: ev => openClassPicker(ev.currentTarget, clsIn.value, next => {
+                clsIn.value = next;
+                act.value = next;
+                syncPreview();
+              })
+            }, '+ Class');
+            valSlot.append(clsIn, pickBtn);
+          } else if (act.op === 'setText') {
+            const txtIn = h('input', {
+              type: 'text', value: act.value ?? '', spellcheck: false,
+              placeholder: 'New textContent', 'aria-label': 'New textContent'
+            });
+            txtIn.addEventListener('input', () => { act.value = txtIn.value; syncPreview(); });
+            valSlot.append(txtIn);
+          } else if (act.op === 'setAttr') {
+            const kIn = h('input', {
+              type: 'text', value: act.key || '', spellcheck: false,
+              placeholder: 'key (e.g. data-state)', 'aria-label': 'Attribute key'
+            });
+            const vIn = h('input', {
+              type: 'text', value: act.value ?? '', spellcheck: false,
+              placeholder: 'value', 'aria-label': 'Attribute value'
+            });
+            kIn.addEventListener('input', () => { act.key = kIn.value; syncPreview(); });
+            vIn.addEventListener('input', () => { act.value = vIn.value; syncPreview(); });
+            valSlot.append(kIn, vIn);
+          } else if (act.op === 'setOnclick' || act.op === 'setOnfocus') {
+            const subHook = act.op === 'setOnclick' ? 'onclick' : 'onfocus';
+            const fnTa = h('textarea', {
+              value: act.value ?? '', spellcheck: false,
+              placeholder: `New ${subHook} function code`, 'aria-label': `New ${subHook} code`
+            });
+            fnTa.addEventListener('input', () => { act.value = fnTa.value; syncPreview(); });
+            const nestedBtn = h('button', {
+              type: 'button', title: `Open function editor for target's ${subHook}`,
+              onclick: () => openFunctionEditor({
+                hookName: subHook,
+                ownerLabel: act.selector ? act.selector.replace(/#/g, '').replace(/\s*>\s*/g, '/') : 'target',
+                initialValue: act.value || '',
+                onSave: nextCode => {
+                  act.value = nextCode;
+                  fnTa.value = nextCode;
+                  syncPreview();
+                }
+              })
+            }, 'Edit…');
+            valSlot.append(fnTa, nestedBtn);
+          }
+        };
+        renderValInputs();
+
+        opSel.addEventListener('change', () => {
+          const prevOp = act.op;
+          act.op = opSel.value;
+          if ((prevOp === 'addClass' || prevOp === 'removeClass') && (act.op === 'addClass' || act.op === 'removeClass')) {
+            // keep class list
+          } else if ((prevOp === 'setOnclick' || prevOp === 'setOnfocus') && (act.op === 'setOnclick' || act.op === 'setOnfocus')) {
+            // keep handler code
+          } else {
+            act.value = '';
+          }
+          renderValInputs();
+          syncPreview();
+        });
+
+        const upBtn = h('button', {
+          type: 'button', class: 'opt2', title: 'Move up', 'aria-label': 'Move action up',
+          disabled: idx === 0,
+          onclick: () => {
+            if (idx === 0) return;
+            [draft.actions[idx - 1], draft.actions[idx]] = [draft.actions[idx], draft.actions[idx - 1]];
+            renderActions();
+          }
+        }, '↑');
+        const downBtn = h('button', {
+          type: 'button', class: 'opt2', title: 'Move down', 'aria-label': 'Move action down',
+          disabled: idx === draft.actions.length - 1,
+          onclick: () => {
+            if (idx >= draft.actions.length - 1) return;
+            [draft.actions[idx], draft.actions[idx + 1]] = [draft.actions[idx + 1], draft.actions[idx]];
+            renderActions();
+          }
+        }, '↓');
+        const delBtn = h('button', {
+          type: 'button', class: 'opt2', title: 'Remove action', 'aria-label': 'Remove action',
+          onclick: () => { draft.actions.splice(idx, 1); renderActions(); }
+        }, '×');
+
+        const card = h('div', { class: 'fn-act-card' },
+          h('div', { class: 'fn-act-top' },
+            h('span', { class: 'fn-act-num' }, `#${idx + 1}`),
+            h('span', { style: 'font-size:.76rem; color:var(--muted);' }, 'Choose element'),
+            h('span', { class: 'spacer' }),
+            filterIn, upBtn, downBtn, delBtn
+          ),
+          selSlot,
+          selHint,
+          h('div', { class: 'fn-act-row' }, opSel, valSlot)
+        );
+        actListEl.append(card);
+      });
+      syncPreview();
+    };
+
+    const addActBtn = h('button', {
+      type: 'button',
+      onclick: () => {
+        draft.actions.push({ selector: defaultSelector, op: 'addClass', key: '', value: '' });
+        if (hookName === 'onCreate' && !isInitialRawUnwrappedOnCreate) {
+          wrapChk.checked = true;
+          draft.wrapOnCreate = true;
+        }
+        renderActions();
+        const cards = actListEl.querySelectorAll('.fn-act-card');
+        const lastCard = cards[cards.length - 1];
+        if (lastCard) {
+          const s = lastCard.querySelector('select');
+          if (s) s.focus();
+        }
+      }
+    }, '+ Add action');
+
+    renderActions();
+
+    let back;
+    const isTopModal = () => {
+      const all = document.querySelectorAll('.modal-back');
+      return all.length && all[all.length - 1] === back;
+    };
+    const close = () => {
+      closeMenu();
+      document.removeEventListener('keydown', onKey, true);
+      back.remove();
+      try { prev && prev.focus && prev.focus(); } catch (e) {}
+    };
+    const doSave = () => {
+      const out = getCompiled();
+      if (onSave) onSave(out);
+      say(`Saved ${hookName}${ownerLabel ? ' on ' + ownerLabel : ''}`);
+      close();
+    };
+    const onKey = ev => {
+      if (!isTopModal()) return;
+      if (ev.key === 'Escape') {
+        ev.preventDefault(); ev.stopPropagation();
+        if (document.querySelector('.popup')) { closeMenu(); return; }
+        close();
+      }
+      if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') { ev.preventDefault(); ev.stopPropagation(); doSave(); }
+    };
+
+    const copyPreviewBtn = h('button', {
+      type: 'button',
+      onclick: async () => {
+        const out = getCompiled();
+        try { await navigator.clipboard.writeText(out); say('Copied generated function'); }
+        catch { say('Copy failed'); }
+      }
+    }, 'Copy');
+    const clearBtn = h('button', {
+      type: 'button', class: 'danger',
+      onclick: () => {
+        draft.before = ''; draft.actions = []; draft.after = '';
+        beforeTa.value = ''; afterTa.value = '';
+        renderActions();
+      }
+    }, 'Clear all');
+    const cancelBtn = h('button', { type: 'button', onclick: close }, 'Cancel');
+    const saveBtn = h('button', {
+      type: 'button', onclick: doSave,
+      style: 'background:var(--accent); color:var(--surface); border-color:var(--accent);'
+    }, 'Save');
+
+    const titleText = `Edit ${hookName}` + (ownerLabel ? ` — ${ownerLabel}` : '');
+    const wrapRow = hookName === 'onCreate'
+      ? h('label', { class: 'fn-ed-chk' }, wrapChk, 'Wrap in (item) => { … return true; }')
+      : '';
+
+    const scrollBody = h('div', { class: 'modal-scroll fn-ed' },
+      h('div', { class: 'fn-ed-block' },
+        h('div', { class: 'fn-ed-block-head' },
+          h('span', {}, 'Before', h('span', { class: 'fn-sub' }, 'Custom code at start'))
+        ),
+        beforeTa
+      ),
+      h('div', { class: 'fn-ed-block' },
+        h('div', { class: 'fn-ed-block-head' },
+          h('span', {}, 'Target Actions', actCountEl),
+          addActBtn
+        ),
+        actListEl
+      ),
+      h('div', { class: 'fn-ed-block' },
+        h('div', { class: 'fn-ed-block-head' },
+          h('span', {}, 'After', h('span', { class: 'fn-sub' }, 'Custom code at end'))
+        ),
+        afterTa
+      ),
+      h('div', { class: 'fn-preview-wrap' },
+        h('div', { class: 'fn-ed-block-head' },
+          h('span', {}, 'Output Function Preview'),
+          h('div', { style: 'display:flex; align-items:center; gap:8px;' }, wrapRow, copyPreviewBtn)
+        ),
+        previewPre,
+        errEl
+      )
+    );
+
+    const depth = document.querySelectorAll('.modal-back').length;
+    back = h('div', {
+      class: 'modal-back',
+      style: `z-index:${200 + depth * 2};`,
+      onclick: ev => { if (ev.target === back) close(); }
+    },
+      h('div', { class: 'modal modal-wide', role: 'dialog', 'aria-modal': 'true', 'aria-label': titleText },
+        h('p', { style: 'font-weight:600; margin-bottom:10px;' }, titleText),
+        scrollBody,
+        h('div', { class: 'actions', style: 'margin-top:12px;' },
+          clearBtn, h('span', { class: 'spacer' }), cancelBtn, saveBtn
+        )
+      )
+    );
+    document.addEventListener('keydown', onKey, true);
+    document.body.append(back);
+    if (draft.actions.length) {
+      const firstSel = actListEl.querySelector('select');
+      if (firstSel) firstSel.focus();
+    } else {
+      beforeTa.focus();
+    }
+  }
+
   function showOutputModal() {
     flushHistory();
     closeMenu();
