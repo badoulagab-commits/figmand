@@ -170,7 +170,7 @@
       "id": "fld_mxr63zz11dcfq",
       "name": "buttons",
       "parentId": null,
-      "expanded": true
+      "expanded": false
     },
     {
       "id": "fld_mxr64gjieq07b",
@@ -11918,7 +11918,7 @@
     {
       "id": "m_mxr62vqq615oj",
       "name": "prefocus",
-      "folderId": null,
+      "folderId": "fld_mxr64gjieq07b",
       "elements": [
         {
           "id": "emxr62vqqjxukl",
