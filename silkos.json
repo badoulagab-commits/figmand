@@ -165,6 +165,12 @@
       "name": "header",
       "parentId": null,
       "expanded": false
+    },
+    {
+      "id": "fld_mxr63zz11dcfq",
+      "name": "buttons",
+      "parentId": null,
+      "expanded": true
     }
   ],
   "animations": [
