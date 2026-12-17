@@ -7807,7 +7807,7 @@
                   "id": "gmxnfc6z7o6yw0",
                   "name": "Text & Font",
                   "disabled": false,
-                  "expanded": false,
+                  "expanded": true,
                   "props": [
                     "font-family",
                     "font-size",
