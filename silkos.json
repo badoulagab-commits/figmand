@@ -51,7 +51,7 @@
       "id": "fmxooeeb24yn9p",
       "name": "sst-light",
       "format": "woff",
-      "weight": "100 900",
+      "weight": "300",
       "style": "normal",
       "url": "./fonts/sst-light.woff",
       "outputUrl": "http://127.0.0.1:8765/app/fonts/sst-light.woff",
