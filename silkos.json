@@ -17904,10 +17904,6 @@
                               ],
                               "rules": [
                                 {
-                                  "p": "font-family",
-                                  "v": "'SST-PC'"
-                                },
-                                {
                                   "p": "font-size",
                                   "v": "2.5vh"
                                 },
