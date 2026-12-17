@@ -11903,6 +11903,10 @@
                 {
                   "p": "flex-direction",
                   "v": "column"
+                },
+                {
+                  "p": "justify-content",
+                  "v": "center"
                 }
               ]
             },
