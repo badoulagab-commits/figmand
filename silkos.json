@@ -133,25 +133,25 @@
       "id": "fld_mxptit8a0zg18",
       "name": "commun",
       "parentId": null,
-      "expanded": false
+      "expanded": true
     },
     {
       "id": "fld_mxptj3hhn0ki8",
       "name": "background",
       "parentId": "fld_mxptit8a0zg18",
-      "expanded": false
+      "expanded": true
     },
     {
       "id": "fld_mxptkqdt33ie4",
       "name": "navigation",
       "parentId": null,
-      "expanded": false
+      "expanded": true
     },
     {
       "id": "fld_mxptlc0qhh5xq",
       "name": "prefocus",
       "parentId": "fld_mxptkqdt33ie4",
-      "expanded": true
+      "expanded": false
     }
   ],
   "animFolders": [
