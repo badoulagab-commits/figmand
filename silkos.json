@@ -21685,9 +21685,7 @@
                                   "onCreate": "",
                                   "parent": "",
                                   "customKeys": {},
-                                  "classes": [
-                                    "cmxr6sfvez1art"
-                                  ],
+                                  "classes": [],
                                   "groups": [
                                     {
                                       "id": "gmxr6dnau3e32u",
@@ -22114,8 +22112,8 @@
                                   ],
                                   "states": {
                                     "focus": {
-                                      "enabled": false,
-                                      "inherit": false,
+                                      "enabled": true,
+                                      "inherit": true,
                                       "groups": [
                                         {
                                           "id": "gmxp0p2ugcp52r",
