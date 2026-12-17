@@ -74,7 +74,8 @@
       "weight": "100 900",
       "style": "normal",
       "url": "./fonts/sst-roman.woff",
-      "fileName": "./fonts/sst-roman.woff"
+      "fileName": "./fonts/sst-roman.woff",
+      "outputUrl": "http://127.0.0.1:8765/app/fonts/"
     },
     {
       "id": "fmxoohrcwkkk8r",
@@ -83,7 +84,8 @@
       "weight": "100 900",
       "style": "normal",
       "url": "./fonts/sst-ultralight.woff",
-      "fileName": "./fonts/sst-ultralight.woff"
+      "fileName": "./fonts/sst-ultralight.woff",
+      "outputUrl": "http://127.0.0.1:8765/app/fonts/"
     }
   ],
   "savedGroups": [
