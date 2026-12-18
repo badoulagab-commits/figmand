@@ -21100,7 +21100,7 @@
                               "rules": [
                                 {
                                   "p": "overflow",
-                                  "v": "hidden"
+                                  "v": "scroll"
                                 },
                                 {
                                   "p": "display",
