@@ -2959,8 +2959,8 @@
           ],
           "rules": [
             {
-              "p": "font-weight",
-              "v": "400"
+              "p": "font-family",
+              "v": "'SST-PC-RO'"
             }
           ]
         },
@@ -3016,7 +3016,7 @@
           "rules": []
         }
       ],
-      "css": "font-weight: 400;"
+      "css": "font-family: 'SST-PC-RO';"
     },
     {
       "id": "cmxswd67ymq7pn",
