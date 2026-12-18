@@ -2721,6 +2721,10 @@
             {
               "p": "font-weight",
               "v": "200"
+            },
+            {
+              "p": "font-family",
+              "v": "'SST-PC-UL'"
             }
           ]
         },
@@ -2776,7 +2780,7 @@
           "rules": []
         }
       ],
-      "css": "font-weight: 200;"
+      "css": "font-weight: 200; font-family: 'SST-PC-UL';"
     },
     {
       "id": "cmxswceowe967l",
