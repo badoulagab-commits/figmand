@@ -14365,7 +14365,7 @@
               "rules": [
                 {
                   "p": "visibility",
-                  "v": "hidden"
+                  "v": "visible"
                 }
               ]
             },
@@ -30992,6 +30992,10 @@
                 {
                   "p": "font-family",
                   "v": "'SST-PC'"
+                },
+                {
+                  "p": "font-weight",
+                  "v": "200"
                 }
               ]
             },
@@ -31215,5 +31219,5 @@
       ]
     }
   ],
-  "activeScenarioId": "sc_mxs8rsvav8e4q"
+  "activeScenarioId": "sc_mxpuplm6thxpk"
 }
