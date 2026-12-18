@@ -30906,9 +30906,7 @@
           "onCreate": "",
           "parent": "",
           "customKeys": {},
-          "classes": [
-            "cmxn048usiqeke"
-          ],
+          "classes": [],
           "groups": [
             {
               "id": "gmxs8s22xjeyzq",
@@ -30990,7 +30988,12 @@
                 "color",
                 "text-shadow"
               ],
-              "rules": []
+              "rules": [
+                {
+                  "p": "font-family",
+                  "v": "'SST-PC'"
+                }
+              ]
             },
             {
               "id": "gmxs8s22xws36j",
@@ -31055,7 +31058,7 @@
               "id": "emxs8sskc5v2hz",
               "kind": "element",
               "name": "element-166",
-              "tag": "section",
+              "tag": "div",
               "text": "hello",
               "onclick": "",
               "onfocus": "",
@@ -31063,9 +31066,7 @@
               "onCreate": "",
               "parent": "",
               "customKeys": {},
-              "classes": [
-                "cmxswbev9khq58"
-              ],
+              "classes": [],
               "groups": [
                 {
                   "id": "gmxs8sskce0izn",
