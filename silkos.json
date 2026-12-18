@@ -30927,7 +30927,16 @@
                 "margin",
                 "padding"
               ],
-              "rules": []
+              "rules": [
+                {
+                  "p": "width",
+                  "v": "100%"
+                },
+                {
+                  "p": "height",
+                  "v": "100%"
+                }
+              ]
             },
             {
               "id": "gmxs8s22x08ztv",
@@ -30947,7 +30956,12 @@
                 "visibility",
                 "opacity"
               ],
-              "rules": []
+              "rules": [
+                {
+                  "p": "display",
+                  "v": "flex"
+                }
+              ]
             },
             {
               "id": "gmxs8s22xas12r",
