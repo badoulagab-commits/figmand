@@ -31153,16 +31153,7 @@
                     "color",
                     "text-shadow"
                   ],
-                  "rules": [
-                    {
-                      "p": "font-size",
-                      "v": "75px"
-                    },
-                    {
-                      "p": "font-weight",
-                      "v": "200"
-                    }
-                  ]
+                  "rules": []
                 },
                 {
                   "id": "gmxs8sskcn0rsv",
