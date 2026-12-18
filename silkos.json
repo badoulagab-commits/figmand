@@ -30935,6 +30935,10 @@
                 {
                   "p": "height",
                   "v": "100%"
+                },
+                {
+                  "p": "position",
+                  "v": "fixed"
                 }
               ]
             },
@@ -30960,6 +30964,14 @@
                 {
                   "p": "display",
                   "v": "flex"
+                },
+                {
+                  "p": "justify-content",
+                  "v": "center"
+                },
+                {
+                  "p": "align-items",
+                  "v": "center"
                 }
               ]
             },
