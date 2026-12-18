@@ -30979,7 +30979,7 @@
               "id": "gmxs8s22xas12r",
               "name": "Text & Font",
               "disabled": false,
-              "expanded": false,
+              "expanded": true,
               "props": [
                 "font-family",
                 "font-size",
@@ -31152,7 +31152,7 @@
                     },
                     {
                       "p": "font-family",
-                      "v": "'SST-PC'"
+                      "v": "'SST-PC-UL'"
                     }
                   ]
                 },
