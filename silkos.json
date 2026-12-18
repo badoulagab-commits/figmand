@@ -2780,7 +2780,7 @@
     },
     {
       "id": "cmxswceowe967l",
-      "name": "class",
+      "name": "light",
       "folderId": "fld_mxswa4nl6dxfm",
       "groups": [
         {
@@ -2826,7 +2826,7 @@
           "id": "gmxswceow4fj3n",
           "name": "Text & Font",
           "disabled": false,
-          "expanded": false,
+          "expanded": true,
           "props": [
             "font-family",
             "font-size",
@@ -2837,7 +2837,12 @@
             "color",
             "text-shadow"
           ],
-          "rules": []
+          "rules": [
+            {
+              "p": "font-weight",
+              "v": "300"
+            }
+          ]
         },
         {
           "id": "gmxswceow85yx2",
@@ -2891,7 +2896,7 @@
           "rules": []
         }
       ],
-      "css": ""
+      "css": "font-weight: 300;"
     }
   ],
   "customCss": "::-webkit-scrollbar {\n  width: 0vw;            \n}\n\n::-webkit-scrollbar-track {\n  background: transparent;\n}\n\n*{\nflex-shrink:0;\n}\n\n#app {\n  font-family: \"SST\",\"SCE Rodin Cattleya JPN\",\"SST-PC\",\"SST-PC-JP\",sans-serif !important;\n}\n\n#app *{\n  font-family: inherit !important;\n box-sizing: border-box;\n}",
