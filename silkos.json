@@ -30511,6 +30511,10 @@
                     {
                       "p": "font-family",
                       "v": "'SST-PC'"
+                    },
+                    {
+                      "p": "font-size",
+                      "v": "5vh"
                     }
                   ]
                 },
