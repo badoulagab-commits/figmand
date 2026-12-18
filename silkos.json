@@ -31088,15 +31088,7 @@
                   "rules": [
                     {
                       "p": "position",
-                      "v": "absolute"
-                    },
-                    {
-                      "p": "left",
-                      "v": "50vw"
-                    },
-                    {
-                      "p": "top",
-                      "v": "50vh"
+                      "v": "relative"
                     },
                     {
                       "p": "width",
