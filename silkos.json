@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "name": "silkos",
-  "counter": 164,
+  "counter": 165,
   "screen": {
     "w": 1920,
     "h": 1080,
@@ -30287,7 +30287,163 @@
           "actions": []
         }
       },
-      "nodes": []
+      "nodes": [
+        {
+          "id": "emxs8s22x8acpk",
+          "kind": "element",
+          "name": "element-165",
+          "tag": "div",
+          "text": "",
+          "onclick": "",
+          "onfocus": "",
+          "onscroll": "",
+          "onCreate": "",
+          "parent": "",
+          "customKeys": {},
+          "classes": [],
+          "groups": [
+            {
+              "id": "gmxs8s22xjeyzq",
+              "name": "Size & Position",
+              "disabled": false,
+              "expanded": true,
+              "props": [
+                "position",
+                "left",
+                "top",
+                "right",
+                "bottom",
+                "width",
+                "height",
+                "z-index",
+                "margin",
+                "padding"
+              ],
+              "rules": [
+                {
+                  "p": "position",
+                  "v": "absolute"
+                },
+                {
+                  "p": "left",
+                  "v": "40px"
+                },
+                {
+                  "p": "top",
+                  "v": "40px"
+                },
+                {
+                  "p": "width",
+                  "v": "160px"
+                },
+                {
+                  "p": "height",
+                  "v": "100px"
+                }
+              ]
+            },
+            {
+              "id": "gmxs8s22x08ztv",
+              "name": "Layout & View",
+              "disabled": false,
+              "expanded": false,
+              "props": [
+                "display",
+                "overflow",
+                "flex-direction",
+                "justify-content",
+                "align-items",
+                "flex-wrap",
+                "align-content",
+                "gap",
+                "flex",
+                "visibility",
+                "opacity"
+              ],
+              "rules": []
+            },
+            {
+              "id": "gmxs8s22xas12r",
+              "name": "Text & Font",
+              "disabled": false,
+              "expanded": false,
+              "props": [
+                "font-family",
+                "font-size",
+                "font-weight",
+                "line-height",
+                "letter-spacing",
+                "text-align",
+                "color",
+                "text-shadow"
+              ],
+              "rules": []
+            },
+            {
+              "id": "gmxs8s22xws36j",
+              "name": "Background & Border",
+              "disabled": false,
+              "expanded": true,
+              "props": [
+                "background-color",
+                "background-image",
+                "background-size",
+                "background-position",
+                "background-repeat",
+                "background",
+                "border",
+                "border-radius",
+                "box-shadow",
+                "outline",
+                "filter",
+                "cursor"
+              ],
+              "rules": [
+                {
+                  "p": "background-color",
+                  "v": "#e0a92e"
+                },
+                {
+                  "p": "border-radius",
+                  "v": "8px"
+                }
+              ]
+            },
+            {
+              "id": "gmxs8s22xnt3p5",
+              "name": "Transform & Animation",
+              "disabled": false,
+              "expanded": false,
+              "props": [
+                "transform",
+                "translate",
+                "scale",
+                "rotate",
+                "transition",
+                "animation",
+                "object-fit"
+              ],
+              "rules": []
+            },
+            {
+              "id": "gmxs8s22xbvq3j",
+              "name": "Other",
+              "disabled": false,
+              "expanded": false,
+              "props": [
+                "-webkit-text-stroke",
+                "transform-origin",
+                "margin-bottom",
+                "justify-items",
+                "padding-right"
+              ],
+              "rules": []
+            }
+          ],
+          "states": {},
+          "children": []
+        }
+      ]
     }
   ],
   "activeScenarioId": "sc_mxs8rsvav8e4q"
