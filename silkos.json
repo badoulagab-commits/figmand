@@ -3200,7 +3200,7 @@
           "rules": [
             {
               "p": "font-family",
-              "v": "'SST-PC'"
+              "v": "'SST-PC-JP'"
             }
           ]
         },
@@ -3256,7 +3256,7 @@
           "rules": []
         }
       ],
-      "css": "font-family: 'SST-PC';"
+      "css": "font-family: 'SST-PC-JP';"
     }
   ],
   "customCss": "::-webkit-scrollbar {\n  width: 0vw;            \n}\n\n::-webkit-scrollbar-track {\n  background: transparent;\n}\n\n*{\nflex-shrink:0;\n}\n\n",
@@ -31153,10 +31153,6 @@
                     {
                       "p": "font-family",
                       "v": "'SST-PC'"
-                    },
-                    {
-                      "p": "font-weight",
-                      "v": "200"
                     }
                   ]
                 },
