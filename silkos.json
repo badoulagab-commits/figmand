@@ -30979,7 +30979,7 @@
               "id": "gmxs8s22xas12r",
               "name": "Text & Font",
               "disabled": false,
-              "expanded": false,
+              "expanded": true,
               "props": [
                 "font-family",
                 "font-size",
@@ -30990,7 +30990,12 @@
                 "color",
                 "text-shadow"
               ],
-              "rules": []
+              "rules": [
+                {
+                  "p": "font-weight",
+                  "v": "200"
+                }
+              ]
             },
             {
               "id": "gmxs8s22xws36j",
