@@ -31068,9 +31068,7 @@
               "onCreate": "",
               "parent": "",
               "customKeys": {},
-              "classes": [
-                "cmxswbev9khq58"
-              ],
+              "classes": [],
               "groups": [
                 {
                   "id": "gmxs8sskce0izn",
@@ -31159,7 +31157,7 @@
                     },
                     {
                       "p": "font-family",
-                      "v": "'SST-PC'"
+                      "v": "'SST-PC-L'"
                     }
                   ]
                 },
