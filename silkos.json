@@ -2720,7 +2720,7 @@
           "rules": [
             {
               "p": "font-family",
-              "v": "'SST-PC-UL'"
+              "v": "'SST-PC'"
             }
           ]
         },
@@ -2776,7 +2776,7 @@
           "rules": []
         }
       ],
-      "css": "font-family: 'SST-PC-UL';"
+      "css": "font-family: 'SST-PC';"
     },
     {
       "id": "cmxswceowe967l",
