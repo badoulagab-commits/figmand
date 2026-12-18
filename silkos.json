@@ -49,7 +49,7 @@
     },
     {
       "id": "fmxooeeb24yn9p",
-      "name": "SST-PC",
+      "name": "SST-PC-L",
       "format": "woff",
       "weight": "300",
       "style": "normal",
@@ -59,7 +59,7 @@
     },
     {
       "id": "fmxoogmmylz4yt",
-      "name": "SST-PC",
+      "name": "SST-PC-MD",
       "format": "woff",
       "weight": "600",
       "style": "normal",
