@@ -31104,7 +31104,7 @@
                   "id": "gmxs8sskcm3c76",
                   "name": "Layout & View",
                   "disabled": false,
-                  "expanded": false,
+                  "expanded": true,
                   "props": [
                     "display",
                     "overflow",
@@ -31118,7 +31118,16 @@
                     "visibility",
                     "opacity"
                   ],
-                  "rules": []
+                  "rules": [
+                    {
+                      "p": "display",
+                      "v": "flex"
+                    },
+                    {
+                      "p": "align-items",
+                      "v": "center"
+                    }
+                  ]
                 },
                 {
                   "id": "gmxs8sskc4ymnr",
