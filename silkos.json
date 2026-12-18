@@ -7249,10 +7249,6 @@
                 {
                   "p": "font-weight",
                   "v": "300"
-                },
-                {
-                  "p": "text-shadow",
-                  "v": ".5px 0 white, -.5px 0 white "
                 }
               ]
             },
@@ -8610,7 +8606,7 @@
                   "rules": [
                     {
                       "p": "opacity",
-                      "v": "0"
+                      "v": "1"
                     }
                   ]
                 },
