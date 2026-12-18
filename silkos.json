@@ -1838,7 +1838,7 @@
           "rules": [
             {
               "p": "overflow",
-              "v": "auto"
+              "v": "scroll"
             },
             {
               "p": "justify-content",
@@ -1937,7 +1937,7 @@
           ]
         }
       ],
-      "css": "width: 100%; position: relative; height: 100%; overflow: auto; justify-content: center; align-items: flex-start; display: block; font-size: 3.2vh; font-weight: 100; padding-right: 1.5vw;"
+      "css": "width: 100%; position: relative; height: 100%; overflow: scroll; justify-content: center; align-items: flex-start; display: block; font-size: 3.2vh; font-weight: 100; padding-right: 1.5vw;"
     },
     {
       "id": "cmxr6sfvez1art",
