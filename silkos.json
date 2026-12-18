@@ -30300,7 +30300,9 @@
           "onCreate": "",
           "parent": "",
           "customKeys": {},
-          "classes": [],
+          "classes": [
+            "cmxn048usiqeke"
+          ],
           "groups": [
             {
               "id": "gmxs8s22xjeyzq",
@@ -30319,28 +30321,7 @@
                 "margin",
                 "padding"
               ],
-              "rules": [
-                {
-                  "p": "position",
-                  "v": "absolute"
-                },
-                {
-                  "p": "left",
-                  "v": "40px"
-                },
-                {
-                  "p": "top",
-                  "v": "40px"
-                },
-                {
-                  "p": "width",
-                  "v": "160px"
-                },
-                {
-                  "p": "height",
-                  "v": "100px"
-                }
-              ]
+              "rules": []
             },
             {
               "id": "gmxs8s22x08ztv",
@@ -30398,16 +30379,7 @@
                 "filter",
                 "cursor"
               ],
-              "rules": [
-                {
-                  "p": "background-color",
-                  "v": "#e0a92e"
-                },
-                {
-                  "p": "border-radius",
-                  "v": "8px"
-                }
-              ]
+              "rules": []
             },
             {
               "id": "gmxs8s22xnt3p5",
