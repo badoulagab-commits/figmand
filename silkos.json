@@ -30271,7 +30271,24 @@
           "kind": "element"
         }
       ]
+    },
+    {
+      "id": "sc_mxs8rsvav8e4q",
+      "name": "Scenario",
+      "bg": "",
+      "customCss": "",
+      "previewStates": {
+        "onCreate": {
+          "enabled": false,
+          "actions": []
+        },
+        "onStart": {
+          "enabled": false,
+          "actions": []
+        }
+      },
+      "nodes": []
     }
   ],
-  "activeScenarioId": "sc_mxpuplm6thxpk"
+  "activeScenarioId": "sc_mxs8rsvav8e4q"
 }
