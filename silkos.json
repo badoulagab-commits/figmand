@@ -30979,7 +30979,7 @@
               "id": "gmxs8s22xas12r",
               "name": "Text & Font",
               "disabled": false,
-              "expanded": true,
+              "expanded": false,
               "props": [
                 "font-family",
                 "font-size",
@@ -30990,12 +30990,7 @@
                 "color",
                 "text-shadow"
               ],
-              "rules": [
-                {
-                  "p": "font-weight",
-                  "v": "200"
-                }
-              ]
+              "rules": []
             },
             {
               "id": "gmxs8s22xws36j",
@@ -31060,7 +31055,7 @@
               "id": "emxs8sskc5v2hz",
               "kind": "element",
               "name": "element-166",
-              "tag": "div",
+              "tag": "section",
               "text": "hello",
               "onclick": "",
               "onfocus": "",
