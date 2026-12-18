@@ -30898,7 +30898,7 @@
           "id": "emxs8s22x8acpk",
           "kind": "element",
           "name": "tester",
-          "tag": "section",
+          "tag": "div",
           "text": "",
           "onclick": "",
           "onfocus": "",
@@ -31063,7 +31063,9 @@
               "onCreate": "",
               "parent": "",
               "customKeys": {},
-              "classes": [],
+              "classes": [
+                "cmxswbev9khq58"
+              ],
               "groups": [
                 {
                   "id": "gmxs8sskce0izn",
