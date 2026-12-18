@@ -14365,7 +14365,7 @@
               "rules": [
                 {
                   "p": "visibility",
-                  "v": "visible"
+                  "v": "hidden"
                 }
               ]
             },
