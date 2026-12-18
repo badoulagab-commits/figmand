@@ -30990,7 +30990,16 @@
                 "color",
                 "text-shadow"
               ],
-              "rules": []
+              "rules": [
+                {
+                  "p": "font-family",
+                  "v": "'SST-PC-UL'"
+                },
+                {
+                  "p": "font-weight",
+                  "v": "200"
+                }
+              ]
             },
             {
               "id": "gmxs8s22xws36j",
