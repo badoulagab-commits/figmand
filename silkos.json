@@ -1933,10 +1933,6 @@
             {
               "p": "padding-right",
               "v": "1.5vw"
-            },
-            {
-              "p": "mask-edge-fade",
-              "v": ""
             }
           ]
         }
@@ -21104,7 +21100,7 @@
                               "rules": [
                                 {
                                   "p": "overflow",
-                                  "v": "scroll"
+                                  "v": "auto"
                                 },
                                 {
                                   "p": "display",
@@ -21233,10 +21229,6 @@
                                     {
                                       "p": "top",
                                       "v": "0px"
-                                    },
-                                    {
-                                      "p": "position",
-                                      "v": "relative"
                                     }
                                   ]
                                 },
