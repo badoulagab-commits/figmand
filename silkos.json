@@ -8367,7 +8367,12 @@
                 "color",
                 "text-shadow"
               ],
-              "rules": []
+              "rules": [
+                {
+                  "p": "font-weight",
+                  "v": "300"
+                }
+              ]
             },
             {
               "id": "gmxnfc6z604qt2",
