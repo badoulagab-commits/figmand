@@ -30379,7 +30379,12 @@
                 "filter",
                 "cursor"
               ],
-              "rules": []
+              "rules": [
+                {
+                  "p": "background-color",
+                  "v": "rgba(0, 0, 0, 1)"
+                }
+              ]
             },
             {
               "id": "gmxs8s22xnt3p5",
