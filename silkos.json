@@ -3077,7 +3077,12 @@
             "color",
             "text-shadow"
           ],
-          "rules": []
+          "rules": [
+            {
+              "p": "font-weight",
+              "v": "600"
+            }
+          ]
         },
         {
           "id": "gmxswd67yes6m3",
@@ -3131,7 +3136,7 @@
           "rules": []
         }
       ],
-      "css": ""
+      "css": "font-weight: 600;"
     }
   ],
   "customCss": "::-webkit-scrollbar {\n  width: 0vw;            \n}\n\n::-webkit-scrollbar-track {\n  background: transparent;\n}\n\n*{\nflex-shrink:0;\n}\n\n#app {\n  font-family: \"SST\",\"SCE Rodin Cattleya JPN\",\"SST-PC\",\"SST-PC-JP\",sans-serif !important;\n}\n\n#app *{\n  font-family: inherit !important;\n box-sizing: border-box;\n}",
@@ -30990,10 +30995,6 @@
                     "text-shadow"
                   ],
                   "rules": [
-                    {
-                      "p": "font-weight",
-                      "v": "200"
-                    },
                     {
                       "p": "font-family",
                       "v": "'SST-PC'"
