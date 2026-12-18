@@ -1813,7 +1813,7 @@
             },
             {
               "p": "height",
-              "v": "auto"
+              "v": "100%"
             }
           ]
         },
@@ -1937,7 +1937,7 @@
           ]
         }
       ],
-      "css": "width: 100%; position: relative; height: auto; overflow: hidden; justify-content: center; align-items: flex-start; display: block; font-size: 3.2vh; font-weight: 100; padding-right: 1.5vw;"
+      "css": "width: 100%; position: relative; height: 100%; overflow: hidden; justify-content: center; align-items: flex-start; display: block; font-size: 3.2vh; font-weight: 100; padding-right: 1.5vw;"
     },
     {
       "id": "cmxr6sfvez1art",
