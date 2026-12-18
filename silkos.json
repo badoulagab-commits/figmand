@@ -19700,6 +19700,10 @@
                                 {
                                   "p": "font-weight",
                                   "v": "300"
+                                },
+                                {
+                                  "p": "font-family",
+                                  "v": "'SST-PC-JP'"
                                 }
                               ]
                             },
