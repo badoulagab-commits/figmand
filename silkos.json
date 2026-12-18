@@ -3140,7 +3140,7 @@
     },
     {
       "id": "cmxswe7i4wz5h7",
-      "name": "class",
+      "name": "font-family",
       "folderId": "fld_mxswa4nl6dxfm",
       "groups": [
         {
@@ -3186,7 +3186,7 @@
           "id": "gmxswe7i47mzy5",
           "name": "Text & Font",
           "disabled": false,
-          "expanded": false,
+          "expanded": true,
           "props": [
             "font-family",
             "font-size",
