@@ -30870,10 +30870,6 @@
               ],
               "rules": [
                 {
-                  "p": "font-family",
-                  "v": "'SST-PC'"
-                },
-                {
                   "p": "font-weight",
                   "v": "200"
                 }
@@ -31099,5 +31095,5 @@
       ]
     }
   ],
-  "activeScenarioId": "sc_mxpuplm6thxpk"
+  "activeScenarioId": "sc_mxs8rsvav8e4q"
 }
