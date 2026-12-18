@@ -2837,7 +2837,12 @@
             "color",
             "text-shadow"
           ],
-          "rules": []
+          "rules": [
+            {
+              "p": "font-weight",
+              "v": "300"
+            }
+          ]
         },
         {
           "id": "gmxswceow85yx2",
@@ -2891,7 +2896,7 @@
           "rules": []
         }
       ],
-      "css": ""
+      "css": "font-weight: 300;"
     },
     {
       "id": "cmxswctynq1s5y",
@@ -2952,12 +2957,7 @@
             "color",
             "text-shadow"
           ],
-          "rules": [
-            {
-              "p": "font-family",
-              "v": "'SST-PC-RO'"
-            }
-          ]
+          "rules": []
         },
         {
           "id": "gmxswctynk83yb",
@@ -3011,7 +3011,7 @@
           "rules": []
         }
       ],
-      "css": "font-family: 'SST-PC-RO';"
+      "css": ""
     },
     {
       "id": "cmxswd67ymq7pn",
