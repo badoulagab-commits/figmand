@@ -30511,7 +30511,7 @@
                   "rules": [
                     {
                       "p": "font-weight",
-                      "v": "200"
+                      "v": "300"
                     },
                     {
                       "p": "font-family",
