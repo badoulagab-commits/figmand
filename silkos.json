@@ -30503,7 +30503,16 @@
                     "color",
                     "text-shadow"
                   ],
-                  "rules": []
+                  "rules": [
+                    {
+                      "p": "font-weight",
+                      "v": "200"
+                    },
+                    {
+                      "p": "font-family",
+                      "v": "'SST-PC'"
+                    }
+                  ]
                 },
                 {
                   "id": "gmxs8sskcn0rsv",
