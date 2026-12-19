@@ -3162,7 +3162,7 @@
           "id": "gmxtqnldmav4fk",
           "name": "Layout & View",
           "disabled": false,
-          "expanded": false,
+          "expanded": true,
           "props": [
             "display",
             "overflow",
