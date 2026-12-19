@@ -8637,12 +8637,7 @@
                   "disabled": false,
                   "expanded": true,
                   "props": [],
-                  "rules": [
-                    {
-                      "p": "border-bottom",
-                      "v": "1px solid rgba(255,255,255,.1)"
-                    }
-                  ]
+                  "rules": []
                 },
                 {
                   "id": "gmxrkm7ro3fqgi",
