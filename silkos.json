@@ -17334,10 +17334,6 @@
                                 {
                                   "p": "letter-spacing",
                                   "v": "-0.05em"
-                                },
-                                {
-                                  "p": "font-weight",
-                                  "v": "600"
                                 }
                               ]
                             },
