@@ -21370,8 +21370,7 @@
                                     "transform-origin",
                                     "margin-bottom",
                                     "justify-items",
-                                    "padding-right",
-                                    "mask-edge-fade"
+                                    "padding-right"
                                   ],
                                   "rules": []
                                 }
