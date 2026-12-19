@@ -3222,7 +3222,7 @@
           "id": "gmxtqnldmya4hd",
           "name": "Transform & Animation",
           "disabled": false,
-          "expanded": false,
+          "expanded": true,
           "props": [
             "transform",
             "translate",
