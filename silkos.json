@@ -3210,7 +3210,7 @@
           "rules": [
             {
               "p": "border",
-              "v": "1.5px solid rgba(201, 185, 255, 0.05)"
+              "v": "1.5px solid rgba(201, 185, 255, 0.3)"
             },
             {
               "p": "background",
@@ -3249,7 +3249,7 @@
           "rules": []
         }
       ],
-      "css": "border: 1.5px solid rgba(201, 185, 255, 0.05); background: rgba(201, 185, 255, 0.05);"
+      "css": "border: 1.5px solid rgba(201, 185, 255, 0.3); background: rgba(201, 185, 255, 0.05);"
     }
   ],
   "customCss": "::-webkit-scrollbar {\n  width: 0vw;            \n}\n\n::-webkit-scrollbar-track {\n  background: transparent;\n}\n\n*{\nflex-shrink:0;\n}\n#tester{\n  -webkit-font-feature-settings: 'liga';\n  -webkit-font-smoothing: antialiased;\n    text-rendering: optimizeLegibility;   \n  font-kerning: normal;\n\n}",
