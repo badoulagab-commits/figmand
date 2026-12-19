@@ -170,13 +170,13 @@
       "id": "fld_mxptm63brosrl",
       "name": "commun",
       "parentId": null,
-      "expanded": false
+      "expanded": true
     },
     {
       "id": "fld_mxptme6bdr3vh",
       "name": "background",
       "parentId": "fld_mxptm63brosrl",
-      "expanded": false
+      "expanded": true
     },
     {
       "id": "fld_mxptms431i873",
