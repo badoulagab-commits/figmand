@@ -21361,9 +21361,15 @@
                                     "transform-origin",
                                     "margin-bottom",
                                     "justify-items",
-                                    "padding-right"
+                                    "padding-right",
+                                    "mask-edge-fade"
                                   ],
-                                  "rules": []
+                                  "rules": [
+                                    {
+                                      "p": "mask-edge-fade",
+                                      "v": "10% 10%"
+                                    }
+                                  ]
                                 }
                               ],
                               "states": {
