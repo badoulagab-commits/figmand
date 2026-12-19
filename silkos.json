@@ -26866,7 +26866,7 @@
                                   "rules": [
                                     {
                                       "p": "transition",
-                                      "v": "transition"
+                                      "v": "all .2s ease"
                                     }
                                   ]
                                 },
