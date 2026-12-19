@@ -17025,7 +17025,8 @@
                       "parent": "",
                       "customKeys": {},
                       "classes": [
-                        "cmxrdxiwntuj37"
+                        "cmxrdxiwntuj37",
+                        "cmxswceowe967l"
                       ],
                       "groups": [
                         {
@@ -20167,10 +20168,6 @@
                                 {
                                   "p": "font-weight",
                                   "v": "200"
-                                },
-                                {
-                                  "p": "font-family",
-                                  "v": "'SST-PC'"
                                 }
                               ]
                             },
