@@ -21727,12 +21727,7 @@
                                             "visibility",
                                             "opacity"
                                           ],
-                                          "rules": [
-                                            {
-                                              "p": "opacity",
-                                              "v": ".7"
-                                            }
-                                          ]
+                                          "rules": []
                                         },
                                         {
                                           "id": "gmxnfc6z7o6yw0",
