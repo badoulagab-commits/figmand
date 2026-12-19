@@ -21362,7 +21362,8 @@
                                     "transform-origin",
                                     "margin-bottom",
                                     "justify-items",
-                                    "padding-right"
+                                    "padding-right",
+                                    "mask-edge-fade"
                                   ],
                                   "rules": []
                                 }
