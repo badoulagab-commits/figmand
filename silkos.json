@@ -21140,7 +21140,7 @@
                                   "name": "setting-li-y",
                                   "tag": "div",
                                   "text": "",
-                                  "onclick": "this.textContent = 'hellloooooooooooooooooooooooooooooooooo';",
+                                  "onclick": "this.textContent = 'helllo';",
                                   "onfocus": "",
                                   "onscroll": "",
                                   "onCreate": "",
