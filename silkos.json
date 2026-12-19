@@ -30873,7 +30873,7 @@
               "rules": [
                 {
                   "p": "font-family",
-                  "v": "'SST-PC'"
+                  "v": "'SST, SCE Rodin Cattleya JPN, SST-PC, SST-PC-JP'"
                 }
               ]
             },
