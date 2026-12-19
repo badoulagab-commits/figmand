@@ -19766,12 +19766,7 @@
                                         "color",
                                         "text-shadow"
                                       ],
-                                      "rules": [
-                                        {
-                                          "p": "font-weight",
-                                          "v": "300"
-                                        }
-                                      ]
+                                      "rules": []
                                     },
                                     {
                                       "id": "gmxnfc6z7p2bdm",
