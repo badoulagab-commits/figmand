@@ -21205,7 +21205,7 @@
                                   "rules": [
                                     {
                                       "p": "overflow",
-                                      "v": "scroll"
+                                      "v": "auto"
                                     },
                                     {
                                       "p": "display",
@@ -21373,12 +21373,7 @@
                                     "padding-right",
                                     "mask-edge-fade"
                                   ],
-                                  "rules": [
-                                    {
-                                      "p": "mask-edge-fade",
-                                      "v": "10% 10%"
-                                    }
-                                  ]
+                                  "rules": []
                                 }
                               ],
                               "states": {
