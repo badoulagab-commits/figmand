@@ -14682,6 +14682,10 @@
                 {
                   "p": "color",
                   "v": "rgba(255, 255, 255, 1)"
+                },
+                {
+                  "p": "font-family",
+                  "v": "'SST, SCE Rodin Cattleya JPN, SST-PC, SST-PC-JP'"
                 }
               ]
             },
