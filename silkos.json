@@ -214,7 +214,7 @@
       "id": "fld_mxpwa3q6rja8g",
       "name": "footer",
       "parentId": null,
-      "expanded": true
+      "expanded": false
     },
     {
       "id": "fld_mxpwna6g7lvrd",
@@ -232,13 +232,13 @@
       "id": "fld_mxpwpj1zp4hbn",
       "name": "header",
       "parentId": null,
-      "expanded": true
+      "expanded": false
     },
     {
       "id": "fld_mxr63zz11dcfq",
       "name": "buttons",
       "parentId": null,
-      "expanded": false
+      "expanded": true
     },
     {
       "id": "fld_mxr64gjieq07b",
