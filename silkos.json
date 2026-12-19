@@ -23092,7 +23092,7 @@
                                   ],
                                   "states": {
                                     "focus": {
-                                      "enabled": false,
+                                      "enabled": true,
                                       "inherit": false,
                                       "groups": [
                                         {
@@ -23203,7 +23203,7 @@
                                       "actions": [
                                         {
                                           "id": "pamxp0p7kamix35",
-                                          "targetId": "emxqhjcm0apixr",
+                                          "targetId": "emxtpqb3int4bl",
                                           "op": "addClass",
                                           "classId": "cmxp5uwx7nt5ss",
                                           "text": ""
