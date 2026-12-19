@@ -21881,7 +21881,8 @@
                               "parent": "",
                               "customKeys": {},
                               "classes": [
-                                "cmxr6n1jarmj7p"
+                                "cmxr6n1jarmj7p",
+                                "cmxuzsy54cb0y0"
                               ],
                               "groups": [
                                 {
@@ -26866,7 +26867,7 @@
                                   "rules": [
                                     {
                                       "p": "transition",
-                                      "v": "all .2s ease"
+                                      "v": "all .2s ease-in-out"
                                     }
                                   ]
                                 },
