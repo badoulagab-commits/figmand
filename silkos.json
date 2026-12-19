@@ -8570,20 +8570,7 @@
                     "visibility",
                     "opacity"
                   ],
-                  "rules": [
-                    {
-                      "p": "justify-content",
-                      "v": "flex-start"
-                    },
-                    {
-                      "p": "align-items",
-                      "v": "center"
-                    },
-                    {
-                      "p": "overflow",
-                      "v": "hidden"
-                    }
-                  ]
+                  "rules": []
                 },
                 {
                   "id": "gmxnfc6z6hp3mr",
