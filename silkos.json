@@ -15981,7 +15981,7 @@
                               "rules": [
                                 {
                                   "p": "animation",
-                                  "v": "ray_anim 5s alternate infinite"
+                                  "v": "ray_anim 4s alternate infinite"
                                 }
                               ]
                             }
@@ -16845,7 +16845,7 @@
                           "rules": [
                             {
                               "p": "opacity",
-                              "v": ".15"
+                              "v": ".1"
                             }
                           ]
                         },
