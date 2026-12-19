@@ -20164,10 +20164,6 @@
                                 {
                                   "p": "font-size",
                                   "v": "5vh"
-                                },
-                                {
-                                  "p": "font-weight",
-                                  "v": "200"
                                 }
                               ]
                             },
@@ -20412,10 +20408,6 @@
                             "text-shadow"
                           ],
                           "rules": [
-                            {
-                              "p": "font-family",
-                              "v": "'SST-PC'"
-                            },
                             {
                               "p": "font-weight",
                               "v": "100"
