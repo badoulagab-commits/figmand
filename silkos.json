@@ -238,7 +238,7 @@
       "id": "fld_mxr63zz11dcfq",
       "name": "buttons",
       "parentId": null,
-      "expanded": true
+      "expanded": false
     },
     {
       "id": "fld_mxr64gjieq07b",
@@ -250,7 +250,7 @@
       "id": "fld_mxr7rc61v875h",
       "name": "scenes",
       "parentId": null,
-      "expanded": false
+      "expanded": true
     },
     {
       "id": "fld_mxr7rl0up0d9v",
