@@ -26376,7 +26376,7 @@
                                   "id": "gmxv013m8dxybr",
                                   "name": "Background & Border",
                                   "disabled": false,
-                                  "expanded": false,
+                                  "expanded": true,
                                   "props": [
                                     "background-color",
                                     "background-image",
