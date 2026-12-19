@@ -26299,6 +26299,134 @@
                                 }
                               ],
                               "kind": "element"
+                            },
+                            {
+                              "id": "inst_mxv013ll95zbo",
+                              "kind": "instance",
+                              "modelId": "m_mxuzuedabfmtd",
+                              "name": "focus-el",
+                              "parent": "",
+                              "tag": null,
+                              "text": null,
+                              "onclick": null,
+                              "onfocus": null,
+                              "onscroll": null,
+                              "onCreate": null,
+                              "addClasses": [],
+                              "removeClasses": [],
+                              "customKeys": {},
+                              "groups": [
+                                {
+                                  "id": "gmxv013m8b2nri",
+                                  "name": "Size & Position",
+                                  "disabled": false,
+                                  "expanded": true,
+                                  "props": [
+                                    "position",
+                                    "left",
+                                    "top",
+                                    "right",
+                                    "bottom",
+                                    "width",
+                                    "height",
+                                    "z-index",
+                                    "margin",
+                                    "padding"
+                                  ],
+                                  "rules": []
+                                },
+                                {
+                                  "id": "gmxv013m8sfs0g",
+                                  "name": "Layout & View",
+                                  "disabled": false,
+                                  "expanded": false,
+                                  "props": [
+                                    "display",
+                                    "overflow",
+                                    "flex-direction",
+                                    "justify-content",
+                                    "align-items",
+                                    "flex-wrap",
+                                    "align-content",
+                                    "gap",
+                                    "flex",
+                                    "visibility",
+                                    "opacity"
+                                  ],
+                                  "rules": []
+                                },
+                                {
+                                  "id": "gmxv013m83ngdn",
+                                  "name": "Text & Font",
+                                  "disabled": false,
+                                  "expanded": false,
+                                  "props": [
+                                    "font-family",
+                                    "font-size",
+                                    "font-weight",
+                                    "line-height",
+                                    "letter-spacing",
+                                    "text-align",
+                                    "color",
+                                    "text-shadow"
+                                  ],
+                                  "rules": []
+                                },
+                                {
+                                  "id": "gmxv013m8dxybr",
+                                  "name": "Background & Border",
+                                  "disabled": false,
+                                  "expanded": false,
+                                  "props": [
+                                    "background-color",
+                                    "background-image",
+                                    "background-size",
+                                    "background-position",
+                                    "background-repeat",
+                                    "background",
+                                    "border",
+                                    "border-radius",
+                                    "box-shadow",
+                                    "outline",
+                                    "filter",
+                                    "cursor"
+                                  ],
+                                  "rules": []
+                                },
+                                {
+                                  "id": "gmxv013m8t5l1o",
+                                  "name": "Transform & Animation",
+                                  "disabled": false,
+                                  "expanded": false,
+                                  "props": [
+                                    "transform",
+                                    "translate",
+                                    "scale",
+                                    "rotate",
+                                    "transition",
+                                    "animation",
+                                    "object-fit"
+                                  ],
+                                  "rules": []
+                                },
+                                {
+                                  "id": "gmxv013m94sk3d",
+                                  "name": "Other",
+                                  "disabled": false,
+                                  "expanded": false,
+                                  "props": [
+                                    "-webkit-text-stroke",
+                                    "transform-origin",
+                                    "margin-bottom",
+                                    "justify-items",
+                                    "padding-right"
+                                  ],
+                                  "rules": []
+                                }
+                              ],
+                              "states": {},
+                              "childOverrides": {},
+                              "children": []
                             }
                           ],
                           "kind": "element"
