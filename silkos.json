@@ -22562,7 +22562,9 @@
                                           "onCreate": "",
                                           "parent": "",
                                           "customKeys": {},
-                                          "classes": [],
+                                          "classes": [
+                                            "cmxp5t72om7q55"
+                                          ],
                                           "groups": [
                                             {
                                               "id": "gmxoz2t2a5gxym",
