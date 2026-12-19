@@ -20628,7 +20628,7 @@
                               "name": "scroll-y",
                               "tag": "div",
                               "text": "",
-                              "onclick": "const scroller = this;\nconst bar = scroller.children[0];\nthis.children[1].textContent= 'test';\n  bar.classList.add('show-opac');",
+                              "onclick": "",
                               "onfocus": "",
                               "onscroll": "",
                               "onCreate": "",
