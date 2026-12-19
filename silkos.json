@@ -19930,12 +19930,7 @@
                             "color",
                             "text-shadow"
                           ],
-                          "rules": [
-                            {
-                              "p": "font-weight",
-                              "v": "100"
-                            }
-                          ]
+                          "rules": []
                         },
                         {
                           "id": "gmxnfc6z7k38z7",
