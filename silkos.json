@@ -21061,7 +21061,7 @@
                               "rules": [
                                 {
                                   "p": "overflow",
-                                  "v": "auto"
+                                  "v": "scroll"
                                 },
                                 {
                                   "p": "display",
