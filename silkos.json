@@ -14749,12 +14749,7 @@
                 "visibility",
                 "opacity"
               ],
-              "rules": [
-                {
-                  "p": "visibility",
-                  "v": "hidden"
-                }
-              ]
+              "rules": []
             },
             {
               "id": "gmxqpiuvv44euc",
