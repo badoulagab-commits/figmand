@@ -3391,7 +3391,7 @@
           "id": "gmxv02g3i8fztw",
           "name": "Layout & View",
           "disabled": false,
-          "expanded": false,
+          "expanded": true,
           "props": [
             "display",
             "overflow",
@@ -3411,7 +3411,7 @@
           "id": "gmxv02g3ign51r",
           "name": "Text & Font",
           "disabled": false,
-          "expanded": false,
+          "expanded": true,
           "props": [
             "font-family",
             "font-size",
@@ -3428,7 +3428,7 @@
           "id": "gmxv02g3ims1w6",
           "name": "Background & Border",
           "disabled": false,
-          "expanded": false,
+          "expanded": true,
           "props": [
             "background-color",
             "background-image",
@@ -3449,7 +3449,7 @@
           "id": "gmxv02g3iyiu4j",
           "name": "Transform & Animation",
           "disabled": false,
-          "expanded": false,
+          "expanded": true,
           "props": [
             "transform",
             "translate",
@@ -3465,7 +3465,7 @@
           "id": "gmxv02g3jyz6ap",
           "name": "Other",
           "disabled": false,
-          "expanded": false,
+          "expanded": true,
           "props": [
             "-webkit-text-stroke",
             "transform-origin",
