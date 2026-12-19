@@ -877,8 +877,58 @@
     return String(txt || '').split(';').map(s => s.split(/:(.*)/s)).filter(a => a[0] && a[1] !== undefined)
       .map(a => ({ p: a[0].trim(), v: a[1].trim() })).filter(r => r.p && r.v);
   }
+  const GENERIC_FONT_FAMILIES = new Set([
+    'serif', 'sans-serif', 'monospace', 'cursive', 'fantasy', 'system-ui',
+    'ui-serif', 'ui-sans-serif', 'ui-monospace', 'ui-rounded', 'math', 'emoji', 'fangsong',
+    '-apple-system', 'blinkmacsystemfont', 'inherit', 'initial', 'unset', 'revert', 'revert-layer'
+  ]);
+  function quoteFontFamilyList(raw) {
+    let s = String(raw || '').trim();
+    if (!s) return '';
+    if (/^var\(/i.test(s)) return s.replace(/[;{}\r\n]/g, '').trim();
+    const wrapped = s.match(/^(['"])([\s\S]*)\1$/);
+    if (wrapped && wrapped[2].includes(',') && !wrapped[2].includes(wrapped[1])) s = wrapped[2];
+    const parts = [];
+    let cur = '', inQ = null;
+    for (let i = 0; i < s.length; i++) {
+      const ch = s[i];
+      if (inQ) {
+        if (ch === '\\' && i + 1 < s.length) { cur += s[++i]; continue; }
+        if (ch === inQ) { inQ = null; continue; }
+        cur += ch;
+      } else if (ch === '"' || ch === "'") {
+        inQ = ch;
+      } else if (ch === ',') {
+        if (cur.trim()) parts.push(cur.trim());
+        cur = '';
+      } else {
+        cur += ch;
+      }
+    }
+    if (cur.trim()) parts.push(cur.trim());
+    return parts.map(name => {
+      const clean = name.replace(/["'\\;{}\r\n]/g, '').trim();
+      if (!clean) return '';
+      if (GENERIC_FONT_FAMILIES.has(clean.toLowerCase())) return clean;
+      return `'${clean}'`;
+    }).filter(Boolean).join(', ');
+  }
+  function normalizeFontFamilyRuleVal(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return '';
+    const wrapped = s.match(/^(['"])([\s\S]*)\1$/);
+    if (wrapped && wrapped[2].includes(',') && !wrapped[2].includes(wrapped[1])) {
+      return quoteFontFamilyList(wrapped[2]);
+    }
+    return s;
+  }
   const cleanRules = arr => (Array.isArray(arr) ? arr : [])
-    .map(r => ({ p: String(r.p || '').trim(), v: String(r.v ?? '') })).filter(r => r.p && r.v !== '');
+    .map(r => {
+      const p = String(r.p || '').trim();
+      let v = String(r.v ?? '');
+      if (p.toLowerCase() === 'font-family' && v) v = normalizeFontFamilyRuleVal(v);
+      return { p, v };
+    }).filter(r => r.p && r.v !== '');
   function cleanCustomKeys(obj) {
     const out = {};
     if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return out;
@@ -2395,7 +2445,7 @@
     const saved = persist();
     const last = loadedNames[loadedNames.length - 1];
     const cb = pendingFontCallback; pendingFontCallback = null;
-    if (cb) cb(`'${last}'`);
+    if (cb) cb(quoteFontFamilyList(last));
     else { recordHistory(); renderProps(); }
     say((saved ? 'Loaded font: ' : 'Loaded font (session only — storage full): ') + [...new Set(loadedNames)].join(', '));
   });
@@ -2528,7 +2578,7 @@
       applyLocalFonts();
       persist();
       if (onLoaded) {
-        onLoaded(`'${name}'`, { name, format: fmt, weight, display });
+        onLoaded(quoteFontFamilyList(name), { name, format: fmt, weight, display });
       } else {
         recordHistory();
         renderProps();
@@ -4064,7 +4114,12 @@
     if (!stEl) return;
     const d = domOf(stEl.id); if (!d) return;
     d.removeAttribute('style');
-    const put = r => { if (r.p && r.v !== '') d.style.setProperty(r.p, resolveViewportUnits(r.v)); };
+    const put = r => {
+      if (r.p && r.v !== '') {
+        const val = r.p.toLowerCase() === 'font-family' ? normalizeFontFamilyRuleVal(r.v) : r.v;
+        d.style.setProperty(r.p, resolveViewportUnits(val));
+      }
+    };
     const isPreviewState = state.selectedId === stEl.id && state.activeState && state.activeState !== 'default';
     const st = isPreviewState ? getElState(stEl, state.activeState) : null;
     const activePseudo = st && st.enabled && state.activeState !== 'before' && state.activeState !== 'after';
@@ -4335,13 +4390,14 @@
   }
 
   function buildFontSelect(curVal, onChange, onFontMeta, defaultLabel = '(default)') {
+    let activeVal = normalizeFontFamilyRuleVal(curVal);
     const sel = h('select', { class: 'val', 'aria-label': 'Font family' });
     sel.append(h('option', { value: '' }, defaultLabel));
-    let matched = curVal === '';
+    let matched = activeVal === '';
     KNOWN_FONTS.forEach(cat => {
       const og = h('optgroup', { label: cat.group });
       cat.items.forEach(f => {
-        if (f.value === curVal) matched = true;
+        if (f.value === activeVal) matched = true;
         og.append(h('option', { value: f.value }, f.label));
       });
       sel.append(og);
@@ -4350,23 +4406,27 @@
     if (locals.length) {
       const og = h('optgroup', { label: 'Project Fonts' });
       locals.forEach(f => {
-        const val = `'${f.name}'`;
-        if (val === curVal || f.name === curVal || `"${f.name}"` === curVal) matched = true;
+        const val = quoteFontFamilyList(f.name);
+        if (val === activeVal || f.name === activeVal || `"${f.name}"` === activeVal || `'${f.name}'` === activeVal) matched = true;
         og.append(h('option', { value: val }, `${f.name} (${f.exts.join(', ')})`));
       });
       sel.append(og);
     }
-    if (!matched && curVal) {
+    if (!matched && activeVal) {
       const og = h('optgroup', { label: 'Custom' });
-      og.append(h('option', { value: curVal }, curVal));
+      og.append(h('option', { value: activeVal }, activeVal));
       sel.append(og);
     }
+    sel.append(h('option', { value: '__custom_stack__' }, '+ Custom font stack…'));
     sel.append(h('option', { value: '__load_local__' }, '+ Load local font (.otf, .woff)…'));
     sel.append(h('option', { value: '__load_url__' }, '+ Add font from URL…'));
-    sel.value = curVal;
-    if (sel.value !== curVal) {
-      const matchLocal = locals.find(f => f.name === curVal || `"${f.name}"` === curVal);
-      if (matchLocal) sel.value = `'${matchLocal.name}'`;
+    sel.value = activeVal;
+    if (sel.value !== activeVal) {
+      const matchLocal = locals.find(f => f.name === activeVal || `"${f.name}"` === activeVal || `'${f.name}'` === activeVal);
+      if (matchLocal) {
+        activeVal = quoteFontFamilyList(matchLocal.name);
+        sel.value = activeVal;
+      }
     }
 
     const handleLoadedUrl = (fontVal, meta) => {
@@ -4376,18 +4436,33 @@
     };
 
     sel.addEventListener('change', () => {
+      if (sel.value === '__custom_stack__') {
+        sel.value = activeVal;
+        modal({
+          message: 'Font family or fallback stack (comma-separated, e.g. SST, SCE Rodin Cattleya JPN, SST-PC)',
+          input: activeVal,
+          okLabel: 'Apply'
+        }).then(entered => {
+          if (entered === null || entered === false) return;
+          const formatted = quoteFontFamilyList(entered);
+          activeVal = formatted;
+          onChange(formatted, true);
+          renderProps();
+        });
+        return;
+      }
       if (sel.value === '__load_local__') {
-        sel.value = curVal;
+        sel.value = activeVal;
         promptLoadLocalFont(fontVal => { onChange(fontVal, true); renderProps(); });
         return;
       }
       if (sel.value === '__load_url__') {
-        sel.value = curVal;
+        sel.value = activeVal;
         promptLoadUrlFont(handleLoadedUrl);
         return;
       }
-      curVal = sel.value;
-      onChange(curVal, true);
+      activeVal = sel.value;
+      onChange(activeVal, true);
     });
 
     const loadBtn = h('button', {
@@ -6422,7 +6497,9 @@
     (t.groups || []).forEach(g => {
       if (g.disabled) return;
       (g.rules || []).forEach(r => {
-        if (r.p && r.v !== '') map.set(r.p, r.v);
+        if (r.p && r.v !== '') {
+          map.set(r.p, r.p.toLowerCase() === 'font-family' ? normalizeFontFamilyRuleVal(r.v) : r.v);
+        }
       });
     });
     return [...map.entries()].map(([p, v]) => `${p}: ${v};`).join(' ');
