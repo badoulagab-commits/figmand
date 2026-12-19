@@ -1352,10 +1352,6 @@
             {
               "p": "border-radius",
               "v": "25% 25% 25% 25%"
-            },
-            {
-              "p": "background",
-              "v": "linear-gradient(180deg,transparent,white)"
             }
           ]
         },
@@ -1404,7 +1400,7 @@
           ]
         }
       ],
-      "css": "border-radius: 25% 25% 25% 25%; background: linear-gradient(180deg,transparent,white); animation: wave_ud .4s ease-in forwards; transform: scaleX(1); transform-origin: top;"
+      "css": "border-radius: 25% 25% 25% 25%; animation: wave_ud .4s ease-in forwards; transform: scaleX(1); transform-origin: top;"
     },
     {
       "id": "cmxp5uwx7nt5ss",
