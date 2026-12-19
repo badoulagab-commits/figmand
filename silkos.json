@@ -3169,12 +3169,7 @@
             "opacity",
             "liquid-glass"
           ],
-          "rules": [
-            {
-              "p": "liquid-glass",
-              "v": "liquid-glass(20, 0, 0deg, 0, 1, 1, 2, 0, 0, 1.2, 0,1, 1)"
-            }
-          ]
+          "rules": []
         },
         {
           "id": "gmxtqnldmuusxo",
@@ -3197,7 +3192,7 @@
           "id": "gmxtqnldmqu2al",
           "name": "Background & Border",
           "disabled": false,
-          "expanded": false,
+          "expanded": true,
           "props": [
             "background-color",
             "background-image",
@@ -3245,7 +3240,7 @@
           "rules": []
         }
       ],
-      "css": "liquid-glass: liquid-glass(20, 0, 0deg, 0, 1, 1, 2, 0, 0, 1.2, 0,1, 1);"
+      "css": ""
     }
   ],
   "customCss": "::-webkit-scrollbar {\n  width: 0vw;            \n}\n\n::-webkit-scrollbar-track {\n  background: transparent;\n}\n\n*{\nflex-shrink:0;\n}\n#tester{\n  -webkit-font-feature-settings: 'liga';\n  -webkit-font-smoothing: antialiased;\n    text-rendering: optimizeLegibility;   \n  font-kerning: normal;\n\n}",
