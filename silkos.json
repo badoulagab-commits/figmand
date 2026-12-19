@@ -3282,9 +3282,15 @@
             "gap",
             "flex",
             "visibility",
-            "opacity"
+            "opacity",
+            "liquid-glass"
           ],
-          "rules": []
+          "rules": [
+            {
+              "p": "liquid-glass",
+              "v": "liquid-glass(   0,    1,     0deg,    0,    1,     1,    1,    0,    0,    1,     24,    1,    1   )"
+            }
+          ]
         },
         {
           "id": "gmxuzx0z4izw0f",
@@ -3355,7 +3361,7 @@
           "rules": []
         }
       ],
-      "css": ""
+      "css": "liquid-glass: liquid-glass(   0,    1,     0deg,    0,    1,     1,    1,    0,    0,    1,     24,    1,    1   );"
     }
   ],
   "customCss": "::-webkit-scrollbar {\n  width: 0vw;            \n}\n\n::-webkit-scrollbar-track {\n  background: transparent;\n}\n\n*{\nflex-shrink:0;\n}\n#tester{\n  -webkit-font-feature-settings: 'liga';\n  -webkit-font-smoothing: antialiased;\n    text-rendering: optimizeLegibility;   \n  font-kerning: normal;\n\n}",
