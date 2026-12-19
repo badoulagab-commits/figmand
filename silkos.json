@@ -3164,7 +3164,12 @@
             "opacity",
             "mask-edge-fade"
           ],
-          "rules": []
+          "rules": [
+            {
+              "p": "mask-edge-fade",
+              "v": "15% 15%"
+            }
+          ]
         },
         {
           "id": "gmxuzsy54jvkt1",
@@ -3235,7 +3240,7 @@
           "rules": []
         }
       ],
-      "css": ""
+      "css": "mask-edge-fade: 15% 15%;"
     }
   ],
   "customCss": "::-webkit-scrollbar {\n  width: 0vw;            \n}\n\n::-webkit-scrollbar-track {\n  background: transparent;\n}\n\n*{\nflex-shrink:0;\n}\n#tester{\n  -webkit-font-feature-settings: 'liga';\n  -webkit-font-smoothing: antialiased;\n    text-rendering: optimizeLegibility;   \n  font-kerning: normal;\n\n}",
