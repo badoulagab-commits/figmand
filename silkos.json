@@ -20330,7 +20330,9 @@
                       "onCreate": "",
                       "parent": "",
                       "customKeys": {},
-                      "classes": [],
+                      "classes": [
+                        "cmxswbev9khq58"
+                      ],
                       "groups": [
                         {
                           "id": "gmxr7j6a165ih0",
@@ -20407,12 +20409,7 @@
                             "color",
                             "text-shadow"
                           ],
-                          "rules": [
-                            {
-                              "p": "font-weight",
-                              "v": "100"
-                            }
-                          ]
+                          "rules": []
                         },
                         {
                           "id": "gmxr7j6a17rr3w",
