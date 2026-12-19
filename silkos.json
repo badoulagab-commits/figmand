@@ -22515,7 +22515,12 @@
                                     "padding",
                                     "padding-right"
                                   ],
-                                  "rules": []
+                                  "rules": [
+                                    {
+                                      "p": "z-index",
+                                      "v": "1"
+                                    }
+                                  ]
                                 },
                                 {
                                   "id": "gmxnfc6z6zlyxd",
