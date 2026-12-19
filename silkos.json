@@ -1935,15 +1935,11 @@
             {
               "p": "padding-right",
               "v": "1.5vw"
-            },
-            {
-              "p": "mask-edge-fade",
-              "v": "15% 15%"
             }
           ]
         }
       ],
-      "css": "width: 100%; position: absolute; height: 100%; justify-content: center; align-items: flex-start; display: block; overflow: visible; font-size: 3.2vh; padding-right: 1.5vw; mask-edge-fade: 15% 15%;"
+      "css": "width: 100%; position: absolute; height: 100%; justify-content: center; align-items: flex-start; display: block; overflow: visible; font-size: 3.2vh; padding-right: 1.5vw;"
     },
     {
       "id": "cmxr6sfvez1art",
