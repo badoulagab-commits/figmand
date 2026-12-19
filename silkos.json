@@ -8505,7 +8505,7 @@
               "tag": "div",
               "text": "",
               "onclick": "",
-              "onfocus": "const prwc  = document.querySelector('.'+this.waveC);\nif(prwc){\nprwc.classList.remove(this.waveC);\n}\nconst prw  = document.querySelector('.'+this.wave);\nif(prw){\nprw.classList.remove(this.wave);\n}\nthis.children[2].classList.add(this.waveC);\nthis.children[2].children[0].classList.add(this.wave);\n\nconst target = document.querySelector('#app > #scene > #startup > #main > #layout > #scroll-y > #scroll-bar');\nif (target) {\n  target.classList.add('show-opac');\n}",
+              "onfocus": "",
               "onscroll": "",
               "onCreate": "",
               "parent": "",
