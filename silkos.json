@@ -138,13 +138,13 @@
       "id": "fld_mxptit8a0zg18",
       "name": "commun",
       "parentId": null,
-      "expanded": true
+      "expanded": false
     },
     {
       "id": "fld_mxptj3hhn0ki8",
       "name": "background",
       "parentId": "fld_mxptit8a0zg18",
-      "expanded": true
+      "expanded": false
     },
     {
       "id": "fld_mxptkqdt33ie4",
