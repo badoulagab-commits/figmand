@@ -13500,7 +13500,7 @@
           "name": "setting-li-y",
           "tag": "div",
           "text": "",
-          "onclick": "document.querySelector('')\nthis.children[2].classList.add(this.waveC);\nthis.children[2].children[0].classList.add(this.wave);\n\nconst target = document.querySelector('#app > #scene > #startup > #main > #layout > #scroll-y > #scroll-bar');\nif (target) {\n  target.classList.add('show-opac');\n}",
+          "onclick": "",
           "onfocus": "",
           "onscroll": "",
           "onCreate": "",
