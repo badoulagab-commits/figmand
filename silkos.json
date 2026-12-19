@@ -21925,7 +21925,7 @@
                                   "states": {
                                     "focus": {
                                       "enabled": false,
-                                      "inherit": false,
+                                      "inherit": true,
                                       "groups": [
                                         {
                                           "id": "gmxp0p2ugcp52r",
