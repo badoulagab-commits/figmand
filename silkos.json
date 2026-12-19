@@ -15841,7 +15841,7 @@
                           "rules": [
                             {
                               "p": "animation",
-                              "v": "sun 5s ease alternate infinite"
+                              "v": "sun 3s ease alternate infinite"
                             }
                           ]
                         }
