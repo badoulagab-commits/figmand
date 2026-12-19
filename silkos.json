@@ -21206,6 +21206,10 @@
                                     {
                                       "p": "overflow",
                                       "v": "scroll"
+                                    },
+                                    {
+                                      "p": "display",
+                                      "v": "block"
                                     }
                                   ]
                                 },
