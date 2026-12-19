@@ -8572,10 +8572,6 @@
                   ],
                   "rules": [
                     {
-                      "p": "display",
-                      "v": "flex"
-                    },
-                    {
                       "p": "justify-content",
                       "v": "flex-start"
                     },
