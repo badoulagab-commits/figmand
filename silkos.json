@@ -3244,7 +3244,7 @@
     },
     {
       "id": "cmxuzx0z42hgv9",
-      "name": "class",
+      "name": "liquid-glass",
       "folderId": null,
       "groups": [
         {
@@ -3270,7 +3270,7 @@
           "id": "gmxuzx0z4m824d",
           "name": "Layout & View",
           "disabled": false,
-          "expanded": false,
+          "expanded": true,
           "props": [
             "display",
             "overflow",
