@@ -3177,7 +3177,12 @@
             "opacity",
             "liquid-glass"
           ],
-          "rules": []
+          "rules": [
+            {
+              "p": "liquid-glass",
+              "v": "liquid-glass(0, 0, 0deg, 0, 3, 1, 2, 0, 0, 1.2, 20,1, 1.2)"
+            }
+          ]
         },
         {
           "id": "gmxtqnldmuusxo",
@@ -3248,7 +3253,7 @@
           "rules": []
         }
       ],
-      "css": ""
+      "css": "liquid-glass: liquid-glass(0, 0, 0deg, 0, 3, 1, 2, 0, 0, 1.2, 20,1, 1.2);"
     }
   ],
   "customCss": "::-webkit-scrollbar {\n  width: 0vw;            \n}\n\n::-webkit-scrollbar-track {\n  background: transparent;\n}\n\n*{\nflex-shrink:0;\n}\n#tester{\n  -webkit-font-feature-settings: 'liga';\n  -webkit-font-smoothing: antialiased;\n    text-rendering: optimizeLegibility;   \n  font-kerning: normal;\n\n}",
