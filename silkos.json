@@ -21365,7 +21365,12 @@
                                     "padding-right",
                                     "mask-edge-fade"
                                   ],
-                                  "rules": []
+                                  "rules": [
+                                    {
+                                      "p": "mask-edge-fade",
+                                      "v": "5vh 5vh"
+                                    }
+                                  ]
                                 }
                               ],
                               "states": {
