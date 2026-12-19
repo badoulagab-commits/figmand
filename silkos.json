@@ -1927,15 +1927,10 @@
             "justify-items",
             "padding-right"
           ],
-          "rules": [
-            {
-              "p": "padding-right",
-              "v": "1.5vw"
-            }
-          ]
+          "rules": []
         }
       ],
-      "css": "width: 100%; position: absolute; height: 100%; justify-content: center; align-items: flex-start; display: block; font-size: 3.2vh; padding-right: 1.5vw;"
+      "css": "width: 100%; position: absolute; height: 100%; justify-content: center; align-items: flex-start; display: block; font-size: 3.2vh;"
     },
     {
       "id": "cmxr6sfvez1art",
