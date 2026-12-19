@@ -3174,7 +3174,8 @@
             "gap",
             "flex",
             "visibility",
-            "opacity"
+            "opacity",
+            "liquid-glass"
           ],
           "rules": []
         },
