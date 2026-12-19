@@ -93,8 +93,19 @@
   .row input.rename-input { flex:1; min-width:0; font:inherit; padding:1px 4px; color:var(--text);
                             background:var(--bg); border:1px solid var(--accent); border-radius:4px; }
   .opt { opacity:0; padding:0 7px; line-height:20px; border:0; background:none; }
+  .row .vis-btn { opacity:0; width:22px; height:22px; padding:0; display:grid; place-items:center; flex:none; border:0; background:none; color:var(--muted); border-radius:4px; }
+  .row .force-btn { display:none; opacity:0; width:20px; height:20px; padding:0; place-items:center; flex:none; border:0; background:none; color:var(--muted); border-radius:4px; }
   .row:hover .opt, .row:focus-within .opt, .row.sel .opt { opacity:1; }
-  @media (hover:none) { .opt { opacity:1; } }
+  .row:hover .vis-btn, .row:focus-within .vis-btn, .row.sel .vis-btn { opacity:.8; }
+  .row:hover .force-btn, .row:focus-within .force-btn, .row.sel .force-btn { display:grid; opacity:.75; }
+  .row .vis-btn:hover, .row .force-btn:hover { opacity:1; color:var(--text); }
+  .row.is-hidden .vis-btn { opacity:1; background:none; color:var(--accent); }
+  .row.is-force-shown .force-btn { display:grid; opacity:1; background:var(--accent); color:var(--surface); }
+  .row.is-force-shown > .label { color:var(--accent); }
+  .row.is-hidden > .label { opacity:.5; text-decoration:line-through; }
+  .row.is-hidden-ancestor > .label { opacity:.5; }
+  .row.is-hidden > .kind-tag, .row.is-hidden-ancestor > .kind-tag { opacity:.5; }
+  @media (hover:none) { .opt, .row .vis-btn { opacity:1; } .row .force-btn { display:grid; opacity:.85; } }
   .hint { color:var(--muted); font-size:.85rem; padding:4px 8px 4px 36px; }
 
   /* properties */
@@ -351,6 +362,14 @@
   :where(#screen .el) { position:absolute; }
   #screen .el { cursor:move; -webkit-user-drag:none; user-select:none; -webkit-user-select:none; }
   #screen.dragging .el { transition:none !important; animation:none !important; }
+  #screen .el[data-editor-force-show-ancestor="true"] { opacity:1 !important; }
+  #screen .el[data-editor-force-show="true"] { opacity:1 !important; visibility:visible !important; pointer-events:auto !important; }
+  #screen .el[data-editor-hidden="true"],
+  #screen .el[data-editor-hidden="true"] *,
+  #screen .el[data-editor-hidden="true"]::before,
+  #screen .el[data-editor-hidden="true"]::after,
+  #screen .el[data-editor-hidden="true"] *::before,
+  #screen .el[data-editor-hidden="true"] *::after { visibility:hidden !important; pointer-events:none !important; }
   #empty { position:absolute; inset:0; display:grid; place-items:center; color:var(--muted); pointer-events:none; font-size:20px; }
   #overlay { position:absolute; inset:0; pointer-events:none; z-index:100000; }
   .guide { position:absolute; pointer-events:none; background:var(--guide); }
@@ -1039,6 +1058,8 @@
       classes: (Array.isArray(e.classes) ? e.classes.map(String) : []).filter(id => classIds.has(id)),
       groups,
       states: sanitizeStates(e.states, commonProps),
+      ...(e.editorHidden ? { editorHidden: true } : {}),
+      ...(!e.editorHidden && e.editorForceShow ? { editorForceShow: true } : {}),
       children: []
     };
     used.push(el);
@@ -1076,6 +1097,8 @@
       const cs = sanitizeStates(ov.states, commonProps);
       if (Object.keys(cs).length) out.states = cs;
     }
+    if (ov.editorHidden === true) out.editorHidden = true;
+    else if (ov.editorForceShow === true) out.editorForceShow = true;
     return Object.keys(out).length ? out : null;
   }
 
@@ -1112,6 +1135,8 @@
           groups: Array.isArray(n.groups) ? cloneGroups(n.groups) : [],
           states: sanitizeStates(n.states, out.common),
           childOverrides: rawChildOv,
+          ...(n.editorHidden ? { editorHidden: true } : {}),
+          ...(!n.editorHidden && n.editorForceShow ? { editorForceShow: true } : {}),
           children: []
         };
         used.push(inst);
@@ -1567,15 +1592,16 @@
     }
     return false;
   }
-  function persist(markGhDirty = true) {
+  function persist(markGhDirty = true, opts = null) {
     const savedLocal = saveCurrentWithQuotaFallback();
     if (markGhDirty) {
+      const appChanged = !(opts && opts.appChanged === false);
       const wasDirty = ghState.dirty;
       const wasAppDirty = ghState.appDirty;
       ghState.dirty = true;
-      ghState.appDirty = true;
+      if (appChanged) ghState.appDirty = true;
       ghState.error = '';
-      if (!wasDirty || !wasAppDirty) saveGhConfig();
+      if (!wasDirty || (appChanged && !wasAppDirty)) saveGhConfig();
       updateGhButtonUI();
       if (hasAnyGhAutoSync() && getGhToken()) scheduleGitHubAutoSync();
     }
@@ -1821,7 +1847,9 @@
       customKeys: { ...cleanCustomKeys(baseOv.customKeys), ...cleanCustomKeys(extraOv.customKeys) },
       groups: [...(baseOv.groups || []), ...(extraOv.groups || [])],
       states: mergeStates(baseOv.states, extraOv.states),
-      childOverrides: { ...(baseOv.childOverrides || {}), ...(extraOv.childOverrides || {}) }
+      childOverrides: { ...(baseOv.childOverrides || {}), ...(extraOv.childOverrides || {}) },
+      ...(baseOv.editorHidden || extraOv.editorHidden ? { editorHidden: true } : {}),
+      ...(!(baseOv.editorHidden || extraOv.editorHidden) && (baseOv.editorForceShow || extraOv.editorForceShow) ? { editorForceShow: true } : {})
     };
   }
 
@@ -1862,6 +1890,8 @@
       groups: [...(mc.groups || []), ...((ov && ov.groups) ? ov.groups : [])],
       states: mergeStates(mc.states, ovStates),
       actionScopeMap: scopeMap,
+      editorHidden: !!(mc.editorHidden || (ov && ov.editorHidden)),
+      editorForceShow: !(mc.editorHidden || (ov && ov.editorHidden)) && !!(mc.editorForceShow || (ov && ov.editorForceShow)),
       children: (mc.children || []).map(c => resolveModelChildInInstance(c, inst, model, stack, runtimePrefix, scopeMap))
     };
   }
@@ -1892,6 +1922,8 @@
         classes: mergeClassLists([], merged.addClasses, merged.removeClasses),
         groups: merged.groups || [],
         states: merged.states || {},
+        editorHidden: !!(n.editorHidden || merged.editorHidden),
+        editorForceShow: !(n.editorHidden || merged.editorHidden) && !!(n.editorForceShow || merged.editorForceShow),
         children: (n.children || []).map(c => resolveNodeForStage(c, prefix ? runtimeId : '', stack))
       };
     }
@@ -1930,6 +1962,8 @@
         groups: [...(mc.groups || []), ...(merged.groups || [])],
         states: mergeStates(mc.states, merged.states || {}),
         actionScopeMap: scopeMap,
+        editorHidden: !!(n.editorHidden || merged.editorHidden || mc.editorHidden),
+        editorForceShow: !(n.editorHidden || merged.editorHidden || mc.editorHidden) && !!(n.editorForceShow || merged.editorForceShow || mc.editorForceShow),
         children
       };
     }
@@ -1957,6 +1991,8 @@
       groups: merged.groups || [],
       states: merged.states || {},
       actionScopeMap: scopeMap,
+      editorHidden: !!(n.editorHidden || merged.editorHidden),
+      editorForceShow: !(n.editorHidden || merged.editorHidden) && !!(n.editorForceShow || merged.editorForceShow),
       children
     };
   }
@@ -1983,6 +2019,8 @@
       classes: (n.classes || []).slice(),
       groups: n.groups || [],
       states: n.states || {},
+      editorHidden: !!n.editorHidden,
+      editorForceShow: !n.editorHidden && !!n.editorForceShow,
       children: (n.children || []).map(c => resolveNodeForStage(c, prefix, stack))
     };
   }
@@ -2801,6 +2839,8 @@
           groups: cloneGroups(src.groups || []),
           states: cloneStates(src.states || {}),
           childOverrides: JSON.parse(JSON.stringify(src.childOverrides || {})),
+          ...(src.editorHidden ? { editorHidden: true } : {}),
+          ...(!src.editorHidden && src.editorForceShow ? { editorForceShow: true } : {}),
           children: []
         };
         usedNames.push(inst);
@@ -2822,7 +2862,10 @@
         onclick: src.onclick || '', onfocus: src.onfocus || '', onscroll: src.onscroll || '', onCreate: src.onCreate || '',
         parent: src.parent || '', customKeys: cleanCustomKeys(src.customKeys),
         classes: (src.classes || []).slice(),
-        groups: cloneGroups(src.groups), states: clonedStates, children: []
+        groups: cloneGroups(src.groups), states: clonedStates,
+        ...(src.editorHidden ? { editorHidden: true } : {}),
+        ...(!src.editorHidden && src.editorForceShow ? { editorForceShow: true } : {}),
+        children: []
       };
       usedNames.push(copy);
       copy.children = cloneTreeClean(src.children, usedNames);
@@ -3034,6 +3077,8 @@
       classes: (r.classes || []).slice(),
       groups: cloneGroups(r.groups || []),
       states: cloneStates(r.states || {}),
+      ...(r.editorHidden ? { editorHidden: true } : {}),
+      ...(!r.editorHidden && r.editorForceShow ? { editorForceShow: true } : {}),
       children: (r.children || []).map(convertResolved)
     });
     const localEl = convertResolved(resolved);
@@ -3053,7 +3098,7 @@
     const sc = !wasModelMode ? activeScenario() : null;
     const used = [];
     const clonedTree = cloneTreeClean([info.e], used);
-    if (clonedTree[0]) clonedTree[0].parent = '';
+    if (clonedTree[0]) { clonedTree[0].parent = ''; delete clonedTree[0].editorHidden; delete clonedTree[0].editorForceShow; }
     const model = createModel(info.e.name, null, clonedTree);
     const targetList = origModel ? origModel.elements : (sc ? sc.nodes : []);
     const targetUsed = walkTreeList(targetList);
@@ -3063,6 +3108,8 @@
       parent: info.e.parent || '',
       tag: null, text: null, onclick: null, onfocus: null, onscroll: null, onCreate: null,
       addClasses: [], removeClasses: [], customKeys: {}, groups: [], states: {}, childOverrides: {},
+      ...(info.e.editorHidden ? { editorHidden: true } : {}),
+      ...(!info.e.editorHidden && info.e.editorForceShow ? { editorForceShow: true } : {}),
       children: []
     };
     const idx = info.list.indexOf(info.e);
@@ -3135,6 +3182,8 @@
         groups: cloneGroups(src.groups || []),
         states: cloneStates(src.states || {}),
         childOverrides: JSON.parse(JSON.stringify(src.childOverrides || {})),
+        ...(src.editorHidden ? { editorHidden: true } : {}),
+        ...(!src.editorHidden && src.editorForceShow ? { editorForceShow: true } : {}),
         children: []
       };
       made.push(inst);
@@ -3151,7 +3200,7 @@
     const copy = { id: newId, kind: 'element', name: uniqueName(rawName, [...allElements(), ...made]),
                    tag: src.tag, text: src.text, onclick: src.onclick || '', onfocus: src.onfocus || '', onscroll: src.onscroll || '',
                    onCreate: src.onCreate || '', parent: src.parent || '', customKeys: cleanCustomKeys(src.customKeys), classes: (src.classes || []).slice(),
-                   groups: cloneGroups(src.groups), states: clonedStates, children: [] };
+                   groups: cloneGroups(src.groups), states: clonedStates, ...(src.editorHidden ? { editorHidden: true } : {}), ...(!src.editorHidden && src.editorForceShow ? { editorForceShow: true } : {}), children: [] };
     made.push(copy);
     copy.children = (src.children || []).map(c => cloneEl(c, made));
     return copy;
@@ -3166,6 +3215,8 @@
         customKeys: cleanCustomKeys(e.customKeys),
         groups: cloneGroups(e.groups || []), states: cloneStates(e.states || {}),
         childOverrides: JSON.parse(JSON.stringify(e.childOverrides || {})),
+        ...(e.editorHidden ? { editorHidden: true } : {}),
+        ...(!e.editorHidden && e.editorForceShow ? { editorForceShow: true } : {}),
         children: (e.children || []).map(snapshotRawEl)
       };
     }
@@ -3173,6 +3224,8 @@
       kind: 'element', name: e.name, tag: e.tag, text: e.text, onclick: e.onclick || '', onfocus: e.onfocus || '', onscroll: e.onscroll || '',
       onCreate: e.onCreate || '', parent: e.parent || '', customKeys: cleanCustomKeys(e.customKeys), classes: (e.classes || []).slice(),
       groups: cloneGroups(e.groups), states: cloneStates(e.states),
+      ...(e.editorHidden ? { editorHidden: true } : {}),
+      ...(!e.editorHidden && e.editorForceShow ? { editorForceShow: true } : {}),
       children: (e.children || []).map(snapshotRawEl)
     };
   }
@@ -3257,6 +3310,30 @@
     if (stEl) applyEl(stEl);
     persist(); recordHistory();
   }
+  function toggleElementHidden(e) {
+    if (!e) return;
+    flushHistory();
+    if (e.editorHidden) delete e.editorHidden;
+    else { e.editorHidden = true; delete e.editorForceShow; }
+    persist(true, { appChanged: false });
+    recordHistory();
+    renderStage();
+    renderTree();
+    if (state.selectedId === e.id) renderProps();
+    say(e.editorHidden ? `Hidden #${e.name} in editor (kept in output)` : `Shown #${e.name} in editor`);
+  }
+  function toggleElementForceShow(e) {
+    if (!e) return;
+    flushHistory();
+    if (e.editorForceShow) delete e.editorForceShow;
+    else { e.editorForceShow = true; delete e.editorHidden; }
+    persist(true, { appChanged: false });
+    recordHistory();
+    renderStage();
+    renderTree();
+    if (state.selectedId === e.id) renderProps();
+    say(e.editorForceShow ? `Force showing #${e.name} in editor (output CSS unchanged)` : `Stopped force showing #${e.name} in editor`);
+  }
   function startRename(kind, id) {
     if (kind === 'element') {
       if (isModelMode()) { state.expanded.models = true; state.expandedModels.add(state.activeModelId); }
@@ -3310,6 +3387,7 @@
   const applyClass = c => {
     allStageElements().filter(e => Array.isArray(e.classes) && e.classes.includes(c.id)).forEach(e => applyEl(e, true));
     syncStagePreviewActions();
+    syncForceShowAncestors();
     updateOverlay();
   };
 
@@ -3593,8 +3671,67 @@
   });
 
   /* ---------- left tree ---------- */
-  function treeRow({ depth, label, renameValue, expandable, expanded, selected, root, folder, kindTag, onActivate, onToggle, menuItems, rename }) {
-    const r = h('div', { class: 'row' + (selected ? ' sel' : '') + (root ? ' root' : '') + (folder ? ' folder' : ''), role: 'treeitem', tabindex: '0' });
+  function makeEyeIcon(hidden) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('width', '14');
+    svg.setAttribute('height', '14');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    const add = (tag, attrs) => {
+      const el = document.createElementNS(NS, tag);
+      Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+      svg.append(el);
+    };
+    if (hidden) {
+      add('path', { d: 'M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94' });
+      add('path', { d: 'M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19' });
+      add('path', { d: 'M14.12 14.12a3 3 0 1 1-4.24-4.24' });
+      add('line', { x1: '1', y1: '1', x2: '23', y2: '23' });
+    } else {
+      add('path', { d: 'M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z' });
+      add('circle', { cx: '12', cy: '12', r: '3' });
+    }
+    return svg;
+  }
+  function makeForceShowIcon() {
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('width', '13');
+    svg.setAttribute('height', '13');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2.2');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    const add = (tag, attrs) => {
+      const el = document.createElementNS(NS, tag);
+      Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+      svg.append(el);
+    };
+    add('circle', { cx: '12', cy: '12', r: '4' });
+    add('line', { x1: '12', y1: '2', x2: '12', y2: '5' });
+    add('line', { x1: '12', y1: '19', x2: '12', y2: '22' });
+    add('line', { x1: '4.93', y1: '4.93', x2: '7.05', y2: '7.05' });
+    add('line', { x1: '16.95', y1: '16.95', x2: '19.07', y2: '19.07' });
+    add('line', { x1: '2', y1: '12', x2: '5', y2: '12' });
+    add('line', { x1: '19', y1: '12', x2: '22', y2: '12' });
+    add('line', { x1: '4.93', y1: '19.07', x2: '7.05', y2: '16.95' });
+    add('line', { x1: '16.95', y1: '7.05', x2: '19.07', y2: '4.93' });
+    return svg;
+  }
+  function treeRow({ depth, label, renameValue, expandable, expanded, selected, root, folder, kindTag, hiddenInEditor, ancestorHidden, forceShownInEditor, onActivate, onToggle, onToggleHidden, onToggleForceShow, menuItems, rename }) {
+    const r = h('div', {
+      class: 'row' + (selected ? ' sel' : '') + (root ? ' root' : '') + (folder ? ' folder' : '') + (hiddenInEditor ? ' is-hidden' : (ancestorHidden ? ' is-hidden-ancestor' : '')) + (forceShownInEditor ? ' is-force-shown' : ''),
+      role: 'treeitem', tabindex: '0'
+    });
     r.style.paddingLeft = (6 + depth * 14) + 'px';
     if (expandable) r.setAttribute('aria-expanded', String(!!expanded));
     const chev = h('span', { class: 'chev' + (expanded ? ' open' : '') }, expandable ? '▸' : '');
@@ -3621,6 +3758,28 @@
     } else {
       r.append(h('span', { class: 'label', title: label }, label));
       if (kindTag) r.append(h('span', { class: 'kind-tag' }, kindTag));
+    }
+
+    if (onToggleForceShow && !rename) {
+      const forceTitle = forceShownInEditor
+        ? 'Stop force showing in editor'
+        : 'Force show in editor (overrides opacity: 0 / visibility: hidden)';
+      r.append(h('button', {
+        type: 'button', class: 'force-btn', title: forceTitle,
+        'aria-label': forceShownInEditor ? 'Stop force showing in editor' : 'Force show in editor',
+        'aria-pressed': String(!!forceShownInEditor),
+        onclick: ev => { ev.stopPropagation(); onToggleForceShow(); }
+      }, makeForceShowIcon()));
+    }
+
+    if (onToggleHidden && !rename) {
+      const visTitle = hiddenInEditor ? 'Show in editor (currently hidden)' : 'Hide in editor (kept in output)';
+      r.append(h('button', {
+        type: 'button', class: 'vis-btn', title: visTitle,
+        'aria-label': hiddenInEditor ? 'Show in editor' : 'Hide in editor',
+        'aria-pressed': String(!!hiddenInEditor),
+        onclick: ev => { ev.stopPropagation(); onToggleHidden(); }
+      }, makeEyeIcon(hiddenInEditor)));
     }
 
     if (menuItems && !rename) {
@@ -3853,7 +4012,7 @@
     const ri = tree.querySelector('.rename-input');
     if (ri) { ri.focus(); ri.select(); }
   }
-  function addElRows(list, depth, rn, ctxOpts = {}) {
+  function addElRows(list, depth, rn, ctxOpts = {}, ancestorHidden = false) {
     list.forEach(e => {
       const isInst = e.kind === 'instance' || !!e.modelId;
       const srcModel = isInst ? getModel(e.modelId) : null;
@@ -3869,9 +4028,14 @@
         expandable: has,
         expanded: open,
         selected: isSel,
+        hiddenInEditor: !!e.editorHidden,
+        ancestorHidden: !!ancestorHidden,
+        forceShownInEditor: !!e.editorForceShow,
         rename: rn && rn.kind === 'element' && rn.id === e.id ? v => renameElement(e, v) : null,
         onActivate: () => select(e.id, ctxOpts),
         onToggle: () => { if (open) state.expandedEls.delete(e.id); else state.expandedEls.add(e.id); renderTree(); },
+        onToggleHidden: () => toggleElementHidden(e),
+        onToggleForceShow: () => toggleElementForceShow(e),
         menuItems: anchor => {
           const activateCtx = () => {
             if (ctxOpts.modelId) state.activeModelId = ctxOpts.modelId;
@@ -3883,6 +4047,8 @@
             ...(!isInst ? [{ label: 'Save as reusable Model', action: () => { activateCtx(); convertElementToModel(e.id); } }] : []),
             ...(isInst ? [{ label: 'Detach to local element', action: () => { activateCtx(); detachInstanceToLocal(e.id); } }] : []),
             { sep: true },
+            { label: e.editorHidden ? 'Show in editor' : 'Hide in editor', action: () => toggleElementHidden(e) },
+            { label: e.editorForceShow ? 'Stop force showing' : 'Force show in editor', action: () => toggleElementForceShow(e) },
             { label: 'Rename', action: () => { activateCtx(); startRename('element', e.id); } },
             { label: 'Copy', action: () => { activateCtx(); copyElement(e.id); } },
             { label: 'Cut', action: () => { activateCtx(); cutElement(e.id); } },
@@ -3896,7 +4062,7 @@
           return items;
         }
       }));
-      if (has && open) addElRows(e.children, depth + 1, rn, ctxOpts);
+      if (has && open) addElRows(e.children, depth + 1, rn, ctxOpts, ancestorHidden || !!e.editorHidden);
     });
   }
 
@@ -4144,12 +4310,35 @@
     d.dataset.name = stEl.name;
     if (classNames.length) d.dataset.classes = classNames.join(' ');
     else d.removeAttribute('data-classes');
+    if (stEl.editorHidden) d.dataset.editorHidden = 'true';
+    else d.removeAttribute('data-editor-hidden');
+    if (stEl.editorForceShow && !stEl.editorHidden) d.dataset.editorForceShow = 'true';
+    else d.removeAttribute('data-editor-force-show');
     d.title = '#' + stEl.name + cls;
-    if (!quiet) { syncStageStatePreviewStyle(); syncStagePreviewActions(); updateOverlay(); }
+    if (!quiet) { syncStageStatePreviewStyle(); syncStagePreviewActions(); syncForceShowAncestors(); updateOverlay(); }
+  }
+  function syncForceShowAncestors() {
+    screen.querySelectorAll('.el[data-editor-force-show-ancestor="true"]').forEach(n => n.removeAttribute('data-editor-force-show-ancestor'));
+    const forced = screen.querySelectorAll('.el[data-editor-force-show="true"]');
+    if (!forced.length) return;
+    forced.forEach(n => {
+      if (n.closest && n.closest('[data-editor-hidden="true"]')) return;
+      let cur = n.parentElement;
+      while (cur && cur !== screen) {
+        if (cur.classList && cur.classList.contains('el')) {
+          const inlineOp = cur.style.getPropertyValue('opacity');
+          const opVal = inlineOp !== '' ? parseFloat(inlineOp) : parseFloat((typeof getComputedStyle === 'function' ? getComputedStyle(cur).opacity : ''));
+          if (!Number.isNaN(opVal) && opVal <= 0) cur.dataset.editorForceShowAncestor = 'true';
+        }
+        cur = cur.parentElement;
+      }
+    });
   }
   function buildDom(e) {
     const d = document.createElement(e.tag || 'div');
     d.className = 'el'; d.dataset.id = e.id; d.dataset.name = e.name;
+    if (e.editorHidden) d.dataset.editorHidden = 'true';
+    else if (e.editorForceShow) d.dataset.editorForceShow = 'true';
     d.append(document.createTextNode(e.text || ''));          // first child = text node
     (e.children || []).forEach(c => d.append(buildDom(c)));
     return d;
@@ -4164,6 +4353,7 @@
     allStageElements().forEach(e => applyEl(e, true));
     syncStageStatePreviewStyle();
     syncStagePreviewActions();
+    syncForceShowAncestors();
     updateOverlay();
   }
   function rectOf(d) {
@@ -4178,7 +4368,7 @@
   }
   function updateOverlay() {
     const e = getStageEl(state.selectedId), d = e && domOf(e.id);
-    if (!d) { selbox.style.display = 'none'; return; }
+    if (!d || (d.closest && d.closest('[data-editor-hidden="true"]'))) { selbox.style.display = 'none'; return; }
     const q = rectOf(d);
     selbox.style.display = 'block';
     selbox.style.left = q.l + 'px'; selbox.style.top = q.t + 'px';
@@ -4192,7 +4382,7 @@
     const ty = [{ pos: 0 }, { pos: s.h / 2, center: true }, { pos: s.h }];
     allStageElements().forEach(o => {
       const d = domOf(o.id);
-      if (!d || (ex && ex.contains(d))) return;
+      if (!d || (d.closest && d.closest('[data-editor-hidden="true"]')) || (ex && ex.contains(d))) return;
       const q = rectOf(d); if (q.w <= 0 && q.h <= 0) return;
       tx.push({ pos: q.l }, { pos: q.l + q.w / 2 }, { pos: q.l + q.w });
       ty.push({ pos: q.t }, { pos: q.t + q.h / 2 }, { pos: q.t + q.h });
@@ -4270,10 +4460,11 @@
     const p = ptr(ev);
     const resizeHandle = ev.target.closest('.handle-resize');
     const moveHandle = ev.target.closest('.handle-move');
-    const hit = ev.target.closest('.el');
+    const rawHit = ev.target.closest('.el');
+    const hit = (rawHit && !(rawHit.closest && rawHit.closest('[data-editor-hidden="true"]'))) ? rawHit : null;
     if (resizeHandle) {
       const e = getEl(state.selectedId), d = e && domOf(e.id);
-      if (!e || !d) return;
+      if (!e || !d || (d.closest && d.closest('[data-editor-hidden="true"]'))) return;
       const stEl = getStageEl(e.id) || e;
       const pos = startPosInfo(e, d);
       drag = { mode: 'resize', e, sx: p.x, sy: p.y, rect: rectOf(d), tg: collectTargets(e.id), ratio: ratioOf(d),
@@ -4281,7 +4472,7 @@
                useRight: pos.useRight, useBottom: pos.useBottom, r0: pos.l0, b0: pos.t0 };
     } else if (moveHandle) {
       const e = getEl(state.selectedId), d = e && domOf(e.id);
-      if (!e || !d) return;
+      if (!e || !d || (d.closest && d.closest('[data-editor-hidden="true"]'))) return;
       const pos = startPosInfo(e, d);
       drag = { mode: 'move', e, sx: p.x, sy: p.y, rect: rectOf(d), tg: collectTargets(e.id), ratio: ratioOf(d), ...pos };
     } else if (hit) {
@@ -4944,8 +5135,20 @@
     props.append(h('div', { class: 'phead' }, nameIn, loadBtn, saveBtn));
     const n = countDesc(e);
     const ctxBadge = isModelMode() ? `Model "${activeModel().name}"` : `Scenario "${activeScenario().name}" (local)`;
-    props.append(h('div', { class: 'sub' }, `${ctxBadge} · #${e.name}` + (n ? ` · ${n} child${n > 1 ? 'ren' : ''}` : '')));
+    props.append(h('div', { class: 'sub' }, `${ctxBadge} · #${e.name}` + (n ? ` · ${n} child${n > 1 ? 'ren' : ''}` : '') + (e.editorHidden ? ' · hidden in editor' : (e.editorForceShow ? ' · force shown in editor' : ''))));
     props.append(h('div', { class: 'prop-actions' },
+      h('button', {
+        type: 'button',
+        'aria-pressed': String(!!e.editorHidden),
+        title: (e.editorHidden ? 'Show' : 'Hide') + ' in editor only — still included in App JSON output (Ctrl+Shift+H)',
+        onclick: () => toggleElementHidden(e)
+      }, e.editorHidden ? 'Show' : 'Hide'),
+      h('button', {
+        type: 'button',
+        'aria-pressed': String(!!e.editorForceShow),
+        title: (e.editorForceShow ? 'Stop force showing' : 'Force show') + ' in editor even if opacity is 0 or visibility is hidden — output CSS unchanged (Ctrl+Shift+F)',
+        onclick: () => toggleElementForceShow(e)
+      }, 'Force show'),
       h('button', { type: 'button', title: 'Save this element tree as a reusable Model', onclick: () => convertElementToModel(e.id) }, 'Save as Model'),
       h('button', { type: 'button', title: 'Implement a reusable Model inside #' + e.name, onclick: ev => openPickModelMenu(ev.currentTarget, e.id, isModelMode() ? activeModel() : activeScenario()) }, '+ Model'),
       h('button', { type: 'button', title: 'Copy element (Ctrl+C)', onclick: () => copyElement(e.id) }, 'Copy'),
@@ -5185,8 +5388,20 @@
 
     const childCount = model ? allModelElements(model).length : 0;
     props.append(h('div', { class: 'sub' },
-      `◈ Instance of "${model ? model.name : '?'}" in ${ctxText}` + (childCount ? ` · ${childCount} model node${childCount > 1 ? 's' : ''}` : '')));
+      `◈ Instance of "${model ? model.name : '?'}" in ${ctxText}` + (childCount ? ` · ${childCount} model node${childCount > 1 ? 's' : ''}` : '') + (inst.editorHidden ? ' · hidden in editor' : (inst.editorForceShow ? ' · force shown in editor' : ''))));
     props.append(h('div', { class: 'prop-actions' },
+      h('button', {
+        type: 'button',
+        'aria-pressed': String(!!inst.editorHidden),
+        title: (inst.editorHidden ? 'Show' : 'Hide') + ' in editor only — still included in App JSON output (Ctrl+Shift+H)',
+        onclick: () => toggleElementHidden(inst)
+      }, inst.editorHidden ? 'Show' : 'Hide'),
+      h('button', {
+        type: 'button',
+        'aria-pressed': String(!!inst.editorForceShow),
+        title: (inst.editorForceShow ? 'Stop force showing' : 'Force show') + ' in editor even if opacity is 0 or visibility is hidden — output CSS unchanged (Ctrl+Shift+F)',
+        onclick: () => toggleElementForceShow(inst)
+      }, 'Force show'),
       h('button', { type: 'button', title: 'Detach into standalone local elements', onclick: () => detachInstanceToLocal(inst.id) }, 'Detach'),
       h('button', { type: 'button', title: 'Add nested Model inside #' + inst.name, onclick: ev => openPickModelMenu(ev.currentTarget, inst.id, targetCtx) }, '+ Model'),
       h('button', { type: 'button', title: 'Create extra child inside #' + inst.name, onclick: () => createElement(inst.id) }, '+ Child'),
@@ -8324,6 +8539,8 @@
       ['Ctrl/Cmd + Shift + O', 'Load project from URL'],
       ['N', 'Create new element in active Model or Scenario'],
       ['F2', 'Rename selected item'],
+      ['Ctrl/Cmd + Shift + H', 'Hide / show selected element in editor only'],
+      ['Ctrl/Cmd + Shift + F', 'Force show selected element in editor (ignores opacity: 0 / visibility: hidden)'],
       ['Delete / Backspace', 'Remove selected element, class, or animation'],
       ['Arrow keys (+ Shift)', 'Nudge element 1px (10px)'],
       ['Ctrl/Cmd + [ / ]', 'Toggle left / right sidebar'],
@@ -9861,6 +10078,8 @@ function renderFromJson(json, doc = document) {
         else if (activeModel()) duplicateModel(activeModel());
         return;
       }
+      if (mod && e.shiftKey && key === 'h' && state.selectedId) { e.preventDefault(); toggleElementHidden(getEl(state.selectedId)); return; }
+      if (mod && e.shiftKey && key === 'f' && state.selectedId) { e.preventDefault(); toggleElementForceShow(getEl(state.selectedId)); return; }
       if (mod && e.key === '[') { e.preventDefault(); $('toggleLeft').click(); return; }
       if (mod && e.key === ']') { e.preventDefault(); $('toggleRight').click(); return; }
       if (!mod && !e.altKey && key === 'n' && !inSelect) {
