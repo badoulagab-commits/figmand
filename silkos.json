@@ -26863,7 +26863,12 @@
                                     "animation",
                                     "object-fit"
                                   ],
-                                  "rules": []
+                                  "rules": [
+                                    {
+                                      "p": "transition",
+                                      "v": "transition"
+                                    }
+                                  ]
                                 },
                                 {
                                   "id": "gmxv013m94sk3d",
