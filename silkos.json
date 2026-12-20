@@ -23720,7 +23720,12 @@
                                     "visibility",
                                     "opacity"
                                   ],
-                                  "rules": []
+                                  "rules": [
+                                    {
+                                      "p": "overflow",
+                                      "v": "visible"
+                                    }
+                                  ]
                                 },
                                 {
                                   "id": "gmxrkin49eyqbh",
