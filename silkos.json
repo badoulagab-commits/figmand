@@ -619,7 +619,7 @@
       "steps": [
         {
           "id": "kmxvobatri5u8f",
-          "offset": "20%",
+          "offset": "0%",
           "rules": [
             {
               "p": "transform",
@@ -644,16 +644,6 @@
             {
               "p": "transform",
               "v": "rotate(180deg)"
-            }
-          ]
-        },
-        {
-          "id": "kmxvp02x90jxue",
-          "offset": "200%",
-          "rules": [
-            {
-              "p": "transform",
-              "v": "rotate(0deg)"
             }
           ]
         }
