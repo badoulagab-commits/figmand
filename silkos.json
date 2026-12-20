@@ -3313,7 +3313,7 @@
           "id": "gmxuzx0z4gft1n",
           "name": "Background & Border",
           "disabled": false,
-          "expanded": false,
+          "expanded": true,
           "props": [
             "background-color",
             "background-image",
@@ -22090,7 +22090,12 @@
                                     "filter",
                                     "cursor"
                                   ],
-                                  "rules": []
+                                  "rules": [
+                                    {
+                                      "p": "border-radius",
+                                      "v": "none"
+                                    }
+                                  ]
                                 },
                                 {
                                   "id": "gmxrkm7rofqtol",
