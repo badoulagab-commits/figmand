@@ -186,6 +186,12 @@
       "name": "text",
       "parentId": null,
       "expanded": false
+    },
+    {
+      "id": "fld_mxwco1c91ugxo",
+      "name": "transitions",
+      "parentId": null,
+      "expanded": true
     }
   ],
   "animFolders": [
