@@ -15587,7 +15587,7 @@
                   "rules": [
                     {
                       "p": "animation",
-                      "v": "focus_rotate 2s ease-in-out infinite forwards"
+                      "v": "focus_rotate 4s ease-in-out infinite forwards"
                     }
                   ]
                 },
