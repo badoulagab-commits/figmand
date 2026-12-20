@@ -21251,7 +21251,7 @@
                                         },
                                         {
                                           "p": "font-size",
-                                          "v": "2vh"
+                                          "v": "1.5vh"
                                         }
                                       ]
                                     },
@@ -23713,7 +23713,7 @@
                                 },
                                 {
                                   "id": "emxvs3k77ndn6i",
-                                  "name": "setting-li-y-copy-copy",
+                                  "name": "setting-li-y",
                                   "tag": "div",
                                   "text": "",
                                   "onclick": "",
