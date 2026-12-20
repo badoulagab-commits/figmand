@@ -622,7 +622,7 @@
           "offset": "0%",
           "rules": [
             {
-              "p": "opacity",
+              "p": "transform",
               "v": "0"
             }
           ]
