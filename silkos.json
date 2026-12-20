@@ -16715,7 +16715,12 @@
                         "margin",
                         "padding"
                       ],
-                      "rules": []
+                      "rules": [
+                        {
+                          "p": "left",
+                          "v": "-0"
+                        }
+                      ]
                     },
                     {
                       "id": "gmxnfc6z5c8n9r",
