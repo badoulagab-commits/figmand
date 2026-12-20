@@ -22327,6 +22327,10 @@
                                     {
                                       "p": "overflow",
                                       "v": "hidden"
+                                    },
+                                    {
+                                      "p": "opacity",
+                                      "v": "0"
                                     }
                                   ]
                                 },
