@@ -16709,31 +16709,6 @@
               "rules": []
             },
             {
-              "id": "gmxnfc6z5zjgan",
-              "name": "Other",
-              "disabled": false,
-              "expanded": true,
-              "props": [],
-              "rules": [
-                {
-                  "p": "-webkit-font-smoothing",
-                  "v": "antialiased"
-                },
-                {
-                  "p": "-webkit-font-feature-settings",
-                  "v": "'liga'"
-                },
-                {
-                  "p": "text-rendering",
-                  "v": "optimizeLegibility"
-                },
-                {
-                  "p": "font-kerning",
-                  "v": "normal"
-                }
-              ]
-            },
-            {
               "id": "gmxpure31h16ip",
               "name": "Size & Position",
               "disabled": false,
@@ -26054,6 +26029,31 @@
                 "padding-right"
               ],
               "rules": []
+            },
+            {
+              "id": "gmxwccet9w2trz",
+              "name": "root",
+              "disabled": false,
+              "expanded": true,
+              "props": [],
+              "rules": [
+                {
+                  "p": "-webkit-font-smoothing",
+                  "v": "antialiased"
+                },
+                {
+                  "p": "-webkit-font-feature-settings",
+                  "v": "'liga'"
+                },
+                {
+                  "p": "text-rendering",
+                  "v": "optimizeLegibility"
+                },
+                {
+                  "p": "font-kerning",
+                  "v": "normal"
+                }
+              ]
             }
           ],
           "states": {},
