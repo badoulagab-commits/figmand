@@ -17046,7 +17046,7 @@
                           "rules": [
                             {
                               "p": "box-shadow",
-                              "v": "0px 0px 30vw 30vh rgb(254, 186, 138)"
+                              "v": "0px 0px 50vw 30vh rgb(254, 186, 138)"
                             },
                             {
                               "p": "background",
