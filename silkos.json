@@ -629,7 +629,7 @@
         },
         {
           "id": "kmxvobatr8zyxn",
-          "offset": "10%",
+          "offset": "50%",
           "rules": [
             {
               "p": "transform",
@@ -639,7 +639,7 @@
         },
         {
           "id": "kmxvoz05bzo88r",
-          "offset": "50%",
+          "offset": "100%",
           "rules": [
             {
               "p": "transform",
