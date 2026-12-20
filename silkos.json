@@ -633,7 +633,7 @@
           "rules": [
             {
               "p": "transform",
-              "v": "rotate(180deg)"
+              "v": "rotate(0deg)"
             }
           ]
         },
