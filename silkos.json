@@ -3483,7 +3483,7 @@
           "rules": [
             {
               "p": "outline",
-              "v": "2px solid rgba(59, 130, 246, 0.41)"
+              "v": "2px solid rgba(59, 130, 246, 0.91)"
             }
           ]
         },
@@ -3518,7 +3518,7 @@
           "rules": []
         }
       ],
-      "css": "outline: 2px solid rgba(59, 130, 246, 0.41);"
+      "css": "outline: 2px solid rgba(59, 130, 246, 0.91);"
     },
     {
       "id": "cmxvxmn2h9moke",
