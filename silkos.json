@@ -636,6 +636,16 @@
               "v": "rotate(180deg)"
             }
           ]
+        },
+        {
+          "id": "kmxvoz05bzo88r",
+          "offset": "50%",
+          "rules": [
+            {
+              "p": "opacity",
+              "v": "1"
+            }
+          ]
         }
       ]
     }
