@@ -25032,7 +25032,12 @@
                         "visibility",
                         "opacity"
                       ],
-                      "rules": []
+                      "rules": [
+                        {
+                          "p": "opacity",
+                          "v": "0"
+                        }
+                      ]
                     },
                     {
                       "id": "gmxqp9b3870a4e",
