@@ -17016,7 +17016,7 @@
                           "rules": [
                             {
                               "p": "box-shadow",
-                              "v": "0px 0px 30vw 50vh rgb(254, 240, 138)"
+                              "v": "0px 0px 30vw 30vh rgb(254, 240, 138)"
                             }
                           ]
                         },
@@ -17038,6 +17038,10 @@
                             {
                               "p": "animation",
                               "v": "sun 5s ease alternate infinite"
+                            },
+                            {
+                              "p": "transform",
+                              "v": "scaleX()"
                             }
                           ]
                         }
