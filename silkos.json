@@ -659,11 +659,11 @@
           "rules": [
             {
               "p": "transform",
-              "v": "translate(-10,0)"
+              "v": "translate(-200%,-200%)"
             },
             {
               "p": "top",
-              "v": "0"
+              "v": ""
             },
             {
               "p": "left",
