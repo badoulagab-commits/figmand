@@ -643,13 +643,13 @@
           "rules": [
             {
               "p": "transform",
-              "v": "1"
+              "v": "translateX(0vw) translateY(0vh)"
             }
           ]
         },
         {
           "id": "kmxvpsygshkoot",
-          "offset": "25%",
+          "offset": "100%",
           "rules": [
             {
               "p": "opacity",
