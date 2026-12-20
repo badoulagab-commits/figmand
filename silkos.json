@@ -3484,6 +3484,10 @@
             {
               "p": "border",
               "v": "2 px solid rgba(59, 130, 246, 0.41)"
+            },
+            {
+              "p": "outline",
+              "v": "2 px solid rgba(59, 130, 246, 0.41)"
             }
           ]
         },
@@ -3518,7 +3522,7 @@
           "rules": []
         }
       ],
-      "css": "border: 2 px solid rgba(59, 130, 246, 0.41);"
+      "css": "border: 2 px solid rgba(59, 130, 246, 0.41); outline: 2 px solid rgba(59, 130, 246, 0.41);"
     },
     {
       "id": "cmxvxmn2h9moke",
