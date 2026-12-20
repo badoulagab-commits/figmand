@@ -633,7 +633,7 @@
           "rules": [
             {
               "p": "transform",
-              "v": "translateX(0vw) translateY(100vh)"
+              "v": "translateX(0vw) translateY(0vh)"
             }
           ]
         },
@@ -642,7 +642,7 @@
           "offset": "50%",
           "rules": [
             {
-              "p": "opacity",
+              "p": "transform",
               "v": "1"
             }
           ]
