@@ -15202,7 +15202,12 @@
                 "margin",
                 "padding"
               ],
-              "rules": []
+              "rules": [
+                {
+                  "p": "z-index",
+                  "v": "-1"
+                }
+              ]
             },
             {
               "id": "gmxuzgk7itnlh5",
@@ -26516,144 +26521,6 @@
                                 }
                               ],
                               "kind": "element"
-                            },
-                            {
-                              "id": "inst_mxvokecouu6rj",
-                              "kind": "instance",
-                              "modelId": "m_mxuzuedabfmtd",
-                              "name": "focus-el",
-                              "parent": "",
-                              "tag": null,
-                              "text": null,
-                              "onclick": null,
-                              "onfocus": null,
-                              "onscroll": null,
-                              "onCreate": null,
-                              "addClasses": [],
-                              "removeClasses": [],
-                              "customKeys": {},
-                              "groups": [
-                                {
-                                  "id": "gmxvokedlognli",
-                                  "name": "Size & Position",
-                                  "disabled": false,
-                                  "expanded": true,
-                                  "props": [
-                                    "position",
-                                    "left",
-                                    "top",
-                                    "right",
-                                    "bottom",
-                                    "width",
-                                    "height",
-                                    "z-index",
-                                    "margin",
-                                    "padding"
-                                  ],
-                                  "rules": [
-                                    {
-                                      "p": "z-index",
-                                      "v": "-1"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "id": "gmxvokedlrfzrt",
-                                  "name": "Layout & View",
-                                  "disabled": false,
-                                  "expanded": false,
-                                  "props": [
-                                    "display",
-                                    "overflow",
-                                    "flex-direction",
-                                    "justify-content",
-                                    "align-items",
-                                    "flex-wrap",
-                                    "align-content",
-                                    "gap",
-                                    "flex",
-                                    "visibility",
-                                    "opacity"
-                                  ],
-                                  "rules": []
-                                },
-                                {
-                                  "id": "gmxvokedlff9fl",
-                                  "name": "Text & Font",
-                                  "disabled": false,
-                                  "expanded": false,
-                                  "props": [
-                                    "font-family",
-                                    "font-size",
-                                    "font-weight",
-                                    "line-height",
-                                    "letter-spacing",
-                                    "text-align",
-                                    "color",
-                                    "text-shadow"
-                                  ],
-                                  "rules": []
-                                },
-                                {
-                                  "id": "gmxvokedlt2v9u",
-                                  "name": "Background & Border",
-                                  "disabled": false,
-                                  "expanded": false,
-                                  "props": [
-                                    "background-color",
-                                    "background-image",
-                                    "background-size",
-                                    "background-position",
-                                    "background-repeat",
-                                    "background",
-                                    "border",
-                                    "border-radius",
-                                    "box-shadow",
-                                    "outline",
-                                    "filter",
-                                    "cursor"
-                                  ],
-                                  "rules": []
-                                },
-                                {
-                                  "id": "gmxvokedl3eyef",
-                                  "name": "Transform & Animation",
-                                  "disabled": false,
-                                  "expanded": true,
-                                  "props": [
-                                    "transform",
-                                    "translate",
-                                    "scale",
-                                    "rotate",
-                                    "transition",
-                                    "animation",
-                                    "object-fit"
-                                  ],
-                                  "rules": [
-                                    {
-                                      "p": "transition",
-                                      "v": "all .2s ease-in-out"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "id": "gmxvokedlb7ezz",
-                                  "name": "Other",
-                                  "disabled": false,
-                                  "expanded": false,
-                                  "props": [
-                                    "-webkit-text-stroke",
-                                    "transform-origin",
-                                    "margin-bottom",
-                                    "justify-items",
-                                    "padding-right"
-                                  ],
-                                  "rules": []
-                                }
-                              ],
-                              "states": {},
-                              "childOverrides": {},
-                              "children": []
                             }
                           ],
                           "kind": "element"
