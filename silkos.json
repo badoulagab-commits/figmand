@@ -15587,6 +15587,10 @@
                     {
                       "p": "left",
                       "v": "50%"
+                    },
+                    {
+                      "p": "top",
+                      "v": "50%"
                     }
                   ]
                 },
@@ -15594,7 +15598,7 @@
                   "id": "gmxvny4muebqjr",
                   "name": "Layout & View",
                   "disabled": false,
-                  "expanded": false,
+                  "expanded": true,
                   "props": [
                     "display",
                     "overflow",
@@ -15608,7 +15612,12 @@
                     "visibility",
                     "opacity"
                   ],
-                  "rules": []
+                  "rules": [
+                    {
+                      "p": "overflow",
+                      "v": "visible"
+                    }
+                  ]
                 },
                 {
                   "id": "gmxvny4mu5rx9w",
