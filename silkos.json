@@ -611,6 +611,33 @@
           ]
         }
       ]
+    },
+    {
+      "id": "amxvobatrwmhpn",
+      "name": "focus_rotate",
+      "folderId": "fld_mxptms431i873",
+      "steps": [
+        {
+          "id": "kmxvobatri5u8f",
+          "offset": "0%",
+          "rules": [
+            {
+              "p": "opacity",
+              "v": "0"
+            }
+          ]
+        },
+        {
+          "id": "kmxvobatr8zyxn",
+          "offset": "100%",
+          "rules": [
+            {
+              "p": "opacity",
+              "v": "1"
+            }
+          ]
+        }
+      ]
     }
   ],
   "classes": [
