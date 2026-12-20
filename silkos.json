@@ -623,7 +623,7 @@
           "rules": [
             {
               "p": "transform",
-              "v": "translate(0vw,-50vh)"
+              "v": "translate(0,0vh)"
             },
             {
               "p": "top",
