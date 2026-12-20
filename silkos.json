@@ -638,16 +638,6 @@
           ]
         },
         {
-          "id": "kmxvpsxx89oa0n",
-          "offset": "50%",
-          "rules": [
-            {
-              "p": "transform",
-              "v": "translate(0vw,0vh)"
-            }
-          ]
-        },
-        {
           "id": "kmxvpsygshkoot",
           "offset": "100%",
           "rules": [
@@ -15513,7 +15503,7 @@
                     },
                     {
                       "p": "top",
-                      "v": "50vh"
+                      "v": "0vh"
                     }
                   ]
                 },
