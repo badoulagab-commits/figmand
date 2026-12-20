@@ -16609,12 +16609,7 @@
                 "margin",
                 "padding"
               ],
-              "rules": [
-                {
-                  "p": "z-index",
-                  "v": "999999"
-                }
-              ]
+              "rules": []
             },
             {
               "id": "gmxnfc6z51mogb",
