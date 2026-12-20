@@ -3501,7 +3501,12 @@
             "animation",
             "object-fit"
           ],
-          "rules": []
+          "rules": [
+            {
+              "p": "transition",
+              "v": "all .2s ease-in-out"
+            }
+          ]
         },
         {
           "id": "gmxv02g3jyz6ap",
@@ -3518,7 +3523,7 @@
           "rules": []
         }
       ],
-      "css": "border: 2 px solid rgba(59, 130, 246, 0.41);"
+      "css": "border: 2 px solid rgba(59, 130, 246, 0.41); transition: all .2s ease-in-out;"
     }
   ],
   "customCss": "::-webkit-scrollbar {\n  width: 0vw;            \n}\n\n::-webkit-scrollbar-track {\n  background: transparent;\n}\n\n*{\nflex-shrink:0;\n}\n#tester{\n  -webkit-font-feature-settings: 'liga';\n  -webkit-font-smoothing: antialiased;\n    text-rendering: optimizeLegibility;   \n  font-kerning: normal;\n\n}",
