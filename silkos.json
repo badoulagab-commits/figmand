@@ -629,7 +629,7 @@
         },
         {
           "id": "kmxvpsygshkoot",
-          "offset": "250%",
+          "offset": "25%",
           "rules": [
             {
               "p": "transform",
@@ -653,7 +653,7 @@
           "rules": [
             {
               "p": "transform",
-              "v": "1"
+              "v": "translateX(1000vw) translateY(1000vh)"
             }
           ]
         }
