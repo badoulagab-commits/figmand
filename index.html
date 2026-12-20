@@ -4049,6 +4049,7 @@
             { sep: true },
             { label: e.editorHidden ? 'Show in editor' : 'Hide in editor', action: () => toggleElementHidden(e) },
             { label: e.editorForceShow ? 'Stop force showing' : 'Force show in editor', action: () => toggleElementForceShow(e) },
+            { label: 'Export element JSON…', action: () => showOutputModal(ctxOpts.modelId ? { modelId: ctxOpts.modelId, rawNodeId: e.id } : { scenarioId: ctxOpts.scenarioId, rawNodeId: e.id }) },
             { label: 'Rename', action: () => { activateCtx(); startRename('element', e.id); } },
             { label: 'Copy', action: () => { activateCtx(); copyElement(e.id); } },
             { label: 'Cut', action: () => { activateCtx(); cutElement(e.id); } },
@@ -6755,7 +6756,7 @@
   }
 
   // Resolve a scenario into a flat list of plain extracted elements (models are editor-only)
-  function extractScenarioItems(p, targetSc) {
+  function extractScenarioItems(p, targetSc, idMap = null) {
     const classMap = new Map((p.classes || []).map(c => [c.id, c.name]));
     const modelById = new Map((p.models || []).map(m => [m.id, m]));
     const usedIds = new Set();
@@ -6812,6 +6813,7 @@
         const merged = ov ? mergeOverrideNodes(n, ov) : n;
         const baseName = merged.name || n.name || 'instance';
         const instId = allocId(idPrefix ? `${idPrefix}_${baseName}` : baseName);
+        if (idMap && n.id && !idMap.has(n.id)) idMap.set(n.id, instId);
         if (localIdMap && n.name) localIdMap.set(n.name, instId);
         const parentStr = resolveParentStr(n.parent, parentId, localIdMap);
         const model = modelById.get(n.modelId) || null;
@@ -6879,6 +6881,7 @@
 
       const rawName = n.name || 'el';
       const elId = allocId(idPrefix ? `${idPrefix}_${rawName}` : rawName);
+      if (idMap && n.id && !idMap.has(n.id)) idMap.set(n.id, elId);
       if (localIdMap && n.name) localIdMap.set(n.name, elId);
       const parentStr = resolveParentStr(n.parent, parentId, localIdMap);
       pushElement({
@@ -6900,6 +6903,50 @@
     return items;
   }
 
+  function extractModelItems(p, model, idMap = null) {
+    return extractScenarioItems(p, { nodes: (model && model.elements) || [] }, idMap);
+  }
+
+  function getItemParentId(parentStr) {
+    if (!parentStr) return null;
+    const m = String(parentStr).match(/#([A-Za-z0-9_-]+)\s*$/);
+    return m ? m[1] : null;
+  }
+
+  function extractSubtreeItems(items, targetId) {
+    const list = Array.isArray(items) ? items : [];
+    const rootId = String(targetId || '').replace(/^#/, '').trim();
+    if (!rootId) return [];
+    const rootItem = list.find(it => it && it.id === rootId);
+    if (!rootItem) return [];
+    const childrenByParent = new Map();
+    for (const it of list) {
+      if (!it || !it.parent) continue;
+      const pid = getItemParentId(it.parent);
+      if (!pid) continue;
+      if (!childrenByParent.has(pid)) childrenByParent.set(pid, []);
+      childrenByParent.get(pid).push(it);
+    }
+    const out = [];
+    const visited = new Set();
+    const walk = node => {
+      if (!node || (node.id && visited.has(node.id))) return;
+      if (node.id) visited.add(node.id);
+      out.push(node);
+      if (!node.id) return;
+      const kids = childrenByParent.get(node.id);
+      if (kids) kids.forEach(walk);
+    };
+    walk(rootItem);
+    return out;
+  }
+
+  function buildCreateElementSnippet(targetId, parentSel) {
+    const safeId = jsStr(String(targetId || '').replace(/^#/, ''));
+    const safeParent = jsStr(String(parentSel || '').trim() || 'body');
+    return `const { root, nodes, css } = createElementFromJson(appJson, ${safeId}, { parent: ${safeParent}, injectCss: true });`;
+  }
+
   // Scenario TV App JSON (general css + extracted plain elements, no model pointers)
   function buildScenarioAppJson(p, sc = activeScenario()) {
     const targetSc = sc || (p.scenarios && p.scenarios[0]) || freshScenario('Main');
@@ -6913,6 +6960,14 @@
     return {
       css: cssParts.join('\n'),
       items: extractScenarioItems(p, targetSc)
+    };
+  }
+
+  function buildModelAppJson(p, model) {
+    const generalCss = buildGeneralCss(p);
+    return {
+      css: generalCss,
+      items: extractModelItems(p, model)
     };
   }
 
@@ -9285,27 +9340,59 @@
     }
   }
 
-  function showOutputModal() {
+  function showOutputModal(rawOpts = {}) {
+    const opts = (rawOpts && typeof rawOpts === 'object' && !('target' in rawOpts) && !('currentTarget' in rawOpts)) ? rawOpts : {};
     flushHistory();
     closeMenu();
     closeColorPop();
     const prev = document.activeElement;
     const p = P();
     const scenarios = p.scenarios || [];
-    let selectedScId = activeScenario().id;
+    const models = p.models || [];
+    let selectedCtxKey = opts.modelId && getModel(opts.modelId)
+      ? ('model:' + opts.modelId)
+      : ('sc:' + ((opts.scenarioId && getScenario(opts.scenarioId)) ? opts.scenarioId : activeScenario().id));
+    let selectedElId = '';
     const origEditor = buildEditorJson(p);
     let mode = 'scenario';
 
+    const ctxBuilt = {};
+    const ctxIdMaps = {};
     const scenarioDrafts = {};
     const origScenarioCss = {};
     scenarios.forEach(sc => {
+      const idMap = new Map();
       const built = buildScenarioAppJson(p, sc);
+      extractScenarioItems(p, sc, idMap);
+      const key = 'sc:' + sc.id;
+      ctxBuilt[key] = built;
+      ctxIdMaps[key] = idMap;
       origScenarioCss[sc.id] = built.css;
-      scenarioDrafts[sc.id] = JSON.stringify(built, null, 2);
+      scenarioDrafts[key] = JSON.stringify(built, null, 2);
     });
+    models.forEach(m => {
+      const idMap = new Map();
+      const built = { css: buildGeneralCss(p), items: extractModelItems(p, m, idMap) };
+      const key = 'model:' + m.id;
+      ctxBuilt[key] = built;
+      ctxIdMaps[key] = idMap;
+      scenarioDrafts[key] = JSON.stringify(built, null, 2);
+    });
+    if (opts.elementId) {
+      const initItems = (ctxBuilt[selectedCtxKey] && ctxBuilt[selectedCtxKey].items) || [];
+      const cleanReq = String(opts.elementId).replace(/^#/, '');
+      if (initItems.some(it => it && it.id === cleanReq)) selectedElId = cleanReq;
+    } else if (opts.rawNodeId && ctxIdMaps[selectedCtxKey]) {
+      selectedElId = ctxIdMaps[selectedCtxKey].get(opts.rawNodeId) || '';
+    }
     const drafts = {
       editor: JSON.stringify(origEditor, null, 2)
     };
+
+    const isModelCtx = () => selectedCtxKey.startsWith('model:');
+    const getSelectedScId = () => isModelCtx() ? null : selectedCtxKey.slice(3);
+    const getSelectedModelId = () => isModelCtx() ? selectedCtxKey.slice(6) : null;
+    const isFiltered = () => mode === 'scenario' && !!selectedElId;
 
     const errEl = h('div', { class: 'err', hidden: true });
     const hintEl = h('div', { class: 'hint-line' });
@@ -9313,50 +9400,114 @@
 
     const scTab = h('button', { type: 'button', onclick: () => switchMode('scenario') }, 'App Output (TV)');
     const edTab = h('button', { type: 'button', onclick: () => switchMode('editor') }, 'Editor Output');
+    const selectStyle = 'padding:4px 8px; border:1px solid var(--line); border-radius:6px; background:var(--surface); color:var(--text); font-size:.82rem; max-width:220px;';
     const scPick = h('select', {
-      'aria-label': 'Scenario for output',
-      style: 'margin-left:auto; padding:4px 8px; border:1px solid var(--line); border-radius:6px; background:var(--surface); color:var(--ink); font-size:.82rem;'
-    }, ...scenarios.map(sc => h('option', { value: sc.id, selected: sc.id === selectedScId }, `Scenario: ${sc.name}`)));
+      'aria-label': 'Scenario or Model for output',
+      style: 'margin-left:auto; ' + selectStyle
+    },
+      ...scenarios.map(sc => h('option', { value: 'sc:' + sc.id, selected: ('sc:' + sc.id) === selectedCtxKey }, `Scenario: ${sc.name}`)),
+      ...(models.length ? [h('optgroup', { label: 'Models (extracted)' },
+        ...models.map(m => h('option', { value: 'model:' + m.id, selected: ('model:' + m.id) === selectedCtxKey }, `Model: ${m.name}`))
+      )] : [])
+    );
+    const elPick = h('select', {
+      'aria-label': 'Filter specific element and children',
+      style: selectStyle
+    });
+
+    const rebuildElPick = () => {
+      const built = ctxBuilt[selectedCtxKey] || { items: [] };
+      const items = Array.isArray(built.items) ? built.items : [];
+      elPick.replaceChildren(h('option', { value: '', selected: !selectedElId }, `All elements (${items.length})`));
+      items.forEach(it => {
+        if (!it || !it.id) return;
+        const kidsCount = Math.max(0, extractSubtreeItems(items, it.id).length - 1);
+        const label = kidsCount ? `#${it.id} (+${kidsCount} child${kidsCount > 1 ? 'ren' : ''})` : `#${it.id}`;
+        elPick.append(h('option', { value: it.id, selected: it.id === selectedElId }, label));
+      });
+    };
+
     scPick.addEventListener('change', () => {
-      if (mode === 'scenario') scenarioDrafts[selectedScId] = ta.value;
-      selectedScId = scPick.value;
+      if (mode === 'scenario' && !selectedElId) scenarioDrafts[selectedCtxKey] = ta.value;
+      selectedCtxKey = scPick.value;
+      selectedElId = '';
+      syncTabUI();
+      ta.focus();
+    });
+    elPick.addEventListener('change', () => {
+      if (mode === 'scenario' && !selectedElId) scenarioDrafts[selectedCtxKey] = ta.value;
+      selectedElId = elPick.value;
       syncTabUI();
       ta.focus();
     });
 
-    let ghCommitBtn;
+    let ghCommitBtn, saveBtn, copyCallBtn;
     function syncTabUI() {
       scTab.setAttribute('aria-pressed', String(mode === 'scenario'));
       edTab.setAttribute('aria-pressed', String(mode === 'editor'));
       scPick.hidden = mode !== 'scenario';
+      elPick.hidden = mode !== 'scenario';
       if (mode === 'scenario') {
-        const scObj = getScenario(selectedScId) || activeScenario();
-        const appRepo = getGhAppRepo();
-        const appTarget = getGhAppPathForScenario(scObj, p);
-        const ghSuffix = (appRepo && appTarget)
-          ? ` · GitHub target: ${appRepo}/${appTarget}${ghConfig.appAutoSync ? ' (auto-commit)' : ''}`
-          : '';
-        hintEl.textContent = `TV App JSON for Scenario "${scObj.name}": general css + extracted items[] (all models are flattened into plain elements with overrides applied).${ghSuffix}`;
-        ta.value = scenarioDrafts[scObj.id] || '';
+        rebuildElPick();
+        const built = ctxBuilt[selectedCtxKey] || { css: '', items: [] };
+        const modelMode = isModelCtx();
+        const scObj = !modelMode ? (getScenario(getSelectedScId()) || activeScenario()) : null;
+        const modelObj = modelMode ? getModel(getSelectedModelId()) : null;
+        const labelName = modelMode ? `Model "${modelObj ? modelObj.name : '?'}"` : `Scenario "${scObj.name}"`;
+        if (selectedElId) {
+          const subItems = extractSubtreeItems(built.items, selectedElId);
+          const childCount = Math.max(0, subItems.length - 1);
+          hintEl.textContent = `Element #${selectedElId} + ${childCount} child${childCount === 1 ? '' : 'ren'} from ${labelName} (general css + subtree items[]). Use createElementFromJson() in your app (see Info).`;
+          ta.value = JSON.stringify({ css: built.css, items: subItems }, null, 2);
+        } else {
+          const appRepo = !modelMode ? getGhAppRepo() : '';
+          const appTarget = !modelMode ? getGhAppPathForScenario(scObj, p) : '';
+          const ghSuffix = (appRepo && appTarget)
+            ? ` · GitHub target: ${appRepo}/${appTarget}${ghConfig.appAutoSync ? ' (auto-commit)' : ''}`
+            : '';
+          hintEl.textContent = modelMode
+            ? `Extracted TV App JSON for ${labelName}: general css + flattened items[]. Switch to a Scenario to save or commit.`
+            : `TV App JSON for ${labelName}: general css + extracted items[] (all models are flattened into plain elements with overrides applied).${ghSuffix}`;
+          ta.value = scenarioDrafts[selectedCtxKey] || '';
+        }
+        if (copyCallBtn) {
+          copyCallBtn.hidden = !selectedElId;
+          if (selectedElId) copyCallBtn.title = buildCreateElementSnippet(selectedElId, (built.items.find(it => it && it.id === selectedElId) || {}).parent);
+        }
         if (ghCommitBtn) {
-          ghCommitBtn.hidden = false;
+          const blockGh = modelMode || !!selectedElId;
+          ghCommitBtn.hidden = modelMode;
+          ghCommitBtn.disabled = blockGh;
+          const appRepo = !modelMode ? getGhAppRepo() : '';
+          const appTarget = !modelMode ? getGhAppPathForScenario(scObj, p) : '';
           ghCommitBtn.textContent = (appRepo && appTarget) ? 'Commit to GitHub' : 'Commit to GitHub…';
-          ghCommitBtn.title = (appRepo && appTarget)
-            ? `Commit directly to ${appRepo} (${getGhAppBranch()}) → ${appTarget}`
-            : 'Choose a GitHub repository and file for this App JSON output';
+          ghCommitBtn.title = selectedElId
+            ? 'Switch Element filter back to "All elements" to commit the full scenario'
+            : (appRepo && appTarget)
+              ? `Commit directly to ${appRepo} (${getGhAppBranch()}) → ${appTarget}`
+              : 'Choose a GitHub repository and file for this App JSON output';
+        }
+        if (saveBtn) {
+          const blockSave = modelMode || !!selectedElId;
+          saveBtn.disabled = blockSave;
+          saveBtn.title = selectedElId
+            ? 'Switch Element filter back to "All elements" to save scenario CSS changes'
+            : modelMode ? 'Switch to a Scenario to save changes' : '';
         }
       } else {
         hintEl.textContent = 'Full v2 Editor output: preserves folders, models, scenarios, overrides, classes, animations, and settings.';
         ta.value = drafts.editor;
-        if (ghCommitBtn) ghCommitBtn.hidden = true;
+        if (copyCallBtn) copyCallBtn.hidden = true;
+        if (ghCommitBtn) { ghCommitBtn.hidden = true; ghCommitBtn.disabled = false; }
+        if (saveBtn) { saveBtn.disabled = false; saveBtn.title = ''; }
       }
       errEl.hidden = true;
       errEl.textContent = '';
     }
     function switchMode(nextMode) {
       if (mode === nextMode) return;
-      if (mode === 'scenario') scenarioDrafts[selectedScId] = ta.value;
-      else drafts[mode] = ta.value;
+      if (mode === 'scenario' && !selectedElId) scenarioDrafts[selectedCtxKey] = ta.value;
+      else if (mode === 'editor') drafts[mode] = ta.value;
       mode = nextMode;
       syncTabUI();
       ta.focus();
@@ -9375,18 +9526,37 @@
     const copyOut = async () => {
       try {
         await navigator.clipboard.writeText(ta.value);
-        say('Copied ' + (mode === 'scenario' ? 'Scenario App' : 'Editor') + ' JSON');
+        say(mode === 'editor' ? 'Copied Editor JSON' : (selectedElId ? `Copied #${selectedElId} JSON` : 'Copied Scenario App JSON'));
       } catch (e) {
         ta.select();
         say('Select and copy manually');
+      }
+    };
+    const copyJsCall = async () => {
+      if (!selectedElId) return;
+      const built = ctxBuilt[selectedCtxKey] || { items: [] };
+      const rootIt = (built.items || []).find(it => it && it.id === selectedElId);
+      const snippet = buildCreateElementSnippet(selectedElId, rootIt && rootIt.parent);
+      try {
+        await navigator.clipboard.writeText(snippet);
+        say(`Copied createElementFromJson call for #${selectedElId}`);
+      } catch (e) {
+        say('Copy failed — see Info modal for createElementFromJson');
       }
     };
     const downloadOut = () => {
       try {
         const parsed = JSON.parse(ta.value);
         if (mode === 'scenario') {
-          const scObj = getScenario(selectedScId) || activeScenario();
-          downloadJson(parsed, '-scenario-' + slug(scObj.name), 'Scenario App JSON');
+          if (selectedElId) {
+            downloadJson(parsed, '-' + slug(selectedElId), 'Element Subtree JSON');
+          } else if (isModelCtx()) {
+            const mObj = getModel(getSelectedModelId());
+            downloadJson(parsed, '-model-' + slug(mObj ? mObj.name : 'model'), 'Model App JSON');
+          } else {
+            const scObj = getScenario(getSelectedScId()) || activeScenario();
+            downloadJson(parsed, '-scenario-' + slug(scObj.name), 'Scenario App JSON');
+          }
         } else {
           downloadJson(parsed, '', 'Editor Project');
         }
@@ -9399,7 +9569,7 @@
     const commitOutToGitHub = async () => {
       errEl.hidden = true;
       errEl.textContent = '';
-      if (mode !== 'scenario') return;
+      if (mode !== 'scenario' || isModelCtx() || selectedElId) return;
       let parsed;
       try { parsed = JSON.parse(ta.value); }
       catch (e) {
@@ -9414,8 +9584,8 @@
         ta.focus();
         return;
       }
-      scenarioDrafts[selectedScId] = ta.value;
-      const scObj = getScenario(selectedScId) || activeScenario();
+      scenarioDrafts[selectedCtxKey] = ta.value;
+      const scObj = getScenario(getSelectedScId()) || activeScenario();
       const targetPath = normalizeGitHubPath(getGhAppPathForScenario(scObj, p));
       if (!getGhToken() || !getGhAppRepo() || !targetPath) {
         openGitHubModal({ tab: 'app', scenarioId: scObj.id, onTargetChange: syncTabUI });
@@ -9437,6 +9607,7 @@
       }
     };
     const save = () => {
+      if (isFiltered() || (mode === 'scenario' && isModelCtx())) return;
       errEl.hidden = true;
       errEl.textContent = '';
       let parsed;
@@ -9465,8 +9636,9 @@
           ta.focus();
           return;
         }
-        const scObj = getScenario(selectedScId);
-        if (typeof parsed.css === 'string' && parsed.css !== origScenarioCss[selectedScId]) {
+        const scId = getSelectedScId();
+        const scObj = getScenario(scId);
+        if (typeof parsed.css === 'string' && parsed.css !== origScenarioCss[scId]) {
           let generalPart = parsed.css;
           const scBg = cleanBgColor(scObj && scObj.bg);
           if (scBg) {
@@ -9493,26 +9665,27 @@
     const onKey = ev => {
       if (!isTopModal()) return;
       if (ev.key === 'Escape') { ev.stopPropagation(); close(); }
-      if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') { ev.preventDefault(); ev.stopPropagation(); save(); }
+      if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter' && !(saveBtn && saveBtn.disabled)) { ev.preventDefault(); ev.stopPropagation(); save(); }
     };
 
     const copyBtn = h('button', { type: 'button', onclick: copyOut }, 'Copy');
+    copyCallBtn = h('button', { type: 'button', hidden: true, onclick: copyJsCall }, 'Copy JS Call');
     const dlBtn = h('button', { type: 'button', onclick: downloadOut }, 'Download .json');
     ghCommitBtn = h('button', { type: 'button', onclick: commitOutToGitHub }, 'Commit to GitHub…');
-    syncTabUI();
     const closeBtn = h('button', { type: 'button', onclick: close }, 'Close');
-    const saveBtn = h('button', {
+    saveBtn = h('button', {
       type: 'button', onclick: save,
       style: 'background:var(--accent); color:var(--surface); border-color:var(--accent);'
     }, 'Save Changes');
+    syncTabUI();
     back = h('div', { class: 'modal-back', onclick: ev => { if (ev.target === back) close(); } },
       h('div', { class: 'modal modal-wide', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Output JSON' },
         h('p', { style: 'font-weight:600; margin-bottom:8px;' }, 'Output JSON'),
-        h('div', { class: 'modal-tabs' }, scTab, edTab, scPick),
+        h('div', { class: 'modal-tabs' }, scTab, edTab, scPick, elPick),
         hintEl,
         ta,
         errEl,
-        h('div', { class: 'actions' }, copyBtn, dlBtn, ghCommitBtn, h('span', { class: 'spacer' }), closeBtn, saveBtn)
+        h('div', { class: 'actions' }, copyBtn, copyCallBtn, dlBtn, ghCommitBtn, h('span', { class: 'spacer' }), closeBtn, saveBtn)
       )
     );
     document.addEventListener('keydown', onKey, true);
@@ -9524,7 +9697,36 @@
     closeColorPop();
     const prev = document.activeElement;
     const sampleFn =
-`// Renders a Scenario TV App JSON ({ css, items }) directly into the DOM.
+`// Build a single DOM element from one item in items[].
+function buildItemElement(item, styleBlocks, doc = document) {
+  let create = true;
+  if (item.onCreate) {
+    const fn = typeof item.onCreate === 'function' ? item.onCreate : new Function('item', 'return (' + item.onCreate + ')')();
+    create = typeof fn === 'function' ? fn(item) : Boolean(fn);
+  }
+  if (!create) return null;
+
+  const el = doc.createElement(item.type || 'div');
+  if (item.id) el.id = item.id;
+  if (item.class) el.classList.add(...item.class.trim().split(/\\s+/));
+  if (item.onclick) el.setAttribute('onclick', item.onclick);
+  if (item.onfocus) el.setAttribute('onfocus', item.onfocus);
+  if (item.onscroll) el.setAttribute('onscroll', item.onscroll);
+  if (item.css && el.id) {
+    const sel = '#' + el.id;
+    if (item.css.default) styleBlocks.push(\`\${sel} { \${item.css.default} }\`);
+    for (const [st, cssText] of Object.entries(item.css)) {
+      if (st !== 'default' && cssText) styleBlocks.push(\`\${sel}\${st} { \${cssText} }\`);
+    }
+  }
+  el.innerHTML = item.innerHTML || '';
+  if (item.customKeys) {
+    for (const [k, v] of Object.entries(item.customKeys)) el.setAttribute(k, v);
+  }
+  return el;
+}
+
+// Renders a full Scenario TV App JSON ({ css, items }) directly into the DOM.
 // All models are already extracted into plain elements in items[].
 function renderFromJson(json, doc = document) {
   if (!json) return;
@@ -9533,37 +9735,95 @@ function renderFromJson(json, doc = document) {
 
   const nodes = {};
   for (const item of (json.items || [])) {
-    let create = true;
-    if (item.onCreate) {
-      const fn = typeof item.onCreate === 'function' ? item.onCreate : new Function('item', 'return (' + item.onCreate + ')')();
-      create = typeof fn === 'function' ? fn(item) : Boolean(fn);
-    }
-    if (!create) continue;
-
-    const el = doc.createElement(item.type || 'div');
-    if (item.id) el.id = item.id;
-    if (item.class) el.classList.add(...item.class.trim().split(/\\s+/));
-    if (item.onclick) el.setAttribute('onclick', item.onclick);
-    if (item.onfocus) el.setAttribute('onfocus', item.onfocus);
-    if (item.onscroll) el.setAttribute('onscroll', item.onscroll);
-    if (item.css && el.id) {
-      const sel = '#' + el.id;
-      if (item.css.default) styleBlocks.push(\`\${sel} { \${item.css.default} }\`);
-      for (const [st, cssText] of Object.entries(item.css)) {
-        if (st !== 'default' && cssText) styleBlocks.push(\`\${sel}\${st} { \${cssText} }\`);
-      }
-    }
-    el.innerHTML = item.innerHTML || '';
-    if (item.customKeys) {
-      for (const [k, v] of Object.entries(item.customKeys)) el.setAttribute(k, v);
-    }
-    if (el.id) nodes['#' + el.id] = el;
+    const el = buildItemElement(item, styleBlocks, doc);
+    if (!el) continue;
+    if (item.id) nodes['#' + item.id] = el;
     const parent = (item.parent && nodes[item.parent]) || doc.body;
     parent.appendChild(el);
   }
 
   return { css: styleBlocks.join('\\n'), nodes };
-}`;
+}
+
+// Creates ONLY a specific element and all of its children from the output JSON ({ css, items }).
+// options: DOM element / selector string, or { parent, doc, injectCss, includeGeneralCss, idSuffix }
+function createElementFromJson(json, targetId, options = {}) {
+  if (!json || !Array.isArray(json.items)) return null;
+  const opts = (options && typeof options === 'object' && options.nodeType !== 1)
+    ? options
+    : { parent: options };
+  const doc = opts.doc || document;
+  const idSuffix = opts.idSuffix ? String(opts.idSuffix) : '';
+  const rootId = String(targetId || '').replace(/^#/, '').trim();
+  const items = json.items;
+  const rootItem = items.find(it => it && it.id === rootId);
+  if (!rootItem) return null;
+
+  const childrenByParent = new Map();
+  for (const it of items) {
+    if (!it || !it.parent) continue;
+    const m = String(it.parent).match(/#([A-Za-z0-9_-]+)\\s*$/);
+    if (!m) continue;
+    const pid = m[1];
+    if (!childrenByParent.has(pid)) childrenByParent.set(pid, []);
+    childrenByParent.get(pid).push(it);
+  }
+
+  const styleBlocks = [];
+  if (opts.includeGeneralCss && json.css) styleBlocks.push(json.css);
+
+  const nodes = {};
+  const createdItems = [];
+  const visited = new Set();
+  let rootEl = null;
+
+  const mount = (item, parentEl) => {
+    if (!item || (item.id && visited.has(item.id))) return;
+    if (item.id) visited.add(item.id);
+    const outItem = idSuffix && item.id ? { ...item, id: item.id + idSuffix } : item;
+    const el = buildItemElement(outItem, styleBlocks, doc);
+    if (!el) return;
+    createdItems.push(outItem);
+    if (item.id) nodes['#' + item.id] = el;
+    if (outItem.id && outItem.id !== item.id) nodes['#' + outItem.id] = el;
+    if (!rootEl) rootEl = el;
+    else if (parentEl) parentEl.appendChild(el);
+    for (const child of (childrenByParent.get(item.id) || [])) {
+      mount(child, el);
+    }
+  };
+
+  mount(rootItem, null);
+  if (!rootEl) return null;
+
+  const css = styleBlocks.join('\\n');
+  if (opts.injectCss && css) {
+    const styleKey = rootItem.id + idSuffix;
+    let styleEl = null;
+    if (styleKey && doc.querySelectorAll) {
+      for (const s of doc.querySelectorAll('style[data-element-css]')) {
+        if (s.dataset && s.dataset.elementCss === styleKey) { styleEl = s; break; }
+      }
+    }
+    if (styleEl) styleEl.textContent = css;
+    else {
+      styleEl = doc.createElement('style');
+      if (styleKey && styleEl.dataset) styleEl.dataset.elementCss = styleKey;
+      styleEl.textContent = css;
+      (doc.head || doc.body || doc.documentElement).appendChild(styleEl);
+    }
+  }
+
+  const targetParent = typeof opts.parent === 'string'
+    ? doc.querySelector(opts.parent)
+    : opts.parent;
+  if (targetParent && targetParent.appendChild) targetParent.appendChild(rootEl);
+
+  return { root: rootEl, nodes, items: createdItems, css };
+}
+
+// Example: create #popup and its children inside #app
+// const { root, nodes, css } = createElementFromJson(appJson, 'popup', { parent: '#app', injectCss: true });`;
     let back;
     const close = () => {
       document.removeEventListener('keydown', onKey, true);
@@ -9572,7 +9832,7 @@ function renderFromJson(json, doc = document) {
     };
     const onKey = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); close(); } };
     const copyFn = async () => {
-      try { await navigator.clipboard.writeText(sampleFn); say('Copied renderFromJson snippet'); }
+      try { await navigator.clipboard.writeText(sampleFn); say('Copied renderFromJson & createElementFromJson snippet'); }
       catch (e) { say('Copy failed — select code manually'); }
     };
     back = h('div', { class: 'modal-back', onclick: ev => { if (ev.target === back) close(); } },
@@ -9586,7 +9846,7 @@ function renderFromJson(json, doc = document) {
           h('div', { class: 'hint-line' },
             '3. Models stay linked and reusable inside the editor. When exporting for TV, each Scenario App JSON automatically extracts all models into plain elements with just general css and items[].'),
           h('div', { class: 'hint-line', style: 'margin-bottom:6px;' },
-            '4. Reference snippet for rendering a Scenario TV JSON:'),
+            '4. Use renderFromJson() for a full scenario, or createElementFromJson(json, id, options) to create just one element and its children (also filterable in Show Output or via ⋯ → Export element JSON…):'),
           h('pre', {}, h('code', {}, sampleFn))
         ),
         h('div', { class: 'actions' },
