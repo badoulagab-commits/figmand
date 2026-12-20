@@ -15671,7 +15671,12 @@
                     "animation",
                     "object-fit"
                   ],
-                  "rules": []
+                  "rules": [
+                    {
+                      "p": "transition",
+                      "v": "transform "
+                    }
+                  ]
                 },
                 {
                   "id": "gmxvny4mve71f6",
