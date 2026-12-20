@@ -131,6 +131,29 @@
           "v": "1vw"
         }
       ]
+    },
+    {
+      "id": "sgmxwcc512ef6j2",
+      "name": "root",
+      "props": [],
+      "rules": [
+        {
+          "p": "-webkit-font-smoothing",
+          "v": "antialiased"
+        },
+        {
+          "p": "-webkit-font-feature-settings",
+          "v": "'liga'"
+        },
+        {
+          "p": "text-rendering",
+          "v": "optimizeLegibility"
+        },
+        {
+          "p": "font-kerning",
+          "v": "normal"
+        }
+      ]
     }
   ],
   "cssFolders": [
