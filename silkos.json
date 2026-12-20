@@ -162,7 +162,7 @@
       "id": "fld_mxswa4nl6dxfm",
       "name": "text",
       "parentId": null,
-      "expanded": false
+      "expanded": true
     }
   ],
   "animFolders": [
@@ -14908,7 +14908,6 @@
       "elements": [
         {
           "id": "emxuzuedaa8rhu",
-          "kind": "element",
           "name": "focus-el",
           "tag": "div",
           "text": "",
@@ -15397,7 +15396,8 @@
               ]
             }
           },
-          "children": []
+          "children": [],
+          "kind": "element"
         }
       ]
     }
@@ -15562,6 +15562,7 @@
             }
           ],
           "states": {},
+          "editorHidden": true,
           "children": [
             {
               "id": "inst_mxqpnlduzi09k",
@@ -15831,8 +15832,7 @@
               "kind": "element"
             }
           ],
-          "kind": "element",
-          "editorHidden": true
+          "kind": "element"
         },
         {
           "id": "emxr5rrqx3wwnk",
@@ -21075,7 +21075,7 @@
                       "parent": "",
                       "customKeys": {},
                       "classes": [
-                        "cmxswceowe967l"
+                        "cmxswbev9khq58"
                       ],
                       "groups": [
                         {
@@ -21871,7 +21871,6 @@
                           "children": [
                             {
                               "id": "inst_mxv013ll95zbo",
-                              "kind": "element",
                               "name": "focus-el",
                               "tag": "div",
                               "text": "",
@@ -22478,11 +22477,11 @@
                                   ]
                                 }
                               },
-                              "children": []
+                              "children": [],
+                              "kind": "element"
                             },
                             {
                               "id": "emxv0h4slkek5g",
-                              "kind": "element",
                               "name": "scroll-y",
                               "tag": "div",
                               "text": "",
@@ -22840,7 +22839,6 @@
                               "children": [
                                 {
                                   "id": "emxv0h4slv9vo4",
-                                  "kind": "element",
                                   "name": "scroll-bar-copy",
                                   "tag": "div",
                                   "text": "",
@@ -23010,11 +23008,11 @@
                                     }
                                   ],
                                   "states": {},
-                                  "children": []
+                                  "children": [],
+                                  "kind": "element"
                                 },
                                 {
                                   "id": "emxv0h4smusw5f",
-                                  "kind": "element",
                                   "name": "setting-li-y-copy",
                                   "tag": "div",
                                   "text": "",
@@ -23528,7 +23526,6 @@
                                   "children": [
                                     {
                                       "id": "emxv0h4smspfnw",
-                                      "kind": "element",
                                       "name": "check-copy",
                                       "tag": "div",
                                       "text": "",
@@ -23648,11 +23645,11 @@
                                         }
                                       ],
                                       "states": {},
-                                      "children": []
+                                      "children": [],
+                                      "kind": "element"
                                     },
                                     {
                                       "id": "emxv0h4smlhbvb",
-                                      "kind": "element",
                                       "name": "txt-4-copy",
                                       "tag": "div",
                                       "text": "English (United States)",
@@ -23764,11 +23761,11 @@
                                         }
                                       ],
                                       "states": {},
-                                      "children": []
+                                      "children": [],
+                                      "kind": "element"
                                     },
                                     {
                                       "id": "emxv0h4smb59mb",
-                                      "kind": "element",
                                       "name": "wave-c-copy",
                                       "tag": "div",
                                       "text": "",
@@ -24020,7 +24017,6 @@
                                       "children": [
                                         {
                                           "id": "emxv0h4sn5ubj0",
-                                          "kind": "element",
                                           "name": "wave-copy",
                                           "tag": "div",
                                           "text": "",
@@ -24176,15 +24172,17 @@
                                             }
                                           ],
                                           "states": {},
-                                          "children": []
+                                          "children": [],
+                                          "kind": "element"
                                         }
-                                      ]
+                                      ],
+                                      "kind": "element"
                                     }
-                                  ]
+                                  ],
+                                  "kind": "element"
                                 },
                                 {
                                   "id": "emxv0h4snntq7j",
-                                  "kind": "element",
                                   "name": "setting-li-y-2-copy",
                                   "tag": "div",
                                   "text": "",
@@ -24698,7 +24696,6 @@
                                   "children": [
                                     {
                                       "id": "emxv0h4snft3oh",
-                                      "kind": "element",
                                       "name": "check-copy-2",
                                       "tag": "div",
                                       "text": "",
@@ -24818,11 +24815,11 @@
                                         }
                                       ],
                                       "states": {},
-                                      "children": []
+                                      "children": [],
+                                      "kind": "element"
                                     },
                                     {
                                       "id": "emxv0h4snmbkf5",
-                                      "kind": "element",
                                       "name": "txt-4-copy-2",
                                       "tag": "div",
                                       "text": "English (United States)",
@@ -24934,11 +24931,11 @@
                                         }
                                       ],
                                       "states": {},
-                                      "children": []
+                                      "children": [],
+                                      "kind": "element"
                                     },
                                     {
                                       "id": "emxv0h4so63k46",
-                                      "kind": "element",
                                       "name": "wave-c-copy-2",
                                       "tag": "div",
                                       "text": "",
@@ -25190,7 +25187,6 @@
                                       "children": [
                                         {
                                           "id": "emxv0h4sob3j0c",
-                                          "kind": "element",
                                           "name": "wave-copy-2",
                                           "tag": "div",
                                           "text": "",
@@ -25344,15 +25340,17 @@
                                             }
                                           ],
                                           "states": {},
-                                          "children": []
+                                          "children": [],
+                                          "kind": "element"
                                         }
-                                      ]
+                                      ],
+                                      "kind": "element"
                                     }
-                                  ]
+                                  ],
+                                  "kind": "element"
                                 },
                                 {
                                   "id": "emxv0h4soeg863",
-                                  "kind": "element",
                                   "name": "setting-li-y-3-copy",
                                   "tag": "div",
                                   "text": "",
@@ -25866,7 +25864,6 @@
                                   "children": [
                                     {
                                       "id": "emxv0h4sosmo27",
-                                      "kind": "element",
                                       "name": "check-copy-3",
                                       "tag": "div",
                                       "text": "",
@@ -25986,11 +25983,11 @@
                                         }
                                       ],
                                       "states": {},
-                                      "children": []
+                                      "children": [],
+                                      "kind": "element"
                                     },
                                     {
                                       "id": "emxv0h4sooipjr",
-                                      "kind": "element",
                                       "name": "txt-4-copy-3",
                                       "tag": "div",
                                       "text": "English (United States)",
@@ -26102,11 +26099,11 @@
                                         }
                                       ],
                                       "states": {},
-                                      "children": []
+                                      "children": [],
+                                      "kind": "element"
                                     },
                                     {
                                       "id": "emxv0h4so6hkmf",
-                                      "kind": "element",
                                       "name": "wave-c-copy-3",
                                       "tag": "div",
                                       "text": "",
@@ -26358,7 +26355,6 @@
                                       "children": [
                                         {
                                           "id": "emxv0h4soxfbt8",
-                                          "kind": "element",
                                           "name": "wave-copy-3",
                                           "tag": "div",
                                           "text": "",
@@ -26512,11 +26508,14 @@
                                             }
                                           ],
                                           "states": {},
-                                          "children": []
+                                          "children": [],
+                                          "kind": "element"
                                         }
-                                      ]
+                                      ],
+                                      "kind": "element"
                                     }
-                                  ]
+                                  ],
+                                  "kind": "element"
                                 },
                                 {
                                   "id": "inst_mxv0h4spg531m",
@@ -27030,7 +27029,8 @@
                                   "childOverrides": {},
                                   "children": []
                                 }
-                              ]
+                              ],
+                              "kind": "element"
                             }
                           ],
                           "kind": "element"
@@ -27175,6 +27175,7 @@
                 }
               ],
               "states": {},
+              "editorHidden": true,
               "children": [
                 {
                   "id": "emxrbx8515w61l",
@@ -27991,8 +27992,7 @@
                   "kind": "element"
                 }
               ],
-              "kind": "element",
-              "editorHidden": true
+              "kind": "element"
             },
             {
               "id": "emxr5rrqyed95b",
