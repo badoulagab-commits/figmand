@@ -16877,7 +16877,7 @@
                       "id": "gmxq79dnogxrzf",
                       "name": "Transform & Animation",
                       "disabled": false,
-                      "expanded": false,
+                      "expanded": true,
                       "props": [
                         "transform",
                         "translate",
@@ -16887,7 +16887,12 @@
                         "animation",
                         "object-fit"
                       ],
-                      "rules": []
+                      "rules": [
+                        {
+                          "p": "transform",
+                          "v": "scaleX(.4)"
+                        }
+                      ]
                     },
                     {
                       "id": "gmxq79dnqa4ahi",
