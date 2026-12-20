@@ -16646,16 +16646,7 @@
                 "color",
                 "text-shadow"
               ],
-              "rules": [
-                {
-                  "p": "font-size",
-                  "v": "1vh"
-                },
-                {
-                  "p": "color",
-                  "v": "rgba(255, 255, 255, 1)"
-                }
-              ]
+              "rules": []
             },
             {
               "id": "gmxnfc6z557h4k",
@@ -25964,7 +25955,7 @@
               "id": "gmxwc8ck5w6wrz",
               "name": "Text & Font",
               "disabled": false,
-              "expanded": false,
+              "expanded": true,
               "props": [
                 "font-family",
                 "font-size",
