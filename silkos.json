@@ -15701,7 +15701,7 @@
                         },
                         {
                           "p": "box-shadow",
-                          "v": "0px 0px 20vw 30vh rgb(254, 240, 138)"
+                          "v": "0px 0px 20vw 30vh rgba(254, 240, 138, 0.41)"
                         },
                         {
                           "p": "background",
