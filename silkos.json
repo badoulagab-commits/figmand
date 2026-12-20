@@ -15573,7 +15573,7 @@
                     },
                     {
                       "p": "animation",
-                      "v": "focus_rotate 5s ease-in-out alternate infinite"
+                      "v": "focus_rotate 5s ease-in-out linear infinite"
                     }
                   ]
                 },
