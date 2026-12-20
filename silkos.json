@@ -623,7 +623,7 @@
           "rules": [
             {
               "p": "transform",
-              "v": "0"
+              "v": "rotate(0deg)"
             }
           ]
         },
