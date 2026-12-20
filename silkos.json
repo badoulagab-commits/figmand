@@ -15431,15 +15431,15 @@
                   "rules": [
                     {
                       "p": "position",
-                      "v": "absolute"
+                      "v": "relative"
                     },
                     {
                       "p": "left",
-                      "v": "10px"
+                      "v": "0px"
                     },
                     {
                       "p": "top",
-                      "v": "10px"
+                      "v": "0px"
                     },
                     {
                       "p": "width",
