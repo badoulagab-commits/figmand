@@ -659,7 +659,7 @@
           "rules": [
             {
               "p": "transform",
-              "v": "translate(0,0)"
+              "v": "translate(-10,0)"
             },
             {
               "p": "top",
