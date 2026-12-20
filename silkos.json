@@ -15698,10 +15698,6 @@
                       ],
                       "rules": [
                         {
-                          "p": "border-radius",
-                          "v": "8px"
-                        },
-                        {
                           "p": "box-shadow",
                           "v": "0px 0px 20vw 30vh rgba(255, 255, 255, 0.2)"
                         }
