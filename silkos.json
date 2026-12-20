@@ -3328,12 +3328,7 @@
             "filter",
             "cursor"
           ],
-          "rules": [
-            {
-              "p": "border",
-              "v": "2px solid"
-            }
-          ]
+          "rules": []
         },
         {
           "id": "gmxuzx0z43k6r9",
@@ -3366,7 +3361,7 @@
           "rules": []
         }
       ],
-      "css": "liquid-glass: liquid-glass(   0,    0,     0deg,    0,    1,     0,    1,    0,    0,    1,     24,    1,    1   ); border: 2px solid;"
+      "css": "liquid-glass: liquid-glass(   0,    0,     0deg,    0,    1,     0,    1,    0,    0,    1,     24,    1,    1   );"
     },
     {
       "id": "cmxv02g3jpbd9s",
