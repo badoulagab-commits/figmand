@@ -15698,7 +15698,7 @@
                 {
                   "id": "emxvo0abvns49i",
                   "kind": "element",
-                  "name": "element-169",
+                  "name": "focus-sun",
                   "tag": "div",
                   "text": "",
                   "onclick": "",
@@ -15806,10 +15806,6 @@
                         "cursor"
                       ],
                       "rules": [
-                        {
-                          "p": "background-color",
-                          "v": "#e5604d"
-                        },
                         {
                           "p": "border-radius",
                           "v": "8px"
