@@ -15579,7 +15579,16 @@
                     "margin",
                     "padding"
                   ],
-                  "rules": []
+                  "rules": [
+                    {
+                      "p": "position",
+                      "v": "absolute"
+                    },
+                    {
+                      "p": "left",
+                      "v": "50%"
+                    }
+                  ]
                 },
                 {
                   "id": "gmxvny4muebqjr",
