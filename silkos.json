@@ -3478,12 +3478,17 @@
             "box-shadow",
             "outline",
             "filter",
-            "cursor"
+            "cursor",
+            "outline-offset"
           ],
           "rules": [
             {
               "p": "outline",
               "v": "3px solid rgba(59, 130, 246, 0.91)"
+            },
+            {
+              "p": "outline-offset",
+              "v": "3px"
             }
           ]
         },
@@ -3518,7 +3523,7 @@
           "rules": []
         }
       ],
-      "css": "outline: 3px solid rgba(59, 130, 246, 0.91);"
+      "css": "outline: 3px solid rgba(59, 130, 246, 0.91); outline-offset: 3px;"
     },
     {
       "id": "cmxvxmn2h9moke",
