@@ -636,24 +636,6 @@
           ]
         },
         {
-          "id": "kmxvoz05bzo88r",
-          "offset": "20%",
-          "rules": [
-            {
-              "p": "transform",
-              "v": "translate(-100%,-100%)"
-            },
-            {
-              "p": "top",
-              "v": "100%"
-            },
-            {
-              "p": "left",
-              "v": "100%"
-            }
-          ]
-        },
-        {
           "id": "kmxvpsygshkoot",
           "offset": "100%",
           "rules": [
