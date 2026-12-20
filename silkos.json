@@ -3327,6 +3327,10 @@
             {
               "p": "border-radius",
               "v": "none"
+            },
+            {
+              "p": "border",
+              "v": "1px solid"
             }
           ]
         },
@@ -3361,7 +3365,7 @@
           "rules": []
         }
       ],
-      "css": "border-radius: none;"
+      "css": "border-radius: none; border: 1px solid;"
     },
     {
       "id": "cmxv02g3jpbd9s",
@@ -20805,7 +20809,7 @@
                                         },
                                         {
                                           "p": "height",
-                                          "v": "4vh"
+                                          "v": "3vh"
                                         }
                                       ]
                                     },
