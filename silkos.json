@@ -623,7 +623,7 @@
           "rules": [
             {
               "p": "transform",
-              "v": "translate(-300vh ,-300vw)"
+              "v": "translateX(-100vw)"
             }
           ]
         },
@@ -15473,7 +15473,7 @@
                   "rules": [
                     {
                       "p": "position",
-                      "v": "fixed"
+                      "v": "absolute"
                     },
                     {
                       "p": "left",
