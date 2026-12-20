@@ -16355,7 +16355,422 @@
           "states": {},
           "children": [
             {
-              "id": "emxwccxazh0m17",
+              "id": "emxwcd6a4eqhfq",
+              "kind": "element",
+              "name": "boot",
+              "tag": "div",
+              "text": "",
+              "onclick": "",
+              "onfocus": "",
+              "onscroll": "",
+              "onCreate": "",
+              "parent": "",
+              "customKeys": {},
+              "classes": [
+                "cmxn048usiqeke"
+              ],
+              "groups": [
+                {
+                  "id": "gmxqpiuvuvqgpr",
+                  "name": "Size & Position",
+                  "disabled": false,
+                  "expanded": true,
+                  "props": [
+                    "position",
+                    "left",
+                    "top",
+                    "right",
+                    "bottom",
+                    "width",
+                    "height",
+                    "z-index",
+                    "margin",
+                    "padding"
+                  ],
+                  "rules": [
+                    {
+                      "p": "z-index",
+                      "v": "1000000"
+                    }
+                  ]
+                },
+                {
+                  "id": "gmxqpiuvuyqiqw",
+                  "name": "Layout & View",
+                  "disabled": false,
+                  "expanded": true,
+                  "props": [
+                    "display",
+                    "overflow",
+                    "flex-direction",
+                    "justify-content",
+                    "align-items",
+                    "flex-wrap",
+                    "align-content",
+                    "gap",
+                    "flex",
+                    "visibility",
+                    "opacity"
+                  ],
+                  "rules": [
+                    {
+                      "p": "visibility",
+                      "v": "hidden"
+                    }
+                  ]
+                },
+                {
+                  "id": "gmxqpiuvv44euc",
+                  "name": "Text & Font",
+                  "disabled": false,
+                  "expanded": true,
+                  "props": [
+                    "font-family",
+                    "font-size",
+                    "font-weight",
+                    "line-height",
+                    "letter-spacing",
+                    "text-align",
+                    "color",
+                    "text-shadow"
+                  ],
+                  "rules": [
+                    {
+                      "p": "font-family",
+                      "v": "'SST', 'SCE Rodin Cattleya JPN', 'SST-PC', 'SST-PC-JP'"
+                    }
+                  ]
+                },
+                {
+                  "id": "gmxqpiuvvdydjg",
+                  "name": "Background & Border",
+                  "disabled": false,
+                  "expanded": true,
+                  "props": [
+                    "background-color",
+                    "background-image",
+                    "background-size",
+                    "background-position",
+                    "background-repeat",
+                    "background",
+                    "border",
+                    "border-radius",
+                    "box-shadow",
+                    "outline",
+                    "filter",
+                    "cursor"
+                  ],
+                  "rules": [
+                    {
+                      "p": "background-color",
+                      "v": "rgba(0, 0, 0, 1)"
+                    }
+                  ]
+                },
+                {
+                  "id": "gmxqpiuvv0ohgo",
+                  "name": "Transform & Animation",
+                  "disabled": false,
+                  "expanded": false,
+                  "props": [
+                    "transform",
+                    "translate",
+                    "scale",
+                    "rotate",
+                    "transition",
+                    "animation",
+                    "object-fit"
+                  ],
+                  "rules": []
+                },
+                {
+                  "id": "gmxqpiuvv6rjzv",
+                  "name": "Other",
+                  "disabled": false,
+                  "expanded": false,
+                  "props": [
+                    "-webkit-text-stroke",
+                    "transform-origin",
+                    "margin-bottom",
+                    "justify-items"
+                  ],
+                  "rules": []
+                }
+              ],
+              "states": {},
+              "editorHidden": true,
+              "children": [
+                {
+                  "id": "emxwcd6a4flamp",
+                  "kind": "element",
+                  "name": "logo-copy",
+                  "tag": "div",
+                  "text": "XFLOW",
+                  "onclick": "",
+                  "onfocus": "",
+                  "onscroll": "",
+                  "onCreate": "",
+                  "parent": "",
+                  "customKeys": {},
+                  "classes": [
+                    "cmxswd67ymq7pn"
+                  ],
+                  "groups": [
+                    {
+                      "id": "gmxptqux2g0hc4",
+                      "name": "Size & Position",
+                      "disabled": false,
+                      "expanded": true,
+                      "props": [
+                        "position",
+                        "left",
+                        "top",
+                        "right",
+                        "bottom",
+                        "width",
+                        "height",
+                        "z-index",
+                        "margin",
+                        "padding"
+                      ],
+                      "rules": [
+                        {
+                          "p": "width",
+                          "v": "24vw"
+                        },
+                        {
+                          "p": "height",
+                          "v": "24vh"
+                        },
+                        {
+                          "p": "position",
+                          "v": "absolute"
+                        },
+                        {
+                          "p": "left",
+                          "v": "38vw"
+                        },
+                        {
+                          "p": "top",
+                          "v": "38vh"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "gmxptqux2qwt54",
+                      "name": "Layout & View",
+                      "disabled": false,
+                      "expanded": true,
+                      "props": [
+                        "display",
+                        "overflow",
+                        "flex-direction",
+                        "justify-content",
+                        "align-items",
+                        "flex-wrap",
+                        "align-content",
+                        "gap",
+                        "flex",
+                        "visibility",
+                        "opacity"
+                      ],
+                      "rules": [
+                        {
+                          "p": "display",
+                          "v": "flex"
+                        },
+                        {
+                          "p": "justify-content",
+                          "v": "center"
+                        },
+                        {
+                          "p": "align-items",
+                          "v": "center"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "gmxptqux2jpqw4",
+                      "name": "Text & Font",
+                      "disabled": false,
+                      "expanded": true,
+                      "props": [
+                        "font-family",
+                        "font-size",
+                        "font-weight",
+                        "line-height",
+                        "letter-spacing",
+                        "text-align",
+                        "color",
+                        "text-shadow"
+                      ],
+                      "rules": []
+                    },
+                    {
+                      "id": "gmxptqux2v3nyp",
+                      "name": "Background & Border",
+                      "disabled": false,
+                      "expanded": true,
+                      "props": [
+                        "background-color",
+                        "background-image",
+                        "background-size",
+                        "background-position",
+                        "background-repeat",
+                        "background",
+                        "border",
+                        "border-radius",
+                        "box-shadow",
+                        "outline",
+                        "filter",
+                        "cursor"
+                      ],
+                      "rules": []
+                    },
+                    {
+                      "id": "gmxptqux2fdxqt",
+                      "name": "Transform & Animation",
+                      "disabled": false,
+                      "expanded": false,
+                      "props": [
+                        "transform",
+                        "translate",
+                        "scale",
+                        "rotate",
+                        "transition",
+                        "animation",
+                        "object-fit"
+                      ],
+                      "rules": []
+                    },
+                    {
+                      "id": "gmxptqux2i8opt",
+                      "name": "Other",
+                      "disabled": false,
+                      "expanded": false,
+                      "props": [
+                        "-webkit-text-stroke",
+                        "transform-origin"
+                      ],
+                      "rules": []
+                    },
+                    {
+                      "id": "gmxptroa8gevp8",
+                      "name": "Size & Position",
+                      "disabled": false,
+                      "expanded": true,
+                      "props": [
+                        "position",
+                        "left",
+                        "top",
+                        "right",
+                        "bottom",
+                        "width",
+                        "height",
+                        "z-index",
+                        "margin",
+                        "padding"
+                      ],
+                      "rules": []
+                    },
+                    {
+                      "id": "gmxptroa8hd95p",
+                      "name": "Layout & View",
+                      "disabled": false,
+                      "expanded": true,
+                      "props": [
+                        "display",
+                        "overflow",
+                        "flex-direction",
+                        "justify-content",
+                        "align-items",
+                        "flex-wrap",
+                        "align-content",
+                        "gap",
+                        "flex",
+                        "visibility",
+                        "opacity"
+                      ],
+                      "rules": []
+                    },
+                    {
+                      "id": "gmxptroa8d7701",
+                      "name": "Text & Font",
+                      "disabled": false,
+                      "expanded": true,
+                      "props": [
+                        "font-family",
+                        "font-size",
+                        "font-weight",
+                        "line-height",
+                        "letter-spacing",
+                        "text-align",
+                        "color",
+                        "text-shadow"
+                      ],
+                      "rules": [
+                        {
+                          "p": "font-size",
+                          "v": "12vh"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "gmxptroa8nu3w4",
+                      "name": "Background & Border",
+                      "disabled": false,
+                      "expanded": true,
+                      "props": [
+                        "background-color",
+                        "background-image",
+                        "background-size",
+                        "background-position",
+                        "background-repeat",
+                        "background",
+                        "border",
+                        "border-radius",
+                        "box-shadow",
+                        "outline",
+                        "filter",
+                        "cursor"
+                      ],
+                      "rules": []
+                    },
+                    {
+                      "id": "gmxptroa8dtzcp",
+                      "name": "Transform & Animation",
+                      "disabled": false,
+                      "expanded": false,
+                      "props": [
+                        "transform",
+                        "translate",
+                        "scale",
+                        "rotate",
+                        "transition",
+                        "animation",
+                        "object-fit"
+                      ],
+                      "rules": []
+                    },
+                    {
+                      "id": "gmxptroa8rebam",
+                      "name": "Other",
+                      "disabled": false,
+                      "expanded": false,
+                      "props": [
+                        "-webkit-text-stroke",
+                        "transform-origin"
+                      ],
+                      "rules": []
+                    }
+                  ],
+                  "states": {},
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "emxwcdfzenol5n",
               "kind": "element",
               "name": "app",
               "tag": "div",
@@ -16571,9 +16986,9 @@
               "states": {},
               "children": [
                 {
-                  "id": "emxwccxazdmbbc",
+                  "id": "emxwcdfzeysndv",
                   "kind": "element",
-                  "name": "background-copy",
+                  "name": "background-copy-copy",
                   "tag": "div",
                   "text": "",
                   "onclick": "",
@@ -16808,9 +17223,9 @@
                   "states": {},
                   "children": [
                     {
-                      "id": "emxwccxb0j3cmp",
+                      "id": "emxwcdfzecthft",
                       "kind": "element",
-                      "name": "animbg-copy",
+                      "name": "animbg-copy-copy",
                       "tag": "div",
                       "text": "",
                       "onclick": "",
@@ -17039,9 +17454,9 @@
                       "states": {},
                       "children": [
                         {
-                          "id": "emxwccxb0bc8w8",
+                          "id": "emxwcdfze5nnvd",
                           "kind": "element",
-                          "name": "sun-copy",
+                          "name": "sun-copy-copy",
                           "tag": "div",
                           "text": "",
                           "onclick": "",
@@ -17185,9 +17600,9 @@
                           "states": {},
                           "children": [
                             {
-                              "id": "emxwccxb0nxz3g",
+                              "id": "emxwcdfze3g6o1",
                               "kind": "element",
-                              "name": "rays-copy",
+                              "name": "rays-copy-copy",
                               "tag": "div",
                               "text": "",
                               "onclick": "",
@@ -17326,9 +17741,9 @@
                               "states": {},
                               "children": [
                                 {
-                                  "id": "emxwccxb0u9y99",
+                                  "id": "emxwcdfzei49ez",
                                   "kind": "element",
-                                  "name": "ray1-copy",
+                                  "name": "ray1-copy-copy",
                                   "tag": "div",
                                   "text": "",
                                   "onclick": "",
@@ -17453,9 +17868,9 @@
                                   "children": []
                                 },
                                 {
-                                  "id": "emxwccxb0onlfw",
+                                  "id": "emxwcdfzetazh1",
                                   "kind": "element",
-                                  "name": "ray2-copy",
+                                  "name": "ray2-copy-copy",
                                   "tag": "div",
                                   "text": "",
                                   "onclick": "",
@@ -17580,9 +17995,9 @@
                                   "children": []
                                 },
                                 {
-                                  "id": "emxwccxb07cp1y",
+                                  "id": "emxwcdfzen4fla",
                                   "kind": "element",
-                                  "name": "ray3-copy",
+                                  "name": "ray3-copy-copy",
                                   "tag": "div",
                                   "text": "",
                                   "onclick": "",
@@ -17712,9 +18127,9 @@
                                   "children": []
                                 },
                                 {
-                                  "id": "emxwccxb0w6995",
+                                  "id": "emxwcdfzedtt1z",
                                   "kind": "element",
-                                  "name": "ray4-copy",
+                                  "name": "ray4-copy-copy",
                                   "tag": "div",
                                   "text": "",
                                   "onclick": "",
@@ -17844,9 +18259,9 @@
                                   "children": []
                                 },
                                 {
-                                  "id": "emxwccxb0apbc8",
+                                  "id": "emxwcdfze9ccpj",
                                   "kind": "element",
-                                  "name": "ray5-copy",
+                                  "name": "ray5-copy-copy",
                                   "tag": "div",
                                   "text": "",
                                   "onclick": "",
@@ -17976,9 +18391,9 @@
                                   "children": []
                                 },
                                 {
-                                  "id": "emxwccxb0wbffw",
+                                  "id": "emxwcdfzepfdef",
                                   "kind": "element",
-                                  "name": "ray6-copy",
+                                  "name": "ray6-copy-copy",
                                   "tag": "div",
                                   "text": "",
                                   "onclick": "",
@@ -18107,9 +18522,9 @@
                           ]
                         },
                         {
-                          "id": "emxwccxb0mbhb6",
+                          "id": "emxwcdfzevaoqc",
                           "kind": "element",
-                          "name": "floor-copy",
+                          "name": "floor-copy-copy",
                           "tag": "div",
                           "text": "",
                           "onclick": "",
@@ -18253,9 +18668,9 @@
                   ]
                 },
                 {
-                  "id": "emxwccxb04nqvc",
+                  "id": "emxwcdfzecgbz0",
                   "kind": "element",
-                  "name": "scene-copy",
+                  "name": "scene-copy-copy",
                   "tag": "div",
                   "text": "",
                   "onclick": "",
@@ -18383,9 +18798,9 @@
                   "states": {},
                   "children": [
                     {
-                      "id": "emxwccxb0nr2dm",
+                      "id": "emxwcdfzemp8lj",
                       "kind": "element",
-                      "name": "startup-copy",
+                      "name": "startup-copy-copy",
                       "tag": "div",
                       "text": "",
                       "onclick": "",
@@ -18742,9 +19157,9 @@
                       "states": {},
                       "children": [
                         {
-                          "id": "emxwccxb0d3hes",
+                          "id": "emxwcdfzexo8v3",
                           "kind": "element",
-                          "name": "footerLayout-copy",
+                          "name": "footerLayout-copy-copy",
                           "tag": "div",
                           "text": "",
                           "onclick": "",
@@ -18967,9 +19382,9 @@
                           "states": {},
                           "children": [
                             {
-                              "id": "emxwccxb0vbsvq",
+                              "id": "emxwcdfzelm96l",
                               "kind": "element",
-                              "name": "left-copy",
+                              "name": "left-copy-copy",
                               "tag": "div",
                               "text": "",
                               "onclick": "",
@@ -19108,9 +19523,9 @@
                               "states": {},
                               "children": [
                                 {
-                                  "id": "emxwccxb0ev2hx",
+                                  "id": "emxwcdfze9s33y",
                                   "kind": "element",
-                                  "name": "footerStates-copy",
+                                  "name": "footerStates-copy-copy",
                                   "tag": "div",
                                   "text": "",
                                   "onclick": "",
@@ -19328,9 +19743,9 @@
                                   "states": {},
                                   "children": [
                                     {
-                                      "id": "emxwccxb0k0y0t",
+                                      "id": "emxwcdfzeghmq0",
                                       "kind": "element",
-                                      "name": "txt-copy",
+                                      "name": "txt-copy-copy",
                                       "tag": "div",
                                       "text": "Console",
                                       "onclick": "",
@@ -19457,9 +19872,9 @@
                                       "children": []
                                     },
                                     {
-                                      "id": "emxwccxb0ojijt",
+                                      "id": "emxwcdfzelnd7m",
                                       "kind": "element",
-                                      "name": "state-progress-copy",
+                                      "name": "state-progress-copy-copy",
                                       "tag": "div",
                                       "text": "",
                                       "onclick": "",
@@ -19569,9 +19984,9 @@
                                       "states": {},
                                       "children": [
                                         {
-                                          "id": "emxwccxb01ibp9",
+                                          "id": "emxwcdfzfnfqzy",
                                           "kind": "element",
-                                          "name": "progress-bar-copy",
+                                          "name": "progress-bar-copy-copy",
                                           "tag": "div",
                                           "text": "",
                                           "onclick": "",
@@ -19699,9 +20114,9 @@
                                   ]
                                 },
                                 {
-                                  "id": "emxwccxb03wgwn",
+                                  "id": "emxwcdfzf2jng0",
                                   "kind": "element",
-                                  "name": "footerStates-2-copy",
+                                  "name": "footerStates-2-copy-copy",
                                   "tag": "div",
                                   "text": "",
                                   "onclick": "",
@@ -19919,9 +20334,9 @@
                                   "states": {},
                                   "children": [
                                     {
-                                      "id": "emxwccxb09hqoq",
+                                      "id": "emxwcdfzfls2y4",
                                       "kind": "element",
-                                      "name": "txt-2-copy",
+                                      "name": "txt-2-copy-copy",
                                       "tag": "div",
                                       "text": "",
                                       "onclick": "",
@@ -20048,9 +20463,9 @@
                                       "children": []
                                     },
                                     {
-                                      "id": "emxwccxb0iblcq",
+                                      "id": "emxwcdfzfrcx5c",
                                       "kind": "element",
-                                      "name": "state-progress-2-copy",
+                                      "name": "state-progress-2-copy-copy",
                                       "tag": "div",
                                       "text": "",
                                       "onclick": "",
@@ -20160,9 +20575,9 @@
                                       "states": {},
                                       "children": [
                                         {
-                                          "id": "emxwccxb07hj61",
+                                          "id": "emxwcdfzf59kk8",
                                           "kind": "element",
-                                          "name": "progress-bar-2-copy",
+                                          "name": "progress-bar-2-copy-copy",
                                           "tag": "div",
                                           "text": "",
                                           "onclick": "",
@@ -20285,9 +20700,9 @@
                                   ]
                                 },
                                 {
-                                  "id": "emxwccxb0obx0w",
+                                  "id": "emxwcdfzftadno",
                                   "kind": "element",
-                                  "name": "footerStates-3-copy",
+                                  "name": "footerStates-3-copy-copy",
                                   "tag": "div",
                                   "text": "",
                                   "onclick": "",
@@ -20505,9 +20920,9 @@
                                   "states": {},
                                   "children": [
                                     {
-                                      "id": "emxwccxb0pcepr",
+                                      "id": "emxwcdfzfcyi3o",
                                       "kind": "element",
-                                      "name": "txt-3-copy",
+                                      "name": "txt-3-copy-copy",
                                       "tag": "div",
                                       "text": "",
                                       "onclick": "",
@@ -20634,9 +21049,9 @@
                                       "children": []
                                     },
                                     {
-                                      "id": "emxwccxb0pnmpu",
+                                      "id": "emxwcdfzffuo9a",
                                       "kind": "element",
-                                      "name": "state-progress-3-copy",
+                                      "name": "state-progress-3-copy-copy",
                                       "tag": "div",
                                       "text": "",
                                       "onclick": "",
@@ -20746,9 +21161,9 @@
                                       "states": {},
                                       "children": [
                                         {
-                                          "id": "emxwccxb023jcb",
+                                          "id": "emxwcdfzfdgoon",
                                           "kind": "element",
-                                          "name": "progress-bar-3-copy",
+                                          "name": "progress-bar-3-copy-copy",
                                           "tag": "div",
                                           "text": "",
                                           "onclick": "",
@@ -20873,9 +21288,9 @@
                               ]
                             },
                             {
-                              "id": "emxwccxb04cwtq",
+                              "id": "emxwcdfzfcjtyz",
                               "kind": "element",
-                              "name": "right-copy",
+                              "name": "right-copy-copy",
                               "tag": "div",
                               "text": "",
                               "onclick": "",
@@ -21010,9 +21425,9 @@
                               "states": {},
                               "children": [
                                 {
-                                  "id": "emxwccxb0kqq4u",
+                                  "id": "emxwcdfzfuzvfx",
                                   "kind": "element",
-                                  "name": "footerBtnGuides-copy",
+                                  "name": "footerBtnGuides-copy-copy",
                                   "tag": "div",
                                   "text": "",
                                   "onclick": "",
@@ -21258,9 +21673,9 @@
                                   "states": {},
                                   "children": [
                                     {
-                                      "id": "emxwccxb1d41s2",
+                                      "id": "emxwcdfzf3y3rb",
                                       "kind": "element",
-                                      "name": "ch1-copy",
+                                      "name": "ch1-copy-copy",
                                       "tag": "div",
                                       "text": "OK",
                                       "onclick": "",
@@ -21440,9 +21855,9 @@
                                       "children": []
                                     },
                                     {
-                                      "id": "emxwccxb1fqbn4",
+                                      "id": "emxwcdfzfbiyuf",
                                       "kind": "element",
-                                      "name": "ch2-copy",
+                                      "name": "ch2-copy-copy",
                                       "tag": "div",
                                       "text": "SELECT",
                                       "onclick": "",
@@ -21564,9 +21979,9 @@
                           ]
                         },
                         {
-                          "id": "emxwccxb1pleqd",
+                          "id": "emxwcdfzf8g3tx",
                           "kind": "element",
-                          "name": "headerLayout-copy",
+                          "name": "headerLayout-copy-copy",
                           "tag": "div",
                           "text": "",
                           "onclick": "",
@@ -21825,9 +22240,9 @@
                           "states": {},
                           "children": [
                             {
-                              "id": "emxwccxb14b87y",
+                              "id": "emxwcdfzfggqnw",
                               "kind": "element",
-                              "name": "header-title-copy",
+                              "name": "header-title-copy-copy",
                               "tag": "div",
                               "text": "Select Your Language",
                               "onclick": "",
@@ -22062,9 +22477,9 @@
                           ]
                         },
                         {
-                          "id": "emxwccxb1hfj49",
+                          "id": "emxwcdfzf2j8v0",
                           "kind": "element",
-                          "name": "main-copy",
+                          "name": "main-copy-copy",
                           "tag": "div",
                           "text": "",
                           "onclick": "",
@@ -22209,9 +22624,9 @@
                           "states": {},
                           "children": [
                             {
-                              "id": "emxwccxb13jw1g",
+                              "id": "emxwcdfzfzpodq",
                               "kind": "element",
-                              "name": "layout-copy",
+                              "name": "layout-copy-copy",
                               "tag": "div",
                               "text": "",
                               "onclick": "",
@@ -22372,9 +22787,9 @@
                               "states": {},
                               "children": [
                                 {
-                                  "id": "emxwccxb1n2itb",
+                                  "id": "emxwcdfzfsggrp",
                                   "kind": "element",
-                                  "name": "focus-el-copy",
+                                  "name": "focus-el-copy-copy",
                                   "tag": "div",
                                   "text": "",
                                   "onclick": "",
@@ -22990,9 +23405,9 @@
                                   },
                                   "children": [
                                     {
-                                      "id": "emxwccxb13mobc",
+                                      "id": "emxwcdfzfzajd1",
                                       "kind": "element",
-                                      "name": "focus-rotate-copy",
+                                      "name": "focus-rotate-copy-copy",
                                       "tag": "div",
                                       "text": "",
                                       "onclick": "",
@@ -23150,9 +23565,9 @@
                                       "children": []
                                     },
                                     {
-                                      "id": "emxwccxb118r40",
+                                      "id": "emxwcdfzf1ks0q",
                                       "kind": "element",
-                                      "name": "liquid-bg-copy",
+                                      "name": "liquid-bg-copy-copy",
                                       "tag": "div",
                                       "text": "",
                                       "onclick": "",
@@ -23304,9 +23719,9 @@
                                   ]
                                 },
                                 {
-                                  "id": "emxwccxb1ldn7b",
+                                  "id": "emxwcdfzfehwfv",
                                   "kind": "element",
-                                  "name": "scroll-y-copy",
+                                  "name": "scroll-y-copy-copy",
                                   "tag": "div",
                                   "text": "",
                                   "onclick": "",
@@ -23667,9 +24082,9 @@
                                   },
                                   "children": [
                                     {
-                                      "id": "emxwccxb1ilxh3",
+                                      "id": "emxwcdfzfl3c5q",
                                       "kind": "element",
-                                      "name": "scroll-bar-copy-copy-copy",
+                                      "name": "scroll-bar-copy-copy-copy-copy",
                                       "tag": "div",
                                       "text": "",
                                       "onclick": "",
@@ -23841,9 +24256,9 @@
                                       "children": []
                                     },
                                     {
-                                      "id": "emxwccxb1bbicc",
+                                      "id": "emxwcdfzf4z2ro",
                                       "kind": "element",
-                                      "name": "setting-li-y-copy",
+                                      "name": "setting-li-y-copy-copy",
                                       "tag": "div",
                                       "text": "",
                                       "onclick": "",
@@ -24309,9 +24724,9 @@
                                       },
                                       "children": [
                                         {
-                                          "id": "emxwccxb1ymsob",
+                                          "id": "emxwcdfzfj7u5r",
                                           "kind": "element",
-                                          "name": "check-copy",
+                                          "name": "check-copy-copy",
                                           "tag": "div",
                                           "text": "",
                                           "onclick": "",
@@ -24433,9 +24848,9 @@
                                           "children": []
                                         },
                                         {
-                                          "id": "emxwccxb1b6mao",
+                                          "id": "emxwcdfzfogtpc",
                                           "kind": "element",
-                                          "name": "txt-4-copy",
+                                          "name": "txt-4-copy-copy",
                                           "tag": "div",
                                           "text": "English (United States)",
                                           "onclick": "",
@@ -24561,9 +24976,9 @@
                   ]
                 },
                 {
-                  "id": "emxwccxb1o835w",
+                  "id": "emxwcdfzfjl13z",
                   "kind": "element",
-                  "name": "loader-copy",
+                  "name": "loader-copy-copy",
                   "tag": "div",
                   "text": "",
                   "onclick": "",
@@ -24695,9 +25110,9 @@
                   "editorHidden": true,
                   "children": [
                     {
-                      "id": "emxwccxb1okbze",
+                      "id": "emxwcdfzfpu3mu",
                       "kind": "element",
-                      "name": "background-2-copy",
+                      "name": "background-2-copy-copy",
                       "tag": "div",
                       "text": "",
                       "onclick": "",
@@ -24924,9 +25339,9 @@
                       "states": {},
                       "children": [
                         {
-                          "id": "emxwccxb18vxq4",
+                          "id": "emxwcdfzfgin9g",
                           "kind": "element",
-                          "name": "l-24-copy",
+                          "name": "l-24-copy-copy",
                           "tag": "div",
                           "text": "",
                           "onclick": "",
@@ -25067,9 +25482,9 @@
                           "states": {},
                           "children": [
                             {
-                              "id": "emxwccxb19i8ly",
+                              "id": "emxwcdfzf95qul",
                               "kind": "element",
-                              "name": "text-copy",
+                              "name": "text-copy-copy",
                               "tag": "div",
                               "text": "Please wait ...",
                               "onclick": "",
@@ -25206,9 +25621,9 @@
                               "children": []
                             },
                             {
-                              "id": "emxwccxb1sue23",
+                              "id": "emxwcdfzf0vkod",
                               "kind": "element",
-                              "name": "loading-copy",
+                              "name": "loading-copy-copy",
                               "tag": "div",
                               "text": "",
                               "onclick": "",
@@ -25345,9 +25760,9 @@
                               "states": {},
                               "children": [
                                 {
-                                  "id": "emxwccxb1ys5i9",
+                                  "id": "emxwcdfzfo8j2n",
                                   "kind": "element",
-                                  "name": "load-bar-copy",
+                                  "name": "load-bar-copy-copy",
                                   "tag": "div",
                                   "text": "",
                                   "onclick": "",
@@ -25511,9 +25926,9 @@
                   ]
                 },
                 {
-                  "id": "emxwccxb2vfeet",
+                  "id": "emxwcdfzf9iwdd",
                   "kind": "element",
-                  "name": "forground-copy",
+                  "name": "forground-copy-copy",
                   "tag": "div",
                   "text": "",
                   "onclick": "",
@@ -25634,421 +26049,6 @@
                         "transform-origin",
                         "margin-bottom",
                         "justify-items"
-                      ],
-                      "rules": []
-                    }
-                  ],
-                  "states": {},
-                  "children": []
-                }
-              ]
-            },
-            {
-              "id": "emxwcd6a4eqhfq",
-              "kind": "element",
-              "name": "boot",
-              "tag": "div",
-              "text": "",
-              "onclick": "",
-              "onfocus": "",
-              "onscroll": "",
-              "onCreate": "",
-              "parent": "",
-              "customKeys": {},
-              "classes": [
-                "cmxn048usiqeke"
-              ],
-              "groups": [
-                {
-                  "id": "gmxqpiuvuvqgpr",
-                  "name": "Size & Position",
-                  "disabled": false,
-                  "expanded": true,
-                  "props": [
-                    "position",
-                    "left",
-                    "top",
-                    "right",
-                    "bottom",
-                    "width",
-                    "height",
-                    "z-index",
-                    "margin",
-                    "padding"
-                  ],
-                  "rules": [
-                    {
-                      "p": "z-index",
-                      "v": "1000000"
-                    }
-                  ]
-                },
-                {
-                  "id": "gmxqpiuvuyqiqw",
-                  "name": "Layout & View",
-                  "disabled": false,
-                  "expanded": true,
-                  "props": [
-                    "display",
-                    "overflow",
-                    "flex-direction",
-                    "justify-content",
-                    "align-items",
-                    "flex-wrap",
-                    "align-content",
-                    "gap",
-                    "flex",
-                    "visibility",
-                    "opacity"
-                  ],
-                  "rules": [
-                    {
-                      "p": "visibility",
-                      "v": "hidden"
-                    }
-                  ]
-                },
-                {
-                  "id": "gmxqpiuvv44euc",
-                  "name": "Text & Font",
-                  "disabled": false,
-                  "expanded": true,
-                  "props": [
-                    "font-family",
-                    "font-size",
-                    "font-weight",
-                    "line-height",
-                    "letter-spacing",
-                    "text-align",
-                    "color",
-                    "text-shadow"
-                  ],
-                  "rules": [
-                    {
-                      "p": "font-family",
-                      "v": "'SST', 'SCE Rodin Cattleya JPN', 'SST-PC', 'SST-PC-JP'"
-                    }
-                  ]
-                },
-                {
-                  "id": "gmxqpiuvvdydjg",
-                  "name": "Background & Border",
-                  "disabled": false,
-                  "expanded": true,
-                  "props": [
-                    "background-color",
-                    "background-image",
-                    "background-size",
-                    "background-position",
-                    "background-repeat",
-                    "background",
-                    "border",
-                    "border-radius",
-                    "box-shadow",
-                    "outline",
-                    "filter",
-                    "cursor"
-                  ],
-                  "rules": [
-                    {
-                      "p": "background-color",
-                      "v": "rgba(0, 0, 0, 1)"
-                    }
-                  ]
-                },
-                {
-                  "id": "gmxqpiuvv0ohgo",
-                  "name": "Transform & Animation",
-                  "disabled": false,
-                  "expanded": false,
-                  "props": [
-                    "transform",
-                    "translate",
-                    "scale",
-                    "rotate",
-                    "transition",
-                    "animation",
-                    "object-fit"
-                  ],
-                  "rules": []
-                },
-                {
-                  "id": "gmxqpiuvv6rjzv",
-                  "name": "Other",
-                  "disabled": false,
-                  "expanded": false,
-                  "props": [
-                    "-webkit-text-stroke",
-                    "transform-origin",
-                    "margin-bottom",
-                    "justify-items"
-                  ],
-                  "rules": []
-                }
-              ],
-              "states": {},
-              "editorHidden": true,
-              "children": [
-                {
-                  "id": "emxwcd6a4flamp",
-                  "kind": "element",
-                  "name": "logo-copy",
-                  "tag": "div",
-                  "text": "XFLOW",
-                  "onclick": "",
-                  "onfocus": "",
-                  "onscroll": "",
-                  "onCreate": "",
-                  "parent": "",
-                  "customKeys": {},
-                  "classes": [
-                    "cmxswd67ymq7pn"
-                  ],
-                  "groups": [
-                    {
-                      "id": "gmxptqux2g0hc4",
-                      "name": "Size & Position",
-                      "disabled": false,
-                      "expanded": true,
-                      "props": [
-                        "position",
-                        "left",
-                        "top",
-                        "right",
-                        "bottom",
-                        "width",
-                        "height",
-                        "z-index",
-                        "margin",
-                        "padding"
-                      ],
-                      "rules": [
-                        {
-                          "p": "width",
-                          "v": "24vw"
-                        },
-                        {
-                          "p": "height",
-                          "v": "24vh"
-                        },
-                        {
-                          "p": "position",
-                          "v": "absolute"
-                        },
-                        {
-                          "p": "left",
-                          "v": "38vw"
-                        },
-                        {
-                          "p": "top",
-                          "v": "38vh"
-                        }
-                      ]
-                    },
-                    {
-                      "id": "gmxptqux2qwt54",
-                      "name": "Layout & View",
-                      "disabled": false,
-                      "expanded": true,
-                      "props": [
-                        "display",
-                        "overflow",
-                        "flex-direction",
-                        "justify-content",
-                        "align-items",
-                        "flex-wrap",
-                        "align-content",
-                        "gap",
-                        "flex",
-                        "visibility",
-                        "opacity"
-                      ],
-                      "rules": [
-                        {
-                          "p": "display",
-                          "v": "flex"
-                        },
-                        {
-                          "p": "justify-content",
-                          "v": "center"
-                        },
-                        {
-                          "p": "align-items",
-                          "v": "center"
-                        }
-                      ]
-                    },
-                    {
-                      "id": "gmxptqux2jpqw4",
-                      "name": "Text & Font",
-                      "disabled": false,
-                      "expanded": true,
-                      "props": [
-                        "font-family",
-                        "font-size",
-                        "font-weight",
-                        "line-height",
-                        "letter-spacing",
-                        "text-align",
-                        "color",
-                        "text-shadow"
-                      ],
-                      "rules": []
-                    },
-                    {
-                      "id": "gmxptqux2v3nyp",
-                      "name": "Background & Border",
-                      "disabled": false,
-                      "expanded": true,
-                      "props": [
-                        "background-color",
-                        "background-image",
-                        "background-size",
-                        "background-position",
-                        "background-repeat",
-                        "background",
-                        "border",
-                        "border-radius",
-                        "box-shadow",
-                        "outline",
-                        "filter",
-                        "cursor"
-                      ],
-                      "rules": []
-                    },
-                    {
-                      "id": "gmxptqux2fdxqt",
-                      "name": "Transform & Animation",
-                      "disabled": false,
-                      "expanded": false,
-                      "props": [
-                        "transform",
-                        "translate",
-                        "scale",
-                        "rotate",
-                        "transition",
-                        "animation",
-                        "object-fit"
-                      ],
-                      "rules": []
-                    },
-                    {
-                      "id": "gmxptqux2i8opt",
-                      "name": "Other",
-                      "disabled": false,
-                      "expanded": false,
-                      "props": [
-                        "-webkit-text-stroke",
-                        "transform-origin"
-                      ],
-                      "rules": []
-                    },
-                    {
-                      "id": "gmxptroa8gevp8",
-                      "name": "Size & Position",
-                      "disabled": false,
-                      "expanded": true,
-                      "props": [
-                        "position",
-                        "left",
-                        "top",
-                        "right",
-                        "bottom",
-                        "width",
-                        "height",
-                        "z-index",
-                        "margin",
-                        "padding"
-                      ],
-                      "rules": []
-                    },
-                    {
-                      "id": "gmxptroa8hd95p",
-                      "name": "Layout & View",
-                      "disabled": false,
-                      "expanded": true,
-                      "props": [
-                        "display",
-                        "overflow",
-                        "flex-direction",
-                        "justify-content",
-                        "align-items",
-                        "flex-wrap",
-                        "align-content",
-                        "gap",
-                        "flex",
-                        "visibility",
-                        "opacity"
-                      ],
-                      "rules": []
-                    },
-                    {
-                      "id": "gmxptroa8d7701",
-                      "name": "Text & Font",
-                      "disabled": false,
-                      "expanded": true,
-                      "props": [
-                        "font-family",
-                        "font-size",
-                        "font-weight",
-                        "line-height",
-                        "letter-spacing",
-                        "text-align",
-                        "color",
-                        "text-shadow"
-                      ],
-                      "rules": [
-                        {
-                          "p": "font-size",
-                          "v": "12vh"
-                        }
-                      ]
-                    },
-                    {
-                      "id": "gmxptroa8nu3w4",
-                      "name": "Background & Border",
-                      "disabled": false,
-                      "expanded": true,
-                      "props": [
-                        "background-color",
-                        "background-image",
-                        "background-size",
-                        "background-position",
-                        "background-repeat",
-                        "background",
-                        "border",
-                        "border-radius",
-                        "box-shadow",
-                        "outline",
-                        "filter",
-                        "cursor"
-                      ],
-                      "rules": []
-                    },
-                    {
-                      "id": "gmxptroa8dtzcp",
-                      "name": "Transform & Animation",
-                      "disabled": false,
-                      "expanded": false,
-                      "props": [
-                        "transform",
-                        "translate",
-                        "scale",
-                        "rotate",
-                        "transition",
-                        "animation",
-                        "object-fit"
-                      ],
-                      "rules": []
-                    },
-                    {
-                      "id": "gmxptroa8rebam",
-                      "name": "Other",
-                      "disabled": false,
-                      "expanded": false,
-                      "props": [
-                        "-webkit-text-stroke",
-                        "transform-origin"
                       ],
                       "rules": []
                     }
