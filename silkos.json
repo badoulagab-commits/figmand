@@ -641,10 +641,14 @@
           "rules": [
             {
               "p": "transform",
-              "v": "translate(-10vw,-10vh)"
+              "v": "translate(-100%,-100%)"
             },
             {
               "p": "top",
+              "v": "100%"
+            },
+            {
+              "p": "left",
               "v": "100%"
             }
           ]
