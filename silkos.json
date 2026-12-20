@@ -3285,12 +3285,7 @@
             "opacity",
             "liquid-glass"
           ],
-          "rules": [
-            {
-              "p": "liquid-glass",
-              "v": "liquid-glass(   0,    0,     0deg,    0,    1,     0,    1,    0,    0,    1,     24,    1,    1   )"
-            }
-          ]
+          "rules": []
         },
         {
           "id": "gmxuzx0z4izw0f",
@@ -3328,7 +3323,12 @@
             "filter",
             "cursor"
           ],
-          "rules": []
+          "rules": [
+            {
+              "p": "border-radius",
+              "v": "none"
+            }
+          ]
         },
         {
           "id": "gmxuzx0z43k6r9",
@@ -3361,7 +3361,7 @@
           "rules": []
         }
       ],
-      "css": "liquid-glass: liquid-glass(   0,    0,     0deg,    0,    1,     0,    1,    0,    0,    1,     24,    1,    1   );"
+      "css": "border-radius: none;"
     },
     {
       "id": "cmxv02g3jpbd9s",
