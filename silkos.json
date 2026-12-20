@@ -24101,7 +24101,9 @@
                                   "onCreate": "",
                                   "parent": "",
                                   "customKeys": {},
-                                  "classes": [],
+                                  "classes": [
+                                    "cmxvxmn2h9moke"
+                                  ],
                                   "groups": [
                                     {
                                       "id": "gmxnfc6z66hzk4",
@@ -24120,28 +24122,7 @@
                                         "margin",
                                         "padding"
                                       ],
-                                      "rules": [
-                                        {
-                                          "p": "position",
-                                          "v": "relative"
-                                        },
-                                        {
-                                          "p": "width",
-                                          "v": "100%"
-                                        },
-                                        {
-                                          "p": "height",
-                                          "v": "10vh"
-                                        },
-                                        {
-                                          "p": "left",
-                                          "v": "0px"
-                                        },
-                                        {
-                                          "p": "top",
-                                          "v": "2px"
-                                        }
-                                      ]
+                                      "rules": []
                                     },
                                     {
                                       "id": "gmxnfc6z68f8q0",
@@ -24161,24 +24142,7 @@
                                         "visibility",
                                         "opacity"
                                       ],
-                                      "rules": [
-                                        {
-                                          "p": "display",
-                                          "v": "flex"
-                                        },
-                                        {
-                                          "p": "justify-content",
-                                          "v": "flex-start"
-                                        },
-                                        {
-                                          "p": "align-items",
-                                          "v": "center"
-                                        },
-                                        {
-                                          "p": "overflow",
-                                          "v": "hidden"
-                                        }
-                                      ]
+                                      "rules": []
                                     },
                                     {
                                       "id": "gmxnfc6z6hp3mr",
@@ -24216,12 +24180,7 @@
                                         "filter",
                                         "cursor"
                                       ],
-                                      "rules": [
-                                        {
-                                          "p": "border",
-                                          "v": "2px solid none"
-                                        }
-                                      ]
+                                      "rules": []
                                     },
                                     {
                                       "id": "gmxnfc6z6d9iva",
@@ -24237,12 +24196,7 @@
                                         "animation",
                                         "object-fit"
                                       ],
-                                      "rules": [
-                                        {
-                                          "p": "transition",
-                                          "v": "all 2s ease-in-out"
-                                        }
-                                      ]
+                                      "rules": []
                                     },
                                     {
                                       "id": "gmxnfc6z67b4u1",
@@ -24250,12 +24204,7 @@
                                       "disabled": false,
                                       "expanded": true,
                                       "props": [],
-                                      "rules": [
-                                        {
-                                          "p": "border-bottom",
-                                          "v": "1px solid rgba(255,255,255,.1)"
-                                        }
-                                      ]
+                                      "rules": []
                                     },
                                     {
                                       "id": "gmxrkm7ro3fqgi",
