@@ -624,6 +624,10 @@
             {
               "p": "transform",
               "v": "translate(-50vw,-50vh)"
+            },
+            {
+              "p": "top",
+              "v": "0"
             }
           ]
         },
