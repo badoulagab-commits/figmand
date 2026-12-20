@@ -25921,7 +25921,9 @@
           "onCreate": "",
           "parent": "",
           "customKeys": {},
-          "classes": [],
+          "classes": [
+            "cmxn048usiqeke"
+          ],
           "groups": [
             {
               "id": "gmxwc8ck5ljl6n",
