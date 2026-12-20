@@ -15405,7 +15405,7 @@
             {
               "id": "emxvnw5yygyu11",
               "kind": "element",
-              "name": "bg",
+              "name": "liquid-bg",
               "tag": "div",
               "text": "",
               "onclick": "",
@@ -15512,12 +15512,7 @@
                     "filter",
                     "cursor"
                   ],
-                  "rules": [
-                    {
-                      "p": "background-color",
-                      "v": "#2aa5b5"
-                    }
-                  ]
+                  "rules": []
                 },
                 {
                   "id": "gmxvnw5yyqsk66",
