@@ -623,7 +623,7 @@
           "rules": [
             {
               "p": "transform",
-              "v": "translateX(-3000vw) translateY(-1000vh)"
+              "v": "translateX(-3000vw) translateY(-3000vh)"
             }
           ]
         },
@@ -643,7 +643,7 @@
           "rules": [
             {
               "p": "transform",
-              "v": "translateX(500vw) translateY(500vh)"
+              "v": "translateX(1000vw) translateY(500vh)"
             }
           ]
         },
