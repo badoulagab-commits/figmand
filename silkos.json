@@ -22075,7 +22075,7 @@
                                   "id": "gmxrkm7rowsagu",
                                   "name": "Background & Border",
                                   "disabled": false,
-                                  "expanded": false,
+                                  "expanded": true,
                                   "props": [
                                     "background-color",
                                     "background-image",
