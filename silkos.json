@@ -3484,6 +3484,10 @@
             {
               "p": "border",
               "v": ".5 px "
+            },
+            {
+              "p": "background",
+              "v": "rgba(59, 130, 246, 0.41)"
             }
           ]
         },
@@ -3518,7 +3522,7 @@
           "rules": []
         }
       ],
-      "css": "border: .5 px ;"
+      "css": "border: .5 px ; background: rgba(59, 130, 246, 0.41);"
     }
   ],
   "customCss": "::-webkit-scrollbar {\n  width: 0vw;            \n}\n\n::-webkit-scrollbar-track {\n  background: transparent;\n}\n\n*{\nflex-shrink:0;\n}\n#tester{\n  -webkit-font-feature-settings: 'liga';\n  -webkit-font-smoothing: antialiased;\n    text-rendering: optimizeLegibility;   \n  font-kerning: normal;\n\n}",
