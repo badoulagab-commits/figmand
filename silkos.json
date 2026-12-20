@@ -25966,7 +25966,16 @@
                 "color",
                 "text-shadow"
               ],
-              "rules": []
+              "rules": [
+                {
+                  "p": "font-family",
+                  "v": "'SST', 'SCE Rodin Cattleya JPN', 'SST-PC', 'SST-PC-JP'"
+                },
+                {
+                  "p": "font-size",
+                  "v": "1vh"
+                }
+              ]
             },
             {
               "id": "gmxwc8ck5s88hf",
