@@ -639,16 +639,6 @@
         },
         {
           "id": "kmxvt1zbbau106",
-          "offset": "50%",
-          "rules": [
-            {
-              "p": "transform",
-              "v": "translateX(1000vw) translateY(500vh)"
-            }
-          ]
-        },
-        {
-          "id": "kmxvt20g6x1jok",
           "offset": "100%",
           "rules": [
             {
