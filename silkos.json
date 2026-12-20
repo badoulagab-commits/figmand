@@ -22591,12 +22591,7 @@
                                     "filter",
                                     "cursor"
                                   ],
-                                  "rules": [
-                                    {
-                                      "p": "border-radius",
-                                      "v": "none"
-                                    }
-                                  ]
+                                  "rules": []
                                 },
                                 {
                                   "id": "gmxrkm7rofqtol",
