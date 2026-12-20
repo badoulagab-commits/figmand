@@ -641,7 +641,7 @@
           "rules": [
             {
               "p": "transform",
-              "v": "translateX(100vw) translateY(-100vh)"
+              "v": "translateX(100vw) translateY(100vw)"
             },
             {
               "p": "top",
@@ -15493,7 +15493,7 @@
                     },
                     {
                       "p": "left",
-                      "v": "100vh"
+                      "v": "0"
                     },
                     {
                       "p": "z-index",
@@ -15509,7 +15509,7 @@
                     },
                     {
                       "p": "top",
-                      "v": "100vh"
+                      "v": "0"
                     }
                   ]
                 },
