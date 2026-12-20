@@ -25939,24 +25939,8 @@
               ],
               "rules": [
                 {
-                  "p": "position",
-                  "v": "absolute"
-                },
-                {
-                  "p": "left",
-                  "v": "88px"
-                },
-                {
-                  "p": "top",
-                  "v": "88px"
-                },
-                {
-                  "p": "width",
-                  "v": "160px"
-                },
-                {
-                  "p": "height",
-                  "v": "100px"
+                  "p": "z-index",
+                  "v": "999999"
                 }
               ]
             },
@@ -26016,16 +26000,7 @@
                 "filter",
                 "cursor"
               ],
-              "rules": [
-                {
-                  "p": "background-color",
-                  "v": "#3fb27f"
-                },
-                {
-                  "p": "border-radius",
-                  "v": "8px"
-                }
-              ]
+              "rules": []
             },
             {
               "id": "gmxwc8ck5yxm0h",
