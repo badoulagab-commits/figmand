@@ -25026,12 +25026,7 @@
                         "visibility",
                         "opacity"
                       ],
-                      "rules": [
-                        {
-                          "p": "visibility",
-                          "v": "hidden"
-                        }
-                      ]
+                      "rules": []
                     },
                     {
                       "id": "gmxqp9b3870a4e",
@@ -25102,7 +25097,6 @@
                     }
                   ],
                   "states": {},
-                  "editorHidden": true,
                   "children": [
                     {
                       "id": "emxwcdfzfpu3mu",
