@@ -3484,7 +3484,7 @@
           "rules": [
             {
               "p": "outline",
-              "v": "3px solid rgba(59, 130, 246, 0.91)"
+              "v": "20px solid rgba(59, 130, 246, 0.91)"
             },
             {
               "p": "outline-offset",
@@ -3523,7 +3523,7 @@
           "rules": []
         }
       ],
-      "css": "outline: 3px solid rgba(59, 130, 246, 0.91); outline-offset: 2px;"
+      "css": "outline: 20px solid rgba(59, 130, 246, 0.91); outline-offset: 2px;"
     },
     {
       "id": "cmxvxmn2h9moke",
