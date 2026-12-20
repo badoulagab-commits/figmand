@@ -652,8 +652,8 @@
           "offset": "25%",
           "rules": [
             {
-              "p": "opacity",
-              "v": "1"
+              "p": "transform",
+              "v": "rotate(180deg)"
             }
           ]
         }
