@@ -14977,7 +14977,12 @@
                 "visibility",
                 "opacity"
               ],
-              "rules": []
+              "rules": [
+                {
+                  "p": "overflow",
+                  "v": "hidden"
+                }
+              ]
             },
             {
               "id": "gmxnfc6z6hp3mr",
