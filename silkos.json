@@ -23118,7 +23118,12 @@
                                         "filter",
                                         "cursor"
                                       ],
-                                      "rules": []
+                                      "rules": [
+                                        {
+                                          "p": "background-color",
+                                          "v": "rgba(124, 45, 18, 1)"
+                                        }
+                                      ]
                                     },
                                     {
                                       "id": "gmxvnw5yyqsk66",
