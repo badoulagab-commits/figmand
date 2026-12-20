@@ -170,7 +170,7 @@
       "id": "fld_mxptm63brosrl",
       "name": "commun",
       "parentId": null,
-      "expanded": true
+      "expanded": false
     },
     {
       "id": "fld_mxptme6bdr3vh",
@@ -188,7 +188,7 @@
       "id": "fld_mxptn3wdquyd5",
       "name": "prefocus",
       "parentId": "fld_mxptms431i873",
-      "expanded": true
+      "expanded": false
     },
     {
       "id": "fld_mxq8nd9b6o0sp",
