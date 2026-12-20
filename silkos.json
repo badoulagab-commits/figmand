@@ -21181,7 +21181,7 @@
                                         },
                                         {
                                           "p": "width",
-                                          "v": "3vh"
+                                          "v": "3.4vh"
                                         },
                                         {
                                           "p": "height",
@@ -23867,7 +23867,12 @@
                                         "animation",
                                         "object-fit"
                                       ],
-                                      "rules": []
+                                      "rules": [
+                                        {
+                                          "p": "transition",
+                                          "v": "all 2s ease-in-out"
+                                        }
+                                      ]
                                     },
                                     {
                                       "id": "gmxnfc6z67b4u1",
