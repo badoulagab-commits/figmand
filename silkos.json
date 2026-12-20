@@ -22140,7 +22140,7 @@
                               "rules": [
                                 {
                                   "p": "overflow",
-                                  "v": "scroll"
+                                  "v": "hidden"
                                 },
                                 {
                                   "p": "display",
