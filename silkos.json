@@ -3288,7 +3288,7 @@
           "rules": [
             {
               "p": "liquid-glass",
-              "v": "liquid-glass(   0,    1,     0deg,    0,    1,     0,    1,    0,    0.1,    1.02,     24,    1,    1.01   )"
+              "v": "liquid-glass(   0,    0,     0deg,    0,    1,     0,    1,    0,    0,    1,     24,    1,    1   )"
             }
           ]
         },
@@ -3361,7 +3361,7 @@
           "rules": []
         }
       ],
-      "css": "liquid-glass: liquid-glass(   0,    1,     0deg,    0,    1,     0,    1,    0,    0.1,    1.02,     24,    1,    1.01   );"
+      "css": "liquid-glass: liquid-glass(   0,    0,     0deg,    0,    1,     0,    1,    0,    0,    1,     24,    1,    1   );"
     },
     {
       "id": "cmxv02g3jpbd9s",
@@ -21074,7 +21074,9 @@
                       "onCreate": "",
                       "parent": "",
                       "customKeys": {},
-                      "classes": [],
+                      "classes": [
+                        "cmxswceowe967l"
+                      ],
                       "groups": [
                         {
                           "id": "gmxnfc6z7oebeg",
