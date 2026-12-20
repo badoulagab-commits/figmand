@@ -15573,7 +15573,7 @@
                     },
                     {
                       "p": "animation",
-                      "v": "focus_rotate 6s ease-in-out alternate infinite"
+                      "v": "focus_rotate 5s ease-in-out alternate infinite"
                     }
                   ]
                 },
@@ -15711,7 +15711,7 @@
                         },
                         {
                           "p": "box-shadow",
-                          "v": "0px 0px 20vw 30vh rgba(254, 240, 138, 0.55)"
+                          "v": "0px 0px 20vw 30vh rgba(255, 255, 255, 0.53)"
                         }
                       ]
                     },
