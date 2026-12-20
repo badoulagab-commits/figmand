@@ -629,11 +629,11 @@
         },
         {
           "id": "kmxvoz05bzo88r",
-          "offset": "100%",
+          "offset": "20%",
           "rules": [
             {
               "p": "transform",
-              "v": "translateX(100vw) translateY(100vh)"
+              "v": "translateX(0vw) translateY(100vh)"
             }
           ]
         },
