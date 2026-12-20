@@ -636,6 +636,26 @@
               "v": "translateX(1000vw) translateY(1000vh)"
             }
           ]
+        },
+        {
+          "id": "kmxvt1zbbau106",
+          "offset": "50%",
+          "rules": [
+            {
+              "p": "opacity",
+              "v": "1"
+            }
+          ]
+        },
+        {
+          "id": "kmxvt20g6x1jok",
+          "offset": "25%",
+          "rules": [
+            {
+              "p": "opacity",
+              "v": "1"
+            }
+          ]
         }
       ]
     }
