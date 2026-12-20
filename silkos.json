@@ -15706,6 +15706,10 @@
                     {
                       "p": "transition",
                       "v": "transform 4s ease-in-out"
+                    },
+                    {
+                      "p": "animation",
+                      "v": "focus_rotate 1.2s ease-in-out infinite"
                     }
                   ]
                 },
