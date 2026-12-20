@@ -16412,12 +16412,7 @@
                     "visibility",
                     "opacity"
                   ],
-                  "rules": [
-                    {
-                      "p": "visibility",
-                      "v": "hidden"
-                    }
-                  ]
+                  "rules": []
                 },
                 {
                   "id": "gmxqpiuvv44euc",
@@ -16498,7 +16493,6 @@
                 }
               ],
               "states": {},
-              "editorHidden": true,
               "children": [
                 {
                   "id": "emxwcd6a4flamp",
