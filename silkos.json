@@ -629,11 +629,11 @@
         },
         {
           "id": "kmxvobatr8zyxn",
-          "offset": "50%",
+          "offset": "0%",
           "rules": [
             {
               "p": "transform",
-              "v": "rotate(0deg)"
+              "v": "rotate(40deg)"
             }
           ]
         },
