@@ -15497,7 +15497,7 @@
                     },
                     {
                       "p": "left",
-                      "v": "0"
+                      "v": "-50vw"
                     },
                     {
                       "p": "z-index",
@@ -15513,7 +15513,7 @@
                     },
                     {
                       "p": "top",
-                      "v": "-50"
+                      "v": "-50vh"
                     }
                   ]
                 },
@@ -15597,7 +15597,7 @@
                   "rules": [
                     {
                       "p": "animation",
-                      "v": "focus_rotate 2s linear infinite"
+                      "v": "focus_rotate 2s ease-in-out infinite alternate"
                     }
                   ]
                 },
