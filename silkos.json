@@ -26541,7 +26541,12 @@
                                     "margin",
                                     "padding"
                                   ],
-                                  "rules": []
+                                  "rules": [
+                                    {
+                                      "p": "z-index",
+                                      "v": "-1"
+                                    }
+                                  ]
                                 },
                                 {
                                   "id": "gmxvokedlrfzrt",
@@ -26615,7 +26620,12 @@
                                     "animation",
                                     "object-fit"
                                   ],
-                                  "rules": []
+                                  "rules": [
+                                    {
+                                      "p": "transition",
+                                      "v": "all .2s ease-in-out"
+                                    }
+                                  ]
                                 },
                                 {
                                   "id": "gmxvokedlb7ezz",
