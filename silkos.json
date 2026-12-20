@@ -653,7 +653,7 @@
           "rules": [
             {
               "p": "transform",
-              "v": "translate(-50vw,-50vh)"
+              "v": "translate(150vw,150vh)"
             }
           ]
         }
@@ -15497,7 +15497,7 @@
                     },
                     {
                       "p": "left",
-                      "v": "-50vw"
+                      "v": "150vw"
                     },
                     {
                       "p": "z-index",
