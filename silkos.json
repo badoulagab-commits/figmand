@@ -16499,7 +16499,7 @@
                   "kind": "element",
                   "name": "logo-copy",
                   "tag": "div",
-                  "text": "Silk",
+                  "text": "SILK  OS",
                   "onclick": "",
                   "onfocus": "",
                   "onscroll": "",
@@ -16598,12 +16598,7 @@
                         "color",
                         "text-shadow"
                       ],
-                      "rules": [
-                        {
-                          "p": "font-family",
-                          "v": "'SST', 'SCE Rodin Cattleya JPN', 'SST-PC', 'SST-PC-JP'"
-                        }
-                      ]
+                      "rules": []
                     },
                     {
                       "id": "gmxptqux2v3nyp",
