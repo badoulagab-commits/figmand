@@ -15556,7 +15556,7 @@
                   "rules": [
                     {
                       "p": "box-shadow",
-                      "v": "0px 0px 20vw 30vh rgba(255, 255, 255, 0.2)"
+                      "v": "0px 0px 50vw 50vh rgba(255, 255, 255, 0.2)"
                     }
                   ]
                 },
@@ -15577,7 +15577,7 @@
                   "rules": [
                     {
                       "p": "animation",
-                      "v": "focus_rotate 5s linear infinite"
+                      "v": "focus_rotate 2s linear infinite"
                     }
                   ]
                 },
