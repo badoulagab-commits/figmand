@@ -623,13 +623,13 @@
           "rules": [
             {
               "p": "transform",
-              "v": "rotate(0deg)"
+              "v": "rotate(180deg)"
             }
           ]
         },
         {
           "id": "kmxvobatr8zyxn",
-          "offset": "0%",
+          "offset": "50%",
           "rules": [
             {
               "p": "transform",
