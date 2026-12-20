@@ -18099,6 +18099,10 @@
                             {
                               "p": "box-shadow",
                               "v": "0px 0px 10vw 10vh rgb(235, 205, 205)"
+                            },
+                            {
+                              "p": "border-radius",
+                              "v": "50%"
                             }
                           ]
                         },
