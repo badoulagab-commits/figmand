@@ -15516,10 +15516,6 @@
                     {
                       "p": "background-color",
                       "v": "#2aa5b5"
-                    },
-                    {
-                      "p": "border-radius",
-                      "v": "8px"
                     }
                   ]
                 },
