@@ -642,7 +642,7 @@
           "offset": "50%",
           "rules": [
             {
-              "p": "opacity",
+              "p": "transform",
               "v": "1"
             }
           ]
