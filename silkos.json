@@ -623,7 +623,7 @@
           "rules": [
             {
               "p": "transform",
-              "v": "rotate(0deg)"
+              "v": "translate"
             }
           ]
         },
@@ -15637,10 +15637,6 @@
                         {
                           "p": "top",
                           "v": "0px"
-                        },
-                        {
-                          "p": "width",
-                          "v": "24vw"
                         }
                       ]
                     },
