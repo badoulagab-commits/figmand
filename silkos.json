@@ -17038,10 +17038,6 @@
                             {
                               "p": "animation",
                               "v": "sun 5s ease alternate infinite"
-                            },
-                            {
-                              "p": "transform",
-                              "v": "scaleX()"
                             }
                           ]
                         }
