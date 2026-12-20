@@ -15515,12 +15515,7 @@
                     "visibility",
                     "opacity"
                   ],
-                  "rules": [
-                    {
-                      "p": "overflow",
-                      "v": "visible"
-                    }
-                  ]
+                  "rules": []
                 },
                 {
                   "id": "gmxvny4mu5rx9w",
