@@ -19906,7 +19906,7 @@
                               "id": "gmxr7akuft2814",
                               "name": "Other",
                               "disabled": false,
-                              "expanded": false,
+                              "expanded": true,
                               "props": [
                                 "-webkit-text-stroke",
                                 "transform-origin",
