@@ -19084,7 +19084,7 @@
                 },
                 {
                   "id": "emxwcdfzecgbz0",
-                  "name": "scene-copy-copy",
+                  "name": "scene",
                   "tag": "div",
                   "text": "",
                   "onclick": "",
@@ -19215,7 +19215,7 @@
                   "children": [
                     {
                       "id": "emxwcdfzemp8lj",
-                      "name": "startup-copy-copy",
+                      "name": "startup",
                       "tag": "div",
                       "text": "",
                       "onclick": "",
@@ -19575,7 +19575,7 @@
                       "children": [
                         {
                           "id": "emxwcdfzexo8v3",
-                          "name": "footerLayout-copy-copy",
+                          "name": "footerLayout",
                           "tag": "div",
                           "text": "",
                           "onclick": "",
@@ -19801,7 +19801,7 @@
                           "children": [
                             {
                               "id": "emxwcdfzelm96l",
-                              "name": "left-copy-copy",
+                              "name": "left",
                               "tag": "div",
                               "text": "",
                               "onclick": "",
@@ -21733,7 +21733,7 @@
                             },
                             {
                               "id": "emxwcdfzfcjtyz",
-                              "name": "right-copy-copy",
+                              "name": "right",
                               "tag": "div",
                               "text": "",
                               "onclick": "",
@@ -25452,8 +25452,7 @@
                       "kind": "element"
                     }
                   ],
-                  "kind": "element",
-                  "editorHidden": true
+                  "kind": "element"
                 },
                 {
                   "id": "emxwcdfzfjl13z",
@@ -25515,7 +25514,7 @@
                       "rules": [
                         {
                           "p": "opacity",
-                          "v": "1"
+                          "v": "0"
                         }
                       ]
                     },
