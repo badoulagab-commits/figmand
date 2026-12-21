@@ -4141,7 +4141,7 @@
           "rules": [
             {
               "p": "transform",
-              "v": "translateY(0vh) scale(51)"
+              "v": "translateY(0vh) scale(1)"
             }
           ]
         },
@@ -4160,7 +4160,7 @@
           "rules": []
         }
       ],
-      "css": "transform: translateY(0vh) scale(51);"
+      "css": "transform: translateY(0vh) scale(1);"
     },
     {
       "id": "cmxx6gxtvluds8",
