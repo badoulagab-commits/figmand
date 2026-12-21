@@ -1802,7 +1802,7 @@
           "id": "gmxs1r7z9hacio",
           "name": "Background & Border",
           "disabled": false,
-          "expanded": false,
+          "expanded": true,
           "props": [
             "background-color",
             "background-image",
