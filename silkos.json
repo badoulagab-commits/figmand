@@ -19220,7 +19220,7 @@
                   "onclick": "",
                   "onfocus": "",
                   "onscroll": "",
-                  "onshow": "const target = document.querySelector('#root > #app > #scene > #startup > #headerLayout > #header-title');\nif (target) {\n  target.classList.remove('hide-opac');\n}",
+                  "onshow": "const target = document.querySelector('#root > #app > #scene > #startup > #headerLayout > #header-title');\nif (target) {\n  target.classList.remove('hide-opac');\n}\nconst target2 = document.querySelector('#root > #app > #scene > #startup > #footerLayout');\nif (target2) {\n  target2.classList.remove('hide-opac');\n}",
                   "onhide": "",
                   "onCreate": "",
                   "parent": "",
@@ -19718,7 +19718,8 @@
                           "customKeys": {},
                           "classes": [
                             "cmxrdxiwntuj37",
-                            "cmxswd67ymq7pn"
+                            "cmxswd67ymq7pn",
+                            "cmxwd6vmfj3dkb"
                           ],
                           "groups": [
                             {
