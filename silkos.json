@@ -23199,10 +23199,6 @@
                                 {
                                   "p": "transition",
                                   "v": "all .4s ease-in-out"
-                                },
-                                {
-                                  "p": "transform",
-                                  "v": "translateX(4vw)"
                                 }
                               ]
                             },
