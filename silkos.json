@@ -19743,12 +19743,7 @@
                                 "visibility",
                                 "opacity"
                               ],
-                              "rules": [
-                                {
-                                  "p": "opacity",
-                                  "v": "0"
-                                }
-                              ]
+                              "rules": []
                             },
                             {
                               "id": "gmxnfc6z7ndgqf",
