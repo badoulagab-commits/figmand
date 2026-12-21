@@ -4169,7 +4169,7 @@
     },
     {
       "id": "cmxx6gxtvluds8",
-      "name": "show-opac-x-l",
+      "name": "show-opac-x",
       "folderId": "fld_mxwco1c91ugxo",
       "groups": [
         {
@@ -19215,7 +19215,7 @@
                   "onclick": "",
                   "onfocus": "",
                   "onscroll": "",
-                  "onshow": "",
+                  "onshow": "const target = document.querySelector('#root > #app > #scene > #startup > #headerLayout > #header-title');\nif (target) {\n  target.classList.add('show-opac');\n}\nconst target2 = document.querySelector('#root > #app > #scene > #startup > #main');\nif (target2) {\n  target2.classList.add('show-opac-x');\n}",
                   "onhide": "",
                   "onCreate": "",
                   "parent": "",
@@ -23129,7 +23129,7 @@
                               "id": "gmxr7j6a1aj1ia",
                               "name": "Layout & View",
                               "disabled": false,
-                              "expanded": false,
+                              "expanded": true,
                               "props": [
                                 "display",
                                 "overflow",
@@ -23143,7 +23143,12 @@
                                 "visibility",
                                 "opacity"
                               ],
-                              "rules": []
+                              "rules": [
+                                {
+                                  "p": "opacity",
+                                  "v": "0"
+                                }
+                              ]
                             },
                             {
                               "id": "gmxr7j6a18qumj",
@@ -23187,7 +23192,7 @@
                               "id": "gmxr7j6a1f34y4",
                               "name": "Transform & Animation",
                               "disabled": false,
-                              "expanded": false,
+                              "expanded": true,
                               "props": [
                                 "transform",
                                 "translate",
@@ -23197,7 +23202,16 @@
                                 "animation",
                                 "object-fit"
                               ],
-                              "rules": []
+                              "rules": [
+                                {
+                                  "p": "transition",
+                                  "v": "all .4s ease-in-out"
+                                },
+                                {
+                                  "p": "transform",
+                                  "v": "translateX(4vw)"
+                                }
+                              ]
                             },
                             {
                               "id": "gmxr7j6a1bmehb",
