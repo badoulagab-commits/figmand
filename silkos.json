@@ -16876,7 +16876,7 @@
               "onfocus": "",
               "onscroll": "",
               "onshow": "",
-              "onhide": "this.classList.add('hide-opac');\nthis.remove()",
+              "onhide": "this.classList.add('hide-opac');",
               "onCreate": "",
               "parent": "",
               "customKeys": {},
