@@ -26567,7 +26567,9 @@
                       "onCreate": "",
                       "parent": "",
                       "customKeys": {},
-                      "classes": [],
+                      "classes": [
+                        "cmxswbev9khq58"
+                      ],
                       "groups": [
                         {
                           "id": "gmxwdavqavn5px",
@@ -26590,6 +26592,10 @@
                             {
                               "p": "width",
                               "v": "25vw"
+                            },
+                            {
+                              "p": "height",
+                              "v": "25vh"
                             }
                           ]
                         },
@@ -26649,7 +26655,12 @@
                             "filter",
                             "cursor"
                           ],
-                          "rules": []
+                          "rules": [
+                            {
+                              "p": "background-color",
+                              "v": "rgba(34, 197, 94, 1)"
+                            }
+                          ]
                         },
                         {
                           "id": "gmxwdavqapxw4l",
