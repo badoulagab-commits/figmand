@@ -4084,7 +4084,12 @@
             "visibility",
             "opacity"
           ],
-          "rules": []
+          "rules": [
+            {
+              "p": "opacity",
+              "v": "0"
+            }
+          ]
         },
         {
           "id": "gmxx5ht3yns1gb",
@@ -4160,7 +4165,7 @@
           "rules": []
         }
       ],
-      "css": "transform: translateY(3vh) scale(.95);"
+      "css": "opacity: 0; transform: translateY(3vh) scale(.95);"
     },
     {
       "id": "cmxx6gxtvluds8",
