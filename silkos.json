@@ -26687,7 +26687,7 @@
                       "onclick": "",
                       "onfocus": "",
                       "onscroll": "",
-                      "onshow": "this.classList.add('show-opac-y');",
+                      "onshow": "",
                       "onhide": "",
                       "onCreate": "",
                       "parent": "",
