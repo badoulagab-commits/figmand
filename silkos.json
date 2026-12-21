@@ -2685,8 +2685,8 @@
           ],
           "rules": [
             {
-              "p": "animation",
-              "v": "show_opac 2s ease forwards"
+              "p": "transition",
+              "v": "all .4s ease-in-out"
             }
           ]
         },
@@ -2705,7 +2705,7 @@
           "rules": []
         }
       ],
-      "css": "position: absolute; width: 100%; height: 15%; bottom: 0px; display: flex; justify-content: space-between; align-items: flex-end; animation: show_opac 2s ease forwards;"
+      "css": "position: absolute; width: 100%; height: 15%; bottom: 0px; display: flex; justify-content: space-between; align-items: flex-end; transition: all .4s ease-in-out;"
     },
     {
       "id": "cmxswbev9khq58",
@@ -19215,7 +19215,7 @@
                   "onclick": "",
                   "onfocus": "",
                   "onscroll": "",
-                  "onshow": "const target = document.querySelector('#root > #app > #scene > #startup > #headerLayout > #header-title');\nif (target) {\n  target.classList.add('show-opac');\n}\nconst target2 = document.querySelector('#root > #app > #scene > #startup > #main');\nif (target2) {\n  target2.classList.add('show-opac-x');\n}",
+                  "onshow": "const target = document.querySelector('#root > #app > #scene > #startup > #headerLayout > #header-title');\nif (target) {\n  target.classList.add('show-opac');\n}\nconst target2 = document.querySelector('#root > #app > #scene > #startup > #main');\nif (target2) {\n  target2.classList.add('show-opac-x');\n}\nconst target3 = document.querySelector('#root > #app > #scene > #startup > #footerLayout');\nif (target3) {\n  target3.classList.add('show-opac');\n}",
                   "onhide": "",
                   "onCreate": "",
                   "parent": "",
@@ -19753,7 +19753,12 @@
                                 "visibility",
                                 "opacity"
                               ],
-                              "rules": []
+                              "rules": [
+                                {
+                                  "p": "opacity",
+                                  "v": "0"
+                                }
+                              ]
                             },
                             {
                               "id": "gmxnfc6z7ndgqf",
