@@ -25653,7 +25653,20 @@
                         "visibility",
                         "opacity"
                       ],
-                      "rules": []
+                      "rules": [
+                        {
+                          "p": "display",
+                          "v": "flex"
+                        },
+                        {
+                          "p": "justify-content",
+                          "v": "center"
+                        },
+                        {
+                          "p": "align-items",
+                          "v": "center"
+                        }
+                      ]
                     },
                     {
                       "id": "gmxqp9b3870a4e",
