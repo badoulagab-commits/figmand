@@ -12,10 +12,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Figmand">
-<link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" type="image/svg+xml" href="/icon.svg">
-<link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png">
-<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="./pwa-192x192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 <style>
   :root {
     color-scheme: light;
@@ -10477,9 +10477,11 @@ function createElementFromJson(json, targetId, options = {}) {
   /* ---------- PWA install, service worker & offline indicator ---------- */
   (function initPWA() {
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
-      });
+      const registerSW = () => {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+      };
+      if (document.readyState === 'complete') registerSW();
+      else window.addEventListener('load', registerSW);
     }
 
     const installBtn = $('pwaInstallBtn');

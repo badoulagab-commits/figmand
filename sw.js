@@ -1,13 +1,13 @@
-const CACHE_NAME = 'figmand-pwa-v1';
+const CACHE_NAME = 'figmand-pwa-v2';
 const PRECACHE_URLS = [
-  '/',
-  '/index.html',
-  '/manifest.webmanifest',
-  '/icon.svg',
-  '/pwa-192x192.png',
-  '/pwa-512x512.png',
-  '/pwa-maskable-512x512.png',
-  '/apple-touch-icon.png',
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  './icon.svg',
+  './pwa-192x192.png',
+  './pwa-512x512.png',
+  './pwa-maskable-512x512.png',
+  './apple-touch-icon.png',
 ];
 
 self.addEventListener('install', (event) => {
@@ -33,7 +33,6 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for HTML navigations and JSON so edits stay fresh, falling back to cache offline
   const isNavOrData =
     req.mode === 'navigate' ||
     req.headers.get('accept')?.includes('text/html') ||
@@ -50,12 +49,11 @@ self.addEventListener('fetch', (event) => {
           }
           return res;
         })
-        .catch(() => caches.match(req).then((hit) => hit || (req.mode === 'navigate' ? caches.match('/') : undefined)))
+        .catch(() => caches.match(req).then((hit) => hit || (req.mode === 'navigate' ? caches.match('./') : undefined)))
     );
     return;
   }
 
-  // Stale-while-revalidate for static icons, fonts, and other same-origin assets
   event.respondWith(
     caches.match(req).then((cached) => {
       const fetchPromise = fetch(req)
