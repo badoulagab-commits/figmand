@@ -26623,7 +26623,7 @@
                           "id": "gmxwdavqa320tp",
                           "name": "Text & Font",
                           "disabled": false,
-                          "expanded": false,
+                          "expanded": true,
                           "props": [
                             "font-family",
                             "font-size",
@@ -26655,12 +26655,7 @@
                             "filter",
                             "cursor"
                           ],
-                          "rules": [
-                            {
-                              "p": "background-color",
-                              "v": "rgba(34, 197, 94, 1)"
-                            }
-                          ]
+                          "rules": []
                         },
                         {
                           "id": "gmxwdavqapxw4l",
