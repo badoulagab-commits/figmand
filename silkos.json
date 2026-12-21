@@ -26786,6 +26786,10 @@
                         {
                           "p": "transform",
                           "v": "translateY(3vh) scale(.95)"
+                        },
+                        {
+                          "p": "transition",
+                          "v": "all "
                         }
                       ]
                     },
