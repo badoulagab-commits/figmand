@@ -26749,12 +26749,7 @@
                         "visibility",
                         "opacity"
                       ],
-                      "rules": [
-                        {
-                          "p": "opacity",
-                          "v": "0"
-                        }
-                      ]
+                      "rules": []
                     },
                     {
                       "id": "gmxwda31n6yd4a",
