@@ -26813,7 +26813,7 @@
                       "rules": [
                         {
                           "p": "transform",
-                          "v": "translateY(3vh) scale(.95)"
+                          "v": "translateY(23vh) scale(.95)"
                         },
                         {
                           "p": "transition",
