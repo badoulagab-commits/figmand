@@ -26740,7 +26740,12 @@
                         "visibility",
                         "opacity"
                       ],
-                      "rules": []
+                      "rules": [
+                        {
+                          "p": "display",
+                          "v": "flex"
+                        }
+                      ]
                     },
                     {
                       "id": "gmxwda31n6yd4a",
