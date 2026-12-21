@@ -26687,7 +26687,7 @@
                       "onclick": "",
                       "onfocus": "",
                       "onscroll": "",
-                      "onshow": "",
+                      "onshow": "this.classList.add('show-opac-y');",
                       "onhide": "",
                       "onCreate": "",
                       "parent": "",
@@ -26728,6 +26728,10 @@
                             },
                             {
                               "p": "left",
+                              "v": "0"
+                            },
+                            {
+                              "p": "top",
                               "v": "0"
                             }
                           ]
@@ -26830,6 +26834,10 @@
                             {
                               "p": "transition",
                               "v": "all .4s esea-in"
+                            },
+                            {
+                              "p": "transform",
+                              "v": "translateY(3vh)"
                             }
                           ]
                         },
