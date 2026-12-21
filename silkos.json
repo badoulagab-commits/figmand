@@ -4044,7 +4044,7 @@
     },
     {
       "id": "cmxx5ht3y7jonv",
-      "name": "show-opac-y",
+      "name": "show-y",
       "folderId": "fld_mxwco1c91ugxo",
       "groups": [
         {
@@ -4204,12 +4204,7 @@
             "visibility",
             "opacity"
           ],
-          "rules": [
-            {
-              "p": "opacity",
-              "v": "1"
-            }
-          ]
+          "rules": []
         },
         {
           "id": "gmxx6gxtv23qpe",
@@ -4285,7 +4280,7 @@
           "rules": []
         }
       ],
-      "css": "opacity: 1; transform: translateX(0);"
+      "css": "transform: translateX(0);"
     }
   ],
   "customCss": "::-webkit-scrollbar {\n  width: 0vw;            \n}\n\n::-webkit-scrollbar-track {\n  background: transparent;\n}\n\n*{\nflex-shrink:0;\n}\n#tester{\n  -webkit-font-feature-settings: 'liga';\n  -webkit-font-smoothing: antialiased;\n    text-rendering: optimizeLegibility;   \n  font-kerning: normal;\n\n}",
