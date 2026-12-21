@@ -26797,6 +26797,10 @@
                         {
                           "p": "transform",
                           "v": "translateY(3vh) scale(.95)"
+                        },
+                        {
+                          "p": "transition",
+                          "v": "all .4s ease-in-out"
                         }
                       ]
                     },
