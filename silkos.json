@@ -26698,7 +26698,7 @@
                   "onfocus": "",
                   "onscroll": "",
                   "onshow": "this.classList.remove('hide-op-sc-yd');",
-                  "onhide": "this.classList.add('hide-opac');\nthis.classList.remove('show-y');",
+                  "onhide": "this.classList.add('hide-opac');",
                   "onCreate": "",
                   "parent": "",
                   "customKeys": {},
