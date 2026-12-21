@@ -17527,7 +17527,12 @@
                         "margin",
                         "padding"
                       ],
-                      "rules": []
+                      "rules": [
+                        {
+                          "p": "z-index",
+                          "v": "-1"
+                        }
+                      ]
                     },
                     {
                       "id": "gmxptp2kyg2fco",
