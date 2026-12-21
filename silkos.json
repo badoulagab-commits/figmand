@@ -25464,7 +25464,7 @@
                   "onfocus": "",
                   "onscroll": "",
                   "onshow": "this.classList.add('show-opac');",
-                  "onhide": "",
+                  "onhide": "this.classList.remove('show-opac');",
                   "onCreate": "",
                   "parent": "",
                   "customKeys": {},
@@ -25515,7 +25515,7 @@
                       "rules": [
                         {
                           "p": "opacity",
-                          "v": "0"
+                          "v": "1"
                         }
                       ]
                     },
