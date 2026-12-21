@@ -4146,7 +4146,7 @@
           "rules": [
             {
               "p": "transform",
-              "v": "translateY(0)"
+              "v": "translateY(0) scale(1)"
             }
           ]
         },
@@ -4165,7 +4165,7 @@
           "rules": []
         }
       ],
-      "css": "opacity: 1; transform: translateY(0);"
+      "css": "opacity: 1; transform: translateY(0) scale(1);"
     }
   ],
   "customCss": "::-webkit-scrollbar {\n  width: 0vw;            \n}\n\n::-webkit-scrollbar-track {\n  background: transparent;\n}\n\n*{\nflex-shrink:0;\n}\n#tester{\n  -webkit-font-feature-settings: 'liga';\n  -webkit-font-smoothing: antialiased;\n    text-rendering: optimizeLegibility;   \n  font-kerning: normal;\n\n}",
@@ -16761,7 +16761,7 @@
               "onfocus": "",
               "onscroll": "",
               "onshow": "",
-              "onhide": "this.classList.add('hide-opac');",
+              "onhide": "this.classList.add('hide-opac');\nthis.remove()",
               "onCreate": "",
               "parent": "",
               "customKeys": {},
@@ -25457,13 +25457,13 @@
                 },
                 {
                   "id": "emxwcdfzfjl13z",
-                  "name": "loader-copy-copy",
+                  "name": "loader",
                   "tag": "div",
                   "text": "",
                   "onclick": "",
                   "onfocus": "",
                   "onscroll": "",
-                  "onshow": "",
+                  "onshow": "this.classList.add('show-opac');",
                   "onhide": "",
                   "onCreate": "",
                   "parent": "",
@@ -25591,7 +25591,7 @@
                   "children": [
                     {
                       "id": "emxwcdfzfpu3mu",
-                      "name": "background-2-copy-copy",
+                      "name": "background-2",
                       "tag": "div",
                       "text": "",
                       "onclick": "",
@@ -25821,7 +25821,7 @@
                       "children": [
                         {
                           "id": "emxwcdfzfgin9g",
-                          "name": "l-24-copy-copy",
+                          "name": "l-24",
                           "tag": "div",
                           "text": "",
                           "onclick": "",
@@ -25965,7 +25965,7 @@
                           "children": [
                             {
                               "id": "emxwcdfzf95qul",
-                              "name": "text-copy-copy",
+                              "name": "text",
                               "tag": "div",
                               "text": "Please wait ...",
                               "onclick": "",
@@ -26106,7 +26106,7 @@
                             },
                             {
                               "id": "emxwcdfzf0vkod",
-                              "name": "loading-copy-copy",
+                              "name": "loading",
                               "tag": "div",
                               "text": "",
                               "onclick": "",
@@ -26246,7 +26246,7 @@
                               "children": [
                                 {
                                   "id": "emxwcdfzfo8j2n",
-                                  "name": "load-bar-copy-copy",
+                                  "name": "load-bar",
                                   "tag": "div",
                                   "text": "",
                                   "onclick": "",
@@ -26547,8 +26547,7 @@
                   ],
                   "states": {},
                   "children": [],
-                  "kind": "element",
-                  "editorHidden": true
+                  "kind": "element"
                 },
                 {
                   "id": "emxwda31notgc9",
@@ -26559,8 +26558,8 @@
                   "onclick": "",
                   "onfocus": "",
                   "onscroll": "",
-                  "onshow": "",
-                  "onhide": "",
+                  "onshow": "this.classList.add('show-opac-y');",
+                  "onhide": "this.classList.remove('show-opac-y');\nthis.remove();",
                   "onCreate": "",
                   "parent": "",
                   "customKeys": {},
@@ -26591,7 +26590,7 @@
                       "id": "gmxwda31nxxapp",
                       "name": "Layout & View",
                       "disabled": false,
-                      "expanded": false,
+                      "expanded": true,
                       "props": [
                         "display",
                         "overflow",
@@ -26605,7 +26604,12 @@
                         "visibility",
                         "opacity"
                       ],
-                      "rules": []
+                      "rules": [
+                        {
+                          "p": "opacity",
+                          "v": "0"
+                        }
+                      ]
                     },
                     {
                       "id": "gmxwda31n6yd4a",
@@ -26649,7 +26653,7 @@
                       "id": "gmxwda31nyb7ty",
                       "name": "Transform & Animation",
                       "disabled": false,
-                      "expanded": false,
+                      "expanded": true,
                       "props": [
                         "transform",
                         "translate",
@@ -26659,7 +26663,12 @@
                         "animation",
                         "object-fit"
                       ],
-                      "rules": []
+                      "rules": [
+                        {
+                          "p": "transform",
+                          "v": "translateY(3vh) scale(.95)"
+                        }
+                      ]
                     },
                     {
                       "id": "gmxwda31nyvv44",
@@ -26766,10 +26775,6 @@
                             {
                               "p": "align-items",
                               "v": "center"
-                            },
-                            {
-                              "p": "opacity",
-                              "v": "0"
                             }
                           ]
                         },
@@ -26830,16 +26835,7 @@
                             "animation",
                             "object-fit"
                           ],
-                          "rules": [
-                            {
-                              "p": "transition",
-                              "v": "all .4s esea-in"
-                            },
-                            {
-                              "p": "transform",
-                              "v": "translateY(3vh)"
-                            }
-                          ]
+                          "rules": []
                         },
                         {
                           "id": "gmxwdavqag2jak",
