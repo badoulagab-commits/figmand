@@ -25611,7 +25611,7 @@
                   "onclick": "",
                   "onfocus": "",
                   "onscroll": "",
-                  "onshow": "this.classList.add('show-opac');",
+                  "onshow": "this.classList.remove('hide-opac');",
                   "onhide": "this.classList.remove('show-opac');",
                   "onCreate": "",
                   "parent": "",
