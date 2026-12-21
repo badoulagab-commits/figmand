@@ -4044,7 +4044,7 @@
     },
     {
       "id": "cmxx5ht3y7jonv",
-      "name": "hide-opac-y",
+      "name": "show-opac-y",
       "folderId": "fld_mxwco1c91ugxo",
       "groups": [
         {
@@ -4084,12 +4084,7 @@
             "visibility",
             "opacity"
           ],
-          "rules": [
-            {
-              "p": "opacity",
-              "v": "1"
-            }
-          ]
+          "rules": []
         },
         {
           "id": "gmxx5ht3yns1gb",
@@ -4165,7 +4160,7 @@
           "rules": []
         }
       ],
-      "css": "opacity: 1; transform: translateY(0) scale(1);"
+      "css": "transform: translateY(0) scale(1);"
     },
     {
       "id": "cmxx6gxtvluds8",
