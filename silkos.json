@@ -26712,8 +26712,7 @@
                   "parent": "",
                   "customKeys": {},
                   "classes": [
-                    "cmxqfc1yflgoml",
-                    "cmxx5ht3y7jonv"
+                    "cmxqfc1yflgoml"
                   ],
                   "groups": [
                     {
@@ -26837,7 +26836,7 @@
                   "states": {
                     "focus": {
                       "enabled": false,
-                      "inherit": true,
+                      "inherit": false,
                       "groups": [
                         {
                           "id": "gmxx7226xxivrf",
