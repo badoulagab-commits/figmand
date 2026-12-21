@@ -191,7 +191,7 @@
       "id": "fld_mxwco1c91ugxo",
       "name": "transitions",
       "parentId": null,
-      "expanded": false
+      "expanded": true
     }
   ],
   "animFolders": [
@@ -27104,7 +27104,8 @@
                       "states": {},
                       "children": []
                     }
-                  ]
+                  ],
+                  "editorForceShow": true
                 }
               ],
               "kind": "element"
