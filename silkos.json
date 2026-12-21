@@ -26703,8 +26703,7 @@
                   "parent": "",
                   "customKeys": {},
                   "classes": [
-                    "cmxn048usiqeke",
-                    "cmxx5ht3y7jonv"
+                    "cmxn048usiqeke"
                   ],
                   "groups": [
                     {
@@ -26728,10 +26727,6 @@
                         {
                           "p": "z-index",
                           "v": "1"
-                        },
-                        {
-                          "p": "top",
-                          "v": "0vh"
                         }
                       ]
                     },
