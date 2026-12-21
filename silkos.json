@@ -17273,7 +17273,8 @@
                   "kind": "element"
                 }
               ],
-              "kind": "element"
+              "kind": "element",
+              "editorHidden": true
             },
             {
               "id": "emxwcdfzenol5n",
@@ -26786,10 +26787,6 @@
                         {
                           "p": "transform",
                           "v": "translateY(3vh) scale(.95)"
-                        },
-                        {
-                          "p": "transition",
-                          "v": "all "
                         }
                       ]
                     },
