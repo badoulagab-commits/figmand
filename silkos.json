@@ -19220,7 +19220,7 @@
                   "onclick": "",
                   "onfocus": "",
                   "onscroll": "",
-                  "onshow": "const target = document.querySelector('#root > #app > #scene > #startup > #headerLayout > #header-title');\nif (target) {\n  target.classList.remove('hide-opac');\n}\nconst target2 = document.querySelector('#root > #app > #scene > #startup > #footerLayout');\nif (target2) {\n  target2.classList.remove('hide-opac');\n}",
+                  "onshow": "const target = document.querySelector('#root > #app > #scene > #startup > #headerLayout > #header-title');\nif (target) {\n  target.classList.remove('hide-opac');\n}\nconst target2 = document.querySelector('#root > #app > #scene > #startup > #footerLayout');\nif (target2) {\n  target2.classList.remove('hide-opac');\n}\nconst target3 = document.querySelector('#root > #app > #scene > #startup > #main');\nif (target3) {\n  target3.classList.remove('hide-op-xl');\n}",
                   "onhide": "",
                   "onCreate": "",
                   "parent": "",
