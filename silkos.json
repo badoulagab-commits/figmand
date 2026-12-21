@@ -26550,7 +26550,8 @@
                       "kind": "element"
                     }
                   ],
-                  "kind": "element"
+                  "kind": "element",
+                  "editorForceShow": true
                 },
                 {
                   "id": "emxwcdfzf9iwdd",
