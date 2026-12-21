@@ -4087,7 +4087,7 @@
           "rules": [
             {
               "p": "opacity",
-              "v": "1 !important"
+              "v": "1"
             }
           ]
         },
@@ -4165,7 +4165,7 @@
           "rules": []
         }
       ],
-      "css": "opacity: 1 !important; transform: translateY(0) scale(1);"
+      "css": "opacity: 1; transform: translateY(0) scale(1);"
     },
     {
       "id": "cmxx6gxtvluds8",
