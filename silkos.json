@@ -19943,7 +19943,7 @@
                               "children": [
                                 {
                                   "id": "emxwcdfze9s33y",
-                                  "name": "footerStates-copy-copy",
+                                  "name": "footerStates",
                                   "tag": "div",
                                   "text": "",
                                   "onclick": "",
@@ -20164,7 +20164,7 @@
                                   "children": [
                                     {
                                       "id": "emxwcdfzeghmq0",
-                                      "name": "txt-copy-copy",
+                                      "name": "txt",
                                       "tag": "div",
                                       "text": "Console",
                                       "onclick": "",
@@ -20295,7 +20295,7 @@
                                     },
                                     {
                                       "id": "emxwcdfzelnd7m",
-                                      "name": "state-progress-copy-copy",
+                                      "name": "state-progress",
                                       "tag": "div",
                                       "text": "",
                                       "onclick": "",
@@ -20408,7 +20408,7 @@
                                       "children": [
                                         {
                                           "id": "emxwcdfzfnfqzy",
-                                          "name": "progress-bar-copy-copy",
+                                          "name": "progress-bar",
                                           "tag": "div",
                                           "text": "",
                                           "onclick": "",
@@ -20542,7 +20542,7 @@
                                 },
                                 {
                                   "id": "emxwcdfzf2jng0",
-                                  "name": "footerStates-2-copy-copy",
+                                  "name": "footerStates-2",
                                   "tag": "div",
                                   "text": "",
                                   "onclick": "",
@@ -20763,7 +20763,7 @@
                                   "children": [
                                     {
                                       "id": "emxwcdfzfls2y4",
-                                      "name": "txt-2-copy-copy",
+                                      "name": "txt-2",
                                       "tag": "div",
                                       "text": "",
                                       "onclick": "",
@@ -20894,7 +20894,7 @@
                                     },
                                     {
                                       "id": "emxwcdfzfrcx5c",
-                                      "name": "state-progress-2-copy-copy",
+                                      "name": "state-progress-2",
                                       "tag": "div",
                                       "text": "",
                                       "onclick": "",
@@ -21007,7 +21007,7 @@
                                       "children": [
                                         {
                                           "id": "emxwcdfzf59kk8",
-                                          "name": "progress-bar-2-copy-copy",
+                                          "name": "progress-bar-2",
                                           "tag": "div",
                                           "text": "",
                                           "onclick": "",
@@ -21136,7 +21136,7 @@
                                 },
                                 {
                                   "id": "emxwcdfzftadno",
-                                  "name": "footerStates-3-copy-copy",
+                                  "name": "footerStates-3",
                                   "tag": "div",
                                   "text": "",
                                   "onclick": "",
@@ -21357,7 +21357,7 @@
                                   "children": [
                                     {
                                       "id": "emxwcdfzfcyi3o",
-                                      "name": "txt-3-copy-copy",
+                                      "name": "txt-3",
                                       "tag": "div",
                                       "text": "",
                                       "onclick": "",
@@ -21488,7 +21488,7 @@
                                     },
                                     {
                                       "id": "emxwcdfzffuo9a",
-                                      "name": "state-progress-3-copy-copy",
+                                      "name": "state-progress-3",
                                       "tag": "div",
                                       "text": "",
                                       "onclick": "",
@@ -21601,7 +21601,7 @@
                                       "children": [
                                         {
                                           "id": "emxwcdfzfdgoon",
-                                          "name": "progress-bar-3-copy-copy",
+                                          "name": "progress-bar-3",
                                           "tag": "div",
                                           "text": "",
                                           "onclick": "",
@@ -21871,7 +21871,7 @@
                               "children": [
                                 {
                                   "id": "emxwcdfzfuzvfx",
-                                  "name": "footerBtnGuides-copy-copy",
+                                  "name": "footerBtnGuides",
                                   "tag": "div",
                                   "text": "",
                                   "onclick": "",
@@ -22120,7 +22120,7 @@
                                   "children": [
                                     {
                                       "id": "emxwcdfzf3y3rb",
-                                      "name": "ch1-copy-copy",
+                                      "name": "ch1",
                                       "tag": "div",
                                       "text": "OK",
                                       "onclick": "",
@@ -22304,7 +22304,7 @@
                                     },
                                     {
                                       "id": "emxwcdfzfbiyuf",
-                                      "name": "ch2-copy-copy",
+                                      "name": "ch2",
                                       "tag": "div",
                                       "text": "SELECT",
                                       "onclick": "",
@@ -22433,7 +22433,7 @@
                         },
                         {
                           "id": "emxwcdfzf8g3tx",
-                          "name": "headerLayout-copy-copy",
+                          "name": "headerLayout",
                           "tag": "div",
                           "text": "",
                           "onclick": "",
