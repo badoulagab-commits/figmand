@@ -19776,7 +19776,7 @@
                               "id": "gmxnfc6z77qqtz",
                               "name": "Background & Border",
                               "disabled": false,
-                              "expanded": false,
+                              "expanded": true,
                               "props": [
                                 "background-color",
                                 "background-image",
@@ -19900,12 +19900,7 @@
                                 "animation",
                                 "object-fit"
                               ],
-                              "rules": [
-                                {
-                                  "p": "object-fit",
-                                  "v": "https://github.com/badoulagab-commits/figmand"
-                                }
-                              ]
+                              "rules": []
                             },
                             {
                               "id": "gmxr7akuft2814",
