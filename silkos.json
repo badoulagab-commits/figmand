@@ -26697,14 +26697,13 @@
                   "onclick": "",
                   "onfocus": "",
                   "onscroll": "",
-                  "onshow": "this.classList.remove('hide-opac');\nthis.classList.add('show-y');",
+                  "onshow": "this.classList.remove('hide-opac');",
                   "onhide": "this.classList.add('hide-opac');\nthis.classList.remove('show-y');",
                   "onCreate": "",
                   "parent": "",
                   "customKeys": {},
                   "classes": [
-                    "cmxn048usiqeke",
-                    "cmxx5ht3y7jonv"
+                    "cmxn048usiqeke"
                   ],
                   "groups": [
                     {
