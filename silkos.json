@@ -26558,7 +26558,7 @@
                       "kind": "element",
                       "name": "txt-6",
                       "tag": "div",
-                      "text": "",
+                      "text": "Welcome to SILK OS",
                       "onclick": "",
                       "onfocus": "",
                       "onscroll": "",
@@ -26634,7 +26634,12 @@
                             "color",
                             "text-shadow"
                           ],
-                          "rules": []
+                          "rules": [
+                            {
+                              "p": "font-size",
+                              "v": "3vh"
+                            }
+                          ]
                         },
                         {
                           "id": "gmxwdavqaf4qc3",
