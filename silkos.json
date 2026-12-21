@@ -22817,7 +22817,9 @@
                               "onCreate": "",
                               "parent": "",
                               "customKeys": {},
-                              "classes": [],
+                              "classes": [
+                                "cmxwd6vmfj3dkb"
+                              ],
                               "groups": [
                                 {
                                   "id": "gmxnfc6z7lw5ds",
@@ -23124,12 +23126,7 @@
                                 "visibility",
                                 "opacity"
                               ],
-                              "rules": [
-                                {
-                                  "p": "opacity",
-                                  "v": "0"
-                                }
-                              ]
+                              "rules": []
                             },
                             {
                               "id": "gmxr7j6a18qumj",
