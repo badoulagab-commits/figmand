@@ -26440,7 +26440,6 @@
                   "parent": "",
                   "customKeys": {},
                   "classes": [
-                    "cmxn048usiqeke",
                     "cmxqfc1yflgoml"
                   ],
                   "groups": [
@@ -26589,24 +26588,8 @@
                           ],
                           "rules": [
                             {
-                              "p": "position",
-                              "v": "absolute"
-                            },
-                            {
-                              "p": "left",
-                              "v": "10px"
-                            },
-                            {
-                              "p": "top",
-                              "v": "10px"
-                            },
-                            {
                               "p": "width",
-                              "v": "160px"
-                            },
-                            {
-                              "p": "height",
-                              "v": "100px"
+                              "v": "25vw"
                             }
                           ]
                         },
@@ -26666,16 +26649,7 @@
                             "filter",
                             "cursor"
                           ],
-                          "rules": [
-                            {
-                              "p": "background-color",
-                              "v": "#2aa5b5"
-                            },
-                            {
-                              "p": "border-radius",
-                              "v": "8px"
-                            }
-                          ]
+                          "rules": []
                         },
                         {
                           "id": "gmxwdavqapxw4l",
