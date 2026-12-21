@@ -25612,7 +25612,7 @@
                   "onfocus": "",
                   "onscroll": "",
                   "onshow": "this.classList.remove('hide-opac');",
-                  "onhide": "this.classList.remove('show-opac');",
+                  "onhide": "this.classList.add('hide-opac');",
                   "onCreate": "",
                   "parent": "",
                   "customKeys": {},
