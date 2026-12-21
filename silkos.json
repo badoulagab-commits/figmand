@@ -26744,6 +26744,14 @@
                         {
                           "p": "display",
                           "v": "flex"
+                        },
+                        {
+                          "p": "justify-content",
+                          "v": "center"
+                        },
+                        {
+                          "p": "align-items",
+                          "v": "center"
                         }
                       ]
                     },
@@ -26985,10 +26993,6 @@
                             {
                               "p": "height",
                               "v": "25vh"
-                            },
-                            {
-                              "p": "position",
-                              "v": "absolute"
                             },
                             {
                               "p": "left",
