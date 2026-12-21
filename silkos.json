@@ -19205,7 +19205,7 @@
                   "onclick": "",
                   "onfocus": "",
                   "onscroll": "",
-                  "onshow": "const target = document.querySelector('#root > #app > #scene > #startup > #headerLayout > #header-title');\nif (target) {\n  target.classList.add('show-opac');\n}\nconst target2 = document.querySelector('#root > #app > #scene > #startup > #main');\nif (target2) {\n  target2.classList.add('show-opac-x');\n}\nconst target3 = document.querySelector('#root > #app > #scene > #startup > #footerLayout');\nif (target3) {\n  target3.classList.add('show-opac');\n}",
+                  "onshow": "const target = document.querySelector('#root > #app > #scene > #startup > #headerLayout > #header-title');\nif (target) {\n  target.classList.remove('show-opac', 'hide-opac');\n}\nconst target2 = document.querySelector('#root > #app > #scene > #startup > #main');\nif (target2) {\n  target2.classList.remove('hide-opac');\n  target2.classList.add('show-x');\n}\nconst target3 = document.querySelector('#root > #app > #scene > #startup > #footerLayout');\nif (target3) {\n  target3.classList.remove('hide-opac');\n}",
                   "onhide": "",
                   "onCreate": "",
                   "parent": "",
