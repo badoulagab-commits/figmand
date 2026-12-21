@@ -191,7 +191,7 @@
       "id": "fld_mxwco1c91ugxo",
       "name": "transitions",
       "parentId": null,
-      "expanded": true
+      "expanded": false
     }
   ],
   "animFolders": [
@@ -4164,7 +4164,7 @@
     },
     {
       "id": "cmxx6gxtvluds8",
-      "name": "show-opac-x",
+      "name": "show-x",
       "folderId": "fld_mxwco1c91ugxo",
       "groups": [
         {
