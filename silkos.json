@@ -19703,7 +19703,8 @@
                           "customKeys": {},
                           "classes": [
                             "cmxrdxiwntuj37",
-                            "cmxswd67ymq7pn"
+                            "cmxswd67ymq7pn",
+                            "cmxwd6vmfj3dkb"
                           ],
                           "groups": [
                             {
@@ -22868,12 +22869,7 @@
                                     "visibility",
                                     "opacity"
                                   ],
-                                  "rules": [
-                                    {
-                                      "p": "opacity",
-                                      "v": "0"
-                                    }
-                                  ]
+                                  "rules": []
                                 },
                                 {
                                   "id": "gmxnfc6z7dro3g",
