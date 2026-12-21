@@ -4,6 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Figmand</title>
+<meta name="description" content="Interactive screen layout and CSS class designer.">
+<meta property="og:title" content="Figmand Screen Designer">
+<meta property="og:description" content="Interactive screen layout and CSS class designer.">
+<meta id="metaThemeColor" name="theme-color" content="#1c2027">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Figmand">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <style>
   :root {
     color-scheme: light;
@@ -400,6 +412,12 @@
     .left, .right { border:0; border-bottom:1px solid var(--line); }
     header { height:auto; padding:8px 12px; flex-wrap:wrap; }
   }
+  #pwaInstallBtn:not([hidden]) { border-color:var(--accent); color:var(--accent); font-weight:600; }
+  #pwaInstallBtn:not([hidden]):hover { background:var(--accent); color:var(--surface); }
+  .pwa-offline { position:fixed; left:12px; bottom:calc(var(--footer-h) + 10px); z-index:250;
+                 background:var(--surface); color:var(--text); border:1px solid var(--line);
+                 border-left:3px solid var(--accent); border-radius:6px; padding:6px 10px;
+                 font-size:.82rem; box-shadow:0 4px 14px rgba(0,0,0,.2); }
 </style>
 <style id="localFontsStyle"></style>
 <style id="projectKeyframesStyle"></style>
@@ -418,6 +436,7 @@
   <button id="githubBtn" type="button" title="GitHub Repo Sync (Pull / Push / Auto-sync)"><span class="gh-dot"></span><span id="githubBtnLabel">GitHub</span></button>
   <button id="fxSoundBtn" type="button" title="Open FX Sound Editor (FXSound.html)">♪ FXSound</button>
   <button id="infoBtn" title="How to use &amp; renderFromJson reference">Info</button>
+  <button id="pwaInstallBtn" type="button" hidden title="Install Figmand as a standalone app">⬇ Install</button>
   <span class="spacer"></span>
   <button id="themeBtn" type="button" title="Toggle dark / light theme">🌙 Dark</button>
   <button id="toggleRight" aria-pressed="true" title="Show/hide right sidebar (Ctrl+])">Right ☰</button>
@@ -10275,6 +10294,8 @@ function createElementFromJson(json, targetId, options = {}) {
     document.documentElement.setAttribute('data-theme', t);
     themeBtn.textContent = t === 'dark' ? '☀ Light' : '🌙 Dark';
     themeBtn.title = t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
+    const metaTheme = $('metaThemeColor');
+    if (metaTheme) metaTheme.setAttribute('content', t === 'dark' ? '#1c2027' : '#ffffff');
   }
   const initTheme = store.get('sd.theme', null) ||
     (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
@@ -10452,6 +10473,90 @@ function createElementFromJson(json, targetId, options = {}) {
       }).catch(err => say('URL load failed: ' + (err && err.message ? err.message : 'error')));
     }
   }
+
+  /* ---------- PWA install, service worker & offline indicator ---------- */
+  (function initPWA() {
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+      });
+    }
+
+    const installBtn = $('pwaInstallBtn');
+    const isStandalone = () =>
+      (window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches)) ||
+      window.navigator.standalone === true;
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent || '');
+    let deferredInstallPrompt = null;
+
+    function syncInstallBtn() {
+      if (!installBtn) return;
+      if (isStandalone()) {
+        installBtn.hidden = true;
+        return;
+      }
+      installBtn.hidden = !(deferredInstallPrompt || isIOS);
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      syncInstallBtn();
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      if (installBtn) installBtn.hidden = true;
+      say('Figmand installed');
+    });
+
+    if (window.matchMedia) {
+      try {
+        window.matchMedia('(display-mode: standalone)').addEventListener('change', syncInstallBtn);
+      } catch {}
+    }
+
+    if (installBtn) {
+      installBtn.addEventListener('click', async () => {
+        if (deferredInstallPrompt) {
+          try {
+            deferredInstallPrompt.prompt();
+            const choice = await deferredInstallPrompt.userChoice;
+            if (choice && choice.outcome === 'accepted') {
+              deferredInstallPrompt = null;
+              installBtn.hidden = true;
+            }
+          } catch {}
+          return;
+        }
+        if (isIOS) {
+          const closeBtn = h('button', { type: 'button' }, 'Close');
+          const back = h('div', { class: 'modal-back' },
+            h('div', { class: 'modal' },
+              h('h2', {}, 'Install Figmand on iPhone / iPad'),
+              h('p', {}, '1. Tap the Share button in Safari.'),
+              h('p', {}, '2. Scroll down and tap "Add to Home Screen".'),
+              h('p', {}, '3. Tap "Add" to launch Figmand in standalone mode.'),
+              h('div', { class: 'actions' }, closeBtn)
+            )
+          );
+          const close = () => back.remove();
+          closeBtn.addEventListener('click', close);
+          back.addEventListener('click', (ev) => { if (ev.target === back) close(); });
+          document.body.append(back);
+          closeBtn.focus();
+        }
+      });
+    }
+
+    syncInstallBtn();
+
+    const offlineBanner = h('div', { class: 'pwa-offline', role: 'status', hidden: navigator.onLine }, 'Offline mode — using cached editor');
+    document.body.append(offlineBanner);
+    const syncOnline = () => { offlineBanner.hidden = navigator.onLine; };
+    window.addEventListener('online', syncOnline);
+    window.addEventListener('offline', syncOnline);
+  })();
 })();
 </script>
 </body>
