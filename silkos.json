@@ -23601,7 +23601,7 @@
                                             },
                                             {
                                               "p": "left",
-                                              "v": "0px"
+                                              "v": "1%"
                                             }
                                           ]
                                         },
@@ -23686,7 +23686,12 @@
                                             "filter",
                                             "cursor"
                                           ],
-                                          "rules": []
+                                          "rules": [
+                                            {
+                                              "p": "border",
+                                              "v": "1px solid"
+                                            }
+                                          ]
                                         },
                                         {
                                           "id": "gmxnfc6z67tko9",
