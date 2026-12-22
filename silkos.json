@@ -23425,6 +23425,10 @@
                                         {
                                           "p": "left",
                                           "v": "0"
+                                        },
+                                        {
+                                          "p": "z-index",
+                                          "v": "9"
                                         }
                                       ]
                                     },
@@ -23458,6 +23462,14 @@
                                         {
                                           "p": "display",
                                           "v": "flex"
+                                        },
+                                        {
+                                          "p": "justify-content",
+                                          "v": "flex-start"
+                                        },
+                                        {
+                                          "p": "align-items",
+                                          "v": "flex-start"
                                         }
                                       ]
                                     },
