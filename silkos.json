@@ -24942,7 +24942,7 @@
                                       "id": "gmxnfc6z6ew4lf",
                                       "name": "Background & Border",
                                       "disabled": false,
-                                      "expanded": false,
+                                      "expanded": true,
                                       "props": [
                                         "background-color",
                                         "background-image",
