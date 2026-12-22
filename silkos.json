@@ -24044,7 +24044,7 @@
                                           "rules": [
                                             {
                                               "p": "position",
-                                              "v": "fixed"
+                                              "v": "absolute"
                                             },
                                             {
                                               "p": "z-index",
