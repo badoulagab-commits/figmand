@@ -23702,7 +23702,12 @@
                                             "filter",
                                             "cursor"
                                           ],
-                                          "rules": []
+                                          "rules": [
+                                            {
+                                              "p": "border",
+                                              "v": "2px solid"
+                                            }
+                                          ]
                                         },
                                         {
                                           "id": "gmxnfc6z67tko9",
