@@ -662,7 +662,7 @@
           "rules": [
             {
               "p": "transform",
-              "v": "translateX(200%) translateY(200%)"
+              "v": "translateX(200%) translateY(2000%)"
             }
           ]
         }
@@ -24056,7 +24056,7 @@
                                             },
                                             {
                                               "p": "height",
-                                              "v": "12%"
+                                              "v": "0%"
                                             },
                                             {
                                               "p": "top",
