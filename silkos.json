@@ -652,7 +652,7 @@
           "rules": [
             {
               "p": "transform",
-              "v": "translateX(0%)"
+              "v": "translateX(-200%) translateY()"
             }
           ]
         },
@@ -662,7 +662,7 @@
           "rules": [
             {
               "p": "transform",
-              "v": "translateX(150%)"
+              "v": "translateX(200%)"
             }
           ]
         }
@@ -24052,7 +24052,7 @@
                                             },
                                             {
                                               "p": "width",
-                                              "v": "0px"
+                                              "v": "100%"
                                             },
                                             {
                                               "p": "height",
@@ -24148,7 +24148,7 @@
                                           "rules": [
                                             {
                                               "p": "animation",
-                                              "v": "focus_rotate 3s infinite"
+                                              "v": "focus_rotate 3s linear infinite"
                                             }
                                           ]
                                         },
@@ -24330,7 +24330,6 @@
                                 },
                                 {
                                   "id": "emxxs8eir3psj1",
-                                  "kind": "element",
                                   "name": "scroll-mask",
                                   "tag": "div",
                                   "text": "",
@@ -24505,7 +24504,6 @@
                                   "children": [
                                     {
                                       "id": "emxxsaoimzo38u",
-                                      "kind": "element",
                                       "name": "scroll-y",
                                       "tag": "div",
                                       "text": "",
@@ -24901,7 +24899,6 @@
                                       "children": [
                                         {
                                           "id": "emxxsaoiyqackv",
-                                          "kind": "element",
                                           "name": "scroll-bar",
                                           "tag": "div",
                                           "text": "",
@@ -25073,11 +25070,11 @@
                                             }
                                           ],
                                           "states": {},
-                                          "children": []
+                                          "children": [],
+                                          "kind": "element"
                                         },
                                         {
                                           "id": "emxxsaoizlpuf7",
-                                          "kind": "element",
                                           "name": "setting-li-y",
                                           "tag": "div",
                                           "text": "",
@@ -25547,7 +25544,6 @@
                                           "children": [
                                             {
                                               "id": "emxxsaoj13nh5t",
-                                              "kind": "element",
                                               "name": "check",
                                               "tag": "div",
                                               "text": "",
@@ -25669,11 +25665,11 @@
                                                 }
                                               ],
                                               "states": {},
-                                              "children": []
+                                              "children": [],
+                                              "kind": "element"
                                             },
                                             {
                                               "id": "emxxsaoj2akuau",
-                                              "kind": "element",
                                               "name": "txt-4",
                                               "tag": "div",
                                               "text": "English (United States)",
@@ -25787,13 +25783,17 @@
                                                 }
                                               ],
                                               "states": {},
-                                              "children": []
+                                              "children": [],
+                                              "kind": "element"
                                             }
-                                          ]
+                                          ],
+                                          "kind": "element"
                                         }
-                                      ]
+                                      ],
+                                      "kind": "element"
                                     }
-                                  ]
+                                  ],
+                                  "kind": "element"
                                 }
                               ],
                               "kind": "element"
