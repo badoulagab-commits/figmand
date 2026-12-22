@@ -23304,7 +23304,7 @@
                                   "rules": [
                                     {
                                       "p": "overflow",
-                                      "v": "visible"
+                                      "v": "hidden"
                                     },
                                     {
                                       "p": "display",
