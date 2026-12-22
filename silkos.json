@@ -25803,10 +25803,6 @@
                               "v": "flex"
                             },
                             {
-                              "p": "justify-items",
-                              "v": "center"
-                            },
-                            {
                               "p": "overflow",
                               "v": "visible"
                             },
@@ -26737,7 +26733,7 @@
                           "rules": [
                             {
                               "p": "font-size",
-                              "v": "3vh"
+                              "v": "4vh"
                             }
                           ]
                         },
