@@ -89,10 +89,22 @@
                font:12.5px/1.45 ui-monospace,Consolas,monospace; overflow:auto; max-height:42vh; margin-bottom:10px; white-space:pre; }
   .modal-scroll { overflow-y:auto; flex:1; min-height:0; }
 
-  aside { overflow-y:auto; }
+  aside { overflow-y:auto; min-width:0; }
+  main  { min-width:0; }
   .left  { grid-area:left;  border-right:1px solid var(--line); padding:8px 0; }
   .right { grid-area:right; border-left:1px solid var(--line); padding:16px; }
   aside h2 { font-size:.95rem; margin-bottom:10px; }
+
+  /* sidebar resize handles */
+  .side-resizer { position:fixed; top:var(--header-h); bottom:var(--footer-h); width:10px; z-index:120;
+                  cursor:col-resize; touch-action:none; background:transparent; outline:none; }
+  .side-resizer::after { content:''; position:absolute; top:0; bottom:0; left:4px; width:2px;
+                         background:var(--accent); opacity:0; transition:opacity .12s; border-radius:2px; }
+  .side-resizer:hover::after, .side-resizer:focus-visible::after, .side-resizer.is-dragging::after { opacity:1; }
+  .side-resizer-left  { left:calc(var(--side-l) - 5px); }
+  .side-resizer-right { right:calc(var(--side-r) - 5px); }
+  body.hide-left .side-resizer-left, body.hide-right .side-resizer-right { display:none; }
+  body.is-resizing-side, body.is-resizing-side * { cursor:col-resize !important; user-select:none !important; }
 
   /* tree */
   .row { display:flex; align-items:center; gap:4px; height:28px; padding-right:6px; cursor:pointer; user-select:none; }
@@ -411,6 +423,7 @@
     main { min-height:70vh; }
     .left, .right { border:0; border-bottom:1px solid var(--line); }
     header { height:auto; padding:8px 12px; flex-wrap:wrap; }
+    .side-resizer { display:none !important; }
   }
   #pwaInstallBtn:not([hidden]) { border-color:var(--accent); color:var(--accent); font-weight:600; }
   #pwaInstallBtn:not([hidden]):hover { background:var(--accent); color:var(--surface); }
@@ -478,6 +491,8 @@
   <h2>Properties</h2>
   <div id="props"></div>
 </aside>
+<div id="resizeLeft" class="side-resizer side-resizer-left" role="separator" aria-orientation="vertical" aria-label="Resize left sidebar" tabindex="0" title="Drag to resize left sidebar · Double-click to reset"></div>
+<div id="resizeRight" class="side-resizer side-resizer-right" role="separator" aria-orientation="vertical" aria-label="Resize right sidebar" tabindex="0" title="Drag to resize right sidebar · Double-click to reset"></div>
 
 <datalist id="cssprops"></datalist>
 <footer id="status">Ready</footer>
@@ -6703,6 +6718,109 @@
   }
   bindToggle('toggleLeft', 'hide-left', 'sd.hideLeft');
   bindToggle('toggleRight', 'hide-right', 'sd.hideRight');
+
+  /* ---------- sidebars resize ---------- */
+  const DEFAULT_SIDE_L = 250, DEFAULT_SIDE_R = 340;
+  const MIN_SIDE_L = 180, MIN_SIDE_R = 240, MIN_STAGE_W = 220;
+  const MAX_SIDE_L = 900, MAX_SIDE_R = 900;
+  let sideL = Number(store.get('sd.sideL', DEFAULT_SIDE_L)) || DEFAULT_SIDE_L;
+  let sideR = Number(store.get('sd.sideR', DEFAULT_SIDE_R)) || DEFAULT_SIDE_R;
+
+  function maxSideWidth(side) {
+    const vw = window.innerWidth || 1280;
+    const otherHidden = document.body.classList.contains(side === 'left' ? 'hide-right' : 'hide-left');
+    const otherW = otherHidden ? 0 : (side === 'left' ? sideR : sideL);
+    const cap = side === 'left' ? MAX_SIDE_L : MAX_SIDE_R;
+    const minW = side === 'left' ? MIN_SIDE_L : MIN_SIDE_R;
+    return Math.max(minW, Math.min(cap, Math.round(vw - otherW - MIN_STAGE_W)));
+  }
+
+  function applySideWidth(side, width, persistIt = false) {
+    const minW = side === 'left' ? MIN_SIDE_L : MIN_SIDE_R;
+    const maxW = maxSideWidth(side);
+    const w = clamp(Math.round(Number(width) || (side === 'left' ? DEFAULT_SIDE_L : DEFAULT_SIDE_R)), minW, maxW);
+    if (side === 'left') {
+      sideL = w;
+      document.documentElement.style.setProperty('--side-l', w + 'px');
+      const el = $('resizeLeft');
+      if (el) { el.setAttribute('aria-valuemin', String(minW)); el.setAttribute('aria-valuemax', String(maxW)); el.setAttribute('aria-valuenow', String(w)); }
+      if (persistIt) store.set('sd.sideL', w);
+    } else {
+      sideR = w;
+      document.documentElement.style.setProperty('--side-r', w + 'px');
+      const el = $('resizeRight');
+      if (el) { el.setAttribute('aria-valuemin', String(minW)); el.setAttribute('aria-valuemax', String(maxW)); el.setAttribute('aria-valuenow', String(w)); }
+      if (persistIt) store.set('sd.sideR', w);
+    }
+    requestAnimationFrame(fit);
+  }
+
+  function bindSideResizer(handleId, side, defaultW) {
+    const handle = $(handleId);
+    if (!handle) return;
+    let dragging = false, startX = 0, startW = 0, activePointerId = null;
+
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      activePointerId = null;
+      handle.classList.remove('is-dragging');
+      document.body.classList.remove('is-resizing-side');
+      store.set(side === 'left' ? 'sd.sideL' : 'sd.sideR', side === 'left' ? sideL : sideR);
+      requestAnimationFrame(fit);
+    };
+
+    handle.addEventListener('pointerdown', ev => {
+      if (ev.button !== undefined && ev.button !== 0) return;
+      ev.preventDefault();
+      dragging = true;
+      startX = ev.clientX;
+      startW = side === 'left' ? sideL : sideR;
+      activePointerId = ev.pointerId;
+      handle.classList.add('is-dragging');
+      document.body.classList.add('is-resizing-side');
+      try { handle.setPointerCapture(ev.pointerId); } catch {}
+    });
+
+    handle.addEventListener('pointermove', ev => {
+      if (!dragging || (activePointerId !== null && ev.pointerId !== activePointerId)) return;
+      const dx = ev.clientX - startX;
+      applySideWidth(side, side === 'left' ? startW + dx : startW - dx, false);
+    });
+
+    handle.addEventListener('pointerup', endDrag);
+    handle.addEventListener('pointercancel', endDrag);
+    handle.addEventListener('lostpointercapture', endDrag);
+
+    handle.addEventListener('dblclick', () => {
+      applySideWidth(side, defaultW, true);
+    });
+
+    handle.addEventListener('keydown', ev => {
+      const step = ev.shiftKey ? 40 : 12;
+      if (ev.key === 'ArrowLeft') {
+        ev.preventDefault();
+        applySideWidth(side, side === 'left' ? sideL - step : sideR + step, true);
+      } else if (ev.key === 'ArrowRight') {
+        ev.preventDefault();
+        applySideWidth(side, side === 'left' ? sideL + step : sideR - step, true);
+      } else if (ev.key === 'Home') {
+        ev.preventDefault();
+        applySideWidth(side, defaultW, true);
+      }
+    });
+  }
+
+  applySideWidth('left', sideL, false);
+  applySideWidth('right', sideR, false);
+  bindSideResizer('resizeLeft', 'left', DEFAULT_SIDE_L);
+  bindSideResizer('resizeRight', 'right', DEFAULT_SIDE_R);
+  window.addEventListener('resize', () => {
+    if ((window.innerWidth || 0) > 800) {
+      applySideWidth('left', sideL, false);
+      applySideWidth('right', sideR, false);
+    }
+  });
 
   /* ---------- File menu ---------- */
   const MAX_RECENT = 8;
