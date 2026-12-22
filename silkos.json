@@ -25812,7 +25812,11 @@
                             },
                             {
                               "p": "overflow",
-                              "v": "hidden"
+                              "v": "visible"
+                            },
+                            {
+                              "p": "flex-direction",
+                              "v": "column"
                             }
                           ]
                         },
@@ -26334,7 +26338,8 @@
                       "kind": "element"
                     }
                   ],
-                  "kind": "element"
+                  "kind": "element",
+                  "editorForceShow": true
                 },
                 {
                   "id": "emxwcdfzf9iwdd",
