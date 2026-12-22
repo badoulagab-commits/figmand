@@ -23476,6 +23476,10 @@
                                         {
                                           "p": "align-items",
                                           "v": "center"
+                                        },
+                                        {
+                                          "p": "align-content",
+                                          "v": "center"
                                         }
                                       ]
                                     },
