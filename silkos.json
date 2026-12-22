@@ -23502,6 +23502,10 @@
                                         {
                                           "p": "flex-direction",
                                           "v": "column"
+                                        },
+                                        {
+                                          "p": "flex-wrap",
+                                          "v": "nowrap"
                                         }
                                       ]
                                     },
