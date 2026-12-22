@@ -25585,7 +25585,8 @@
                               "kind": "element"
                             }
                           ],
-                          "kind": "element"
+                          "kind": "element",
+                          "editorForceShow": true
                         }
                       ],
                       "kind": "element"
@@ -25689,7 +25690,7 @@
                       "id": "gmxqp9b38wwzzn",
                       "name": "Background & Border",
                       "disabled": false,
-                      "expanded": false,
+                      "expanded": true,
                       "props": [
                         "background-color",
                         "background-image",
