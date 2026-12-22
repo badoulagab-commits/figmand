@@ -23356,12 +23356,7 @@
                                     "filter",
                                     "cursor"
                                   ],
-                                  "rules": [
-                                    {
-                                      "p": "border",
-                                      "v": "1px solid"
-                                    }
-                                  ]
+                                  "rules": []
                                 },
                                 {
                                   "id": "gmxrinzftfczx1",
