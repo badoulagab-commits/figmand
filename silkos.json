@@ -24149,10 +24149,6 @@
                                             {
                                               "p": "animation",
                                               "v": "focus_rotate 3s linear infinite"
-                                            },
-                                            {
-                                              "p": "transform",
-                                              "v": "scaleY(5)"
                                             }
                                           ]
                                         },
