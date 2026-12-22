@@ -653,6 +653,10 @@
             {
               "p": "transform",
               "v": "translate(-100vw ,-100vh)"
+            },
+            {
+              "p": "top",
+              "v": "-100%"
             }
           ]
         },
@@ -662,7 +666,7 @@
           "rules": [
             {
               "p": "transform",
-              "v": "translate(100vw 100vh)"
+              "v": "translate(100vw, 100vh)"
             }
           ]
         }
