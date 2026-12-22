@@ -24153,6 +24153,10 @@
                                             {
                                               "p": "transform",
                                               "v": "rotate(-95deg)"
+                                            },
+                                            {
+                                              "p": "rotate",
+                                              "v": "95"
                                             }
                                           ]
                                         },
