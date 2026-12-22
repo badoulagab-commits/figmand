@@ -661,8 +661,8 @@
           "offset": "100%",
           "rules": [
             {
-              "p": "opacity",
-              "v": "1"
+              "p": "transform",
+              "v": "translateX(0vw) translateY(0vh)"
             }
           ]
         }
