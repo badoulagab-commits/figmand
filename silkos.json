@@ -648,11 +648,11 @@
       "steps": [
         {
           "id": "kmxvobatri5u8f",
-          "offset": "0%",
+          "offset": "100%",
           "rules": [
             {
               "p": "transform",
-              "v": "translateX(100vw) translateY(-100vh)"
+              "v": "translateX(100vw) translateY(100vh)"
             }
           ]
         }
