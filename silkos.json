@@ -24386,7 +24386,7 @@
                                       "rules": [
                                         {
                                           "p": "overflow",
-                                          "v": "auto"
+                                          "v": "hidden"
                                         },
                                         {
                                           "p": "display",
