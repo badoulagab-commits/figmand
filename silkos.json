@@ -652,7 +652,7 @@
           "rules": [
             {
               "p": "transform",
-              "v": "translate(-200%,-200%)"
+              "v": "translate(-100vw,-200%)"
             }
           ]
         },
@@ -662,7 +662,7 @@
           "rules": [
             {
               "p": "transform",
-              "v": "translate(100vw,200%)"
+              "v": "translate(100vw,100vh)"
             }
           ]
         }
