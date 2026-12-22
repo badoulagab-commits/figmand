@@ -24318,6 +24318,10 @@
                                                 {
                                                   "p": "transform",
                                                   "v": "scaleY(.5)"
+                                                },
+                                                {
+                                                  "p": "rotate",
+                                                  "v": "-45deg"
                                                 }
                                               ]
                                             },
