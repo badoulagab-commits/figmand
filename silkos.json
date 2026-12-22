@@ -24304,7 +24304,7 @@
                                               "id": "gmxytxgahc4x3c",
                                               "name": "Transform & Animation",
                                               "disabled": false,
-                                              "expanded": false,
+                                              "expanded": true,
                                               "props": [
                                                 "transform",
                                                 "translate",
@@ -24314,7 +24314,12 @@
                                                 "animation",
                                                 "object-fit"
                                               ],
-                                              "rules": []
+                                              "rules": [
+                                                {
+                                                  "p": "transform",
+                                                  "v": "scaleY()"
+                                                }
+                                              ]
                                             },
                                             {
                                               "id": "gmxytxgahe1ajb",
