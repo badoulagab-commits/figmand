@@ -24152,7 +24152,7 @@
                                             },
                                             {
                                               "p": "transform",
-                                              "v": "scaleY()"
+                                              "v": "scaleY(10)"
                                             }
                                           ]
                                         },
