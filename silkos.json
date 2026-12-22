@@ -25803,10 +25803,6 @@
                               "v": "flex"
                             },
                             {
-                              "p": "align-content",
-                              "v": "center"
-                            },
-                            {
                               "p": "justify-items",
                               "v": "center"
                             },
@@ -25820,6 +25816,10 @@
                             },
                             {
                               "p": "align-items",
+                              "v": "center"
+                            },
+                            {
+                              "p": "justify-content",
                               "v": "center"
                             }
                           ]
