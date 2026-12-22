@@ -23454,6 +23454,10 @@
                                         {
                                           "p": "opacity",
                                           "v": "0"
+                                        },
+                                        {
+                                          "p": "display",
+                                          "v": "flex"
                                         }
                                       ]
                                     },
@@ -23648,12 +23652,7 @@
                                         "margin",
                                         "padding"
                                       ],
-                                      "rules": [
-                                        {
-                                          "p": "z-index",
-                                          "v": "-1"
-                                        }
-                                      ]
+                                      "rules": []
                                     },
                                     {
                                       "id": "gmxuzgk7itnlh5",
