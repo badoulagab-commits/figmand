@@ -211,7 +211,7 @@
       "id": "fld_mxptms431i873",
       "name": "navigation",
       "parentId": null,
-      "expanded": false
+      "expanded": true
     },
     {
       "id": "fld_mxptn3wdquyd5",
@@ -223,13 +223,13 @@
       "id": "fld_mxq8nd9b6o0sp",
       "name": "loader",
       "parentId": null,
-      "expanded": true
+      "expanded": false
     },
     {
       "id": "fld_mxrds5k75pq3w",
       "name": "show",
       "parentId": null,
-      "expanded": true
+      "expanded": false
     },
     {
       "id": "fld_mxrdscjy4zy9z",
