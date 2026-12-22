@@ -649,7 +649,12 @@
         {
           "id": "kmxvobatri5u8f",
           "offset": "0%",
-          "rules": []
+          "rules": [
+            {
+              "p": "transform",
+              "v": ""
+            }
+          ]
         },
         {
           "id": "kmxys4ql97m2zc",
