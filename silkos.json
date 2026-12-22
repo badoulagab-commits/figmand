@@ -23498,6 +23498,10 @@
                                         {
                                           "p": "justify-items",
                                           "v": "center"
+                                        },
+                                        {
+                                          "p": "flex-direction",
+                                          "v": "column"
                                         }
                                       ]
                                     },
