@@ -25705,7 +25705,12 @@
                         "filter",
                         "cursor"
                       ],
-                      "rules": []
+                      "rules": [
+                        {
+                          "p": "background-color",
+                          "v": "rgba(255, 255, 255, 0)"
+                        }
+                      ]
                     },
                     {
                       "id": "gmxqp9b38x34o5",
@@ -25795,7 +25800,7 @@
                           "rules": [
                             {
                               "p": "display",
-                              "v": "block"
+                              "v": "flex"
                             },
                             {
                               "p": "align-content",
