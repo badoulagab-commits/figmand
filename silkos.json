@@ -23673,7 +23673,16 @@
                                         "visibility",
                                         "opacity"
                                       ],
-                                      "rules": []
+                                      "rules": [
+                                        {
+                                          "p": "display",
+                                          "v": "flex"
+                                        },
+                                        {
+                                          "p": "justify-content",
+                                          "v": "flex-start"
+                                        }
+                                      ]
                                     },
                                     {
                                       "id": "gmxuzgk7il0ia0",
