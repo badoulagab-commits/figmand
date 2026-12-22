@@ -652,7 +652,7 @@
           "rules": [
             {
               "p": "transform",
-              "v": "translateY(-)"
+              "v": "translateY(-50vh)"
             }
           ]
         },
