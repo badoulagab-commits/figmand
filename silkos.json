@@ -652,27 +652,7 @@
           "rules": [
             {
               "p": "transform",
-              "v": "translateX(0vw) translateY(-100vh)"
-            }
-          ]
-        },
-        {
-          "id": "kmxvpsygshkoot",
-          "offset": "25%",
-          "rules": [
-            {
-              "p": "transform",
-              "v": "translateX(-50vw) translateY(-50vh)"
-            }
-          ]
-        },
-        {
-          "id": "kmxvt1zbbau106",
-          "offset": "100%",
-          "rules": [
-            {
-              "p": "transform",
-              "v": "translateX(100vw) translateY(100vh)"
+              "v": "translateX(0vw) translateY(-0vh)"
             }
           ]
         }
