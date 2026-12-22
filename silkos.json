@@ -3233,7 +3233,7 @@
           "rules": [
             {
               "p": "mask-edge-fade",
-              "v": "15% 15%"
+              "v": "10% 10%"
             }
           ]
         },
@@ -3306,7 +3306,7 @@
           "rules": []
         }
       ],
-      "css": "mask-edge-fade: 15% 15%;"
+      "css": "mask-edge-fade: 10% 10%;"
     },
     {
       "id": "cmxuzx0z42hgv9",
@@ -23849,7 +23849,7 @@
                                       "id": "gmxvs3gl4vtjnv",
                                       "name": "Transform & Animation",
                                       "disabled": false,
-                                      "expanded": false,
+                                      "expanded": true,
                                       "props": [
                                         "transform",
                                         "translate",
