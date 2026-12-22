@@ -24145,12 +24145,7 @@
                                             "animation",
                                             "object-fit"
                                           ],
-                                          "rules": [
-                                            {
-                                              "p": "animation",
-                                              "v": "focus_rotate 4s linear infinite"
-                                            }
-                                          ]
+                                          "rules": []
                                         },
                                         {
                                           "id": "gmxvny4mve71f6",
