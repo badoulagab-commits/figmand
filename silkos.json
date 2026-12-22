@@ -652,7 +652,7 @@
           "rules": [
             {
               "p": "transform",
-              "v": "translateX(-100vw) translateY(-100vh)"
+              "v": "translateX(100vw) translateY(-100vh)"
             }
           ]
         }
@@ -24132,7 +24132,7 @@
                                           "rules": [
                                             {
                                               "p": "animation",
-                                              "v": "focus_rotate 4s ease-in-out infinite"
+                                              "v": "focus_rotate 4s ease-in infinite"
                                             }
                                           ]
                                         },
