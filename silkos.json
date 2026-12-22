@@ -662,7 +662,7 @@
           "rules": [
             {
               "p": "transform",
-              "v": "rotate(-5deg) translateY(100vh)"
+              "v": "translateY(100vh)"
             },
             {
               "p": "opacity",
