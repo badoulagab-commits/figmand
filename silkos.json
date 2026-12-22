@@ -652,7 +652,7 @@
           "rules": [
             {
               "p": "transform",
-              "v": "translateY(-50vh)"
+              "v": "translateY(-100vh)"
             }
           ]
         },
@@ -24161,6 +24161,10 @@
                                             {
                                               "p": "animation",
                                               "v": "focus_rotate 3s linear infinite"
+                                            },
+                                            {
+                                              "p": "transform",
+                                              "v": "rotate(45deg)"
                                             }
                                           ]
                                         },
