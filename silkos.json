@@ -23439,7 +23439,7 @@
                                         },
                                         {
                                           "p": "left",
-                                          "v": "1%"
+                                          "v": "0"
                                         },
                                         {
                                           "p": "top",
@@ -25772,7 +25772,8 @@
                                       "states": {},
                                       "children": []
                                     }
-                                  ]
+                                  ],
+                                  "editorForceShow": true
                                 }
                               ],
                               "kind": "element"
