@@ -652,7 +652,7 @@
           "rules": [
             {
               "p": "transform",
-              "v": "translateX(0%) translateY(0vh)"
+              "v": "translateX(0%) translateY(0%)"
             }
           ]
         },
@@ -24044,7 +24044,7 @@
                                           "rules": [
                                             {
                                               "p": "position",
-                                              "v": "relative"
+                                              "v": "absolute"
                                             },
                                             {
                                               "p": "z-index",
