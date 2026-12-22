@@ -24162,7 +24162,7 @@
                                             },
                                             {
                                               "p": "animation",
-                                              "v": "focus_rotate 1.2s ease-in-out infinite"
+                                              "v": "focus_rotate 1s ease-in-out infinite"
                                             }
                                           ]
                                         },
