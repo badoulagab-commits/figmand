@@ -652,7 +652,7 @@
           "rules": [
             {
               "p": "transform",
-              "v": "translateX(-100vw) translateY(-0vh)"
+              "v": "translateX(-100vw) translateY(-100vh)"
             }
           ]
         }
@@ -24129,12 +24129,7 @@
                                             "animation",
                                             "object-fit"
                                           ],
-                                          "rules": [
-                                            {
-                                              "p": "animation",
-                                              "v": "focus_rotate 8s ease-in infinite"
-                                            }
-                                          ]
+                                          "rules": []
                                         },
                                         {
                                           "id": "gmxvny4mve71f6",
