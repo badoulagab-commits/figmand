@@ -23493,10 +23493,6 @@
                                         {
                                           "p": "justify-items",
                                           "v": "center"
-                                        },
-                                        {
-                                          "p": "flex-wrap",
-                                          "v": "nowrap"
                                         }
                                       ]
                                     },
@@ -23719,12 +23715,7 @@
                                             "filter",
                                             "cursor"
                                           ],
-                                          "rules": [
-                                            {
-                                              "p": "border",
-                                              "v": "1px solid"
-                                            }
-                                          ]
+                                          "rules": []
                                         },
                                         {
                                           "id": "gmxnfc6z67tko9",
