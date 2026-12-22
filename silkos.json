@@ -663,7 +663,12 @@
         {
           "id": "kmxys4ql97m2zc",
           "offset": "100%",
-          "rules": []
+          "rules": [
+            {
+              "p": "transform",
+              "v": "translate()"
+            }
+          ]
         }
       ]
     }
