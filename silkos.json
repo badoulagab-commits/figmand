@@ -648,7 +648,7 @@
       "steps": [
         {
           "id": "kmxvobatri5u8f",
-          "offset": "0%",
+          "offset": "100%",
           "rules": [
             {
               "p": "transform",
