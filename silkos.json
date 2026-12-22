@@ -23635,7 +23635,7 @@
                                             },
                                             {
                                               "p": "position",
-                                              "v": "absolute"
+                                              "v": "relative"
                                             }
                                           ]
                                         },
@@ -23675,7 +23675,7 @@
                                             },
                                             {
                                               "p": "overflow",
-                                              "v": "visible"
+                                              "v": "hidden"
                                             }
                                           ]
                                         },
