@@ -24132,7 +24132,7 @@
                                           "rules": [
                                             {
                                               "p": "animation",
-                                              "v": "focus_rotate 4s ease-in infinite"
+                                              "v": "focus_rotate 4s linear infinite"
                                             }
                                           ]
                                         },
