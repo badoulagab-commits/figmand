@@ -24317,7 +24317,7 @@
                                               "rules": [
                                                 {
                                                   "p": "transform",
-                                                  "v": "scaleY(.3)"
+                                                  "v": "scaleY(.5)"
                                                 }
                                               ]
                                             },
