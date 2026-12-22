@@ -24390,7 +24390,7 @@
                                         },
                                         {
                                           "p": "display",
-                                          "v": "block"
+                                          "v": "flex"
                                         }
                                       ]
                                     },
@@ -24485,12 +24485,7 @@
                                         "visibility",
                                         "opacity"
                                       ],
-                                      "rules": [
-                                        {
-                                          "p": "overflow",
-                                          "v": "visible"
-                                        }
-                                      ]
+                                      "rules": []
                                     },
                                     {
                                       "id": "gmxrkin49eyqbh",
