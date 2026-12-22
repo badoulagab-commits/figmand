@@ -24296,7 +24296,7 @@
                                               "rules": [
                                                 {
                                                   "p": "box-shadow",
-                                                  "v": "0px 0px 30vh 30vh rgba(255, 255, 255, 0.2)"
+                                                  "v": "0px 0px 50vh 50vh rgba(255, 255, 255, 0.2)"
                                                 }
                                               ]
                                             },
@@ -24317,7 +24317,7 @@
                                               "rules": [
                                                 {
                                                   "p": "transform",
-                                                  "v": "scaleY()"
+                                                  "v": "scaleY(.3)"
                                                 }
                                               ]
                                             },
