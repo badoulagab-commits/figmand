@@ -3513,7 +3513,7 @@
           "rules": [
             {
               "p": "outline",
-              "v": "2px solid rgba(59, 130, 246, 0.41)"
+              "v": "2px solid rgba(176, 215, 246, 0.41)"
             },
             {
               "p": "outline-offset",
@@ -3552,7 +3552,7 @@
           "rules": []
         }
       ],
-      "css": "outline: 2px solid rgba(59, 130, 246, 0.41); outline-offset: -2px;"
+      "css": "outline: 2px solid rgba(176, 215, 246, 0.41); outline-offset: -2px;"
     },
     {
       "id": "cmxvxmn2h9moke",
@@ -24159,6 +24159,10 @@
                                             {
                                               "p": "rotate",
                                               "v": "-5deg"
+                                            },
+                                            {
+                                              "p": "animation",
+                                              "v": "focus_rotate 1.2s ease-in-out infinite"
                                             }
                                           ]
                                         },
