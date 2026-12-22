@@ -23659,7 +23659,7 @@
                                       "id": "gmxuzgk7itnlh5",
                                       "name": "Layout & View",
                                       "disabled": false,
-                                      "expanded": false,
+                                      "expanded": true,
                                       "props": [
                                         "display",
                                         "overflow",
