@@ -3518,10 +3518,6 @@
             {
               "p": "outline-offset",
               "v": "-2px"
-            },
-            {
-              "p": "background",
-              "v": "rgba(176, 215, 246, 0.41)"
             }
           ]
         },
@@ -3556,7 +3552,7 @@
           "rules": []
         }
       ],
-      "css": "outline: 2px solid rgba(59, 130, 246, 0.41); outline-offset: -2px; background: rgba(176, 215, 246, 0.41);"
+      "css": "outline: 2px solid rgba(59, 130, 246, 0.41); outline-offset: -2px;"
     },
     {
       "id": "cmxvxmn2h9moke",
