@@ -23430,7 +23430,7 @@
                                       "rules": [
                                         {
                                           "p": "position",
-                                          "v": "relative"
+                                          "v": "absolute"
                                         },
                                         {
                                           "p": "width",
@@ -23438,7 +23438,7 @@
                                         },
                                         {
                                           "p": "height",
-                                          "v": "100%"
+                                          "v": "inherit"
                                         },
                                         {
                                           "p": "left",
