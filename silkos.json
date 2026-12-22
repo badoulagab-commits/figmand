@@ -652,7 +652,7 @@
           "rules": [
             {
               "p": "transform",
-              "v": "translateX(0vw)"
+              "v": "translateX(0%)"
             }
           ]
         },
@@ -662,7 +662,7 @@
           "rules": [
             {
               "p": "transform",
-              "v": "translateX(100%)"
+              "v": "translateX(150%)"
             }
           ]
         }
