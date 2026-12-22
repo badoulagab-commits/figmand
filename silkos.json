@@ -24390,7 +24390,12 @@
                                         "visibility",
                                         "opacity"
                                       ],
-                                      "rules": []
+                                      "rules": [
+                                        {
+                                          "p": "overflow",
+                                          "v": "auto"
+                                        }
+                                      ]
                                     },
                                     {
                                       "id": "gmxxs8eiuwu1bx",
@@ -24521,7 +24526,7 @@
                                             },
                                             {
                                               "p": "left",
-                                              "v": "0px"
+                                              "v": "1%"
                                             }
                                           ]
                                         },
