@@ -24157,10 +24157,6 @@
                                           ],
                                           "rules": [
                                             {
-                                              "p": "transform",
-                                              "v": "rotate(45deg)"
-                                            },
-                                            {
                                               "p": "rotate",
                                               "v": "-5deg"
                                             }
