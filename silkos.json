@@ -662,7 +662,7 @@
           "rules": [
             {
               "p": "transform",
-              "v": "translateY(50vh)"
+              "v": "translateY(100vh)"
             }
           ]
         }
@@ -24296,7 +24296,7 @@
                                               "rules": [
                                                 {
                                                   "p": "box-shadow",
-                                                  "v": "0px 0px 40vh 50vh rgba(255, 255, 255, 0.2)"
+                                                  "v": "0px 0px 40vh 40vh rgba(255, 255, 255, 0.2)"
                                                 }
                                               ]
                                             },
