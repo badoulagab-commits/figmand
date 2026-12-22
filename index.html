@@ -3224,11 +3224,17 @@
     renderStage(); select(e.id); persist(); recordHistory();
     say(parent ? `Created ${e.name} inside ${parent.name}` : 'Element created');
   }
-  function cloneEl(src, made, baseName) {
-    const rawName = baseName !== undefined ? baseName : cleanName(src.name + '-copy');
+  function cloneEl(src, made, baseName, opts) {
+    const keepNames = !!(opts && opts.keepNames);
+    const keepIds = !!(opts && opts.keepIds);
+    const rawName = baseName !== undefined ? baseName : cleanName(keepNames ? src.name : src.name + '-copy');
+    const canReuseId = id => {
+      if (!keepIds || !id) return false;
+      return !allProjectElements().some(x => x.id === id) && !made.some(x => x.id === id);
+    };
     if (src.kind === 'instance' || src.modelId) {
       const inst = {
-        id: 'inst_' + uid(), kind: 'instance', modelId: src.modelId,
+        id: canReuseId(src.id) ? src.id : 'inst_' + uid(), kind: 'instance', modelId: src.modelId,
         name: uniqueName(rawName, [...allElements(), ...made]),
         parent: src.parent || '',
         tag: src.tag || null, text: src.text ?? null,
@@ -3243,10 +3249,10 @@
         children: []
       };
       made.push(inst);
-      inst.children = (src.children || []).map(c => cloneEl(c, made));
+      inst.children = (src.children || []).map(c => cloneEl(c, made, undefined, opts));
       return inst;
     }
-    const newId = 'e' + uid();
+    const newId = canReuseId(src.id) ? src.id : 'e' + uid();
     const clonedStates = cloneStates(src.states);
     Object.values(clonedStates).forEach(st => {
       if (Array.isArray(st.actions)) {
@@ -3258,13 +3264,13 @@
                    onCreate: src.onCreate || '', parent: src.parent || '', customKeys: cleanCustomKeys(src.customKeys), classes: (src.classes || []).slice(),
                    groups: cloneGroups(src.groups), states: clonedStates, ...(src.editorHidden ? { editorHidden: true } : {}), ...(!src.editorHidden && src.editorForceShow ? { editorForceShow: true } : {}), children: [] };
     made.push(copy);
-    copy.children = (src.children || []).map(c => cloneEl(c, made));
+    copy.children = (src.children || []).map(c => cloneEl(c, made, undefined, opts));
     return copy;
   }
   function snapshotRawEl(e) {
     if (e.kind === 'instance' || e.modelId) {
       return {
-        kind: 'instance', modelId: e.modelId, name: e.name, parent: e.parent || '',
+        id: e.id, kind: 'instance', modelId: e.modelId, name: e.name, parent: e.parent || '',
         tag: e.tag || null, text: e.text ?? null,
         onclick: e.onclick ?? null, onfocus: e.onfocus ?? null, onscroll: e.onscroll ?? null, onshow: e.onshow ?? null, onhide: e.onhide ?? null, onCreate: e.onCreate ?? null,
         addClasses: (e.addClasses || []).slice(), removeClasses: (e.removeClasses || []).slice(),
@@ -3277,7 +3283,7 @@
       };
     }
     return {
-      kind: 'element', name: e.name, tag: e.tag, text: e.text, onclick: e.onclick || '', onfocus: e.onfocus || '', onscroll: e.onscroll || '', onshow: e.onshow || '', onhide: e.onhide || '',
+      id: e.id, kind: 'element', name: e.name, tag: e.tag, text: e.text, onclick: e.onclick || '', onfocus: e.onfocus || '', onscroll: e.onscroll || '', onshow: e.onshow || '', onhide: e.onhide || '',
       onCreate: e.onCreate || '', parent: e.parent || '', customKeys: cleanCustomKeys(e.customKeys), classes: (e.classes || []).slice(),
       groups: cloneGroups(e.groups), states: cloneStates(e.states),
       ...(e.editorHidden ? { editorHidden: true } : {}),
@@ -3329,7 +3335,7 @@
         }
       }
     }
-    const copy = cloneEl(copyData, [], isCut ? cleanName(copyData.name) : undefined);
+    const copy = cloneEl(copyData, [], isCut ? cleanName(copyData.name) : undefined, isCut ? { keepNames: true, keepIds: true } : undefined);
     if (!isCut) offsetPosRules(copy, 20, 20);
     else state.clipboard.mode = 'copy';
     destList.push(copy);
