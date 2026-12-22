@@ -23855,7 +23855,12 @@
                                         "animation",
                                         "object-fit"
                                       ],
-                                      "rules": []
+                                      "rules": [
+                                        {
+                                          "p": "transform",
+                                          "v": "rotate(45deg)"
+                                        }
+                                      ]
                                     },
                                     {
                                       "id": "gmxvs3gl427div",
