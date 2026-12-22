@@ -24161,9 +24161,7 @@
                                             "rotate",
                                             "transition",
                                             "animation",
-                                            "object-fit",
-                                            "scale-y",
-                                            "scale-x"
+                                            "object-fit"
                                           ],
                                           "rules": [
                                             {
@@ -24177,10 +24175,6 @@
                                             {
                                               "p": "rotate",
                                               "v": "-5deg"
-                                            },
-                                            {
-                                              "p": "scale-x",
-                                              "v": "5"
                                             }
                                           ]
                                         },
