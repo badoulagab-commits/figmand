@@ -665,6 +665,16 @@
               "v": "rotate(-5deg) translateY(100vh)"
             }
           ]
+        },
+        {
+          "id": "kmxz3z5ygkj9ez",
+          "offset": "50%",
+          "rules": [
+            {
+              "p": "opacity",
+              "v": "1"
+            }
+          ]
         }
       ]
     }
