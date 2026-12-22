@@ -663,6 +663,10 @@
             {
               "p": "transform",
               "v": "rotate(-5deg) translateY(100vh)"
+            },
+            {
+              "p": "opacity",
+              "v": "0"
             }
           ]
         },
