@@ -23593,7 +23593,7 @@
                                             },
                                             {
                                               "p": "width",
-                                              "v": "100%"
+                                              "v": "98%"
                                             },
                                             {
                                               "p": "height",
@@ -24965,7 +24965,7 @@
                                       "rules": [
                                         {
                                           "p": "border",
-                                          "v": "2px solid white"
+                                          "v": "2px solid none"
                                         }
                                       ]
                                     },
