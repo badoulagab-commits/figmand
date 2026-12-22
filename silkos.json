@@ -24127,7 +24127,7 @@
                                           "rules": [
                                             {
                                               "p": "box-shadow",
-                                              "v": "0px 0px 10vh 30vh rgba(255, 255, 255, 0.2)"
+                                              "v": "0px 0px 20vh 20vh rgba(255, 255, 255, 0.2)"
                                             }
                                           ]
                                         },
