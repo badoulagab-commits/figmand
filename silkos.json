@@ -663,10 +663,6 @@
             {
               "p": "transform",
               "v": "translateY(0%)"
-            },
-            {
-              "p": "opacity",
-              "v": ".5"
             }
           ]
         },
@@ -674,10 +670,6 @@
           "id": "kmxz3z5ygkj9ez",
           "offset": "100%",
           "rules": [
-            {
-              "p": "opacity",
-              "v": "0"
-            },
             {
               "p": "transform",
               "v": " translateY(100%)"
