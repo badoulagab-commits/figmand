@@ -24060,7 +24060,7 @@
                                             },
                                             {
                                               "p": "top",
-                                              "v": "100%"
+                                              "v": "0"
                                             },
                                             {
                                               "p": "left",
@@ -24097,11 +24097,11 @@
                                             },
                                             {
                                               "p": "justify-content",
-                                              "v": "center"
+                                              "v": "flex-start"
                                             },
                                             {
                                               "p": "align-items",
-                                              "v": "center"
+                                              "v": "flex-start"
                                             }
                                           ]
                                         },
