@@ -663,12 +663,7 @@
         {
           "id": "kmxys4ql97m2zc",
           "offset": "100%",
-          "rules": [
-            {
-              "p": "transform",
-              "v": "translate(100vw,100vh)"
-            }
-          ]
+          "rules": []
         }
       ]
     }
@@ -24152,7 +24147,7 @@
                                           "rules": [
                                             {
                                               "p": "animation",
-                                              "v": "focus_rotate 1.2s linear infinite"
+                                              "v": "focus_rotate 3s linear infinite"
                                             }
                                           ]
                                         },
