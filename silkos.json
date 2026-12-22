@@ -24124,7 +24124,12 @@
                                             "filter",
                                             "cursor"
                                           ],
-                                          "rules": []
+                                          "rules": [
+                                            {
+                                              "p": "background",
+                                              "v": "linear-gradient(     to bottom,     rgba(0,0,0,0)     0%,     rgba(0,0,0,0.048) 10%,     rgba(0,0,0,0.173) 20%,     rgba(0,0,0,0.327) 30%,     rgba(0,0,0,0.452) 40%,     rgba(0,0,0,0.5)   50%,     rgba(0,0,0,0.452) 60%,     rgba(0,0,0,0.327) 70%,     rgba(0,0,0,0.173) 80%,     rgba(0,0,0,0.048) 90%,     rgba(0,0,0,0)     100%   )"
+                                            }
+                                          ]
                                         },
                                         {
                                           "id": "gmxvny4mu95xkr",
