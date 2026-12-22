@@ -24086,24 +24086,7 @@
                                             "visibility",
                                             "opacity"
                                           ],
-                                          "rules": [
-                                            {
-                                              "p": "display",
-                                              "v": "flex"
-                                            },
-                                            {
-                                              "p": "overflow",
-                                              "v": "visible"
-                                            },
-                                            {
-                                              "p": "justify-content",
-                                              "v": "flex-start"
-                                            },
-                                            {
-                                              "p": "align-items",
-                                              "v": "flex-start"
-                                            }
-                                          ]
+                                          "rules": []
                                         },
                                         {
                                           "id": "gmxvny4mu5rx9w",
