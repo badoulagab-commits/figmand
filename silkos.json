@@ -23597,7 +23597,7 @@
                                             },
                                             {
                                               "p": "height",
-                                              "v": "100%"
+                                              "v": "98%"
                                             },
                                             {
                                               "p": "left",
@@ -24960,7 +24960,7 @@
                                       "rules": [
                                         {
                                           "p": "border",
-                                          "v": "2px solid none"
+                                          "v": "2px solid white"
                                         }
                                       ]
                                     },
