@@ -24217,23 +24217,15 @@
                                               "rules": [
                                                 {
                                                   "p": "position",
-                                                  "v": "absolute"
+                                                  "v": "relative"
                                                 },
                                                 {
                                                   "p": "left",
-                                                  "v": "10px"
+                                                  "v": "0"
                                                 },
                                                 {
                                                   "p": "top",
-                                                  "v": "10px"
-                                                },
-                                                {
-                                                  "p": "width",
-                                                  "v": "160px"
-                                                },
-                                                {
-                                                  "p": "height",
-                                                  "v": "55px"
+                                                  "v": "0"
                                                 }
                                               ]
                                             },
@@ -24293,16 +24285,7 @@
                                                 "filter",
                                                 "cursor"
                                               ],
-                                              "rules": [
-                                                {
-                                                  "p": "background-color",
-                                                  "v": "#3fb27f"
-                                                },
-                                                {
-                                                  "p": "border-radius",
-                                                  "v": "8px"
-                                                }
-                                              ]
+                                              "rules": []
                                             },
                                             {
                                               "id": "gmxytxgahc4x3c",
