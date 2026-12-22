@@ -24094,6 +24094,14 @@
                                             {
                                               "p": "overflow",
                                               "v": "visible"
+                                            },
+                                            {
+                                              "p": "justify-content",
+                                              "v": "center"
+                                            },
+                                            {
+                                              "p": "align-items",
+                                              "v": "center"
                                             }
                                           ]
                                         },
@@ -24133,12 +24141,7 @@
                                             "filter",
                                             "cursor"
                                           ],
-                                          "rules": [
-                                            {
-                                              "p": "box-shadow",
-                                              "v": "0px 0px 20vh 20vh rgba(255, 255, 255, 0.2)"
-                                            }
-                                          ]
+                                          "rules": []
                                         },
                                         {
                                           "id": "gmxvny4mu95xkr",
