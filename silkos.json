@@ -23623,7 +23623,7 @@
                                             },
                                             {
                                               "p": "width",
-                                              "v": "98%"
+                                              "v": "50%"
                                             },
                                             {
                                               "p": "height",
@@ -23720,7 +23720,12 @@
                                             "filter",
                                             "cursor"
                                           ],
-                                          "rules": []
+                                          "rules": [
+                                            {
+                                              "p": "border",
+                                              "v": "1px solid"
+                                            }
+                                          ]
                                         },
                                         {
                                           "id": "gmxnfc6z67tko9",
