@@ -677,6 +677,10 @@
             {
               "p": "opacity",
               "v": "1"
+            },
+            {
+              "p": "transform",
+              "v": "translateY(100vh)"
             }
           ]
         }
