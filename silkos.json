@@ -23422,7 +23422,7 @@
                                       "rules": [
                                         {
                                           "p": "position",
-                                          "v": "relative"
+                                          "v": "absolute"
                                         },
                                         {
                                           "p": "width",
@@ -23588,7 +23588,7 @@
                                             },
                                             {
                                               "p": "left",
-                                              "v": "1%"
+                                              "v": "0px"
                                             }
                                           ]
                                         },
