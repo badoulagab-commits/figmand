@@ -652,7 +652,7 @@
           "rules": [
             {
               "p": "transform",
-              "v": "rotate(-5deg) translateY(-100%)"
+              "v": "rotate(-5deg) translateY(-500%)"
             }
           ]
         },
@@ -24171,6 +24171,10 @@
                                             {
                                               "p": "transform",
                                               "v": "rotate(45deg)"
+                                            },
+                                            {
+                                              "p": "scale",
+                                              "v": "5"
                                             }
                                           ]
                                         },
