@@ -23764,7 +23764,7 @@
                                   "text": "",
                                   "onclick": "",
                                   "onfocus": "",
-                                  "onscroll": "this.classList.add('focus-border','anim-dur-2s');",
+                                  "onscroll": "this.classList.toggle('focus-border','anim-dur-2s');",
                                   "onshow": "",
                                   "onhide": "",
                                   "onCreate": "",
