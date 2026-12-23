@@ -24709,6 +24709,10 @@
                                                 {
                                                   "p": "animation",
                                                   "v": "focus_rotate ease-in-out infinite"
+                                                },
+                                                {
+                                                  "p": "animation-duration",
+                                                  "v": "2s"
                                                 }
                                               ]
                                             },
