@@ -24496,7 +24496,7 @@
                                                 },
                                                 {
                                                   "p": "animation-duration",
-                                                  "v": "inherite"
+                                                  "v": "inherit"
                                                 }
                                               ]
                                             },
