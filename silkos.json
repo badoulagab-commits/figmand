@@ -694,7 +694,7 @@
           "rules": [
             {
               "p": "transform",
-              "v": "translateY(10%)"
+              "v": "translateY(50%)"
             }
           ]
         }
