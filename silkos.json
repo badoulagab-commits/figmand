@@ -720,7 +720,7 @@
           "rules": [
             {
               "p": "transform",
-              "v": "translateY(100%)"
+              "v": "translateY(0%)"
             },
             {
               "p": "opacity",
