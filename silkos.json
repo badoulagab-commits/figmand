@@ -4640,7 +4640,7 @@
             },
             {
               "p": "outline-color",
-              "v": "transparent"
+              "v": "green"
             }
           ]
         },
@@ -4676,7 +4676,7 @@
           "rules": []
         }
       ],
-      "css": "border-radius: 20%; outline-color: transparent;"
+      "css": "border-radius: 20%; outline-color: green;"
     },
     {
       "id": "cmy0432wmgy7o2",
@@ -24169,10 +24169,6 @@
                                         {
                                           "p": "outline",
                                           "v": "2px solid "
-                                        },
-                                        {
-                                          "p": "outline-color",
-                                          "v": "white"
                                         }
                                       ]
                                     },
