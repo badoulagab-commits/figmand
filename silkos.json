@@ -24307,7 +24307,8 @@
                                             "outline",
                                             "filter",
                                             "cursor",
-                                            "outline-offset"
+                                            "outline-offset",
+                                            "box-sizing"
                                           ],
                                           "rules": [
                                             {
