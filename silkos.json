@@ -23680,7 +23680,7 @@
                                       "rules": [
                                         {
                                           "p": "outline",
-                                          "v": "3px solid white"
+                                          "v": "2px solid white"
                                         },
                                         {
                                           "p": "outline-offset",
