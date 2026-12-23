@@ -23764,7 +23764,7 @@
                                   "text": "",
                                   "onclick": "",
                                   "onfocus": "",
-                                  "onscroll": "this.classList.contains('focus-border')?this.classList.remove('focus-border','anim-dur-2s'):this.classList.add('focus-border','anim-dur-2s');\nsetTimeout(()=>{\nthis.classList.remove('focus-border','anim-dur-2s')\n},1000)",
+                                  "onscroll": "this.classList.add('focus-border','anim-dur-2s');\nthis.classList.remove('anim-dur-8s');\n\nsetTimeout(()=>{\nthis.classList.remove('focus-border','anim-dur-2s');\nthis.classList.add('anim-dur-8s');\n},1000)",
                                   "onshow": "",
                                   "onhide": "",
                                   "onCreate": "",
