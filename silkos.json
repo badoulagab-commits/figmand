@@ -23763,7 +23763,7 @@
                                   "tag": "div",
                                   "text": "",
                                   "onclick": "",
-                                  "onfocus": "",
+                                  "onfocus": "if(!this.focusrotate){this.focusrotate=this.children[0].children[0]}",
                                   "onscroll": "this.classList.add('focus-border');\nthis.focusrotate.style.setProperty('animation','focus_rotate 8s ease-in-out infinite','!important');\n\nsetTimeout(()=>{\nthis.classList.remove('focus-border');\n\nthis.focusrotate.style.setProperty('animation','focus_rotate 8s ease-in-out infinite','!important');\n},5000)",
                                   "onshow": "",
                                   "onhide": "",
