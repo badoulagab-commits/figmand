@@ -23683,7 +23683,7 @@
                                       "id": "gmxnfc6z6d9iva",
                                       "name": "Transform & Animation",
                                       "disabled": false,
-                                      "expanded": false,
+                                      "expanded": true,
                                       "props": [
                                         "transform",
                                         "translate",
