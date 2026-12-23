@@ -708,7 +708,12 @@
         {
           "id": "kmxvobatri5u8f",
           "offset": "0%",
-          "rules": []
+          "rules": [
+            {
+              "p": "top",
+              "v": "0%"
+            }
+          ]
         },
         {
           "id": "kmxz3z5ygkj9ez",
@@ -24117,7 +24122,7 @@
                                       "rules": [
                                         {
                                           "p": "overflow",
-                                          "v": "hidden"
+                                          "v": "visible"
                                         },
                                         {
                                           "p": "opacity",
