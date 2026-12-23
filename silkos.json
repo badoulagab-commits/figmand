@@ -738,7 +738,7 @@
           "rules": [
             {
               "p": "transform",
-              "v": " translateY(-400%)"
+              "v": " translateY(-100%)"
             },
             {
               "p": "top",
@@ -24158,6 +24158,10 @@
                                         },
                                         {
                                           "p": "align-items",
+                                          "v": "center"
+                                        },
+                                        {
+                                          "p": "align-content",
                                           "v": "center"
                                         }
                                       ]
