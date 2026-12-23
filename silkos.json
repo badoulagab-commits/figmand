@@ -24794,7 +24794,7 @@
                                             },
                                             {
                                               "p": "overflow",
-                                              "v": "hidden"
+                                              "v": "visible"
                                             },
                                             {
                                               "p": "justify-content",
