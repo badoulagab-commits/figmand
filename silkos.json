@@ -24191,7 +24191,7 @@
                                       "rules": [
                                         {
                                           "p": "transition",
-                                          "v": "transform .4s ease-in-out,outline-color 1s ease-in,border-radius .3s ease-in-out"
+                                          "v": "transform .4s ease-in-out,outline-color 1s ease-out,border-radius .3s ease-in-out"
                                         }
                                       ]
                                     },
