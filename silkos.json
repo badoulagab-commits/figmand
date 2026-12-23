@@ -723,10 +723,6 @@
           "offset": "0%",
           "rules": [
             {
-              "p": "transform",
-              "v": "translateY(0)"
-            },
-            {
               "p": "top",
               "v": "-200%"
             }
