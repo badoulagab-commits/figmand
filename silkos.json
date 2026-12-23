@@ -24186,7 +24186,7 @@
                                       "rules": [
                                         {
                                           "p": "transition",
-                                          "v": "all .4s ease-in-out"
+                                          "v": "transform .4s ease-in-out"
                                         }
                                       ]
                                     },
