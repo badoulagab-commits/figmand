@@ -24158,7 +24158,8 @@
                                         "outline",
                                         "filter",
                                         "cursor",
-                                        "outline-offset"
+                                        "outline-offset",
+                                        "outline-color"
                                       ],
                                       "rules": [
                                         {
@@ -24168,6 +24169,10 @@
                                         {
                                           "p": "outline",
                                           "v": "2px solid "
+                                        },
+                                        {
+                                          "p": "outline-color",
+                                          "v": "white"
                                         }
                                       ]
                                     },
