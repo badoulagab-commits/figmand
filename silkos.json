@@ -685,7 +685,7 @@
           "rules": [
             {
               "p": "transform",
-              "v": "translateY(0)"
+              "v": "translateY(0%)"
             },
             {
               "p": "opacity",
@@ -734,7 +734,7 @@
           "rules": [
             {
               "p": "transform",
-              "v": " translateY(0%)"
+              "v": " translateY(-100%)"
             },
             {
               "p": "opacity",
