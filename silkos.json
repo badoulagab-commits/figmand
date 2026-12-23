@@ -23674,12 +23674,7 @@
                                         "filter",
                                         "cursor"
                                       ],
-                                      "rules": [
-                                        {
-                                          "p": "border-radius",
-                                          "v": "20%"
-                                        }
-                                      ]
+                                      "rules": []
                                     },
                                     {
                                       "id": "gmxnfc6z6d9iva",
