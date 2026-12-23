@@ -24417,7 +24417,24 @@
                                             "visibility",
                                             "opacity"
                                           ],
-                                          "rules": []
+                                          "rules": [
+                                            {
+                                              "p": "display",
+                                              "v": "flex"
+                                            },
+                                            {
+                                              "p": "overflow",
+                                              "v": "hidden"
+                                            },
+                                            {
+                                              "p": "justify-content",
+                                              "v": "flex-start"
+                                            },
+                                            {
+                                              "p": "align-items",
+                                              "v": "flex-start"
+                                            }
+                                          ]
                                         },
                                         {
                                           "id": "gmxvnw5yy3mlqb",
