@@ -23676,6 +23676,10 @@
                                         {
                                           "p": "transition",
                                           "v": "transform 1s ease-in-out"
+                                        },
+                                        {
+                                          "p": "animation-duration",
+                                          "v": "8s"
                                         }
                                       ]
                                     },
