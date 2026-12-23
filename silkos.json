@@ -686,16 +686,7 @@
         {
           "id": "kmxvobatri5u8f",
           "offset": "0%",
-          "rules": [
-            {
-              "p": "transform",
-              "v": "translateY(25%)"
-            },
-            {
-              "p": "top",
-              "v": "0"
-            }
-          ]
+          "rules": []
         },
         {
           "id": "kmxz3z5ygkj9ez",
@@ -704,10 +695,6 @@
             {
               "p": "transform",
               "v": "translateY(100%)"
-            },
-            {
-              "p": "top",
-              "v": "0"
             }
           ]
         }
