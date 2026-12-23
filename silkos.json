@@ -24308,7 +24308,8 @@
                                             "rotate",
                                             "transition",
                                             "animation",
-                                            "object-fit"
+                                            "object-fit",
+                                            "animation-duration"
                                           ],
                                           "rules": [
                                             {
@@ -24318,6 +24319,10 @@
                                             {
                                               "p": "animation",
                                               "v": "focus_rotate 8s ease-in-out infinite"
+                                            },
+                                            {
+                                              "p": "animation-duration",
+                                              "v": "8s"
                                             }
                                           ]
                                         },
