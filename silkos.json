@@ -34,7 +34,9 @@
     "transform-origin",
     "margin-bottom",
     "justify-items",
-    "padding-right"
+    "padding-right",
+    "outline-offset",
+    "outline"
   ],
   "fonts": [
     {
