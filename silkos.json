@@ -686,7 +686,12 @@
         {
           "id": "kmxvobatri5u8f",
           "offset": "0%",
-          "rules": []
+          "rules": [
+            {
+              "p": "transform",
+              "v": "translateY()"
+            }
+          ]
         },
         {
           "id": "kmxz3z5ygkj9ez",
@@ -694,7 +699,7 @@
           "rules": [
             {
               "p": "transform",
-              "v": "translateY(50%)"
+              "v": "translateY(100%)"
             }
           ]
         }
