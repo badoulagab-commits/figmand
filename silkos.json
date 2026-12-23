@@ -686,6 +686,10 @@
             {
               "p": "transform",
               "v": "translateY(0)"
+            },
+            {
+              "p": "opacity",
+              "v": ".4"
             }
           ]
         },
