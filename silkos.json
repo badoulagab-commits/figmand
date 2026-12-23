@@ -3516,16 +3516,7 @@
             "cursor",
             "outline-offset"
           ],
-          "rules": [
-            {
-              "p": "outline",
-              "v": "2px solid rgba(176, 215, 246, 0.41)"
-            },
-            {
-              "p": "outline-offset",
-              "v": "-2px"
-            }
-          ]
+          "rules": []
         },
         {
           "id": "gmxv02g3iyiu4j",
@@ -3558,7 +3549,7 @@
           "rules": []
         }
       ],
-      "css": "outline: 2px solid rgba(176, 215, 246, 0.41); outline-offset: -2px;"
+      "css": ""
     },
     {
       "id": "cmxvxmn2h9moke",
@@ -23684,7 +23675,7 @@
                                         },
                                         {
                                           "p": "outline-offset",
-                                          "v": "-3px"
+                                          "v": "-2px"
                                         }
                                       ]
                                     },
