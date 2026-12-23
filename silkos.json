@@ -24213,7 +24213,7 @@
                                       "rules": [
                                         {
                                           "p": "transition",
-                                          "v": "transform .4s ease-in-out,outline-color 1s ease-in-out,border-radius .4s ease-in-out"
+                                          "v": "transform .4s ease-in-out,outline-color .1s ease-in-out,border-radius .4s ease-in-out"
                                         }
                                       ]
                                     },
