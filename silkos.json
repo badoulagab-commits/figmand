@@ -24068,7 +24068,9 @@
                                   "onhide": "",
                                   "onCreate": "",
                                   "parent": "",
-                                  "customKeys": {},
+                                  "customKeys": {
+                                    "unfocus": ""
+                                  },
                                   "classes": [],
                                   "groups": [
                                     {
