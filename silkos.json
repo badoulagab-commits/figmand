@@ -673,6 +673,37 @@
           ]
         }
       ]
+    },
+    {
+      "id": "amy03nivzc3y7l",
+      "name": "focus_rotate-2s",
+      "folderId": "fld_mxptms431i873",
+      "steps": [
+        {
+          "id": "kmxvobatri5u8f",
+          "offset": "0%",
+          "rules": [
+            {
+              "p": "transform",
+              "v": "translateY(-500%)"
+            }
+          ]
+        },
+        {
+          "id": "kmxz3z5ygkj9ez",
+          "offset": "100%",
+          "rules": [
+            {
+              "p": "transform",
+              "v": " translateY(100%)"
+            },
+            {
+              "p": "opacity",
+              "v": "0"
+            }
+          ]
+        }
+      ]
     }
   ],
   "classes": [
