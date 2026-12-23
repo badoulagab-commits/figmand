@@ -726,7 +726,11 @@
           "rules": [
             {
               "p": "transform",
-              "v": " translateY(-50%)"
+              "v": " translateY(-100%)"
+            },
+            {
+              "p": "border-radius",
+              "v": "0%"
             }
           ]
         }
