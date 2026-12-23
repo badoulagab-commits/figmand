@@ -23667,7 +23667,8 @@
                                         "transition",
                                         "animation",
                                         "object-fit",
-                                        "animation-duration"
+                                        "animation-duration",
+                                        "transition-duration"
                                       ],
                                       "rules": [
                                         {
