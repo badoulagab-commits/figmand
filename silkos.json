@@ -3516,7 +3516,16 @@
             "cursor",
             "outline-offset"
           ],
-          "rules": []
+          "rules": [
+            {
+              "p": "outline",
+              "v": "2px solid rgba(176, 215, 246, 0.41)"
+            },
+            {
+              "p": "outline-offset",
+              "v": "-2px"
+            }
+          ]
         },
         {
           "id": "gmxv02g3iyiu4j",
@@ -3549,7 +3558,7 @@
           "rules": []
         }
       ],
-      "css": ""
+      "css": "outline: 2px solid rgba(176, 215, 246, 0.41); outline-offset: -2px;"
     },
     {
       "id": "cmxvxmn2h9moke",
