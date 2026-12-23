@@ -4762,7 +4762,7 @@
           "id": "gmy0432wme8v6m",
           "name": "Transform & Animation",
           "disabled": false,
-          "expanded": false,
+          "expanded": true,
           "props": [
             "transform",
             "translate",
@@ -4772,7 +4772,12 @@
             "animation",
             "object-fit"
           ],
-          "rules": []
+          "rules": [
+            {
+              "p": "rotate",
+              "v": "0deg"
+            }
+          ]
         },
         {
           "id": "gmy0432wm1r7o1",
@@ -4790,7 +4795,7 @@
           "rules": []
         }
       ],
-      "css": ""
+      "css": "rotate: 0deg;"
     }
   ],
   "customCss": "::-webkit-scrollbar {\n  width: 0vw;            \n}\n\n::-webkit-scrollbar-track {\n  background: transparent;\n}\n\n*{\nflex-shrink:0;\n}\n#tester{\n  -webkit-font-feature-settings: 'liga';\n  -webkit-font-smoothing: antialiased;\n    text-rendering: optimizeLegibility;   \n  font-kerning: normal;\n\n}",
