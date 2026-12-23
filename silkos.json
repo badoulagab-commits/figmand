@@ -24391,7 +24391,7 @@
                                             },
                                             {
                                               "p": "height",
-                                              "v": "100%"
+                                              "v": "99%"
                                             },
                                             {
                                               "p": "z-index",
@@ -24403,7 +24403,7 @@
                                           "id": "gmxvnw5yynw8tq",
                                           "name": "Layout & View",
                                           "disabled": false,
-                                          "expanded": false,
+                                          "expanded": true,
                                           "props": [
                                             "display",
                                             "overflow",
