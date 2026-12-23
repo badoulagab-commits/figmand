@@ -23677,16 +23677,7 @@
                                         "cursor",
                                         "outline-offset"
                                       ],
-                                      "rules": [
-                                        {
-                                          "p": "outline",
-                                          "v": "2px solid white"
-                                        },
-                                        {
-                                          "p": "outline-offset",
-                                          "v": "-2px"
-                                        }
-                                      ]
+                                      "rules": []
                                     },
                                     {
                                       "id": "gmxnfc6z6d9iva",
