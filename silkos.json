@@ -24317,7 +24317,7 @@
                                             },
                                             {
                                               "p": "animation-duration",
-                                              "v": "8s"
+                                              "v": ".2s"
                                             }
                                           ]
                                         },
