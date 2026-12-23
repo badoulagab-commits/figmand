@@ -3543,10 +3543,6 @@
           ],
           "rules": [
             {
-              "p": "outline",
-              "v": "2px solid rgba(176, 215, 246, 0.41)"
-            },
-            {
               "p": "outline-offset",
               "v": "-2px"
             }
@@ -3583,7 +3579,7 @@
           "rules": []
         }
       ],
-      "css": "outline: 2px solid rgba(176, 215, 246, 0.41); outline-offset: -2px;"
+      "css": "outline-offset: -2px;"
     },
     {
       "id": "cmxvxmn2h9moke",
@@ -23923,6 +23919,10 @@
                                         {
                                           "p": "outline-offset",
                                           "v": "-2px"
+                                        },
+                                        {
+                                          "p": "outline",
+                                          "v": "2px solid white"
                                         }
                                       ]
                                     },
