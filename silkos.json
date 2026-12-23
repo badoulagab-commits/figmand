@@ -24475,7 +24475,7 @@
                                           "rules": [
                                             {
                                               "p": "border",
-                                              "v": "5px solid"
+                                              "v": "5px solid transparent"
                                             }
                                           ]
                                         },
