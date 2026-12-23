@@ -23764,7 +23764,7 @@
                                   "text": "",
                                   "onclick": "",
                                   "onfocus": "if(!this.focusrotate){this.focusrotate=this.children[0].children[0]}\nthis.focusrotate.style.setProperty('animation','focus_rotate 8s ease-in-out infinite','important');",
-                                  "onscroll": "this.classList.add('focus-border');\nthis.focusrotate.offsetWidth;\n this.focusrotate.style.setProperty('animation','none','important');\nthis.focusrotate.offsetWidth;\nthis.focusrotate.style.setProperty('animation','focus_rotate 2s ease-in-out infinite','important');\n\nsetTimeout(()=>{\nthis.classList.remove('focus-border');\n this.focusrotate.style.setProperty('animation','none','important');\n\n\nthis.focusrotate.style.setProperty('animation','focus_rotate 8s ease-in-out infinite','important');\n},2000)",
+                                  "onscroll": "this.classList.add('focus-border');\nthis.focusrotate.offsetWidth;\n this.focusrotate.style.setProperty('animation','none','important');\nthis.focusrotate.offsetWidth;\nthis.focusrotate.style.setProperty('animation','focus_rotate 2s ease-in-out infinite','important');\n\nsetTimeout(()=>{\nthis.classList.remove('focus-border');\n this.focusrotate.style.setProperty('animation','none','important');\nthis.focusrotate.offsetWidth;\n\nthis.focusrotate.style.setProperty('animation','focus_rotate 8s ease-in-out infinite','important');\nthis.focusrotate.offsetWidth;\n},1000)",
                                   "onshow": "",
                                   "onhide": "",
                                   "onCreate": "",
