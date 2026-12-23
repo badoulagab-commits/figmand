@@ -4629,7 +4629,8 @@
             "box-shadow",
             "outline",
             "filter",
-            "cursor"
+            "cursor",
+            "outline-offset"
           ],
           "rules": [
             {
