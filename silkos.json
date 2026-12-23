@@ -23691,9 +23691,15 @@
                                         "rotate",
                                         "transition",
                                         "animation",
-                                        "object-fit"
+                                        "object-fit",
+                                        "animation-duration"
                                       ],
-                                      "rules": []
+                                      "rules": [
+                                        {
+                                          "p": "animation-duration",
+                                          "v": "1s"
+                                        }
+                                      ]
                                     },
                                     {
                                       "id": "gmxnfc6z67b4u1",
