@@ -24311,12 +24311,12 @@
                                           ],
                                           "rules": [
                                             {
-                                              "p": "outline",
-                                              "v": "30px solid rgba(0,0,0,0)"
-                                            },
-                                            {
                                               "p": "outline-offset",
                                               "v": "-30px"
+                                            },
+                                            {
+                                              "p": "border",
+                                              "v": "3px solid transparent"
                                             }
                                           ]
                                         },
