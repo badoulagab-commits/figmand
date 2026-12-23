@@ -23971,7 +23971,7 @@
                                   "rules": [
                                     {
                                       "p": "overflow",
-                                      "v": "hidden"
+                                      "v": "visible"
                                     },
                                     {
                                       "p": "display",
@@ -24143,7 +24143,7 @@
                                       "rules": [
                                         {
                                           "p": "overflow",
-                                          "v": "hidden"
+                                          "v": "visible"
                                         },
                                         {
                                           "p": "opacity",
