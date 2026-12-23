@@ -24483,11 +24483,11 @@
                                           "rules": [
                                             {
                                               "p": "outline",
-                                              "v": "30px solid rgba(0,0,0,0)"
+                                              "v": "30px solid rgba(0,0,0,1)"
                                             },
                                             {
                                               "p": "outline-offset",
-                                              "v": "-3px"
+                                              "v": "-30px"
                                             }
                                           ]
                                         },
