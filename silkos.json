@@ -738,7 +738,7 @@
           "rules": [
             {
               "p": "transform",
-              "v": " translateY(-100%)"
+              "v": " translateY(-200%)"
             },
             {
               "p": "top",
