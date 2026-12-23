@@ -721,12 +721,7 @@
         {
           "id": "kmxvobatri5u8f",
           "offset": "0%",
-          "rules": [
-            {
-              "p": "top",
-              "v": "200%"
-            }
-          ]
+          "rules": []
         },
         {
           "id": "kmxz3z5ygkj9ez",
@@ -734,7 +729,7 @@
           "rules": [
             {
               "p": "transform",
-              "v": " translateY(-0%)"
+              "v": " translateY(-200%)"
             },
             {
               "p": "top",
