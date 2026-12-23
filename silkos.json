@@ -24308,8 +24308,7 @@
                                             "rotate",
                                             "transition",
                                             "animation",
-                                            "object-fit",
-                                            "animation-duration:"
+                                            "object-fit"
                                           ],
                                           "rules": [
                                             {
