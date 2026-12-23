@@ -728,7 +728,7 @@
             },
             {
               "p": "transform",
-              "v": "translateY(0)"
+              "v": "translateY(0px)"
             }
           ]
         },
