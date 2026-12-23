@@ -24382,7 +24382,7 @@
                                           "rules": [
                                             {
                                               "p": "position",
-                                              "v": "relative"
+                                              "v": "absolute"
                                             },
                                             {
                                               "p": "left",
