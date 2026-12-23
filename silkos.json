@@ -23764,7 +23764,7 @@
                                   "text": "",
                                   "onclick": "",
                                   "onfocus": "",
-                                  "onscroll": "if(!this.focusrotate){this.focusrotate=this.children[0].children[0]}\nthis.classList.add('focus-border');\nthis.focusrotate.style.setProperty('animation-duration','1s');\n\nsetTimeout(()=>{\nthis.classList.remove('focus-border');\n\nthis.focusrotate.style.setProperty('animation-duration','8s');\n},1000)",
+                                  "onscroll": "if(!this.focusrotate){this.focusrotate=this.children[0].children[0]}\nthis.classList.add('focus-border');\nthis.focusrotate.style.setProperty('animation-duration','1s','!important');\n\nsetTimeout(()=>{\nthis.classList.remove('focus-border');\n\nthis.focusrotate.style.setProperty('animation-duration','8s','!important');\n},5000)",
                                   "onshow": "",
                                   "onhide": "",
                                   "onCreate": "",
