@@ -4600,7 +4600,7 @@
           "id": "gmy014yrzklmza",
           "name": "Background & Border",
           "disabled": false,
-          "expanded": false,
+          "expanded": true,
           "props": [
             "background-color",
             "background-image",
@@ -4615,7 +4615,12 @@
             "filter",
             "cursor"
           ],
-          "rules": []
+          "rules": [
+            {
+              "p": "border",
+              "v": "20%"
+            }
+          ]
         },
         {
           "id": "gmy014yrz5mxhw",
@@ -4649,7 +4654,7 @@
           "rules": []
         }
       ],
-      "css": ""
+      "css": "border: 20%;"
     }
   ],
   "customCss": "::-webkit-scrollbar {\n  width: 0vw;            \n}\n\n::-webkit-scrollbar-track {\n  background: transparent;\n}\n\n*{\nflex-shrink:0;\n}\n#tester{\n  -webkit-font-feature-settings: 'liga';\n  -webkit-font-smoothing: antialiased;\n    text-rendering: optimizeLegibility;   \n  font-kerning: normal;\n\n}",
