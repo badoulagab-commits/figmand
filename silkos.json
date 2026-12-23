@@ -24062,7 +24062,7 @@
                                             },
                                             {
                                               "p": "width",
-                                              "v": "100%"
+                                              "v": "200%"
                                             },
                                             {
                                               "p": "height",
@@ -24198,9 +24198,7 @@
                                       "onCreate": "",
                                       "parent": "",
                                       "customKeys": {},
-                                      "classes": [
-                                        "cmxuzx0z42hgv9"
-                                      ],
+                                      "classes": [],
                                       "groups": [
                                         {
                                           "id": "gmxvnw5yyx6l3g",
