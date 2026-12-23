@@ -24189,7 +24189,7 @@
                                       "rules": [
                                         {
                                           "p": "transition",
-                                          "v": "transform .4s ease-in-out,outline-color .4s ease-in-out,border-radius"
+                                          "v": "transform .4s ease-in-out,outline-color .4s ease-in-out,border-radius "
                                         }
                                       ]
                                     },
