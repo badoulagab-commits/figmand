@@ -24161,10 +24161,6 @@
                                         {
                                           "p": "outline-offset",
                                           "v": "-2px"
-                                        },
-                                        {
-                                          "p": "outline",
-                                          "v": "2px solid "
                                         }
                                       ]
                                     },
