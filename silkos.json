@@ -24481,8 +24481,8 @@
                                           ],
                                           "rules": [
                                             {
-                                              "p": "border",
-                                              "v": "5px solid transparent"
+                                              "p": "outline",
+                                              "v": "3px solid white"
                                             }
                                           ]
                                         },
