@@ -24313,7 +24313,7 @@
                                           "rules": [
                                             {
                                               "p": "border",
-                                              "v": "3px solid white"
+                                              "v": "30px solid white"
                                             },
                                             {
                                               "p": "box-sizing",
