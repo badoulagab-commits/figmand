@@ -686,10 +686,6 @@
             {
               "p": "transform",
               "v": "translateY(50%)"
-            },
-            {
-              "p": "opacity",
-              "v": ".4"
             }
           ]
         },
@@ -700,10 +696,6 @@
             {
               "p": "transform",
               "v": " translateY(100%)"
-            },
-            {
-              "p": "opacity",
-              "v": "0"
             }
           ]
         }
