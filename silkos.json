@@ -24547,7 +24547,7 @@
                                           "rules": [
                                             {
                                               "p": "animation-duration",
-                                              "v": "inherit"
+                                              "v": "8s"
                                             }
                                           ]
                                         },
