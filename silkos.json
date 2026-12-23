@@ -23679,7 +23679,7 @@
                                         },
                                         {
                                           "p": "transition",
-                                          "v": "transform ease-in-out"
+                                          "v": "transform 1s ease-in-out"
                                         },
                                         {
                                           "p": "transition-duration",
