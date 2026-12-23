@@ -23676,7 +23676,7 @@
                                         },
                                         {
                                           "p": "transition",
-                                          "v": "transform"
+                                          "v": "transform ease-in-out"
                                         }
                                       ]
                                     },
