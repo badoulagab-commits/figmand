@@ -163,7 +163,7 @@
       "id": "fld_mxptit8a0zg18",
       "name": "commun",
       "parentId": null,
-      "expanded": true
+      "expanded": false
     },
     {
       "id": "fld_mxptj3hhn0ki8",
@@ -175,7 +175,7 @@
       "id": "fld_mxptkqdt33ie4",
       "name": "navigation",
       "parentId": null,
-      "expanded": true
+      "expanded": false
     },
     {
       "id": "fld_mxptlc0qhh5xq",
