@@ -690,6 +690,10 @@
             {
               "p": "transform",
               "v": "translateY(50%)"
+            },
+            {
+              "p": "top",
+              "v": "0"
             }
           ]
         },
