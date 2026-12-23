@@ -24575,9 +24575,7 @@
                                           "onCreate": "",
                                           "parent": "",
                                           "customKeys": {},
-                                          "classes": [
-                                            "cmxzzmfr8qywk3"
-                                          ],
+                                          "classes": [],
                                           "groups": [
                                             {
                                               "id": "gmxvny4muka0ut",
@@ -24709,10 +24707,6 @@
                                                 {
                                                   "p": "animation",
                                                   "v": "focus_rotate ease-in-out infinite"
-                                                },
-                                                {
-                                                  "p": "animation-duration",
-                                                  "v": "2s"
                                                 }
                                               ]
                                             },
