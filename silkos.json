@@ -24311,10 +24311,6 @@
                                           ],
                                           "rules": [
                                             {
-                                              "p": "outline-offset",
-                                              "v": "-30px"
-                                            },
-                                            {
                                               "p": "border",
                                               "v": "3px solid transparent"
                                             }
