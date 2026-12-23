@@ -24314,6 +24314,10 @@
                                             {
                                               "p": "border",
                                               "v": "3px solid transparent"
+                                            },
+                                            {
+                                              "p": "box-sizing",
+                                              "v": "border-box"
                                             }
                                           ]
                                         },
