@@ -3541,12 +3541,7 @@
             "cursor",
             "outline-offset"
           ],
-          "rules": [
-            {
-              "p": "outline-offset",
-              "v": "-2px"
-            }
-          ]
+          "rules": []
         },
         {
           "id": "gmxv02g3iyiu4j",
@@ -3579,7 +3574,7 @@
           "rules": []
         }
       ],
-      "css": "outline-offset: -2px;"
+      "css": ""
     },
     {
       "id": "cmxvxmn2h9moke",
@@ -4640,6 +4635,10 @@
             {
               "p": "border-radius",
               "v": "20%"
+            },
+            {
+              "p": "outline",
+              "v": "none"
             }
           ]
         },
@@ -4675,7 +4674,7 @@
           "rules": []
         }
       ],
-      "css": "border-radius: 20%;"
+      "css": "border-radius: 20%; outline: none;"
     }
   ],
   "customCss": "::-webkit-scrollbar {\n  width: 0vw;            \n}\n\n::-webkit-scrollbar-track {\n  background: transparent;\n}\n\n*{\nflex-shrink:0;\n}\n#tester{\n  -webkit-font-feature-settings: 'liga';\n  -webkit-font-smoothing: antialiased;\n    text-rendering: optimizeLegibility;   \n  font-kerning: normal;\n\n}",
