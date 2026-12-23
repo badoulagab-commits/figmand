@@ -4635,12 +4635,12 @@
           ],
           "rules": [
             {
-              "p": "outline",
-              "v": "2px solid white"
-            },
-            {
               "p": "border-radius",
               "v": "20%"
+            },
+            {
+              "p": "outline-color",
+              "v": "transparent"
             }
           ]
         },
@@ -4676,7 +4676,7 @@
           "rules": []
         }
       ],
-      "css": "outline: 2px solid white; border-radius: 20%;"
+      "css": "border-radius: 20%; outline-color: transparent;"
     },
     {
       "id": "cmy0432wmgy7o2",
