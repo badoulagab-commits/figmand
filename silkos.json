@@ -4919,6 +4919,127 @@
         }
       ],
       "css": "rotate: 180deg;"
+    },
+    {
+      "id": "cmy05spwk3rnus",
+      "name": "anim-dur-2s-copy",
+      "folderId": null,
+      "groups": [
+        {
+          "id": "gmxvny4muka0ut",
+          "name": "Size & Position",
+          "disabled": false,
+          "expanded": true,
+          "props": [
+            "position",
+            "left",
+            "top",
+            "right",
+            "bottom",
+            "width",
+            "height",
+            "z-index",
+            "margin",
+            "padding"
+          ],
+          "rules": []
+        },
+        {
+          "id": "gmxvny4muebqjr",
+          "name": "Layout & View",
+          "disabled": false,
+          "expanded": true,
+          "props": [
+            "display",
+            "overflow",
+            "flex-direction",
+            "justify-content",
+            "align-items",
+            "flex-wrap",
+            "align-content",
+            "gap",
+            "flex",
+            "visibility",
+            "opacity"
+          ],
+          "rules": []
+        },
+        {
+          "id": "gmxvny4mu5rx9w",
+          "name": "Text & Font",
+          "disabled": false,
+          "expanded": false,
+          "props": [
+            "font-family",
+            "font-size",
+            "font-weight",
+            "line-height",
+            "letter-spacing",
+            "text-align",
+            "color",
+            "text-shadow"
+          ],
+          "rules": []
+        },
+        {
+          "id": "gmxvny4mujc0pc",
+          "name": "Background & Border",
+          "disabled": false,
+          "expanded": true,
+          "props": [
+            "background-color",
+            "background-image",
+            "background-size",
+            "background-position",
+            "background-repeat",
+            "background",
+            "border",
+            "border-radius",
+            "box-shadow",
+            "outline",
+            "filter",
+            "cursor"
+          ],
+          "rules": []
+        },
+        {
+          "id": "gmxvny4mu95xkr",
+          "name": "Transform & Animation",
+          "disabled": false,
+          "expanded": true,
+          "props": [
+            "transform",
+            "translate",
+            "scale",
+            "rotate",
+            "transition",
+            "animation",
+            "object-fit",
+            "animation-duration"
+          ],
+          "rules": [
+            {
+              "p": "animation-duration",
+              "v": "1s"
+            }
+          ]
+        },
+        {
+          "id": "gmxvny4mve71f6",
+          "name": "Other",
+          "disabled": false,
+          "expanded": false,
+          "props": [
+            "-webkit-text-stroke",
+            "transform-origin",
+            "margin-bottom",
+            "justify-items",
+            "padding-right"
+          ],
+          "rules": []
+        }
+      ],
+      "css": "animation-duration: 1s;"
     }
   ],
   "customCss": "::-webkit-scrollbar {\n  width: 0vw;            \n}\n\n::-webkit-scrollbar-track {\n  background: transparent;\n}\n\n*{\nflex-shrink:0;\n}\n#tester{\n  -webkit-font-feature-settings: 'liga';\n  -webkit-font-smoothing: antialiased;\n    text-rendering: optimizeLegibility;   \n  font-kerning: normal;\n\n}",
@@ -24028,7 +24149,7 @@
                                   "text": "",
                                   "onclick": "",
                                   "onfocus": "if(!this.focusrotate){this.focusrotate=this.children[0].children[0]}\nthis.focusrotate.style.setProperty('animation','focus_rotate-8s 8s ease-in-out infinite','important');",
-                                  "onscroll": "if(!this.busy){\nthis.busy=true;\nthis.offsetWidth;\nswitch(this.direction||'UP'){\ncase 'UP':\nthis.style.setProperty('rotate','0deg','important');\nthis.style.rotate= '0deg';\nbreak;\ncase 'DOWN':\nthis.style.setProperty('rotate','180deg','important');\nthis.style.rotate = '180deg';\nbreak;\n}\nthis.offsetWidth;\nthis.classList.add('focus-border');\nthis.focusrotate.offsetWidth;\n this.focusrotate.style.setProperty('animation','none','important');\nthis.focusrotate.offsetWidth;\nthis.focusrotate.style.setProperty('animation','focus_rotate-2s 1s ease-in forwards','important');\n\nsetTimeout(()=>{\nthis.style.setProperty('rotate','0deg','important');\nthis.classList.remove('focus-border');\nthis.focusrotate.style.setProperty('animation','none','important');\nthis.focusrotate.offsetWidth;\nthis.focusrotate.style.setProperty('animation','focus_rotate-8s 8s ease-in-out infinite','important');\nthis.focusrotate.offsetWidth;\nthis.busy =false;\n},200);}",
+                                  "onscroll": "if(!this.busy){\nthis.busy=true;\nthis.offsetWidth;\nswitch(this.direction||'UP'){\ncase 'UP':\nthis.classList.remove('rotate-DOWN');\nbreak;\ncase 'DOWN':\nthis.classList.add('rotate-DOWN');\nbreak;\n}\nthis.offsetWidth;\nthis.classList.add('focus-border');\nthis.focusrotate.offsetWidth;\n this.focusrotate.style.setProperty('animation','none','important');\nthis.focusrotate.offsetWidth;\nthis.focusrotate.style.setProperty('animation','focus_rotate-2s 1s ease-in forwards','important');\n\nsetTimeout(()=>{\nthis.style.setProperty('rotate','0deg','important');\nthis.classList.remove('focus-border');\nthis.focusrotate.style.setProperty('animation','none','important');\nthis.focusrotate.offsetWidth;\nthis.focusrotate.style.setProperty('animation','focus_rotate-8s 8s ease-in-out infinite','important');\nthis.focusrotate.offsetWidth;\nthis.busy =false;\n},200);}",
                                   "onshow": "",
                                   "onhide": "",
                                   "onCreate": "",
