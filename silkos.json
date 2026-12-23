@@ -23672,12 +23672,17 @@
                                         "box-shadow",
                                         "outline",
                                         "filter",
-                                        "cursor"
+                                        "cursor",
+                                        "outline-offset"
                                       ],
                                       "rules": [
                                         {
                                           "p": "outline",
                                           "v": "3px solid white"
+                                        },
+                                        {
+                                          "p": "outline-offset",
+                                          "v": "-3px"
                                         }
                                       ]
                                     },
