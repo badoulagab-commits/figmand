@@ -4639,8 +4639,8 @@
               "v": "20%"
             },
             {
-              "p": "outline-color",
-              "v": "green"
+              "p": "outline",
+              "v": "2px solid"
             }
           ]
         },
@@ -4676,7 +4676,7 @@
           "rules": []
         }
       ],
-      "css": "border-radius: 20%; outline-color: green;"
+      "css": "border-radius: 20%; outline: 2px solid;"
     },
     {
       "id": "cmy0432wmgy7o2",
