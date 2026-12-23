@@ -4639,7 +4639,11 @@
             },
             {
               "p": "outline",
-              "v": "2px solid transparent"
+              "v": "2px solid rgba(0,0,0,0)"
+            },
+            {
+              "p": "outline-offset",
+              "v": "-2px"
             }
           ]
         },
@@ -4675,7 +4679,7 @@
           "rules": []
         }
       ],
-      "css": "border-radius: 20%; outline: 2px solid transparent;"
+      "css": "border-radius: 20%; outline: 2px solid rgba(0,0,0,0); outline-offset: -2px;"
     },
     {
       "id": "cmy0432wmgy7o2",
