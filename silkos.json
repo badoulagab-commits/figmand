@@ -24165,8 +24165,8 @@
                                           "v": "-2px"
                                         },
                                         {
-                                          "p": "border-radius",
-                                          "v": "20%"
+                                          "p": "outline",
+                                          "v": "2px solid"
                                         }
                                       ]
                                     },
