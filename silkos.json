@@ -720,7 +720,7 @@
           "rules": [
             {
               "p": "transform",
-              "v": "translateY(100)"
+              "v": "translateY(100%)"
             },
             {
               "p": "opacity",
@@ -734,7 +734,7 @@
           "rules": [
             {
               "p": "transform",
-              "v": " translateY(100%)"
+              "v": " translateY(0%)"
             },
             {
               "p": "opacity",
@@ -24063,7 +24063,7 @@
                                   "text": "",
                                   "onclick": "",
                                   "onfocus": "if(!this.focusrotate){this.focusrotate=this.children[0].children[0]}\nthis.focusrotate.style.setProperty('animation','focus_rotate-8s 8s ease-in-out infinite','important');",
-                                  "onscroll": "if(!this.busy){\nthis.busy=true;\nthis.offsetWidth;\nswitch(this.direction||'UP'){\ncase 'UP':\nthis.classList.remove('rotate-DOWN');\nbreak;\ncase 'DOWN':\nthis.classList.add('rotate-DOWN');\nbreak;\n}\nthis.offsetWidth;\nthis.classList.add('focus-border');\nthis.focusrotate.offsetWidth;\n this.focusrotate.style.setProperty('animation','none','important');\nthis.focusrotate.offsetWidth;\nthis.focusrotate.style.setProperty('animation','focus_rotate-2s 1s ease-in forwards','important');\n\nsetTimeout(()=>{\nthis.style.setProperty('rotate','0deg','important');\nthis.classList.remove('focus-border');\nthis.focusrotate.style.setProperty('animation','none','important');\nthis.focusrotate.offsetWidth;\nthis.focusrotate.style.setProperty('animation','focus_rotate-8s 8s ease-in-out infinite','important');\nthis.focusrotate.offsetWidth;\nthis.busy =false;\n},200);}",
+                                  "onscroll": "if(!this.busy){\nthis.busy=true;\nthis.classList.add('focus-border');\nthis.focusrotate.style.setProperty('animation','none','important');\nthis.offsetWidth;\nswitch(this.direction||'UP'){\ncase 'UP':\nthis.focusrotate.style.setProperty('animation','focus_rotate-2s-down .6s ease-in forwards','important');\nbreak;\ncase 'DOWN':\nthis.focusrotate.style.setProperty('animation','focus_rotate-2s .6s ease-in forwards','important');\nbreak;\n}\n\nthis.offsetWidth;\n\nsetTimeout(()=>{\nthis.focusrotate.style.setProperty('animation','none','important');\nthis.focusrotate.offsetWidth;\nthis.focusrotate.style.setProperty('animation','focus_rotate-8s 8s ease-in-out infinite','important');\nthis.focusrotate.offsetWidth;\nthis.busy =false;\nsetTimeout(()=>{\nif(!this.busy){\nthis.classList.remove('focus-border');}\n},1000);\n},200);}",
                                   "onshow": "",
                                   "onhide": "",
                                   "onCreate": "",
