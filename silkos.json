@@ -4393,7 +4393,7 @@
           "rules": [
             {
               "p": "animation-duration",
-              "v": "8s !important"
+              "v": "0s"
             }
           ]
         },
@@ -4412,7 +4412,7 @@
           "rules": []
         }
       ],
-      "css": "animation-duration: 8s !important;"
+      "css": "animation-duration: 0s;"
     }
   ],
   "customCss": "::-webkit-scrollbar {\n  width: 0vw;            \n}\n\n::-webkit-scrollbar-track {\n  background: transparent;\n}\n\n*{\nflex-shrink:0;\n}\n#tester{\n  -webkit-font-feature-settings: 'liga';\n  -webkit-font-smoothing: antialiased;\n    text-rendering: optimizeLegibility;   \n  font-kerning: normal;\n\n}",
