@@ -23919,7 +23919,12 @@
                                         "cursor",
                                         "outline-offset"
                                       ],
-                                      "rules": []
+                                      "rules": [
+                                        {
+                                          "p": "outline-offset",
+                                          "v": "-2px"
+                                        }
+                                      ]
                                     },
                                     {
                                       "id": "gmxnfc6z6d9iva",
