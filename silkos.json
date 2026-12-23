@@ -23906,7 +23906,7 @@
                                       "rules": [
                                         {
                                           "p": "transition",
-                                          "v": "transform .2s ease-in-out"
+                                          "v": "transform 2s ease-in-out"
                                         }
                                       ]
                                     },
@@ -24317,7 +24317,7 @@
                                             },
                                             {
                                               "p": "animation-duration",
-                                              "v": "2s"
+                                              "v": "1s"
                                             }
                                           ]
                                         },
