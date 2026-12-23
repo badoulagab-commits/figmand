@@ -23940,7 +23940,7 @@
                                       "rules": [
                                         {
                                           "p": "transition",
-                                          "v": "transform 1s ease-in-out"
+                                          "v": "transform .4s ease-in-out"
                                         }
                                       ]
                                     },
