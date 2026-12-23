@@ -24483,7 +24483,7 @@
                                           "rules": [
                                             {
                                               "p": "outline",
-                                              "v": "3px solid rgba(0,0,0,0)"
+                                              "v": "30px solid rgba(0,0,0,0)"
                                             },
                                             {
                                               "p": "outline-offset",
