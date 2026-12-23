@@ -659,16 +659,6 @@
           ]
         },
         {
-          "id": "kmxys4ql97m2zc",
-          "offset": "70%",
-          "rules": [
-            {
-              "p": "transform",
-              "v": "translateY(0%)"
-            }
-          ]
-        },
-        {
           "id": "kmxz3z5ygkj9ez",
           "offset": "100%",
           "rules": [
