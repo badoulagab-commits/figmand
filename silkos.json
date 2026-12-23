@@ -23678,6 +23678,10 @@
                                         {
                                           "p": "transition",
                                           "v": "transform ease-in-out"
+                                        },
+                                        {
+                                          "p": "transition-duration",
+                                          "v": "1s"
                                         }
                                       ]
                                     },
