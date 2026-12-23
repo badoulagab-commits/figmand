@@ -673,6 +673,10 @@
             {
               "p": "transform",
               "v": " translateY(100%)"
+            },
+            {
+              "p": "opacity",
+              "v": "0"
             }
           ]
         }
