@@ -4315,24 +4315,7 @@
             "margin",
             "padding"
           ],
-          "rules": [
-            {
-              "p": "position",
-              "v": "absolute"
-            },
-            {
-              "p": "z-index",
-              "v": "-1"
-            },
-            {
-              "p": "width",
-              "v": "200%"
-            },
-            {
-              "p": "height",
-              "v": "400%"
-            }
-          ]
+          "rules": []
         },
         {
           "id": "gmxvny4muebqjr",
@@ -4390,12 +4373,7 @@
             "filter",
             "cursor"
           ],
-          "rules": [
-            {
-              "p": "background",
-              "v": "linear-gradient(     to bottom,     rgba(255,255,255,0)     0%,     rgba(255,255,255,0.048) 10%,     rgba(255,255,255,0.173) 20%,     rgba(255,255,255,0.327) 30%,     rgba(255,255,255,0.452) 40%,     rgba(255,255,255,0.5)   50%,     rgba(255,255,255,0.452) 60%,     rgba(255,255,255,0.327) 70%,     rgba(255,255,255,0.173) 80%,     rgba(255,255,255,0.048) 90%,     rgba(255,255,255,0)     100%   )"
-            }
-          ]
+          "rules": []
         },
         {
           "id": "gmxvny4mu95xkr",
@@ -4411,16 +4389,7 @@
             "animation",
             "object-fit"
           ],
-          "rules": [
-            {
-              "p": "rotate",
-              "v": "-5deg"
-            },
-            {
-              "p": "animation",
-              "v": "focus_rotate 8s ease-in-out infinite"
-            }
-          ]
+          "rules": []
         },
         {
           "id": "gmxvny4mve71f6",
@@ -4437,7 +4406,7 @@
           "rules": []
         }
       ],
-      "css": "position: absolute; z-index: -1; width: 200%; height: 400%; background: linear-gradient(     to bottom,     rgba(255,255,255,0)     0%,     rgba(255,255,255,0.048) 10%,     rgba(255,255,255,0.173) 20%,     rgba(255,255,255,0.327) 30%,     rgba(255,255,255,0.452) 40%,     rgba(255,255,255,0.5)   50%,     rgba(255,255,255,0.452) 60%,     rgba(255,255,255,0.327) 70%,     rgba(255,255,255,0.173) 80%,     rgba(255,255,255,0.048) 90%,     rgba(255,255,255,0)     100%   ); rotate: -5deg; animation: focus_rotate 8s ease-in-out infinite;"
+      "css": ""
     }
   ],
   "customCss": "::-webkit-scrollbar {\n  width: 0vw;            \n}\n\n::-webkit-scrollbar-track {\n  background: transparent;\n}\n\n*{\nflex-shrink:0;\n}\n#tester{\n  -webkit-font-feature-settings: 'liga';\n  -webkit-font-smoothing: antialiased;\n    text-rendering: optimizeLegibility;   \n  font-kerning: normal;\n\n}",
@@ -24332,7 +24301,7 @@
                                           "rules": [
                                             {
                                               "p": "animation-duration",
-                                              "v": "1s"
+                                              "v": "inherit"
                                             }
                                           ]
                                         },
