@@ -4630,7 +4630,8 @@
             "outline",
             "filter",
             "cursor",
-            "outline-offset"
+            "outline-offset",
+            "outline-color"
           ],
           "rules": [
             {
@@ -4639,7 +4640,7 @@
             },
             {
               "p": "outline",
-              "v": "2px solid rgba(0,0,0,0)"
+              "v": "2px solid rgba(0,0,0,1)"
             },
             {
               "p": "outline-offset",
@@ -4679,7 +4680,7 @@
           "rules": []
         }
       ],
-      "css": "border-radius: 20%; outline: 2px solid rgba(0,0,0,0); outline-offset: -2px;"
+      "css": "border-radius: 20%; outline: 2px solid rgba(0,0,0,1); outline-offset: -2px;"
     },
     {
       "id": "cmy0432wmgy7o2",
