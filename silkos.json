@@ -24303,10 +24303,6 @@
                                           ],
                                           "rules": [
                                             {
-                                              "p": "border",
-                                              "v": "10px solid transparent"
-                                            },
-                                            {
                                               "p": "box-sizing",
                                               "v": "border-box"
                                             }
