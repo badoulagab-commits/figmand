@@ -24544,12 +24544,7 @@
                                             "object-fit",
                                             "animation-duration"
                                           ],
-                                          "rules": [
-                                            {
-                                              "p": "animation-duration",
-                                              "v": "8s"
-                                            }
-                                          ]
+                                          "rules": []
                                         },
                                         {
                                           "id": "gmxvnw5yybk472",
@@ -24717,7 +24712,7 @@
                                                 },
                                                 {
                                                   "p": "animation-duration",
-                                                  "v": "inherit"
+                                                  "v": "8s"
                                                 }
                                               ]
                                             },
