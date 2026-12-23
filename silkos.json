@@ -694,7 +694,7 @@
           "rules": [
             {
               "p": "transform",
-              "v": "translateY(100%)"
+              "v": "translateY(10%)"
             }
           ]
         }
@@ -24768,7 +24768,7 @@
                                             },
                                             {
                                               "p": "overflow",
-                                              "v": "visible"
+                                              "v": "hidden"
                                             },
                                             {
                                               "p": "justify-content",
