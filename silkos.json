@@ -24472,7 +24472,12 @@
                                             "filter",
                                             "cursor"
                                           ],
-                                          "rules": []
+                                          "rules": [
+                                            {
+                                              "p": "border",
+                                              "v": "2px solid"
+                                            }
+                                          ]
                                         },
                                         {
                                           "id": "gmxvnw5yyqsk66",
