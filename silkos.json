@@ -19088,7 +19088,7 @@
                               "children": [
                                 {
                                   "id": "emxwcdfzei49ez",
-                                  "name": "ray1-copy-copy",
+                                  "name": "ray1",
                                   "tag": "div",
                                   "text": "",
                                   "onclick": "",
@@ -19217,7 +19217,7 @@
                                 },
                                 {
                                   "id": "emxwcdfzetazh1",
-                                  "name": "ray2-copy-copy",
+                                  "name": "ray2",
                                   "tag": "div",
                                   "text": "",
                                   "onclick": "",
