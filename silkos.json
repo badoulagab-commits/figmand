@@ -25343,7 +25343,7 @@
                                           "rules": [
                                             {
                                               "p": "display",
-                                              "v": "block"
+                                              "v": "flex"
                                             },
                                             {
                                               "p": "justify-items",
