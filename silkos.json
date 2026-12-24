@@ -4985,7 +4985,7 @@
     },
     {
       "id": "cmy1jiln8dao24",
-      "name": "class",
+      "name": "material-icons",
       "folderId": null,
       "groups": [
         {
@@ -26273,7 +26273,9 @@
                                               "onCreate": "",
                                               "parent": "",
                                               "customKeys": {},
-                                              "classes": [],
+                                              "classes": [
+                                                "cmy1jiln8dao24"
+                                              ],
                                               "groups": [
                                                 {
                                                   "id": "gmxnfc6z6u7xl1",
