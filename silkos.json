@@ -25174,7 +25174,7 @@
                                         },
                                         {
                                           "p": "justify-content",
-                                          "v": "flex-start"
+                                          "v": "flex-end"
                                         },
                                         {
                                           "p": "align-items",
