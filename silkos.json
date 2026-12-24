@@ -24881,6 +24881,10 @@
                                             {
                                               "p": "box-sizing",
                                               "v": "border-box"
+                                            },
+                                            {
+                                              "p": "border-radius",
+                                              "v": "3px solid transparent"
                                             }
                                           ]
                                         },
