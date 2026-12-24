@@ -93,7 +93,7 @@
       "id": "fmy1jpzpxm82ds",
       "name": "material-icons",
       "format": "woff2",
-      "weight": "100 900",
+      "weight": "normal",
       "style": "normal",
       "url": "https://fonts.gstatic.com/s/materialicons/v145/flUhRq6tzZclQEJ-Vdg-IuiaDsNc.woff2",
       "fileName": "https://fonts.gstatic.com/s/materialicons/v145/flUhRq6tzZclQEJ-Vdg-IuiaDsNc.woff2"
@@ -20624,6 +20624,7 @@
                             }
                           ],
                           "states": {},
+                          "editorForceShow": true,
                           "children": [
                             {
                               "id": "emxwcdfzelm96l",
@@ -23262,8 +23263,7 @@
                               "kind": "element"
                             }
                           ],
-                          "kind": "element",
-                          "editorForceShow": true
+                          "kind": "element"
                         },
                         {
                           "id": "emxwcdfzf8g3tx",
@@ -26157,7 +26157,7 @@
                                               "id": "emxxsaoj13nh5t",
                                               "name": "check",
                                               "tag": "div",
-                                              "text": "\\ue5ca",
+                                              "text": "&#xe5ca;",
                                               "onclick": "",
                                               "onfocus": "",
                                               "onscroll": "",
@@ -26166,7 +26166,9 @@
                                               "onCreate": "",
                                               "parent": "",
                                               "customKeys": {},
-                                              "classes": [],
+                                              "classes": [
+                                                "raw:material-icons"
+                                              ],
                                               "groups": [
                                                 {
                                                   "id": "gmxnfc6z6u7xl1",
@@ -26418,7 +26420,6 @@
                                     },
                                     {
                                       "id": "emxxsaoiyqackv",
-                                      "kind": "element",
                                       "name": "scroll-bar",
                                       "tag": "div",
                                       "text": "",
@@ -26586,7 +26587,8 @@
                                         }
                                       ],
                                       "states": {},
-                                      "children": []
+                                      "children": [],
+                                      "kind": "element"
                                     }
                                   ],
                                   "kind": "element"
