@@ -743,7 +743,7 @@
           "rules": [
             {
               "p": "outline-color",
-              "v": "white"
+              "v": "rgba(256,256,2561)"
             }
           ]
         },
