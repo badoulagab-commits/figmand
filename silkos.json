@@ -25058,7 +25058,11 @@
                                               "rules": [
                                                 {
                                                   "p": "rotate",
-                                                  "v": "-45deg"
+                                                  "v": "-35deg"
+                                                },
+                                                {
+                                                  "p": "animation",
+                                                  "v": "focus_rotate-8s 1.2s ease-in-out infinite"
                                                 }
                                               ]
                                             },
