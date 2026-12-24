@@ -88,6 +88,15 @@
       "url": "./fonts/sst-ultralight.woff",
       "outputUrl": "http://127.0.0.1:8765/app/fonts/sst-ultralight.woff",
       "fileName": "./fonts/sst-ultralight.woff"
+    },
+    {
+      "id": "fmy1jpzpxm82ds",
+      "name": "material-icons",
+      "format": "woff2",
+      "weight": "100 900",
+      "style": "normal",
+      "url": "https://fonts.gstatic.com/s/materialicons/v145/flUhRq6tzZclQEJ-Vdg-IuiaDsNc.woff2",
+      "fileName": "https://fonts.gstatic.com/s/materialicons/v145/flUhRq6tzZclQEJ-Vdg-IuiaDsNc.woff2"
     }
   ],
   "savedGroups": [
