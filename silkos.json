@@ -25681,7 +25681,7 @@
                                           "onCreate": "",
                                           "parent": "",
                                           "customKeys": {
-                                            "unfocus": "const target = document.querySelector('#root > #app > #scene > #startup > #footerLayout > #right'); if (target) {   target.classList.add('hide-opac'); }"
+                                            "blur": "const target = document.querySelector('#root > #app > #scene > #startup > #footerLayout > #right'); if (target) {   target.classList.add('hide-opac'); }"
                                           },
                                           "classes": [
                                             "cmxvxmn2h9moke"
