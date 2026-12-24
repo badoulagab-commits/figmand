@@ -341,6 +341,20 @@
   .code-ov-meta { font-size:.76rem; color:var(--muted); font-family:ui-monospace,Consolas,monospace; }
   .code-ov-tools { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
   .code-ov-tools button { padding:4px 9px; font-size:.78rem; }
+  .code-ov-lang { width:auto !important; margin-bottom:0 !important; padding:3px 6px !important; font-size:.76rem !important; }
+  .code-ov-badge { font:600 .68rem ui-monospace,Consolas,monospace; color:var(--muted); border:1px solid var(--line);
+                   border-radius:4px; padding:1px 6px; line-height:1.45; white-space:nowrap; }
+  .code-ov-badge.is-monaco { color:var(--accent); border-color:color-mix(in srgb, var(--accent) 45%, var(--line)); }
+  .code-ov-editor-host { flex:1 1 auto; min-height:0; display:flex; flex-direction:column; position:relative;
+                         border:1px solid var(--line); border-radius:6px; overflow:hidden; background:var(--surface); }
+  .code-ov-editor-host .code-ov-ta,
+  .code-ov-editor-host .code-ov-pre { border:0 !important; border-radius:0 !important; }
+  .monaco-mount { flex:1 1 auto; min-height:0; width:100%; height:100%; }
+  .fn-monaco-box { position:relative; display:flex; flex-direction:column; border:1px solid var(--line);
+                   border-radius:6px; overflow:hidden; background:var(--surface); min-height:142px; height:142px; resize:vertical; }
+  .fn-monaco-box.is-preview { min-height:180px; height:190px; }
+  .fn-monaco-box textarea { border:0 !important; border-radius:0 !important; height:100% !important; min-height:0 !important; flex:1 1 auto !important; resize:none !important; }
+  .fn-monaco-box pre { border:0 !important; border-radius:0 !important; height:100% !important; max-height:none !important; margin:0 !important; flex:1 1 auto; }
   .code-ov-ta { flex:1 1 auto !important; min-height:0 !important; height:100%; overflow:auto; resize:none !important;
                 font:13.5px/1.6 ui-monospace,Consolas,monospace !important; padding:14px !important; margin-bottom:0 !important;
                 tab-size:2; white-space:pre; }
@@ -9286,6 +9300,420 @@
     }
   }
 
+  /* ---------- Monaco Editor (VS Code JS language engine) ---------- */
+  const MONACO_VS_BASE = 'https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs';
+  const CODE_LANG_OPTIONS = [
+    { value: 'javascript', label: 'JS' },
+    { value: 'json', label: 'JSON' },
+    { value: 'html', label: 'HTML' },
+    { value: 'css', label: 'CSS' },
+    { value: 'plaintext', label: 'Text' }
+  ];
+  let _monacoPromise = null;
+  let _monacoExtraLibDisp = null;
+  let _monacoCompletionDisp = null;
+  let _monacoWorkerUrl = null;
+  const _activeMonacoEditors = new Set();
+
+  function currentMonacoTheme() {
+    return document.documentElement.getAttribute('data-theme') === 'dark' ? 'vs-dark' : 'vs';
+  }
+
+  function syncMonacoTheme() {
+    if (!window.monaco || !window.monaco.editor) return;
+    try { window.monaco.editor.setTheme(currentMonacoTheme()); } catch (e) {}
+  }
+
+  function detectCodeLanguage(val, fallback = 'javascript') {
+    const s = String(val ?? '').trim();
+    if (!s) return fallback;
+    if ((s.startsWith('{') && s.endsWith('}')) || (s.startsWith('[') && s.endsWith(']'))) {
+      try { JSON.parse(s); return 'json'; } catch (e) {}
+    }
+    if (/^<[a-zA-Z!][\s\S]*>/.test(s) && !/^<\s*=/.test(s)) return 'html';
+    return fallback;
+  }
+
+  function buildProjectMonacoLib() {
+    const groups = (typeof collectProjectElementPathGroups === 'function')
+      ? collectProjectElementPathGroups(P())
+      : [];
+    const seen = new Set();
+    const selUnion = [];
+    groups.forEach(g => {
+      (g.entries || []).forEach(en => {
+        if (!en.selector || seen.has(en.selector)) return;
+        seen.add(en.selector);
+        selUnion.push(en.selector);
+      });
+    });
+    const selectorType = selUnion.length
+      ? selUnion.slice(0, 120).map(s => JSON.stringify(s)).join(' | ') + ' | (string & {})'
+      : 'string';
+    return `
+interface ScreenItem {
+  type?: string;
+  id?: string;
+  class?: string;
+  onclick?: string | ((event?: Event) => any);
+  onfocus?: string | ((event?: Event) => any);
+  onscroll?: string | ((event?: Event) => any);
+  onshow?: string | ((event?: Event) => any);
+  onhide?: string | ((event?: Event) => any);
+  onCreate?: string | ((item: ScreenItem) => boolean);
+  innerHTML?: string;
+  parent?: string;
+  customKeys?: Record<string, any>;
+  css?: Record<string, string>;
+  [key: string]: any;
+}
+declare const item: ScreenItem;
+declare const event: Event;
+declare function buildItemElement(item: ScreenItem, styleBlocks: string[], doc?: Document): HTMLElement | null;
+declare function renderFromJson(json: { css?: string; items?: ScreenItem[] }, doc?: Document): { css: string; nodes: Record<string, HTMLElement> } | undefined;
+declare function createElementFromJson(json: { css?: string; items?: ScreenItem[] }, targetId: string, options?: any): HTMLElement | null;
+interface Document {
+  querySelector(selectors: ${selectorType}): Element | null;
+  querySelectorAll(selectors: ${selectorType}): NodeListOf<Element>;
+}
+`;
+  }
+
+  function refreshMonacoProjectIntel(monaco) {
+    if (!monaco || !monaco.languages || !monaco.languages.typescript) return;
+    try {
+      const js = monaco.languages.typescript.javascriptDefaults;
+      if (_monacoExtraLibDisp) { _monacoExtraLibDisp.dispose(); _monacoExtraLibDisp = null; }
+      _monacoExtraLibDisp = js.addExtraLib(buildProjectMonacoLib(), 'ts:screen-designer-project.d.ts');
+    } catch (e) {}
+
+    try {
+      if (_monacoCompletionDisp) { _monacoCompletionDisp.dispose(); _monacoCompletionDisp = null; }
+      _monacoCompletionDisp = monaco.languages.registerCompletionItemProvider('javascript', {
+        triggerCharacters: ['\'', '"', '#', '.'],
+        provideCompletionItems(model, position) {
+          const word = model.getWordUntilPosition(position);
+          const linePrefix = model.getLineContent(position.lineNumber).slice(0, position.column - 1);
+          const range = {
+            startLineNumber: position.lineNumber,
+            endLineNumber: position.lineNumber,
+            startColumn: word.startColumn,
+            endColumn: word.endColumn
+          };
+          const suggestions = [];
+          const inSelectorCall = /(?:querySelector|querySelectorAll)\s*\(\s*['"][^'"]*$/.test(linePrefix);
+          const inGetByIdCall = /getElementById\s*\(\s*['"][^'"]*$/.test(linePrefix);
+          const groups = (typeof collectProjectElementPathGroups === 'function')
+            ? collectProjectElementPathGroups(P())
+            : [];
+          const seen = new Set();
+          groups.forEach(g => {
+            (g.entries || []).forEach(en => {
+              if (!en.selector || seen.has(en.selector)) return;
+              seen.add(en.selector);
+              if (inSelectorCall) {
+                suggestions.push({
+                  label: en.selector,
+                  kind: monaco.languages.CompletionItemKind.Value,
+                  detail: en.path || g.label,
+                  insertText: en.selector,
+                  range
+                });
+              } else if (inGetByIdCall) {
+                const m = String(en.selector).match(/#([A-Za-z0-9_-]+)\s*$/);
+                if (m) {
+                  suggestions.push({
+                    label: m[1],
+                    kind: monaco.languages.CompletionItemKind.Value,
+                    detail: en.path || g.label,
+                    insertText: m[1],
+                    range
+                  });
+                }
+              }
+            });
+          });
+          if (!inSelectorCall && !inGetByIdCall) {
+            const snippetList = [
+              {
+                label: 'qsTarget',
+                detail: 'Select an element with document.querySelector',
+                insertText: "const ${1:target} = document.querySelector('${2:#id}');\nif (${1:target}) {\n  $0\n}"
+              },
+              {
+                label: 'setOnclick',
+                detail: 'Set onclick handler attribute on element',
+                insertText: "${1:target}.setAttribute('onclick', '$0');"
+              },
+              {
+                label: 'setOnshow',
+                detail: 'Set onshow handler attribute on element',
+                insertText: "${1:target}.setAttribute('onshow', '$0');"
+              },
+              {
+                label: 'setOnhide',
+                detail: 'Set onhide handler attribute on element',
+                insertText: "${1:target}.setAttribute('onhide', '$0');"
+              },
+              {
+                label: 'onCreateFn',
+                detail: 'onCreate arrow function template',
+                insertText: '(item) => {\n  $0\n  return true;\n}'
+              }
+            ];
+            snippetList.forEach(sn => {
+              suggestions.push({
+                label: sn.label,
+                kind: monaco.languages.CompletionItemKind.Snippet,
+                detail: sn.detail,
+                insertText: sn.insertText,
+                insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+                range
+              });
+            });
+          }
+          return { suggestions };
+        }
+      });
+    } catch (e) {}
+  }
+
+  function ensureMonaco() {
+    if (window.monaco && window.monaco.editor) {
+      refreshMonacoProjectIntel(window.monaco);
+      return Promise.resolve(window.monaco);
+    }
+    if (_monacoPromise) return _monacoPromise;
+    if (typeof window === 'undefined' || !document.head || typeof document.head.appendChild !== 'function') {
+      return Promise.reject(new Error('Monaco unavailable in this environment'));
+    }
+    _monacoPromise = new Promise((resolve, reject) => {
+      let settled = false;
+      const done = (fn, arg) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        if (fn === reject) _monacoPromise = null;
+        fn(arg);
+      };
+      const timer = setTimeout(() => done(reject, new Error('Monaco load timeout')), 9000);
+
+      try {
+        if (!_monacoWorkerUrl && typeof Blob === 'function' && typeof URL !== 'undefined' && URL.createObjectURL) {
+          const workerCode = `self.MonacoEnvironment = { baseUrl: ${JSON.stringify(MONACO_VS_BASE.replace(/\/vs$/, '/'))} }; importScripts(${JSON.stringify(MONACO_VS_BASE + '/base/worker/workerMain.js')});`;
+          _monacoWorkerUrl = URL.createObjectURL(new Blob([workerCode], { type: 'text/javascript' }));
+        }
+        window.MonacoEnvironment = {
+          getWorkerUrl: () => _monacoWorkerUrl || (MONACO_VS_BASE + '/base/worker/workerMain.js')
+        };
+      } catch (e) {}
+
+      const bootAmd = () => {
+        const req = window.require;
+        if (!req || typeof req.config !== 'function') {
+          done(reject, new Error('Monaco loader missing'));
+          return;
+        }
+        try {
+          req.config({ paths: { vs: MONACO_VS_BASE } });
+          req(['vs/editor/editor.main'], () => {
+            const monaco = window.monaco;
+            if (!monaco || !monaco.editor) {
+              done(reject, new Error('Monaco init failed'));
+              return;
+            }
+            try {
+              const js = monaco.languages.typescript.javascriptDefaults;
+              js.setEagerModelSync(true);
+              js.setDiagnosticsOptions({
+                noSemanticValidation: true,
+                noSyntaxValidation: false
+              });
+              js.setCompilerOptions({
+                target: monaco.languages.typescript.ScriptTarget.ESNext,
+                allowNonTsExtensions: true,
+                allowJs: true,
+                checkJs: false,
+                noLib: false
+              });
+            } catch (e) {}
+            refreshMonacoProjectIntel(monaco);
+            done(resolve, monaco);
+          }, err => done(reject, err || new Error('Monaco require failed')));
+        } catch (e) {
+          done(reject, e);
+        }
+      };
+
+      if (window.require && typeof window.require.config === 'function') {
+        bootAmd();
+        return;
+      }
+      const script = document.createElement('script');
+      script.src = MONACO_VS_BASE + '/loader.js';
+      script.async = true;
+      script.crossOrigin = 'anonymous';
+      script.onload = bootAmd;
+      script.onerror = () => done(reject, new Error('Could not load Monaco CDN'));
+      document.head.appendChild(script);
+    });
+    return _monacoPromise;
+  }
+
+  function mountMonacoField({
+    host,
+    fallbackEl,
+    initialValue = '',
+    language = 'javascript',
+    readOnly = false,
+    wrapOn = true,
+    fontSize = 13,
+    lineNumbers = 'on',
+    onChange,
+    onCtrlEnter,
+    onStateChange
+  }) {
+    let editor = null;
+    let model = null;
+    let disposed = false;
+    let suppressChange = false;
+    let curLang = language || 'javascript';
+    let curWrap = !!wrapOn;
+    let mountEl = null;
+
+    const getFallbackVal = () => {
+      if (readOnly) {
+        const codeNode = fallbackEl.querySelector ? fallbackEl.querySelector('code') : null;
+        return codeNode ? (codeNode.textContent || '') : (fallbackEl.textContent || '');
+      }
+      return fallbackEl.value ?? '';
+    };
+    const setFallbackVal = val => {
+      const s = String(val ?? '');
+      if (readOnly) {
+        const codeNode = fallbackEl.querySelector ? fallbackEl.querySelector('code') : null;
+        if (codeNode) codeNode.textContent = s || '// (empty)';
+        else fallbackEl.textContent = s || '// (empty)';
+      } else {
+        fallbackEl.value = s;
+      }
+    };
+
+    const ctrl = {
+      isMonaco: () => !!editor,
+      getLanguage: () => curLang,
+      getValue: () => (editor ? editor.getValue() : getFallbackVal()),
+      setValue: val => {
+        const s = String(val ?? '');
+        setFallbackVal(s);
+        if (editor) {
+          if (editor.getValue() !== s) {
+            suppressChange = true;
+            try { editor.setValue(s); } finally { suppressChange = false; }
+          }
+        }
+      },
+      setWrap: on => {
+        curWrap = !!on;
+        if (fallbackEl.classList) fallbackEl.classList.toggle('is-wrap', curWrap);
+        if (editor) editor.updateOptions({ wordWrap: curWrap ? 'on' : 'off' });
+      },
+      setLanguage: lang => {
+        curLang = lang || 'javascript';
+        if (model && window.monaco && window.monaco.editor) {
+          try { window.monaco.editor.setModelLanguage(model, curLang); } catch (e) {}
+        }
+      },
+      focus: () => {
+        if (editor) editor.focus();
+        else if (!readOnly && fallbackEl.focus) fallbackEl.focus();
+      },
+      format: () => {
+        if (!editor || readOnly) return;
+        const act = editor.getAction('editor.action.formatDocument');
+        if (act) act.run().catch(() => {});
+      },
+      isWidgetOpen: () => {
+        if (!editor || !host.querySelector) return false;
+        return !!host.querySelector('.suggest-widget.visible, .find-widget.visible, .parameter-hints-widget.visible');
+      },
+      dispose: () => {
+        disposed = true;
+        if (editor) {
+          _activeMonacoEditors.delete(editor);
+          try { editor.dispose(); } catch (e) {}
+          editor = null;
+        }
+        if (model) {
+          try { model.dispose(); } catch (e) {}
+          model = null;
+        }
+        if (mountEl && mountEl.remove) mountEl.remove();
+        mountEl = null;
+      }
+    };
+
+    if (onStateChange) onStateChange('loading');
+    ensureMonaco().then(monaco => {
+      if (disposed) return;
+      const liveVal = readOnly ? (getFallbackVal() === '// (empty)' ? String(initialValue ?? '') : getFallbackVal()) : getFallbackVal();
+      mountEl = h('div', { class: 'monaco-mount' });
+      host.append(mountEl);
+      const extMap = { javascript: 'js', json: 'json', html: 'html', css: 'css', plaintext: 'txt' };
+      const uri = monaco.Uri.parse(`inmemory://figmand/${Date.now()}-${Math.random().toString(36).slice(2)}.${extMap[curLang] || 'js'}`);
+      model = monaco.editor.createModel(liveVal, curLang, uri);
+      editor = monaco.editor.create(mountEl, {
+        model,
+        theme: currentMonacoTheme(),
+        readOnly: !!readOnly,
+        automaticLayout: true,
+        minimap: { enabled: false },
+        fontSize,
+        fontFamily: 'ui-monospace, Consolas, "Courier New", monospace',
+        lineNumbers,
+        tabSize: 2,
+        insertSpaces: true,
+        wordWrap: curWrap ? 'on' : 'off',
+        scrollBeyondLastLine: false,
+        bracketPairColorization: { enabled: true },
+        autoClosingBrackets: 'always',
+        autoClosingQuotes: 'always',
+        formatOnPaste: true,
+        quickSuggestions: !readOnly,
+        suggestOnTriggerCharacters: !readOnly,
+        parameterHints: { enabled: !readOnly },
+        folding: true,
+        padding: { top: 8, bottom: 8 },
+        scrollbar: { verticalScrollbarSize: 10, horizontalScrollbarSize: 10 }
+      });
+      _activeMonacoEditors.add(editor);
+      fallbackEl.hidden = true;
+
+      editor.onDidChangeModelContent(() => {
+        if (suppressChange || readOnly) return;
+        const v = editor.getValue();
+        fallbackEl.value = v;
+        if (onChange) onChange(v);
+      });
+
+      if (!readOnly && onCtrlEnter && monaco.KeyMod && monaco.KeyCode) {
+        editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => {
+          onCtrlEnter();
+        });
+      }
+
+      if (onStateChange) onStateChange('monaco');
+      if (!readOnly && document.activeElement === fallbackEl) {
+        editor.focus();
+      }
+    }).catch(() => {
+      if (disposed) return;
+      if (onStateChange) onStateChange('plain');
+    });
+
+    return ctrl;
+  }
+
   function openCodeOverlay({
     title = 'Edit',
     initialValue = '',
@@ -9295,6 +9723,8 @@
     ownerLabel = '',
     readOnly = false,
     allowFnBuilder = false,
+    language = 'javascript',
+    autoDetectLang = false,
     onSave
   }) {
     flushHistory();
@@ -9302,15 +9732,17 @@
     closeColorPop();
     const prev = document.activeElement;
     const initStr = String(initialValue ?? '');
+    let curLang = autoDetectLang ? detectCodeLanguage(initStr, language) : (language || 'javascript');
     let wrapOn = true;
 
     const metaEl = h('span', { class: 'code-ov-meta' });
+    const badgeEl = h('span', { class: 'code-ov-badge' }, 'Loading…');
     const errEl = h('div', { class: 'err', style: 'margin-top:8px; margin-bottom:0;', hidden: true });
     const updateMetaAndErr = val => {
       const s = String(val ?? '');
       const lines = s.length ? s.split(/\r?\n/).length : 0;
       metaEl.textContent = `${lines} line${lines === 1 ? '' : 's'} · ${s.length} char${s.length === 1 ? '' : 's'}`;
-      if (validateJs) {
+      if (validateJs && curLang === 'javascript') {
         const syntaxErr = validateGeneratedJs(s, hookName || 'onclick');
         if (syntaxErr) {
           errEl.textContent = 'Syntax warning: ' + syntaxErr;
@@ -9319,10 +9751,13 @@
           errEl.textContent = '';
           errEl.hidden = true;
         }
+      } else {
+        errEl.textContent = '';
+        errEl.hidden = true;
       }
     };
 
-    const editorEl = readOnly
+    const fallbackEl = readOnly
       ? h('pre', { class: 'code-ov-pre is-wrap' }, h('code', {}, initStr || '// (empty)'))
       : h('textarea', {
           class: 'code-ov-ta is-wrap',
@@ -9333,22 +9768,25 @@
         });
 
     if (!readOnly) {
-      editorEl.addEventListener('input', () => updateMetaAndErr(editorEl.value));
-      editorEl.addEventListener('keydown', ev => {
+      fallbackEl.addEventListener('input', () => updateMetaAndErr(fallbackEl.value));
+      fallbackEl.addEventListener('keydown', ev => {
         if (ev.key === 'Tab') {
           ev.preventDefault();
-          const start = editorEl.selectionStart;
-          const end = editorEl.selectionEnd;
-          const v = editorEl.value;
-          editorEl.value = v.slice(0, start) + '  ' + v.slice(end);
-          editorEl.selectionStart = editorEl.selectionEnd = start + 2;
-          updateMetaAndErr(editorEl.value);
+          const start = fallbackEl.selectionStart;
+          const end = fallbackEl.selectionEnd;
+          const v = fallbackEl.value;
+          fallbackEl.value = v.slice(0, start) + '  ' + v.slice(end);
+          fallbackEl.selectionStart = fallbackEl.selectionEnd = start + 2;
+          updateMetaAndErr(fallbackEl.value);
         }
       });
     }
     updateMetaAndErr(initStr);
 
+    const editorHost = h('div', { class: 'code-ov-editor-host' }, fallbackEl);
+
     let back;
+    let edCtrl = null;
     const isTopModal = () => {
       const all = document.querySelectorAll('.modal-back');
       return all.length && all[all.length - 1] === back;
@@ -9356,18 +9794,40 @@
     const close = () => {
       closeMenu();
       document.removeEventListener('keydown', onKey, true);
+      if (edCtrl) edCtrl.dispose();
       back.remove();
       try { prev && prev.focus && prev.focus(); } catch (e) {}
     };
     const doApply = () => {
-      if (!readOnly && onSave) onSave(editorEl.value);
+      if (!readOnly && onSave) onSave(edCtrl ? edCtrl.getValue() : fallbackEl.value);
       close();
     };
     const onKey = ev => {
       if (!isTopModal()) return;
-      if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); close(); }
-      if (!readOnly && (ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') { ev.preventDefault(); ev.stopPropagation(); doApply(); }
+      if (ev.key === 'Escape') {
+        if (edCtrl && edCtrl.isWidgetOpen()) return;
+        ev.preventDefault(); ev.stopPropagation(); close();
+      }
+      if (!readOnly && (ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') {
+        ev.preventDefault(); ev.stopPropagation(); doApply();
+      }
     };
+
+    const langSel = h('select', { class: 'code-ov-lang', 'aria-label': 'Editor language', title: 'Language mode' },
+      ...CODE_LANG_OPTIONS.map(o => h('option', { value: o.value, selected: o.value === curLang }, o.label))
+    );
+    langSel.addEventListener('change', () => {
+      curLang = langSel.value;
+      if (edCtrl) edCtrl.setLanguage(curLang);
+      updateMetaAndErr(edCtrl ? edCtrl.getValue() : initStr);
+    });
+
+    const formatBtn = h('button', {
+      type: 'button',
+      title: 'Format code (Shift+Alt+F)',
+      hidden: true,
+      onclick: () => { if (edCtrl) edCtrl.format(); }
+    }, 'Format');
 
     const wrapBtn = h('button', {
       type: 'button',
@@ -9376,20 +9836,23 @@
       onclick: () => {
         wrapOn = !wrapOn;
         wrapBtn.setAttribute('aria-pressed', String(wrapOn));
-        editorEl.classList.toggle('is-wrap', wrapOn);
+        if (edCtrl) edCtrl.setWrap(wrapOn);
+        else fallbackEl.classList.toggle('is-wrap', wrapOn);
       }
     }, 'Wrap');
 
     const copyBtn = h('button', {
       type: 'button',
       onclick: async () => {
-        const text = readOnly ? initStr : editorEl.value;
+        const text = readOnly ? initStr : (edCtrl ? edCtrl.getValue() : fallbackEl.value);
         try { await navigator.clipboard.writeText(text); say('Copied'); }
         catch { say('Copy failed'); }
       }
     }, 'Copy');
 
-    const tools = [wrapBtn, copyBtn];
+    const tools = [badgeEl, langSel];
+    if (!readOnly) tools.push(formatBtn);
+    tools.push(wrapBtn, copyBtn);
     if (allowFnBuilder && !readOnly) {
       tools.unshift(h('button', {
         type: 'button',
@@ -9397,9 +9860,10 @@
         onclick: () => openFunctionEditor({
           hookName: hookName || 'value',
           ownerLabel: ownerLabel || '',
-          initialValue: editorEl.value,
+          initialValue: edCtrl ? edCtrl.getValue() : fallbackEl.value,
           onSave: nextCode => {
-            editorEl.value = nextCode;
+            if (edCtrl) edCtrl.setValue(nextCode);
+            else fallbackEl.value = nextCode;
             updateMetaAndErr(nextCode);
           }
         })
@@ -9410,7 +9874,11 @@
     if (!readOnly) {
       actions.push(h('button', {
         type: 'button', class: 'danger',
-        onclick: () => { editorEl.value = ''; updateMetaAndErr(''); editorEl.focus(); }
+        onclick: () => {
+          if (edCtrl) { edCtrl.setValue(''); edCtrl.focus(); }
+          else { fallbackEl.value = ''; fallbackEl.focus(); }
+          updateMetaAndErr('');
+        }
       }, 'Clear'));
       actions.push(h('span', { class: 'spacer' }));
       actions.push(h('button', { type: 'button', onclick: close }, 'Cancel'));
@@ -9438,14 +9906,41 @@
           ),
           h('div', { class: 'code-ov-tools' }, ...tools)
         ),
-        editorEl,
+        editorHost,
         errEl,
         h('div', { class: 'actions', style: 'margin-top:10px;' }, ...actions)
       )
     );
     document.addEventListener('keydown', onKey, true);
     document.body.append(back);
-    if (!readOnly) editorEl.focus();
+    if (!readOnly) fallbackEl.focus();
+
+    edCtrl = mountMonacoField({
+      host: editorHost,
+      fallbackEl,
+      initialValue: initStr,
+      language: curLang,
+      readOnly,
+      wrapOn,
+      fontSize: 13.5,
+      lineNumbers: 'on',
+      onChange: val => updateMetaAndErr(val),
+      onCtrlEnter: doApply,
+      onStateChange: st => {
+        if (st === 'monaco') {
+          badgeEl.textContent = 'VS Code';
+          badgeEl.classList.add('is-monaco');
+          if (!readOnly) formatBtn.hidden = false;
+        } else if (st === 'plain') {
+          badgeEl.textContent = 'Plain';
+          badgeEl.classList.remove('is-monaco');
+          formatBtn.hidden = true;
+        } else {
+          badgeEl.textContent = 'Loading…';
+          badgeEl.classList.remove('is-monaco');
+        }
+      }
+    });
   }
 
   function createCustomKeyRow({ k = '', v = '', ownerLabel = '', onSync, onFlush, onEmpty }) {
@@ -9473,9 +9968,12 @@
       openCodeOverlay({
         title: `Edit ${curKey}${ownerLabel ? ' — ' + ownerLabel : ''}`,
         initialValue: vBtn.dataset.val ?? '',
-        placeholder: 'Type value, HTML, JSON, or JS code…',
+        placeholder: 'Type JS code, JSON, HTML, or plain value…',
         hookName: curKey,
         ownerLabel,
+        language: 'javascript',
+        autoDetectLang: true,
+        validateJs: true,
         allowFnBuilder: true,
         onSave: nextVal => {
           syncBtnUI(nextVal);
@@ -9529,6 +10027,7 @@
     const errEl = h('div', { class: 'err', hidden: true });
     const previewCode = h('code', {});
     const previewPre = h('pre', {}, previewCode);
+    const previewHost = h('div', { class: 'fn-monaco-box is-preview' }, previewPre);
 
     const beforeTa = h('textarea', {
       value: draft.before,
@@ -9536,12 +10035,18 @@
       placeholder: hookName === 'onCreate' ? '// Optional JS at start (e.g. console.log(item));' : '// Optional JS executed before the target actions…',
       'aria-label': 'Custom code before'
     });
+    const beforeHost = h('div', { class: 'fn-monaco-box' }, beforeTa);
     const afterTa = h('textarea', {
       value: draft.after,
       spellcheck: false,
       placeholder: hookName === 'onCreate' ? '// Optional JS at end (e.g. return true;)' : '// Optional JS executed after the target actions…',
       'aria-label': 'Custom code after'
     });
+    const afterHost = h('div', { class: 'fn-monaco-box' }, afterTa);
+
+    let beforeCtrl = null;
+    let afterCtrl = null;
+    let previewCtrl = null;
 
     const wrapChk = h('input', { type: 'checkbox', checked: !!draft.wrapOnCreate });
     const getCompiled = () => {
@@ -9558,7 +10063,9 @@
 
     const syncPreview = () => {
       const out = getCompiled();
-      previewCode.textContent = out || '// (empty — nothing will run)';
+      const text = out || '// (empty — nothing will run)';
+      if (previewCtrl) previewCtrl.setValue(text);
+      else previewCode.textContent = text;
       const syntaxErr = validateGeneratedJs(out, hookName);
       if (syntaxErr) {
         errEl.textContent = 'Syntax warning: ' + syntaxErr;
@@ -9825,6 +10332,9 @@
     const close = () => {
       closeMenu();
       document.removeEventListener('keydown', onKey, true);
+      if (beforeCtrl) beforeCtrl.dispose();
+      if (afterCtrl) afterCtrl.dispose();
+      if (previewCtrl) previewCtrl.dispose();
       back.remove();
       try { prev && prev.focus && prev.focus(); } catch (e) {}
     };
@@ -9837,6 +10347,7 @@
     const onKey = ev => {
       if (!isTopModal()) return;
       if (ev.key === 'Escape') {
+        if ((beforeCtrl && beforeCtrl.isWidgetOpen()) || (afterCtrl && afterCtrl.isWidgetOpen()) || (previewCtrl && previewCtrl.isWidgetOpen())) return;
         ev.preventDefault(); ev.stopPropagation();
         if (document.querySelector('.popup')) { closeMenu(); return; }
         close();
@@ -9856,7 +10367,8 @@
       type: 'button', class: 'danger',
       onclick: () => {
         draft.before = ''; draft.actions = []; draft.after = '';
-        beforeTa.value = ''; afterTa.value = '';
+        if (beforeCtrl) beforeCtrl.setValue(''); else beforeTa.value = '';
+        if (afterCtrl) afterCtrl.setValue(''); else afterTa.value = '';
         renderActions();
       }
     }, 'Clear all');
@@ -9876,9 +10388,15 @@
       title: 'Expand Before code in a large scrollable overlay',
       onclick: () => openCodeOverlay({
         title: `Edit Before — ${hookName}${ownerLabel ? ' (' + ownerLabel + ')' : ''}`,
-        initialValue: beforeTa.value,
+        initialValue: beforeCtrl ? beforeCtrl.getValue() : beforeTa.value,
         placeholder: beforeTa.placeholder,
-        onSave: nextVal => { beforeTa.value = nextVal; draft.before = nextVal; syncPreview(); }
+        language: 'javascript',
+        onSave: nextVal => {
+          draft.before = nextVal;
+          if (beforeCtrl) beforeCtrl.setValue(nextVal);
+          else beforeTa.value = nextVal;
+          syncPreview();
+        }
       })
     }, 'Expand ⤢');
 
@@ -9887,9 +10405,15 @@
       title: 'Expand After code in a large scrollable overlay',
       onclick: () => openCodeOverlay({
         title: `Edit After — ${hookName}${ownerLabel ? ' (' + ownerLabel + ')' : ''}`,
-        initialValue: afterTa.value,
+        initialValue: afterCtrl ? afterCtrl.getValue() : afterTa.value,
         placeholder: afterTa.placeholder,
-        onSave: nextVal => { afterTa.value = nextVal; draft.after = nextVal; syncPreview(); }
+        language: 'javascript',
+        onSave: nextVal => {
+          draft.after = nextVal;
+          if (afterCtrl) afterCtrl.setValue(nextVal);
+          else afterTa.value = nextVal;
+          syncPreview();
+        }
       })
     }, 'Expand ⤢');
 
@@ -9899,6 +10423,7 @@
       onclick: () => openCodeOverlay({
         title: `Output Function Preview — ${hookName}${ownerLabel ? ' (' + ownerLabel + ')' : ''}`,
         initialValue: getCompiled(),
+        language: 'javascript',
         readOnly: true
       })
     }, 'Expand ⤢');
@@ -9909,7 +10434,7 @@
           h('span', {}, 'Before', h('span', { class: 'fn-sub' }, 'Custom code at start')),
           expandBeforeBtn
         ),
-        beforeTa
+        beforeHost
       ),
       h('div', { class: 'fn-ed-block' },
         h('div', { class: 'fn-ed-block-head' },
@@ -9923,14 +10448,14 @@
           h('span', {}, 'After', h('span', { class: 'fn-sub' }, 'Custom code at end')),
           expandAfterBtn
         ),
-        afterTa
+        afterHost
       ),
       h('div', { class: 'fn-preview-wrap' },
         h('div', { class: 'fn-ed-block-head' },
           h('span', {}, 'Output Function Preview'),
           h('div', { class: 'fn-ed-head-tools' }, wrapRow, expandPreviewBtn, copyPreviewBtn)
         ),
-        previewPre,
+        previewHost,
         errEl
       )
     );
@@ -9951,6 +10476,40 @@
     );
     document.addEventListener('keydown', onKey, true);
     document.body.append(back);
+
+    beforeCtrl = mountMonacoField({
+      host: beforeHost,
+      fallbackEl: beforeTa,
+      initialValue: draft.before,
+      language: 'javascript',
+      wrapOn: true,
+      fontSize: 12.5,
+      lineNumbers: 'on',
+      onChange: val => { draft.before = val; syncPreview(); },
+      onCtrlEnter: doSave
+    });
+    afterCtrl = mountMonacoField({
+      host: afterHost,
+      fallbackEl: afterTa,
+      initialValue: draft.after,
+      language: 'javascript',
+      wrapOn: true,
+      fontSize: 12.5,
+      lineNumbers: 'on',
+      onChange: val => { draft.after = val; syncPreview(); },
+      onCtrlEnter: doSave
+    });
+    previewCtrl = mountMonacoField({
+      host: previewHost,
+      fallbackEl: previewPre,
+      initialValue: getCompiled() || '// (empty — nothing will run)',
+      language: 'javascript',
+      readOnly: true,
+      wrapOn: true,
+      fontSize: 12.5,
+      lineNumbers: 'on'
+    });
+
     if (draft.actions.length) {
       const firstSel = actListEl.querySelector('select');
       if (firstSel) firstSel.focus();
@@ -10841,6 +11400,7 @@ function createElementFromJson(json, targetId, options = {}) {
     themeBtn.title = t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
     const metaTheme = $('metaThemeColor');
     if (metaTheme) metaTheme.setAttribute('content', t === 'dark' ? '#1c2027' : '#ffffff');
+    if (typeof syncMonacoTheme === 'function') syncMonacoTheme();
   }
   const initTheme = store.get('sd.theme', null) ||
     (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');

@@ -1,4 +1,5 @@
-const CACHE_NAME = 'figmand-pwa-v2';
+const CACHE_NAME = 'figmand-pwa-v3';
+const MONACO_CDN_PREFIX = 'https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -31,6 +32,21 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
+  if (url.href.startsWith(MONACO_CDN_PREFIX)) {
+    event.respondWith(
+      caches.match(req).then((cached) => {
+        if (cached) return cached;
+        return fetch(req).then((res) => {
+          if (res && res.status === 200) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+          }
+          return res;
+        }).catch(() => cached);
+      })
+    );
+    return;
+  }
   if (url.origin !== self.location.origin) return;
 
   const isNavOrData =
