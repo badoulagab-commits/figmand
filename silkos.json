@@ -25771,7 +25771,7 @@
                                               "rules": [
                                                 {
                                                   "p": "transition",
-                                                  "v": "all 1s ease-in"
+                                                  "v": "all .4s ease-in"
                                                 }
                                               ]
                                             },
