@@ -24078,7 +24078,7 @@
                                   "text": "",
                                   "onclick": "",
                                   "onfocus": "if(!this.focusrotate){this.focusrotate=this.children[0].children[0]}\nthis.focusrotate.style.setProperty('animation','focus_rotate-8s 8s ease-in-out infinite','important');",
-                                  "onscroll": "if(!this.busy){\nthis.busy=true;\nthis.classList.add('focus-border');\nthis.focusrotate.style.setProperty('top','0','important');\nthis.focusrotate.style.setProperty('animation','none','important');\nthis.offsetWidth;\nswitch(this.direction||'UP'){\ncase 'UP':\nthis.focusrotate.style.setProperty('animation','focus_rotate-2s-down .8s ease-in infinite','important');\nbreak;\ncase 'DOWN':\nthis.focusrotate.style.setProperty('animation','focus_rotate-2s .8s ease-in infinite','important');\nbreak;\n}\nthis.offsetWidth;\n}",
+                                  "onscroll": "if(!this.busy){\nthis.busy=true;\nthis.classList.add('focus-border');\nthis.style.setProperty('animation','none','important');\nthis.focusrotate.style.setProperty('top','0','important');\nthis.focusrotate.style.setProperty('animation','none','important');\nthis.offsetWidth;\nswitch(this.direction||'UP'){\ncase 'UP':\nthis.focusrotate.style.setProperty('animation','focus_rotate-2s-down .8s ease-in infinite','important');\nbreak;\ncase 'DOWN':\nthis.focusrotate.style.setProperty('animation','focus_rotate-2s .8s ease-in infinite','important');\nbreak;\n}\nthis.offsetWidth;\n}",
                                   "onshow": "",
                                   "onhide": "",
                                   "onCreate": "",
