@@ -25674,7 +25674,7 @@
                                           "tag": "div",
                                           "text": "",
                                           "onclick": "",
-                                          "onfocus": "setTimeout(()=>{\n\nconst target = document.querySelector('#root > #app > #scene > #startup > #footerLayout > #right');\nif (target) {\n  target.classList.remove('hide-opac');\n}\n\n},400);",
+                                          "onfocus": "setTimeout(()=>{\n\nconst target = document.querySelector('#root > #app > #scene > #startup > #footerLayout > #right');\nif (target) {\n  target.classList.remove('hide-opac');\n}\n\n},1000);",
                                           "onscroll": "",
                                           "onshow": "",
                                           "onhide": "",
