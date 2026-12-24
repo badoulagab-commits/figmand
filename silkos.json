@@ -24884,7 +24884,7 @@
                                             },
                                             {
                                               "p": "border-radius",
-                                              "v": "3px solid transparent"
+                                              "v": "3px solid rgba(1,1,1,0))"
                                             }
                                           ]
                                         },
