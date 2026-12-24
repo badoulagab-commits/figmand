@@ -25306,10 +25306,6 @@
                                               "v": "98%"
                                             },
                                             {
-                                              "p": "height",
-                                              "v": "100%"
-                                            },
-                                            {
                                               "p": "position",
                                               "v": "relative"
                                             },
@@ -25356,14 +25352,6 @@
                                             {
                                               "p": "overflow",
                                               "v": "visible"
-                                            },
-                                            {
-                                              "p": "flex-direction",
-                                              "v": "column"
-                                            },
-                                            {
-                                              "p": "flex-wrap",
-                                              "v": "wrap"
                                             }
                                           ]
                                         },
