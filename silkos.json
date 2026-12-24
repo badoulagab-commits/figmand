@@ -213,7 +213,7 @@
       "id": "fld_mxptms431i873",
       "name": "navigation",
       "parentId": null,
-      "expanded": false
+      "expanded": true
     },
     {
       "id": "fld_mxptn3wdquyd5",
@@ -727,6 +727,33 @@
             {
               "p": "transform",
               "v": " translateY(-100%)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "amy17ssgc85uoz",
+      "name": "anim",
+      "folderId": "fld_mxptms431i873",
+      "steps": [
+        {
+          "id": "kmy17ssgcsl3yj",
+          "offset": "0%",
+          "rules": [
+            {
+              "p": "opacity",
+              "v": "0"
+            }
+          ]
+        },
+        {
+          "id": "kmy17ssgcs5661",
+          "offset": "100%",
+          "rules": [
+            {
+              "p": "opacity",
+              "v": "1"
             }
           ]
         }
