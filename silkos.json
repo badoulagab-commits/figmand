@@ -25179,11 +25179,15 @@
                                         },
                                         {
                                           "p": "justify-content",
-                                          "v": "flex-start"
+                                          "v": "flex-end"
                                         },
                                         {
                                           "p": "align-items",
                                           "v": "flex-start"
+                                        },
+                                        {
+                                          "p": "flex-wrap",
+                                          "v": "nowrap"
                                         }
                                       ]
                                     },
