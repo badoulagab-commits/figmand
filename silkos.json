@@ -24790,7 +24790,7 @@
                                             },
                                             {
                                               "p": "width",
-                                              "v": "100%"
+                                              "v": "inherit"
                                             },
                                             {
                                               "p": "z-index",
@@ -25059,10 +25059,6 @@
                                                 {
                                                   "p": "rotate",
                                                   "v": "-35deg"
-                                                },
-                                                {
-                                                  "p": "animation",
-                                                  "v": "focus_rotate-8s 1.2s ease-in-out infinite"
                                                 }
                                               ]
                                             },
