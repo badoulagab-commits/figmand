@@ -752,7 +752,7 @@
           "offset": "100%",
           "rules": [
             {
-              "p": "opacity",
+              "p": "outline_",
               "v": "1"
             }
           ]
