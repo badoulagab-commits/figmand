@@ -18409,12 +18409,7 @@
                         "filter",
                         "cursor"
                       ],
-                      "rules": [
-                        {
-                          "p": "background-color",
-                          "v": "rgb(22, 24, 37)"
-                        }
-                      ]
+                      "rules": []
                     },
                     {
                       "id": "gmxpwlnbp5wowo",
@@ -26254,7 +26249,7 @@
                                                   "rules": [
                                                     {
                                                       "p": "font-size",
-                                                      "v": "3vh"
+                                                      "v": "4vh"
                                                     },
                                                     {
                                                       "p": "font-family",
