@@ -23995,7 +23995,7 @@
                                     },
                                     {
                                       "p": "display",
-                                      "v": "inline-flex"
+                                      "v": "block"
                                     },
                                     {
                                       "p": "justify-content",
