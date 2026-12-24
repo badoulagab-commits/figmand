@@ -4703,7 +4703,7 @@
             },
             {
               "p": "outline-color",
-              "v": "transparent"
+              "v": "rgba(0,0,0,0)"
             }
           ]
         },
@@ -4739,7 +4739,7 @@
           "rules": []
         }
       ],
-      "css": "border-radius: 20%; outline-color: transparent;"
+      "css": "border-radius: 20%; outline-color: rgba(0,0,0,0);"
     },
     {
       "id": "cmy0432wmgy7o2",
