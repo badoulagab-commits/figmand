@@ -25680,9 +25680,7 @@
                                           "onhide": "",
                                           "onCreate": "",
                                           "parent": "",
-                                          "customKeys": {
-                                            "unfocus": ""
-                                          },
+                                          "customKeys": {},
                                           "classes": [
                                             "cmxvxmn2h9moke"
                                           ],
