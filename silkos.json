@@ -744,6 +744,10 @@
             {
               "p": "outline",
               "v": "1px solid rgba(256,256,2561)"
+            },
+            {
+              "p": "outline-offset",
+              "v": "-1px"
             }
           ]
         },
