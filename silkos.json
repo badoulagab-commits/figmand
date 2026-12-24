@@ -734,18 +734,13 @@
     },
     {
       "id": "amy17ssgc85uoz",
-      "name": "anim",
+      "name": "border_anim",
       "folderId": "fld_mxptms431i873",
       "steps": [
         {
           "id": "kmy17ssgcsl3yj",
           "offset": "0%",
-          "rules": [
-            {
-              "p": "opacity",
-              "v": "0"
-            }
-          ]
+          "rules": []
         },
         {
           "id": "kmy17ssgcs5661",
