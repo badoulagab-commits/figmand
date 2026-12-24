@@ -24114,7 +24114,7 @@
                                   "onCreate": "",
                                   "parent": "",
                                   "customKeys": {
-                                    "unfocus": "setTimeout(()=>{ this.focusrotate.style.setProperty('border-radius','0%','important'); this.busy =false; setTimeout(()=>{ if(!this.busy){ this.focusrotate.style.setProperty('animation','none','important'); this.focusrotate.style.setProperty('top','-400%','important'); this.focusrotate.offsetWidth; this.focusrotate.style.setProperty('animation','focus_rotate-8s 6s ease-in-out infinite','important'); this.focusrotate.offsetWidth; this.classList.remove('focus-border'); this.style.setProperty('animation','border_anim 4s alternate infinite','important'); } },400); },33);"
+                                    "unfocus": "setTimeout(()=>{ this.focusrotate.style.setProperty('border-radius','0%','important'); this.busy =false; setTimeout(()=>{ if(!this.busy){ this.focusrotate.style.setProperty('animation','none','important'); this.focusrotate.style.setProperty('top','-400%','important'); this.focusrotate.offsetWidth; this.focusrotate.style.setProperty('animation','focus_rotate-8s 6s ease-in-out infinite','important'); this.focusrotate.offsetWidth; this.classList.remove('focus-border'); this.style.setProperty('animation','border_anim 4s alternate infinite','important');if(document){ const target = document.querySelector('#root > #app > #scene > #startup > #footerLayout > #right'); if (target) {   target.classList.add('hide-opac'); }} } },400); },33);"
                                   },
                                   "classes": [],
                                   "groups": [
