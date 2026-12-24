@@ -24240,8 +24240,7 @@
                                         "filter",
                                         "cursor",
                                         "outline-offset",
-                                        "outline-color",
-                                        "border-right"
+                                        "outline-color"
                                       ],
                                       "rules": [
                                         {
@@ -25304,7 +25303,7 @@
                                             },
                                             {
                                               "p": "width",
-                                              "v": "100%"
+                                              "v": "98%"
                                             },
                                             {
                                               "p": "position",
