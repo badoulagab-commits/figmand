@@ -26433,11 +26433,11 @@
                                             },
                                             {
                                               "p": "z-index",
-                                              "v": "1"
+                                              "v": "9"
                                             },
                                             {
                                               "p": "right",
-                                              "v": "10%"
+                                              "v": "0"
                                             }
                                           ]
                                         },
@@ -26459,12 +26459,7 @@
                                             "visibility",
                                             "opacity"
                                           ],
-                                          "rules": [
-                                            {
-                                              "p": "display",
-                                              "v": "block"
-                                            }
-                                          ]
+                                          "rules": []
                                         },
                                         {
                                           "id": "gmxr6dnauavxaw",
