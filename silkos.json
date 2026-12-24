@@ -24884,7 +24884,7 @@
                                             },
                                             {
                                               "p": "border",
-                                              "v": "4px solid rgba(1,1,1,0)"
+                                              "v": "5px solid rgba(1,1,1,0)"
                                             }
                                           ]
                                         },
@@ -25271,7 +25271,7 @@
                                       "tag": "div",
                                       "text": "",
                                       "onclick": "",
-                                      "onfocus": "",
+                                      "onfocus": "if(!this.bar){this.bar =this.parentElement.children[1];}\nif(!this.child){this.child = this.children[0].getBoundingClientRect()}\nconst rect = this.getBoundingClientRect();\nconst prect = this.parentElement.getBoundingClientRect();\nthis.bar.setProperty('height',((rect.height / prect.height) * 100).toString()+'%','important');",
                                       "onscroll": "",
                                       "onshow": "",
                                       "onhide": "",
