@@ -25272,7 +25272,7 @@
                                       "text": "",
                                       "onclick": "",
                                       "onfocus": "if(!this.bar){this.bar = this.parentElement.children[1];}\nif(!this.child){this.child = this.children[0].getBoundingClientRect()}\nconst rect = this.getBoundingClientRect();\nconst prect = this.parentElement.getBoundingClientRect();\nthis.rect = rect;\nthis.prect = prect; \nthis.bar.style.setProperty('height',((rect.height / prect.height) * 100).toString()+'%','important');",
-                                      "onscroll": "",
+                                      "onscroll": "if(this.focusedEl){\nconst rect = this.getBoundingClientRect();\nconst prect = this.parentElement.getBoundingClientRect();\nif(rect.height<=prect.height){return true;}\n\nconst crect = this.focusedEl.getBoundingClientRect();\nif(rect.top==prect.top&&crect.bottom<=prect.height/2){return true}\n\n\nconst diff = rect.height - prect.height; \nthis.style.setProperty('transform','translateY('+(crect.height+rect.top).toString()+'px');\nreturn false;\n}\nreturn true;",
                                       "onshow": "",
                                       "onhide": "",
                                       "onCreate": "",
