@@ -25760,7 +25760,12 @@
                                                 "animation",
                                                 "object-fit"
                                               ],
-                                              "rules": []
+                                              "rules": [
+                                                {
+                                                  "p": "transition",
+                                                  "v": "background 1s ease-in"
+                                                }
+                                              ]
                                             },
                                             {
                                               "id": "gmxnfc6z67b4u1",
