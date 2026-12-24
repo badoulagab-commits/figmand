@@ -18409,7 +18409,12 @@
                         "filter",
                         "cursor"
                       ],
-                      "rules": []
+                      "rules": [
+                        {
+                          "p": "background",
+                          "v": " linear-gradient(     to right,     rgba(22,24,37,1)     0%,     rgba(22,24,37,1)     75%,     rgba(22,24,37,0.844) 80%,     rgba(22,24,37,0.5)   87.5%,     rgba(22,24,37,0.156) 95%,     rgba(22,24,37,0)     100%   )"
+                        }
+                      ]
                     },
                     {
                       "id": "gmxpwlnbp5wowo",
