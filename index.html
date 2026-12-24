@@ -1066,6 +1066,42 @@
     return clean;
   }
 
+  const RAW_CLASS_PREFIX = 'raw:';
+  function isRawClassToken(tok) {
+    return typeof tok === 'string' && tok.startsWith(RAW_CLASS_PREFIX);
+  }
+  function rawClassTokenName(tok) {
+    return isRawClassToken(tok) ? tok.slice(RAW_CLASS_PREFIX.length).replace(/^\.+/, '').trim() : '';
+  }
+  function makeRawClassToken(name) {
+    const n = String(name || '').replace(/^\.+/, '').trim();
+    return n ? RAW_CLASS_PREFIX + n : '';
+  }
+  function parseClassNameTokens(input) {
+    return [...new Set(String(input || '').split(/[\s,]+/).map(s => s.replace(/^\.+/, '').trim()).filter(Boolean))];
+  }
+  function normalizeClassList(arr, classIds) {
+    const out = [];
+    const seen = new Set();
+    (Array.isArray(arr) ? arr : []).forEach(v => {
+      const s = String(v || '').trim();
+      if (!s) return;
+      let tok = '';
+      if (isRawClassToken(s)) tok = makeRawClassToken(rawClassTokenName(s));
+      else if (classIds.has(s)) tok = s;
+      if (tok && !seen.has(tok)) { seen.add(tok); out.push(tok); }
+    });
+    return out;
+  }
+  function resolveClassTokenName(tok, classMap = null) {
+    const s = String(tok || '').trim();
+    if (!s) return '';
+    if (isRawClassToken(s)) return rawClassTokenName(s);
+    if (classMap) return classMap.get(s) || '';
+    const c = getClass(s);
+    return c ? c.name : '';
+  }
+
   function sanitizeElementNode(e, i, commonProps, classIds, used, legacyKeepParent = true) {
     let groups;
     if (Array.isArray(e.groups)) groups = cloneGroups(e.groups);
@@ -1091,7 +1127,7 @@
       onCreate: String(e.onCreate || ''),
       parent: legacyKeepParent ? String(e.parent || '') : '',
       customKeys: cleanCustomKeys(e.customKeys),
-      classes: (Array.isArray(e.classes) ? e.classes.map(String) : []).filter(id => classIds.has(id)),
+      classes: normalizeClassList(e.classes, classIds),
       groups,
       states: sanitizeStates(e.states, commonProps),
       ...(e.editorHidden ? { editorHidden: true } : {}),
@@ -1116,11 +1152,11 @@
     if (ov.onhide !== null && ov.onhide !== undefined) out.onhide = String(ov.onhide);
     if (ov.onCreate !== null && ov.onCreate !== undefined) out.onCreate = String(ov.onCreate);
     if (Array.isArray(ov.addClasses)) {
-      const ac = [...new Set(ov.addClasses.map(String))].filter(id => classIds.has(id));
+      const ac = normalizeClassList(ov.addClasses, classIds);
       if (ac.length) out.addClasses = ac;
     }
     if (Array.isArray(ov.removeClasses)) {
-      const rc = [...new Set(ov.removeClasses.map(String))].filter(id => classIds.has(id));
+      const rc = normalizeClassList(ov.removeClasses, classIds);
       if (rc.length) out.removeClasses = rc;
     }
     if (ov.customKeys && typeof ov.customKeys === 'object') {
@@ -1169,8 +1205,8 @@
           onshow: (n.onshow !== null && n.onshow !== undefined) ? String(n.onshow) : null,
           onhide: (n.onhide !== null && n.onhide !== undefined) ? String(n.onhide) : null,
           onCreate: (n.onCreate !== null && n.onCreate !== undefined) ? String(n.onCreate) : null,
-          addClasses: [...new Set((Array.isArray(n.addClasses) ? n.addClasses.map(String) : []).filter(id => classIds.has(id)))],
-          removeClasses: [...new Set((Array.isArray(n.removeClasses) ? n.removeClasses.map(String) : []).filter(id => classIds.has(id)))],
+          addClasses: normalizeClassList(n.addClasses, classIds),
+          removeClasses: normalizeClassList(n.removeClasses, classIds),
           customKeys: cleanCustomKeys(n.customKeys),
           groups: Array.isArray(n.groups) ? cloneGroups(n.groups) : [],
           states: sanitizeStates(n.states, out.common),
@@ -3467,14 +3503,48 @@
     else { c = createClass(groups, name); say('Saved .' + c.name); }
     state.expanded.css = true; renderTree(); renderProps();
   }
-  function loadCssItems(e) {
-    if (!P().classes.length) return [{ label: 'No saved CSS yet', disabled: true, action() {} }];
-    return P().classes.map(c => {
-      const f = c.folderId ? getFolderPathLabel(P().cssFolders || [], c.folderId) + ' / ' : '';
-      const applied = (e.classes || []).includes(c.id);
-      return { label: `${f}.${c.name}` + (applied ? '  (applied)' : ''), disabled: applied,
-               action: () => { e.classes.push(c.id); const se = getStageEl(e.id); if (se) applyEl(se); persist(); recordHistory(); renderProps(); say(`Applied .${c.name} to #${e.name}`); } };
+  async function promptAssignClassNames(labelTarget, onAssign) {
+    const raw = await modal({
+      message: `Assign class name(s) to ${labelTarget} (no saved CSS class required; separate multiple with spaces):`,
+      input: '',
+      okLabel: 'Assign'
     });
+    if (raw === null) return;
+    const names = parseClassNameTokens(raw);
+    if (!names.length) return;
+    onAssign(names);
+  }
+  function loadCssItems(e) {
+    const items = [{
+      label: '+ Assign class name…',
+      action: () => promptAssignClassNames('#' + e.name, names => {
+        if (!Array.isArray(e.classes)) e.classes = [];
+        const added = [];
+        names.forEach(n => {
+          const tok = makeRawClassToken(n);
+          const already = e.classes.includes(tok) || e.classes.some(cid => resolveClassTokenName(cid) === n);
+          if (tok && !already) { e.classes.push(tok); added.push('.' + n); }
+        });
+        if (!added.length) { say('Class already assigned'); return; }
+        const se = getStageEl(e.id); if (se) applyEl(se);
+        persist(); recordHistory(); renderProps();
+        say(`Assigned ${added.join(' ')} to #${e.name}`);
+      })
+    }];
+    if (P().classes.length) {
+      items.push({ sep: true });
+      P().classes.forEach(c => {
+        const f = c.folderId ? getFolderPathLabel(P().cssFolders || [], c.folderId) + ' / ' : '';
+        const applied = (e.classes || []).includes(c.id);
+        items.push({
+          label: `${f}.${c.name}` + (applied ? '  (applied)' : ''), disabled: applied,
+          action: () => { e.classes.push(c.id); const se = getStageEl(e.id); if (se) applyEl(se); persist(); recordHistory(); renderProps(); say(`Applied .${c.name} to #${e.name}`); }
+        });
+      });
+    } else {
+      items.push({ sep: true }, { label: 'No saved CSS yet', disabled: true, action() {} });
+    }
+    return items;
   }
 
   /* ---------- animations (@keyframes) ---------- */
@@ -4323,8 +4393,8 @@
 
         const allClassNames = [];
         [...rec.baseClasses, ...rec.dynClasses].forEach(cid => {
-          const c = getClass(cid);
-          if (c && !allClassNames.includes(c.name)) allClassNames.push(c.name);
+          const name = resolveClassTokenName(cid);
+          if (name && !allClassNames.includes(name)) allClassNames.push(name);
         });
         if (allClassNames.length) d.dataset.classes = allClassNames.join(' ');
         else d.removeAttribute('data-classes');
@@ -4355,13 +4425,21 @@
     let cls = '';
     const classNames = [];
     (stEl.classes || []).forEach(cid => {
+      if (isRawClassToken(cid)) {
+        const name = rawClassTokenName(cid);
+        if (name) {
+          cls += '.' + name;
+          if (!classNames.includes(name)) classNames.push(name);
+        }
+        return;
+      }
       const c = getClass(cid);
       if (c) {
         if (!activePseudo || st.inherit !== false) {
           (c.groups || []).forEach(g => { if (!g.disabled) g.rules.forEach(put); });
         }
         cls += '.' + c.name;
-        classNames.push(c.name);
+        if (!classNames.includes(c.name)) classNames.push(c.name);
       }
     });
     if (!activePseudo || st.inherit !== false) {
@@ -5321,10 +5399,19 @@
     props.append(ckWrap, h('button', { type: 'button', class: 'rgroup-add', style: 'margin-bottom:6px;',
       onclick: () => { const kIn = addCkRow('', ''); kIn.focus(); } }, '+ Add custom key'));
 
-    // applied saved CSS
-    props.append(h('div', { class: 'section' }, 'Applied CSS (saved classes)'));
+    // applied CSS (saved classes & assigned class names)
+    props.append(h('div', { class: 'section' }, 'Applied CSS (classes)'));
     const chips = h('div', { class: 'chips' });
     e.classes.forEach(cid => {
+      if (isRawClassToken(cid)) {
+        const name = rawClassTokenName(cid);
+        if (!name) return;
+        chips.append(h('span', { class: 'chip', style: 'border-style:dashed;', title: 'Assigned class name (no saved CSS rules in editor)' },
+          h('span', { style: 'padding:0 4px;' }, '.' + name),
+          h('button', { title: 'Remove from element', 'aria-label': 'Remove .' + name,
+            onclick: () => { e.classes = e.classes.filter(x => x !== cid); applyEl(e); persist(); recordHistory(); renderProps(); } }, '×')));
+        return;
+      }
       const c = getClass(cid); if (!c) return;
       chips.append(h('span', { class: 'chip' },
         h('button', { title: 'Edit .' + c.name, onclick: () => selectClass(c.id) }, '.' + c.name),
@@ -5597,10 +5684,14 @@
     const baseClsIds = mRoot ? (mRoot.classes || []) : [];
 
     baseClsIds.forEach(cid => {
-      const c = getClass(cid); if (!c) return;
+      const isRaw = isRawClassToken(cid);
+      const name = isRaw ? rawClassTokenName(cid) : (getClass(cid) || {}).name;
+      if (!name) return;
       const isRemoved = remArr.includes(cid);
-      clsChips.append(h('span', { class: 'chip', style: isRemoved ? 'opacity:.5; text-decoration:line-through;' : '' },
-        h('button', { title: 'Edit .' + c.name, onclick: () => selectClass(c.id) }, '.' + c.name),
+      clsChips.append(h('span', { class: 'chip', style: (isRaw ? 'border-style:dashed;' : '') + (isRemoved ? 'opacity:.5; text-decoration:line-through;' : '') },
+        isRaw
+          ? h('span', { style: 'padding:0 4px;', title: 'Inherited class name (no saved CSS rules in editor)' }, '.' + name)
+          : h('button', { title: 'Edit .' + name, onclick: () => selectClass(cid) }, '.' + name),
         h('button', {
           title: isRemoved ? 'Restore inherited class' : 'Suppress class on this instance',
           onclick: () => {
@@ -5612,9 +5703,13 @@
       ));
     });
     addArr.forEach(cid => {
-      const c = getClass(cid); if (!c) return;
-      clsChips.append(h('span', { class: 'chip', style: 'border-color:var(--accent);' },
-        h('button', { title: 'Edit .' + c.name, onclick: () => selectClass(c.id) }, '+ .' + c.name),
+      const isRaw = isRawClassToken(cid);
+      const name = isRaw ? rawClassTokenName(cid) : (getClass(cid) || {}).name;
+      if (!name) return;
+      clsChips.append(h('span', { class: 'chip', style: 'border-color:var(--accent);' + (isRaw ? 'border-style:dashed;' : '') },
+        isRaw
+          ? h('span', { style: 'padding:0 4px;', title: 'Assigned class name (no saved CSS rules in editor)' }, '+ .' + name)
+          : h('button', { title: 'Edit .' + name, onclick: () => selectClass(cid) }, '+ .' + name),
         h('button', {
           title: 'Remove added class',
           onclick: () => { inst.addClasses = addArr.filter(x => x !== cid); after(); recordHistory(); renderProps(); }
@@ -5626,20 +5721,43 @@
       type: 'button', class: 'rgroup-add', style: 'margin-bottom:6px;',
       'aria-haspopup': 'menu', 'aria-expanded': 'false',
       onclick: ev => {
+        const items = [{
+          label: '+ Assign class name…',
+          action: () => promptAssignClassNames('#' + inst.name, names => {
+            const added = [];
+            names.forEach(n => {
+              const tok = makeRawClassToken(n);
+              const inBase = baseClsIds.includes(tok);
+              const already = addArr.includes(tok) || (inBase && !remArr.includes(tok));
+              if (already) return;
+              if (inBase) inst.removeClasses = remArr.filter(x => x !== tok);
+              else inst.addClasses.push(tok);
+              added.push('.' + n);
+            });
+            if (!added.length) { say('Class already assigned'); return; }
+            after(); recordHistory(); renderProps();
+            say(`Assigned ${added.join(' ')} to #${inst.name}`);
+          })
+        }];
         const allCls = P().classes || [];
-        if (!allCls.length) { openMenu(ev.currentTarget, [{ label: 'No saved CSS classes yet', disabled: true, action() {} }]); return; }
-        openMenu(ev.currentTarget, allCls.map(c => {
-          const already = addArr.includes(c.id) || (baseClsIds.includes(c.id) && !remArr.includes(c.id));
-          return {
-            label: `.${c.name}` + (already ? ' (active)' : ''),
-            disabled: already,
-            action: () => {
-              if (baseClsIds.includes(c.id)) inst.removeClasses = remArr.filter(x => x !== c.id);
-              else if (!addArr.includes(c.id)) inst.addClasses.push(c.id);
-              after(); recordHistory(); renderProps();
-            }
-          };
-        }));
+        if (allCls.length) {
+          items.push({ sep: true });
+          allCls.forEach(c => {
+            const already = addArr.includes(c.id) || (baseClsIds.includes(c.id) && !remArr.includes(c.id));
+            items.push({
+              label: `.${c.name}` + (already ? ' (active)' : ''),
+              disabled: already,
+              action: () => {
+                if (baseClsIds.includes(c.id)) inst.removeClasses = remArr.filter(x => x !== c.id);
+                else if (!addArr.includes(c.id)) inst.addClasses.push(c.id);
+                after(); recordHistory(); renderProps();
+              }
+            });
+          });
+        } else {
+          items.push({ sep: true }, { label: 'No saved CSS classes yet', disabled: true, action() {} });
+        }
+        openMenu(ev.currentTarget, items);
       }
     }, '+ Add CSS class override');
     props.append(clsChips, addClsBtn);
@@ -5794,10 +5912,12 @@
           const cRem = ovRef.removeClasses || (ovRef.removeClasses = []);
           const cChips = h('div', { class: 'chips' });
           (mc.classes || []).forEach(cid => {
-            const c = getClass(cid); if (!c) return;
+            const isRaw = isRawClassToken(cid);
+            const name = resolveClassTokenName(cid);
+            if (!name) return;
             const isRem = cRem.includes(cid);
-            cChips.append(h('span', { class: 'chip', style: isRem ? 'opacity:.5; text-decoration:line-through;' : '' },
-              '.' + c.name,
+            cChips.append(h('span', { class: 'chip', style: (isRaw ? 'border-style:dashed;' : '') + (isRem ? 'opacity:.5; text-decoration:line-through;' : '') },
+              '.' + name,
               h('button', { type: 'button', onclick: () => {
                 const targetOv = ensureChildOv();
                 if (isRem) targetOv.removeClasses = (targetOv.removeClasses || []).filter(x => x !== cid);
@@ -5807,9 +5927,11 @@
             ));
           });
           cAdd.forEach(cid => {
-            const c = getClass(cid); if (!c) return;
-            cChips.append(h('span', { class: 'chip', style: 'border-color:var(--accent);' },
-              '+ .' + c.name,
+            const isRaw = isRawClassToken(cid);
+            const name = resolveClassTokenName(cid);
+            if (!name) return;
+            cChips.append(h('span', { class: 'chip', style: 'border-color:var(--accent);' + (isRaw ? 'border-style:dashed;' : '') },
+              '+ .' + name,
               h('button', { type: 'button', onclick: () => {
                 const targetOv = ensureChildOv();
                 targetOv.addClasses = (targetOv.addClasses || []).filter(x => x !== cid);
@@ -5820,20 +5942,46 @@
           const cAddBtn = h('button', {
             type: 'button', class: 'rgroup-add', 'aria-haspopup': 'menu', 'aria-expanded': 'false',
             onclick: ev => {
+              const items = [{
+                label: '+ Assign class name…',
+                action: () => promptAssignClassNames('#' + mc.name, names => {
+                  const targetOv = ensureChildOv();
+                  if (!Array.isArray(targetOv.addClasses)) targetOv.addClasses = [];
+                  if (!Array.isArray(targetOv.removeClasses)) targetOv.removeClasses = [];
+                  const added = [];
+                  names.forEach(n => {
+                    const tok = makeRawClassToken(n);
+                    const inBase = (mc.classes || []).includes(tok);
+                    const already = targetOv.addClasses.includes(tok) || (inBase && !targetOv.removeClasses.includes(tok));
+                    if (already) return;
+                    if (inBase) targetOv.removeClasses = targetOv.removeClasses.filter(x => x !== tok);
+                    else targetOv.addClasses.push(tok);
+                    added.push('.' + n);
+                  });
+                  if (!added.length) { say('Class already assigned'); return; }
+                  renderStage(); renderProps(); persist(); recordHistory();
+                  say(`Assigned ${added.join(' ')} to #${mc.name}`);
+                })
+              }];
               const allCls = P().classes || [];
-              if (!allCls.length) { openMenu(ev.currentTarget, [{ label: 'No saved CSS classes', disabled: true, action() {} }]); return; }
-              openMenu(ev.currentTarget, allCls.map(c => {
-                const already = cAdd.includes(c.id) || ((mc.classes || []).includes(c.id) && !cRem.includes(c.id));
-                return {
-                  label: '.' + c.name + (already ? ' (active)' : ''), disabled: already,
-                  action: () => {
-                    const targetOv = ensureChildOv();
-                    if ((mc.classes || []).includes(c.id)) targetOv.removeClasses = (targetOv.removeClasses || []).filter(x => x !== c.id);
-                    else if (!targetOv.addClasses.includes(c.id)) targetOv.addClasses.push(c.id);
-                    renderStage(); renderProps(); persist(); recordHistory();
-                  }
-                };
-              }));
+              if (allCls.length) {
+                items.push({ sep: true });
+                allCls.forEach(c => {
+                  const already = cAdd.includes(c.id) || ((mc.classes || []).includes(c.id) && !cRem.includes(c.id));
+                  items.push({
+                    label: '.' + c.name + (already ? ' (active)' : ''), disabled: already,
+                    action: () => {
+                      const targetOv = ensureChildOv();
+                      if ((mc.classes || []).includes(c.id)) targetOv.removeClasses = (targetOv.removeClasses || []).filter(x => x !== c.id);
+                      else if (!targetOv.addClasses.includes(c.id)) targetOv.addClasses.push(c.id);
+                      renderStage(); renderProps(); persist(); recordHistory();
+                    }
+                  });
+                });
+              } else {
+                items.push({ sep: true }, { label: 'No saved CSS classes', disabled: true, action() {} });
+              }
+              openMenu(ev.currentTarget, items);
             }
           }, '+ Add class to #' + mc.name);
           if (cChips.children.length) body.append(cChips);
@@ -6967,7 +7115,7 @@
       const item = {
         type: spec.tag || 'div',
         id,
-        class: (spec.classes || []).map(cid => classMap.get(cid)).filter(Boolean).join(' '),
+        class: [...new Set((spec.classes || []).map(cid => resolveClassTokenName(cid, classMap)).filter(Boolean))].join(' '),
         onclick: spec.onclick || '',
         onfocus: spec.onfocus || '',
         onscroll: spec.onscroll || '',
@@ -10217,16 +10365,16 @@ function createElementFromJson(json, targetId, options = {}) {
         const dynIds = rec ? rec.dynClasses : [];
         const allNames = [];
         [...baseIds, ...dynIds].forEach(cid => {
-          const c = getClass(cid);
-          if (c && !allNames.includes(c.name)) allNames.push(c.name);
+          const name = resolveClassTokenName(cid);
+          if (name && !allNames.includes(name)) allNames.push(name);
         });
         if (allNames.length) dom.dataset.classes = allNames.join(' ');
         else dom.removeAttribute('data-classes');
 
         const dynNames = [];
         dynIds.forEach(cid => {
-          const c = getClass(cid);
-          if (c && !dynNames.includes(c.name)) dynNames.push(c.name);
+          const name = resolveClassTokenName(cid);
+          if (name && !dynNames.includes(name)) dynNames.push(name);
         });
         if (dynNames.length) dom.dataset.dynClasses = dynNames.join(' ');
         else dom.removeAttribute('data-dyn-classes');
@@ -10241,7 +10389,7 @@ function createElementFromJson(json, targetId, options = {}) {
       d.className = 'el';
       d.dataset.previewUid = e.id;
       d.dataset.previewId = e.name;
-      const pvClassNames = (e.classes || []).map(cid => (getClass(cid) || {}).name).filter(Boolean);
+      const pvClassNames = [...new Set((e.classes || []).map(cid => resolveClassTokenName(cid)).filter(Boolean))];
       if (pvClassNames.length) d.dataset.classes = pvClassNames.join(' ');
       const ck = cleanCustomKeys(e.customKeys);
       for (const [k, v] of Object.entries(ck)) {
