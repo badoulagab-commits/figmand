@@ -743,7 +743,7 @@
           "rules": [
             {
               "p": "outline",
-              "v": "1px solid rgba(256,256,2561)"
+              "v": "1px solid rgba(256,256,256,)"
             },
             {
               "p": "outline-offset",
