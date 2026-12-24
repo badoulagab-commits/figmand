@@ -24223,7 +24223,7 @@
                                       "rules": [
                                         {
                                           "p": "outline-offset",
-                                          "v": "-2px"
+                                          "v": "-3px"
                                         },
                                         {
                                           "p": "outline",
