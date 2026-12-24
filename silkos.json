@@ -24004,7 +24004,7 @@
                                     },
                                     {
                                       "p": "justify-content",
-                                      "v": "flex-end"
+                                      "v": "flex-start"
                                     },
                                     {
                                       "p": "align-items",
@@ -24150,7 +24150,7 @@
                                         },
                                         {
                                           "p": "left",
-                                          "v": "0"
+                                          "v": "3px"
                                         }
                                       ]
                                     },
