@@ -25183,6 +25183,10 @@
                                         {
                                           "p": "align-content",
                                           "v": "flex-start"
+                                        },
+                                        {
+                                          "p": "justify-items",
+                                          "v": "center"
                                         }
                                       ]
                                     },
@@ -25225,7 +25229,7 @@
                                       "rules": [
                                         {
                                           "p": "border",
-                                          "v": "1px solid"
+                                          "v": "1px solid green"
                                         }
                                       ]
                                     },
