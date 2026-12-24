@@ -22686,7 +22686,7 @@
                                   "rules": [
                                     {
                                       "p": "transition",
-                                      "v": "opacity "
+                                      "v": "opacity 2s ease-in-out"
                                     }
                                   ]
                                 }
