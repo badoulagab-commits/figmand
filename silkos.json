@@ -17674,24 +17674,7 @@
               "disabled": false,
               "expanded": true,
               "props": [],
-              "rules": [
-                {
-                  "p": "-webkit-font-smoothing",
-                  "v": "antialiased"
-                },
-                {
-                  "p": "-webkit-font-feature-settings",
-                  "v": "'liga'"
-                },
-                {
-                  "p": "text-rendering",
-                  "v": "optimizeLegibility"
-                },
-                {
-                  "p": "font-kerning",
-                  "v": "normal"
-                }
-              ]
+              "rules": []
             }
           ],
           "states": {},
@@ -27188,7 +27171,7 @@
                         },
                         {
                           "id": "emxx8oaz6mry2a",
-                          "name": "loading-copy",
+                          "name": "loading",
                           "tag": "div",
                           "text": "",
                           "onclick": "",
