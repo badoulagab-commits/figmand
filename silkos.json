@@ -3602,7 +3602,7 @@
           "rules": [
             {
               "p": "background",
-              "v": "rgba(255, 255, 255, 0.06)"
+              "v": "rgba(255, 255, 255, 0)"
             }
           ]
         },
@@ -3637,7 +3637,7 @@
           "rules": []
         }
       ],
-      "css": "background: rgba(255, 255, 255, 0.06);"
+      "css": "background: rgba(255, 255, 255, 0);"
     },
     {
       "id": "cmxvxmn2h9moke",
