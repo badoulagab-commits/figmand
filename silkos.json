@@ -24240,7 +24240,8 @@
                                         "filter",
                                         "cursor",
                                         "outline-offset",
-                                        "outline-color"
+                                        "outline-color",
+                                        "border-right"
                                       ],
                                       "rules": [
                                         {
@@ -24250,6 +24251,10 @@
                                         {
                                           "p": "outline",
                                           "v": "2px solid"
+                                        },
+                                        {
+                                          "p": "border-right",
+                                          "v": "6px solid transparent"
                                         }
                                       ]
                                     },
