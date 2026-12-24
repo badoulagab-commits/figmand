@@ -176,9 +176,10 @@
   .rule input[readonly] { background:transparent; border-color:transparent; color:var(--muted); padding-left:0; }
   .rule .opt2 { padding:2px 0; border:0; background:none; }
   .ckeys { margin-bottom:8px; }
-  .ckey { display:grid; grid-template-columns:1fr 1fr 24px; gap:4px; margin-bottom:4px; align-items:center; }
-  .ckey input { width:100%; min-width:0; font:13px ui-monospace,Consolas,monospace; color:var(--text);
-                background:var(--bg); border:1px solid var(--line); border-radius:5px; padding:5px 6px; }
+  .ckey { display:grid; grid-template-columns:minmax(84px,.88fr) minmax(0,1.42fr) 24px; gap:5px; margin-bottom:5px; align-items:center; }
+  .ckey input { width:100%; min-width:0; font:12.5px ui-monospace,Consolas,monospace; color:var(--text);
+                background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:6px 7px; }
+  .ckey .fn-field-btn { min-height:31px; padding:5px 7px; font-size:12px; }
   .ckey .opt2 { padding:2px 0; border:0; background:none; }
   .val-wrap { display:flex; gap:4px; align-items:center; min-width:0; }
   .val-wrap input.val, .val-wrap select { flex:1; min-width:0; }
@@ -333,16 +334,31 @@
   .fn-field-tag { flex:none; font:600 .68rem ui-monospace,Consolas,monospace; color:var(--muted);
                   border:1px solid var(--line); border-radius:4px; padding:0 4px; line-height:1.45; }
   .fn-field-btn:hover .fn-field-tag, .fn-field-btn.has-val .fn-field-tag { color:var(--accent); border-color:var(--accent); }
-  .fn-ed { display:flex; flex-direction:column; gap:10px; padding-right:2px; }
+  .modal.modal-fn { width:min(940px,96vw); height:min(88vh,860px); max-height:92vh; display:flex; flex-direction:column; }
+  .modal.modal-code-full { width:min(980px,96vw); height:min(88vh,860px); max-height:92vh; display:flex; flex-direction:column; }
+  .code-ov-head { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
+  .code-ov-title { font-weight:600; font-size:.98rem; color:var(--text); }
+  .code-ov-meta { font-size:.76rem; color:var(--muted); font-family:ui-monospace,Consolas,monospace; }
+  .code-ov-tools { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .code-ov-tools button { padding:4px 9px; font-size:.78rem; }
+  .code-ov-ta { flex:1 1 auto !important; min-height:0 !important; height:100%; overflow:auto; resize:none !important;
+                font:13.5px/1.6 ui-monospace,Consolas,monospace !important; padding:14px !important; margin-bottom:0 !important;
+                tab-size:2; white-space:pre; }
+  .code-ov-ta.is-wrap { white-space:pre-wrap; overflow-wrap:break-word; }
+  .code-ov-pre { flex:1 1 auto; min-height:0; max-height:none !important; overflow:auto; padding:14px;
+                 font:13px/1.6 ui-monospace,Consolas,monospace; margin-bottom:0 !important; white-space:pre; }
+  .code-ov-pre.is-wrap { white-space:pre-wrap; overflow-wrap:break-word; }
+  .fn-ed { display:flex; flex-direction:column; gap:12px; padding-right:4px; }
   .fn-ed input, .fn-ed select { margin-bottom:0; }
-  .fn-ed textarea { min-height:66px; flex:0 0 auto; margin-bottom:0; font-size:12.5px; line-height:1.45; padding:8px; tab-size:2; }
-  .fn-ed-block { border:1px solid var(--line); border-radius:7px; padding:9px 10px; background:var(--bg); display:flex; flex-direction:column; gap:7px; }
+  .fn-ed textarea { min-height:116px; flex:0 0 auto; margin-bottom:0; font-size:13px; line-height:1.5; padding:10px; tab-size:2; resize:vertical; }
+  .fn-ed-block { border:1px solid var(--line); border-radius:7px; padding:10px 11px; background:var(--bg); display:flex; flex-direction:column; gap:8px; }
   .fn-ed-block-head { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
-  .fn-ed-block-head > span { font-size:.8rem; font-weight:600; color:var(--text); }
+  .fn-ed-block-head > span { font-size:.82rem; font-weight:600; color:var(--text); }
   .fn-ed-block-head .fn-sub { font-size:.75rem; color:var(--muted); font-weight:400; margin-left:6px; }
-  .fn-ed-block-head button { padding:3px 9px; font-size:.78rem; }
-  .fn-act-list { display:flex; flex-direction:column; gap:8px; }
-  .fn-act-card { border:1px solid var(--line); border-radius:6px; padding:8px; background:var(--surface); display:flex; flex-direction:column; gap:6px; }
+  .fn-ed-block-head button { padding:4px 9px; font-size:.78rem; }
+  .fn-ed-head-tools { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .fn-act-list { display:flex; flex-direction:column; gap:9px; }
+  .fn-act-card { border:1px solid var(--line); border-radius:6px; padding:9px; background:var(--surface); display:flex; flex-direction:column; gap:7px; }
   .fn-act-top { display:flex; align-items:center; gap:6px; }
   .fn-act-top .fn-act-num { font:600 .72rem ui-monospace,Consolas,monospace; color:var(--muted); min-width:20px; }
   .fn-act-top .fn-filter { width:150px; flex:none; font-size:.78rem; padding:3px 7px; }
@@ -351,15 +367,16 @@
   .fn-act-sel-hint { font:11.5px ui-monospace,Consolas,monospace; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .fn-act-row { display:flex; gap:6px; align-items:flex-start; flex-wrap:wrap; }
   .fn-act-row .fn-op-sel { width:175px; flex:none; font-size:.82rem; }
-  .fn-act-val { flex:1; min-width:180px; display:flex; gap:5px; align-items:flex-start; }
+  .fn-act-val { flex:1; min-width:180px; display:flex; gap:6px; align-items:flex-start; }
   .fn-act-val input, .fn-act-val textarea { flex:1; min-width:0; font:12.5px ui-monospace,Consolas,monospace; }
-  .fn-act-val textarea { min-height:42px; }
-  .fn-act-val button { flex:none; padding:5px 8px; font-size:.76rem; white-space:nowrap; }
-  .fn-preview-wrap { display:flex; flex-direction:column; gap:5px; }
-  .fn-preview-wrap pre { margin-bottom:0; max-height:180px; font-size:12px; color:var(--text); }
+  .fn-act-val textarea { min-height:86px; }
+  .fn-act-val-btns { display:flex; flex-direction:column; gap:5px; flex:none; }
+  .fn-act-val button { flex:none; padding:5px 9px; font-size:.76rem; white-space:nowrap; }
+  .fn-preview-wrap { display:flex; flex-direction:column; gap:6px; border:1px solid var(--line); border-radius:7px; padding:10px 11px; background:var(--bg); }
+  .fn-preview-wrap pre { margin-bottom:0; max-height:220px; font-size:12.5px; color:var(--text); }
   .fn-ed-chk { display:inline-flex; align-items:center; gap:6px; font-size:.8rem; color:var(--muted); cursor:pointer; user-select:none; }
   .fn-ed-chk input { width:auto; margin:0; cursor:pointer; }
-  @media (max-width:600px) { .fn-act-row .fn-op-sel { width:100%; } .fn-act-top .fn-filter { width:110px; } }
+  @media (max-width:600px) { .fn-act-row .fn-op-sel { width:100%; } .fn-act-top .fn-filter { width:110px; } .fn-act-val-btns { flex-direction:row; } }
 
   /* stage */
   main { grid-area:main; display:flex; flex-direction:column; padding:16px; min-width:0; min-height:0; }
@@ -5365,7 +5382,8 @@
       const next = {};
       ckWrap.querySelectorAll('.ckey').forEach(row => {
         const k = row.querySelector('.ck-k').value.trim();
-        const v = row.querySelector('.ck-v').value;
+        const vBtn = row.querySelector('.ck-v');
+        const v = vBtn ? (vBtn.dataset.val ?? '') : '';
         if (k) next[k] = v;
       });
       e.customKeys = next;
@@ -5375,23 +5393,15 @@
     const addCkRow = (k = '', v = '') => {
       const empty = ckWrap.querySelector('.ck-empty');
       if (empty) empty.remove();
-      const kIn = h('input', { type: 'text', class: 'ck-k', value: k, placeholder: 'key', spellcheck: false, 'aria-label': 'Custom key' });
-      const vIn = h('input', { type: 'text', class: 'ck-v', value: String(v ?? ''), placeholder: 'value', spellcheck: false, 'aria-label': 'Custom value' });
-      let row;
-      const del = h('button', { type: 'button', class: 'opt2', title: 'Remove custom key', 'aria-label': 'Remove custom key',
-        onclick: () => {
-          row.remove();
-          syncCustomKeys();
-          flushHistory();
-          if (!ckWrap.children.length) ckWrap.append(h('div', { class: 'muted ck-empty' }, 'None'));
-        } }, '×');
-      row = h('div', { class: 'ckey' }, kIn, vIn, del);
-      kIn.addEventListener('input', syncCustomKeys);
-      vIn.addEventListener('input', syncCustomKeys);
-      kIn.addEventListener('blur', flushHistory);
-      vIn.addEventListener('blur', flushHistory);
-      ckWrap.append(row);
-      return kIn;
+      const rowInfo = createCustomKeyRow({
+        k, v,
+        ownerLabel: '#' + e.name,
+        onSync: syncCustomKeys,
+        onFlush: flushHistory,
+        onEmpty: () => { if (!ckWrap.children.length) ckWrap.append(h('div', { class: 'muted ck-empty' }, 'None')); }
+      });
+      ckWrap.append(rowInfo.row);
+      return rowInfo.kIn;
     };
     const ckEntries = Object.entries(cleanCustomKeys(e.customKeys));
     if (ckEntries.length) ckEntries.forEach(([k, v]) => addCkRow(k, v));
@@ -5769,7 +5779,8 @@
       const next = {};
       ckWrap.querySelectorAll('.ckey').forEach(row => {
         const k = row.querySelector('.ck-k').value.trim();
-        const v = row.querySelector('.ck-v').value;
+        const vBtn = row.querySelector('.ck-v');
+        const v = vBtn ? (vBtn.dataset.val ?? '') : '';
         if (k) next[k] = v;
       });
       inst.customKeys = next;
@@ -5777,18 +5788,15 @@
     };
     const addCk = (k = '', v = '') => {
       const emp = ckWrap.querySelector('.ck-empty'); if (emp) emp.remove();
-      const kIn = h('input', { type: 'text', class: 'ck-k', value: k, placeholder: 'key', spellcheck: false });
-      const vIn = h('input', { type: 'text', class: 'ck-v', value: String(v ?? ''), placeholder: 'value', spellcheck: false });
-      let row;
-      const del = h('button', { type: 'button', class: 'opt2', onclick: () => {
-        row.remove(); syncCk(); flushHistory();
-        if (!ckWrap.children.length) ckWrap.append(h('div', { class: 'muted ck-empty' }, 'None'));
-      } }, '×');
-      row = h('div', { class: 'ckey' }, kIn, vIn, del);
-      kIn.addEventListener('input', syncCk); vIn.addEventListener('input', syncCk);
-      kIn.addEventListener('blur', flushHistory); vIn.addEventListener('blur', flushHistory);
-      ckWrap.append(row);
-      return kIn;
+      const rowInfo = createCustomKeyRow({
+        k, v,
+        ownerLabel: '#' + inst.name,
+        onSync: syncCk,
+        onFlush: flushHistory,
+        onEmpty: () => { if (!ckWrap.children.length) ckWrap.append(h('div', { class: 'muted ck-empty' }, 'None')); }
+      });
+      ckWrap.append(rowInfo.row);
+      return rowInfo.kIn;
     };
     const ckEnt = Object.entries(cleanCustomKeys(inst.customKeys));
     if (ckEnt.length) ckEnt.forEach(([k, v]) => addCk(k, v));
@@ -9278,6 +9286,221 @@
     }
   }
 
+  function openCodeOverlay({
+    title = 'Edit',
+    initialValue = '',
+    placeholder = '',
+    validateJs = false,
+    hookName = '',
+    ownerLabel = '',
+    readOnly = false,
+    allowFnBuilder = false,
+    onSave
+  }) {
+    flushHistory();
+    closeMenu();
+    closeColorPop();
+    const prev = document.activeElement;
+    const initStr = String(initialValue ?? '');
+    let wrapOn = true;
+
+    const metaEl = h('span', { class: 'code-ov-meta' });
+    const errEl = h('div', { class: 'err', style: 'margin-top:8px; margin-bottom:0;', hidden: true });
+    const updateMetaAndErr = val => {
+      const s = String(val ?? '');
+      const lines = s.length ? s.split(/\r?\n/).length : 0;
+      metaEl.textContent = `${lines} line${lines === 1 ? '' : 's'} · ${s.length} char${s.length === 1 ? '' : 's'}`;
+      if (validateJs) {
+        const syntaxErr = validateGeneratedJs(s, hookName || 'onclick');
+        if (syntaxErr) {
+          errEl.textContent = 'Syntax warning: ' + syntaxErr;
+          errEl.hidden = false;
+        } else {
+          errEl.textContent = '';
+          errEl.hidden = true;
+        }
+      }
+    };
+
+    const editorEl = readOnly
+      ? h('pre', { class: 'code-ov-pre is-wrap' }, h('code', {}, initStr || '// (empty)'))
+      : h('textarea', {
+          class: 'code-ov-ta is-wrap',
+          value: initStr,
+          spellcheck: false,
+          placeholder,
+          'aria-label': title
+        });
+
+    if (!readOnly) {
+      editorEl.addEventListener('input', () => updateMetaAndErr(editorEl.value));
+      editorEl.addEventListener('keydown', ev => {
+        if (ev.key === 'Tab') {
+          ev.preventDefault();
+          const start = editorEl.selectionStart;
+          const end = editorEl.selectionEnd;
+          const v = editorEl.value;
+          editorEl.value = v.slice(0, start) + '  ' + v.slice(end);
+          editorEl.selectionStart = editorEl.selectionEnd = start + 2;
+          updateMetaAndErr(editorEl.value);
+        }
+      });
+    }
+    updateMetaAndErr(initStr);
+
+    let back;
+    const isTopModal = () => {
+      const all = document.querySelectorAll('.modal-back');
+      return all.length && all[all.length - 1] === back;
+    };
+    const close = () => {
+      closeMenu();
+      document.removeEventListener('keydown', onKey, true);
+      back.remove();
+      try { prev && prev.focus && prev.focus(); } catch (e) {}
+    };
+    const doApply = () => {
+      if (!readOnly && onSave) onSave(editorEl.value);
+      close();
+    };
+    const onKey = ev => {
+      if (!isTopModal()) return;
+      if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); close(); }
+      if (!readOnly && (ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') { ev.preventDefault(); ev.stopPropagation(); doApply(); }
+    };
+
+    const wrapBtn = h('button', {
+      type: 'button',
+      'aria-pressed': 'true',
+      title: 'Toggle line wrapping',
+      onclick: () => {
+        wrapOn = !wrapOn;
+        wrapBtn.setAttribute('aria-pressed', String(wrapOn));
+        editorEl.classList.toggle('is-wrap', wrapOn);
+      }
+    }, 'Wrap');
+
+    const copyBtn = h('button', {
+      type: 'button',
+      onclick: async () => {
+        const text = readOnly ? initStr : editorEl.value;
+        try { await navigator.clipboard.writeText(text); say('Copied'); }
+        catch { say('Copy failed'); }
+      }
+    }, 'Copy');
+
+    const tools = [wrapBtn, copyBtn];
+    if (allowFnBuilder && !readOnly) {
+      tools.unshift(h('button', {
+        type: 'button',
+        title: 'Open visual function builder (like onclick / onfocus)',
+        onclick: () => openFunctionEditor({
+          hookName: hookName || 'value',
+          ownerLabel: ownerLabel || '',
+          initialValue: editorEl.value,
+          onSave: nextCode => {
+            editorEl.value = nextCode;
+            updateMetaAndErr(nextCode);
+          }
+        })
+      }, 'Function Builder…'));
+    }
+
+    const actions = [];
+    if (!readOnly) {
+      actions.push(h('button', {
+        type: 'button', class: 'danger',
+        onclick: () => { editorEl.value = ''; updateMetaAndErr(''); editorEl.focus(); }
+      }, 'Clear'));
+      actions.push(h('span', { class: 'spacer' }));
+      actions.push(h('button', { type: 'button', onclick: close }, 'Cancel'));
+      actions.push(h('button', {
+        type: 'button',
+        style: 'background:var(--accent); color:var(--surface); border-color:var(--accent);',
+        onclick: doApply
+      }, 'Apply'));
+    } else {
+      actions.push(h('span', { class: 'spacer' }));
+      actions.push(h('button', { type: 'button', onclick: close }, 'Close'));
+    }
+
+    const depth = document.querySelectorAll('.modal-back').length;
+    back = h('div', {
+      class: 'modal-back',
+      style: `z-index:${200 + depth * 2};`,
+      onclick: ev => { if (ev.target === back) close(); }
+    },
+      h('div', { class: 'modal modal-code-full', role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
+        h('div', { class: 'code-ov-head' },
+          h('div', { style: 'display:flex; align-items:baseline; gap:10px; min-width:0; flex-wrap:wrap;' },
+            h('span', { class: 'code-ov-title' }, title),
+            metaEl
+          ),
+          h('div', { class: 'code-ov-tools' }, ...tools)
+        ),
+        editorEl,
+        errEl,
+        h('div', { class: 'actions', style: 'margin-top:10px;' }, ...actions)
+      )
+    );
+    document.addEventListener('keydown', onKey, true);
+    document.body.append(back);
+    if (!readOnly) editorEl.focus();
+  }
+
+  function createCustomKeyRow({ k = '', v = '', ownerLabel = '', onSync, onFlush, onEmpty }) {
+    const kIn = h('input', { type: 'text', class: 'ck-k', value: k, placeholder: 'key', spellcheck: false, 'aria-label': 'Custom key' });
+    const vBtn = h('button', { type: 'button', class: 'fn-field-btn ck-v', 'aria-label': 'Edit custom value' });
+    const previewSpan = h('span', { class: 'fn-field-preview' });
+    const tagSpan = h('span', { class: 'fn-field-tag' });
+    vBtn.append(previewSpan, tagSpan);
+
+    const syncBtnUI = val => {
+      const s = String(val ?? '');
+      vBtn.dataset.val = s;
+      const hasVal = s.trim().length > 0;
+      const singleLine = s.replace(/\s+/g, ' ').trim();
+      vBtn.className = 'fn-field-btn ck-v' + (hasVal ? ' has-val' : '');
+      vBtn.title = hasVal ? s : 'Click to edit value in overlay editor';
+      previewSpan.className = 'fn-field-preview' + (hasVal ? '' : ' is-empty');
+      previewSpan.textContent = hasVal ? singleLine : 'value…';
+      tagSpan.textContent = hasVal ? 'Edit' : 'val';
+    };
+    syncBtnUI(v);
+
+    vBtn.addEventListener('click', () => {
+      const curKey = kIn.value.trim() || 'customKey';
+      openCodeOverlay({
+        title: `Edit ${curKey}${ownerLabel ? ' — ' + ownerLabel : ''}`,
+        initialValue: vBtn.dataset.val ?? '',
+        placeholder: 'Type value, HTML, JSON, or JS code…',
+        hookName: curKey,
+        ownerLabel,
+        allowFnBuilder: true,
+        onSave: nextVal => {
+          syncBtnUI(nextVal);
+          onSync();
+          onFlush();
+        }
+      });
+    });
+
+    let row;
+    const del = h('button', {
+      type: 'button', class: 'opt2', title: 'Remove custom key', 'aria-label': 'Remove custom key',
+      onclick: () => {
+        row.remove();
+        onSync();
+        onFlush();
+        if (onEmpty) onEmpty();
+      }
+    }, '×');
+    row = h('div', { class: 'ckey' }, kIn, vBtn, del);
+    kIn.addEventListener('input', onSync);
+    kIn.addEventListener('blur', onFlush);
+    return { row, kIn, vBtn };
+  }
+
   function openFunctionEditor({ hookName = 'onclick', ownerLabel = '', initialValue = '', onSave }) {
     flushHistory();
     closeMenu();
@@ -9487,6 +9710,22 @@
               placeholder: `New ${subHook} function code`, 'aria-label': `New ${subHook} code`
             });
             fnTa.addEventListener('input', () => { act.value = fnTa.value; syncPreview(); });
+            const expandBtn = h('button', {
+              type: 'button', title: `Expand ${subHook} code in full overlay`,
+              onclick: () => openCodeOverlay({
+                title: `Edit ${subHook} code — ${act.selector || 'target'}`,
+                initialValue: act.value || '',
+                placeholder: `New ${subHook} function code`,
+                validateJs: true,
+                hookName: subHook,
+                ownerLabel: act.selector ? act.selector.replace(/#/g, '').replace(/\s*>\s*/g, '/') : 'target',
+                onSave: nextCode => {
+                  act.value = nextCode;
+                  fnTa.value = nextCode;
+                  syncPreview();
+                }
+              })
+            }, 'Expand ⤢');
             const nestedBtn = h('button', {
               type: 'button', title: `Open function editor for target's ${subHook}`,
               onclick: () => openFunctionEditor({
@@ -9499,8 +9738,8 @@
                   syncPreview();
                 }
               })
-            }, 'Edit…');
-            valSlot.append(fnTa, nestedBtn);
+            }, 'Builder…');
+            valSlot.append(fnTa, h('div', { class: 'fn-act-val-btns' }, expandBtn, nestedBtn));
           }
         };
         renderValInputs();
@@ -9632,10 +9871,43 @@
       ? h('label', { class: 'fn-ed-chk' }, wrapChk, 'Wrap in (item) => { … return true; }')
       : '';
 
+    const expandBeforeBtn = h('button', {
+      type: 'button',
+      title: 'Expand Before code in a large scrollable overlay',
+      onclick: () => openCodeOverlay({
+        title: `Edit Before — ${hookName}${ownerLabel ? ' (' + ownerLabel + ')' : ''}`,
+        initialValue: beforeTa.value,
+        placeholder: beforeTa.placeholder,
+        onSave: nextVal => { beforeTa.value = nextVal; draft.before = nextVal; syncPreview(); }
+      })
+    }, 'Expand ⤢');
+
+    const expandAfterBtn = h('button', {
+      type: 'button',
+      title: 'Expand After code in a large scrollable overlay',
+      onclick: () => openCodeOverlay({
+        title: `Edit After — ${hookName}${ownerLabel ? ' (' + ownerLabel + ')' : ''}`,
+        initialValue: afterTa.value,
+        placeholder: afterTa.placeholder,
+        onSave: nextVal => { afterTa.value = nextVal; draft.after = nextVal; syncPreview(); }
+      })
+    }, 'Expand ⤢');
+
+    const expandPreviewBtn = h('button', {
+      type: 'button',
+      title: 'View full generated function in a large scrollable overlay',
+      onclick: () => openCodeOverlay({
+        title: `Output Function Preview — ${hookName}${ownerLabel ? ' (' + ownerLabel + ')' : ''}`,
+        initialValue: getCompiled(),
+        readOnly: true
+      })
+    }, 'Expand ⤢');
+
     const scrollBody = h('div', { class: 'modal-scroll fn-ed' },
       h('div', { class: 'fn-ed-block' },
         h('div', { class: 'fn-ed-block-head' },
-          h('span', {}, 'Before', h('span', { class: 'fn-sub' }, 'Custom code at start'))
+          h('span', {}, 'Before', h('span', { class: 'fn-sub' }, 'Custom code at start')),
+          expandBeforeBtn
         ),
         beforeTa
       ),
@@ -9648,14 +9920,15 @@
       ),
       h('div', { class: 'fn-ed-block' },
         h('div', { class: 'fn-ed-block-head' },
-          h('span', {}, 'After', h('span', { class: 'fn-sub' }, 'Custom code at end'))
+          h('span', {}, 'After', h('span', { class: 'fn-sub' }, 'Custom code at end')),
+          expandAfterBtn
         ),
         afterTa
       ),
       h('div', { class: 'fn-preview-wrap' },
         h('div', { class: 'fn-ed-block-head' },
           h('span', {}, 'Output Function Preview'),
-          h('div', { style: 'display:flex; align-items:center; gap:8px;' }, wrapRow, copyPreviewBtn)
+          h('div', { class: 'fn-ed-head-tools' }, wrapRow, expandPreviewBtn, copyPreviewBtn)
         ),
         previewPre,
         errEl
@@ -9668,7 +9941,7 @@
       style: `z-index:${200 + depth * 2};`,
       onclick: ev => { if (ev.target === back) close(); }
     },
-      h('div', { class: 'modal modal-wide', role: 'dialog', 'aria-modal': 'true', 'aria-label': titleText },
+      h('div', { class: 'modal modal-fn', role: 'dialog', 'aria-modal': 'true', 'aria-label': titleText },
         h('p', { style: 'font-weight:600; margin-bottom:10px;' }, titleText),
         scrollBody,
         h('div', { class: 'actions', style: 'margin-top:12px;' },
