@@ -26490,17 +26490,12 @@
                                             "box-shadow",
                                             "outline",
                                             "filter",
-                                            "cursor",
-                                            "border-left"
+                                            "cursor"
                                           ],
                                           "rules": [
                                             {
                                               "p": "background-color",
                                               "v": "rgba(255, 255, 255, 0.1)"
-                                            },
-                                            {
-                                              "p": "border-left",
-                                              "v": "3px solid transparent"
                                             }
                                           ]
                                         },
