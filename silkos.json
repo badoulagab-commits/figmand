@@ -742,7 +742,7 @@
           "offset": "0%",
           "rules": [
             {
-              "p": "outline-color",
+              "p": "outline",
               "v": "rgba(256,256,2561)"
             }
           ]
