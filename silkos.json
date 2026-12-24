@@ -5376,6 +5376,7 @@
                 }
               ],
               "states": {},
+              "editorHidden": true,
               "children": [
                 {
                   "id": "emxwcd6a4flamp",
@@ -5647,8 +5648,7 @@
                   "kind": "element"
                 }
               ],
-              "kind": "element",
-              "editorHidden": true
+              "kind": "element"
             },
             {
               "id": "emxwcdfzenol5n",
