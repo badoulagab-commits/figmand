@@ -24240,7 +24240,8 @@
                                         "filter",
                                         "cursor",
                                         "outline-offset",
-                                        "outline-color"
+                                        "outline-color",
+                                        "border-left"
                                       ],
                                       "rules": [
                                         {
