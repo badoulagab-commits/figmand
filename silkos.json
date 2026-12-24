@@ -22673,7 +22673,7 @@
                                   "id": "gmxnfc6z7906ox",
                                   "name": "Transform & Animation",
                                   "disabled": false,
-                                  "expanded": false,
+                                  "expanded": true,
                                   "props": [
                                     "transform",
                                     "translate",
@@ -22683,7 +22683,12 @@
                                     "animation",
                                     "object-fit"
                                   ],
-                                  "rules": []
+                                  "rules": [
+                                    {
+                                      "p": "transition",
+                                      "v": "all "
+                                    }
+                                  ]
                                 }
                               ],
                               "states": {},
