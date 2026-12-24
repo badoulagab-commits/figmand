@@ -23998,11 +23998,11 @@
                                     },
                                     {
                                       "p": "justify-content",
-                                      "v": "flex-start"
+                                      "v": "center"
                                     },
                                     {
                                       "p": "align-items",
-                                      "v": "center"
+                                      "v": "flex-start"
                                     }
                                   ]
                                 },
