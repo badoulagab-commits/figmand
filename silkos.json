@@ -25110,11 +25110,11 @@
                                       "rules": [
                                         {
                                           "p": "position",
-                                          "v": "absolute"
+                                          "v": "relative"
                                         },
                                         {
                                           "p": "width",
-                                          "v": "inherit"
+                                          "v": "98%"
                                         },
                                         {
                                           "p": "height",
