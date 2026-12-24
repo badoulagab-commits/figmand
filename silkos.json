@@ -24251,10 +24251,6 @@
                                         {
                                           "p": "outline",
                                           "v": "2px solid"
-                                        },
-                                        {
-                                          "p": "border-right",
-                                          "v": "6px solid transparent"
                                         }
                                       ]
                                     },
