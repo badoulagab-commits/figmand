@@ -25771,7 +25771,7 @@
                                               "rules": [
                                                 {
                                                   "p": "transition",
-                                                  "v": "all .4s ease-in"
+                                                  "v": "all .2s ease-in"
                                                 }
                                               ]
                                             },
@@ -27621,7 +27621,7 @@
                       "id": "emxwdavqauf8mc",
                       "name": "txt-6",
                       "tag": "div",
-                      "text": "Welcome to SILK OS",
+                      "text": "For the best experience, use a game controller",
                       "onclick": "",
                       "onfocus": "",
                       "onscroll": "",
