@@ -23998,7 +23998,7 @@
                                     },
                                     {
                                       "p": "justify-content",
-                                      "v": "center"
+                                      "v": "flex-start"
                                     },
                                     {
                                       "p": "align-items",
@@ -24125,7 +24125,7 @@
                                         },
                                         {
                                           "p": "width",
-                                          "v": "96%"
+                                          "v": "98%"
                                         },
                                         {
                                           "p": "height",
