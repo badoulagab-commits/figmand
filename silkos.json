@@ -25767,7 +25767,7 @@
                                               "rules": [
                                                 {
                                                   "p": "transition",
-                                                  "v": "background 1s ease-in"
+                                                  "v": "all 1s ease-in"
                                                 }
                                               ]
                                             },
