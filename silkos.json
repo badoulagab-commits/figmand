@@ -23246,7 +23246,8 @@
                               "kind": "element"
                             }
                           ],
-                          "kind": "element"
+                          "kind": "element",
+                          "editorForceShow": true
                         },
                         {
                           "id": "emxwcdfzf8g3tx",
