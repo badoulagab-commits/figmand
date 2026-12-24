@@ -26461,10 +26461,6 @@
                                           ],
                                           "rules": [
                                             {
-                                              "p": "opacity",
-                                              "v": "1"
-                                            },
-                                            {
                                               "p": "display",
                                               "v": "block"
                                             }
