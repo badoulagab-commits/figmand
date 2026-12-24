@@ -26195,7 +26195,7 @@
                                                   "id": "gmxnfc6z6vegyg",
                                                   "name": "Layout & View",
                                                   "disabled": false,
-                                                  "expanded": false,
+                                                  "expanded": true,
                                                   "props": [
                                                     "display",
                                                     "overflow",
@@ -26209,7 +26209,20 @@
                                                     "visibility",
                                                     "opacity"
                                                   ],
-                                                  "rules": []
+                                                  "rules": [
+                                                    {
+                                                      "p": "display",
+                                                      "v": "flex"
+                                                    },
+                                                    {
+                                                      "p": "justify-content",
+                                                      "v": "center"
+                                                    },
+                                                    {
+                                                      "p": "align-items",
+                                                      "v": "center"
+                                                    }
+                                                  ]
                                                 },
                                                 {
                                                   "id": "gmxnfc6z63fdap",
