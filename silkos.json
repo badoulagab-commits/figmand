@@ -26255,7 +26255,12 @@
                                                     "color",
                                                     "text-shadow"
                                                   ],
-                                                  "rules": []
+                                                  "rules": [
+                                                    {
+                                                      "p": "font-size",
+                                                      "v": "3vh"
+                                                    }
+                                                  ]
                                                 },
                                                 {
                                                   "id": "gmxnfc6z6e3nww",
