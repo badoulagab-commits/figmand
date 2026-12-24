@@ -25184,14 +25184,6 @@
                                         {
                                           "p": "align-items",
                                           "v": "flex-start"
-                                        },
-                                        {
-                                          "p": "align-content",
-                                          "v": "flex-start"
-                                        },
-                                        {
-                                          "p": "justify-items",
-                                          "v": "center"
                                         }
                                       ]
                                     },
