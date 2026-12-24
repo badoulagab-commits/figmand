@@ -251,12 +251,6 @@
   ],
   "modelFolders": [
     {
-      "id": "fld_mxpwa3q6rja8g",
-      "name": "footer",
-      "parentId": null,
-      "expanded": false
-    },
-    {
       "id": "fld_mxpwna6g7lvrd",
       "name": "background",
       "parentId": null,
@@ -6639,7 +6633,7 @@
     {
       "id": "m_mxpwba99nvvw9",
       "name": "footerLayout",
-      "folderId": "fld_mxpwa3q6rja8g",
+      "folderId": null,
       "elements": [
         {
           "id": "emxpwbivwt64ld",
@@ -7074,7 +7068,7 @@
     {
       "id": "m_mxpwbxijdkt61",
       "name": "footerBtnGuides",
-      "folderId": "fld_mxpwa3q6rja8g",
+      "folderId": null,
       "elements": [
         {
           "id": "emxpws03uvyto1",
@@ -7652,7 +7646,7 @@
     {
       "id": "m_mxpwhsvxlcoqt",
       "name": "footerStates",
-      "folderId": "fld_mxpwa3q6rja8g",
+      "folderId": null,
       "elements": [
         {
           "id": "emxpwibisl0ihd",
@@ -9145,7 +9139,7 @@
     {
       "id": "m_mxqgvnuoikzkh",
       "name": "footerBtnGuides-2",
-      "folderId": "fld_mxpwa3q6rja8g",
+      "folderId": null,
       "elements": [
         {
           "id": "emxqgvnuk4blqk",
