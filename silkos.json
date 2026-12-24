@@ -25406,7 +25406,12 @@
                                             "animation",
                                             "object-fit"
                                           ],
-                                          "rules": []
+                                          "rules": [
+                                            {
+                                              "p": "transition",
+                                              "v": "transform .2s ease-in-out"
+                                            }
+                                          ]
                                         },
                                         {
                                           "id": "gmxrkin4938uve",
