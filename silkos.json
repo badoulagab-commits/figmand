@@ -25115,7 +25115,7 @@
                                       "rules": [
                                         {
                                           "p": "position",
-                                          "v": "static"
+                                          "v": "absolute"
                                         },
                                         {
                                           "p": "width",
