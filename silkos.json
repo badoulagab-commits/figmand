@@ -26255,6 +26255,10 @@
                                                     {
                                                       "p": "font-size",
                                                       "v": "3vh"
+                                                    },
+                                                    {
+                                                      "p": "font-family",
+                                                      "v": "'Material Icons'"
                                                     }
                                                   ]
                                                 },
