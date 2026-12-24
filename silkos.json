@@ -25119,7 +25119,7 @@
                                         },
                                         {
                                           "p": "width",
-                                          "v": "100%"
+                                          "v": "inherit"
                                         },
                                         {
                                           "p": "height",
@@ -25170,10 +25170,6 @@
                                         {
                                           "p": "align-items",
                                           "v": "flex-start"
-                                        },
-                                        {
-                                          "p": "justify-items",
-                                          "v": "center"
                                         }
                                       ]
                                     },
