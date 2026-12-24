@@ -25161,7 +25161,7 @@
                                       "rules": [
                                         {
                                           "p": "overflow",
-                                          "v": "visible"
+                                          "v": "auto"
                                         },
                                         {
                                           "p": "display",
