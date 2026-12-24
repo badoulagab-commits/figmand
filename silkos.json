@@ -26218,7 +26218,8 @@
                                                     "gap",
                                                     "flex",
                                                     "visibility",
-                                                    "opacity"
+                                                    "opacity",
+                                                    "content"
                                                   ],
                                                   "rules": [
                                                     {
@@ -26232,6 +26233,10 @@
                                                     {
                                                       "p": "align-items",
                                                       "v": "center"
+                                                    },
+                                                    {
+                                                      "p": "content",
+                                                      "v": "'\\e5ca'"
                                                     }
                                                   ]
                                                 },
