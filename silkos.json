@@ -3602,7 +3602,7 @@
           "rules": [
             {
               "p": "background",
-              "v": "rgba(255, 255, 255, 0/01)"
+              "v": "rgba(255, 255, 255, 0.01)"
             }
           ]
         },
@@ -3637,7 +3637,7 @@
           "rules": []
         }
       ],
-      "css": "background: rgba(255, 255, 255, 0/01);"
+      "css": "background: rgba(255, 255, 255, 0.01);"
     },
     {
       "id": "cmxvxmn2h9moke",
@@ -3734,7 +3734,7 @@
           "id": "gmxnfc6z6ew4lf",
           "name": "Background & Border",
           "disabled": false,
-          "expanded": false,
+          "expanded": true,
           "props": [
             "background-color",
             "background-image",
