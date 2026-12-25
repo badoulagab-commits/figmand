@@ -35,7 +35,7 @@
       --line:#2c323c; --accent:#7ea6ff; --hover:#262b34; --sel:#26364f; --guide:#ff5c97;
     }
   }
-  * { box-sizing:border-box; margin:0; padding:0; }
+  :where(*:not(.monaco-editor, .monaco-editor *, .monaco-ov-widgets, .monaco-ov-widgets *)) { box-sizing:border-box; margin:0; padding:0; }
   body {
     font-family:system-ui,-apple-system,"Segoe UI",sans-serif; font-size:14px;
     background:var(--bg); color:var(--text); height:100vh;
@@ -55,11 +55,11 @@
   .spacer { flex:1; }
 
   /* UI buttons only (canvas elements have class .el and keep browser defaults) */
-  :where(button:not(.el)) { font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--line);
+  :where(button:not(.el):not(.monaco-editor *, .monaco-ov-widgets *)) { font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--line);
            border-radius:6px; padding:6px 12px; cursor:pointer; }
-  :where(button:not(.el):hover:not(:disabled)) { border-color:var(--accent); color:var(--accent); }
-  :where(button:not(.el):disabled) { opacity:.5; cursor:default; }
-  button:focus-visible, input:focus-visible, select:focus-visible, .row:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+  :where(button:not(.el):not(.monaco-editor *, .monaco-ov-widgets *):hover:not(:disabled)) { border-color:var(--accent); color:var(--accent); }
+  :where(button:not(.el):not(.monaco-editor *, .monaco-ov-widgets *):disabled) { opacity:.5; cursor:default; }
+  :where(button:not(.monaco-editor *, .monaco-ov-widgets *)):focus-visible, :where(input:not(.monaco-editor *, .monaco-ov-widgets *)):focus-visible, :where(select:not(.monaco-editor *, .monaco-ov-widgets *)):focus-visible, .row:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
   button[aria-pressed="true"] { background:var(--accent); color:var(--surface); border-color:var(--accent); }
 
   .popup { position:fixed; z-index:260; min-width:210px; max-height:60vh; overflow-y:auto;
@@ -75,17 +75,17 @@
            box-shadow:0 10px 30px rgba(0,0,0,.3); }
   .modal.modal-wide { width:min(760px,94vw); max-height:88vh; display:flex; flex-direction:column; }
   .modal p { margin-bottom:12px; line-height:1.4; }
-  .modal input, .modal select { width:100%; font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--line);
+  .modal input:not(.monaco-editor *, .monaco-ov-widgets *), .modal select:not(.monaco-editor *, .monaco-ov-widgets *) { width:100%; font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--line);
                  border-radius:6px; padding:6px 8px; margin-bottom:12px; }
-  .modal textarea { width:100%; flex:1; min-height:340px; font:13px/1.45 ui-monospace,Consolas,monospace; color:var(--text);
+  .modal textarea:not(.monaco-editor *, .monaco-ov-widgets *) { width:100%; flex:1; min-height:340px; font:13px/1.45 ui-monospace,Consolas,monospace; color:var(--text);
                     background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:10px; margin-bottom:10px; resize:vertical; }
-  .modal textarea:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+  .modal textarea:not(.monaco-editor *, .monaco-ov-widgets *):focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
   .modal .err { color:var(--guide); font-size:.85rem; margin-bottom:10px; }
   .modal .actions { display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; }
   .modal-tabs { display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap; align-items:center; }
   .modal-tabs button { padding:5px 10px; font-size:.82rem; }
   .modal .hint-line { font-size:.82rem; color:var(--muted); margin-bottom:8px; line-height:1.4; }
-  .modal pre { background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:10px;
+  .modal pre:not(.monaco-editor *, .monaco-ov-widgets *) { background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:10px;
                font:12.5px/1.45 ui-monospace,Consolas,monospace; overflow:auto; max-height:42vh; margin-bottom:10px; white-space:pre; }
   .modal-scroll { overflow-y:auto; flex:1; min-height:0; }
 
@@ -355,60 +355,7 @@
   .fn-monaco-box.is-preview { min-height:180px; height:190px; }
   .fn-monaco-box > textarea { border:0 !important; border-radius:0 !important; height:100% !important; min-height:0 !important; flex:1 1 auto !important; resize:none !important; }
   .fn-monaco-box > pre { border:0 !important; border-radius:0 !important; height:100% !important; max-height:none !important; margin:0 !important; flex:1 1 auto; }
-  /* Keep modal/global form resets from breaking Monaco widgets & suggestion row heights */
-  .monaco-ov-widgets { position:fixed; top:0; left:0; width:0 !important; height:0 !important;
-                       overflow:visible !important; background:transparent !important; z-index:40; }
-  .monaco-ov-widgets .overflowingContentWidgets { overflow:visible !important; }
-  .monaco-ov-widgets .suggest-widget,
-  .monaco-ov-widgets .suggest-details-container,
-  .monaco-ov-widgets .suggest-details,
-  .monaco-ov-widgets .monaco-hover,
-  .monaco-ov-widgets .parameter-hints-widget,
-  .monaco-ov-widgets .context-view { pointer-events:auto; }
-  .modal .monaco-editor textarea.inputarea {
-    width:auto !important; height:auto !important; min-height:0 !important; max-height:none !important;
-    flex:none !important; padding:0 !important; margin:0 !important; border:0 !important;
-    border-radius:0 !important; background:transparent !important; resize:none !important;
-  }
-  .modal .monaco-editor .find-widget input,
-  .modal .monaco-editor input.input {
-    width:100% !important; margin:0 !important; padding:2px 6px !important; border-radius:2px !important;
-  }
-  .modal .monaco-editor button,
-  .monaco-ov-widgets button {
-    padding:0 !important; border:0 !important; background:transparent !important; border-radius:0 !important;
-  }
-  .monaco-editor .suggest-widget,
-  .monaco-editor .suggest-widget *,
-  .monaco-editor .suggest-details,
-  .monaco-editor .suggest-details *,
-  .monaco-editor .monaco-hover,
-  .monaco-editor .monaco-hover *,
-  .monaco-editor .parameter-hints-widget,
-  .monaco-editor .parameter-hints-widget * {
-    box-sizing:content-box;
-  }
-  .monaco-editor .suggest-widget .monaco-list .monaco-list-row {
-    box-sizing:border-box;
-  }
-  .monaco-editor .suggest-widget .monaco-list .monaco-list-row > .contents,
-  .monaco-editor .suggest-widget .monaco-list .monaco-list-row > .contents > .main,
-  .monaco-editor .suggest-widget .monaco-list .monaco-list-row .monaco-icon-label {
-    height:100% !important; display:flex !important; align-items:center !important; line-height:normal !important;
-  }
-  .monaco-editor .suggest-widget .monaco-list .monaco-list-row .monaco-icon-label-container {
-    min-width:0; line-height:normal !important;
-  }
-  .monaco-editor .suggest-widget .monaco-list .monaco-list-row .monaco-highlighted-label,
-  .monaco-editor .suggest-widget .monaco-list .monaco-list-row .details-label {
-    line-height:normal !important;
-  }
-  .monaco-editor .suggest-widget .suggest-status-bar {
-    box-sizing:border-box; height:auto !important; min-height:22px; line-height:22px;
-  }
-  .monaco-editor .monaco-hover .monaco-hover-content {
-    line-height:1.45 !important;
-  }
+  .monaco-ov-widgets { position:fixed; top:0; left:0; width:0; height:0; overflow:visible; background:transparent !important; z-index:40; }
   .code-ov-ta { flex:1 1 auto !important; min-height:0 !important; height:100%; overflow:auto; resize:none !important;
                 font:13.5px/1.6 ui-monospace,Consolas,monospace !important; padding:14px !important; margin-bottom:0 !important;
                 tab-size:2; white-space:pre; }
@@ -9727,7 +9674,6 @@ interface Document {
         automaticLayout: true,
         minimap: { enabled: false },
         fontSize,
-        lineHeight: Math.max(20, Math.round(fontSize * 1.55)),
         fontFamily: 'ui-monospace, Consolas, "Courier New", monospace',
         lineNumbers,
         tabSize: 2,
@@ -9741,8 +9687,6 @@ interface Document {
         formatOnPaste: true,
         quickSuggestions: !readOnly,
         suggestOnTriggerCharacters: !readOnly,
-        suggestFontSize: Math.max(12, Math.round(fontSize)),
-        suggestLineHeight: Math.max(22, Math.round(fontSize * 1.75)),
         parameterHints: { enabled: !readOnly },
         folding: true,
         padding: { top: 8, bottom: 8 },
