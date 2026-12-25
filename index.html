@@ -352,9 +352,30 @@
   .monaco-mount { flex:1 1 auto; min-height:0; width:100%; height:100%; }
   .fn-monaco-box { position:relative; display:flex; flex-direction:column; border:1px solid var(--line);
                    border-radius:6px; overflow:hidden; background:var(--surface); min-height:142px; height:142px; resize:vertical; }
+  .fn-monaco-box.is-sole { min-height:220px; height:230px; }
   .fn-monaco-box.is-preview { min-height:180px; height:190px; }
   .fn-monaco-box > textarea { border:0 !important; border-radius:0 !important; height:100% !important; min-height:0 !important; flex:1 1 auto !important; resize:none !important; }
   .fn-monaco-box > pre { border:0 !important; border-radius:0 !important; height:100% !important; max-height:none !important; margin:0 !important; flex:1 1 auto; }
+  .fn-insert-bar { position:relative; display:flex; align-items:center; gap:6px; padding:1px 0; transition:padding .12s ease; }
+  .fn-insert-bar::before, .fn-insert-bar::after { content:''; flex:1; height:1px; background:var(--line); opacity:.65; }
+  .fn-insert-bar button { padding:2px 8px; font-size:.73rem; color:var(--muted); background:var(--surface); border:1px dashed var(--line); border-radius:5px; opacity:.82; white-space:nowrap; }
+  .fn-insert-bar button:hover, .fn-insert-bar button:focus-visible { opacity:1; color:var(--accent); border-color:var(--accent); border-style:solid; }
+  .fn-insert-bar.is-drop-target { padding:5px 0; }
+  .fn-insert-bar.is-drop-target::before, .fn-insert-bar.is-drop-target::after { height:3px; background:var(--accent); opacity:1; border-radius:2px; }
+  .fn-insert-bar.is-drop-target button { opacity:1; color:var(--accent); border-color:var(--accent); border-style:solid; }
+  .fn-block-badge { font:600 .72rem ui-monospace,Consolas,monospace; color:var(--accent); background:color-mix(in srgb, var(--accent) 10%, transparent);
+                    border:1px solid color-mix(in srgb, var(--accent) 30%, transparent); border-radius:4px; padding:1px 6px; white-space:nowrap; }
+  .fn-block-badge.is-action { color:var(--text); background:var(--bg); border-color:var(--line); }
+  .fn-block-list { display:flex; flex-direction:column; gap:6px; }
+  .fn-block-list.is-dragging-steps { user-select:none; }
+  .fn-code-head-tools { display:flex; align-items:center; gap:4px; flex:none; }
+  .fn-code-head-tools button.expand-sm { padding:2px 7px; font-size:.74rem; }
+  .fn-drag-handle { display:inline-flex; align-items:center; justify-content:center; width:20px; height:22px; padding:0;
+                    border:1px solid transparent; border-radius:4px; background:none; color:var(--muted); cursor:grab;
+                    font:700 13px/1 ui-monospace,Consolas,monospace; letter-spacing:-2px; flex:none; touch-action:none; user-select:none; }
+  .fn-drag-handle:hover:not(:disabled) { color:var(--text); background:var(--bg); border-color:var(--line); }
+  .fn-drag-handle:active:not(:disabled) { cursor:grabbing; color:var(--accent); }
+  .fn-drag-handle:disabled { opacity:.3; cursor:default; }
   .code-ov-ta { flex:1 1 auto !important; min-height:0 !important; height:100%; overflow:auto; resize:none !important;
                 font:13.5px/1.6 ui-monospace,Consolas,monospace !important; padding:14px !important; margin-bottom:0 !important;
                 tab-size:2; white-space:pre; }
@@ -373,11 +394,13 @@
   .fn-ed-head-tools { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
   .fn-act-list { display:flex; flex-direction:column; gap:9px; }
   .fn-act-card { border:1px solid var(--line); border-radius:6px; padding:9px; background:var(--surface); display:flex; flex-direction:column; gap:7px; }
+  .fn-act-card.is-dragging { opacity:.5; border-color:var(--accent); border-style:dashed; }
   .fn-act-top { display:flex; align-items:center; gap:6px; }
   .fn-act-top .fn-act-num { font:600 .72rem ui-monospace,Consolas,monospace; color:var(--muted); min-width:20px; }
   .fn-act-top .fn-filter { width:150px; flex:none; font-size:.78rem; padding:3px 7px; }
-  .fn-act-top .opt2 { padding:2px 6px; border:0; background:none; line-height:1.2; opacity:.75; flex:none; font-size:.82rem; }
-  .fn-act-top .opt2:hover { opacity:1; }
+  .fn-act-top .opt2 { padding:2px 6px; border:1px solid transparent; border-radius:4px; background:none; line-height:1.2; opacity:.82; flex:none; font-size:.82rem; }
+  .fn-act-top .opt2:hover:not(:disabled), .fn-act-top .opt2:focus-visible:not(:disabled) { opacity:1; background:var(--bg); border-color:var(--line); }
+  .fn-act-top .opt2:disabled { opacity:.28; cursor:default; }
   .fn-act-sel-hint { font:11.5px ui-monospace,Consolas,monospace; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .fn-act-row { display:flex; gap:6px; align-items:flex-start; flex-wrap:wrap; }
   .fn-act-row .fn-op-sel { width:175px; flex:none; font-size:.82rem; }
@@ -9285,6 +9308,155 @@
     };
   }
 
+  function compileFunctionBlocks({ blocks = [], wrapOnCreate = false }) {
+    const sections = [];
+    let targetCounter = 0;
+    let curGroup = null;
+
+    const flushGroup = () => {
+      if (!curGroup || !curGroup.stmts.length) { curGroup = null; return; }
+      targetCounter++;
+      const varName = targetCounter === 1 ? 'target' : `target${targetCounter}`;
+      const bodyLines = curGroup.stmts.map(st => '  ' + st.replace(/^__T__/, varName)).join('\n');
+      sections.push(`const ${varName} = document.querySelector(${jsStr(curGroup.selector)});\nif (${varName}) {\n${bodyLines}\n}`);
+      curGroup = null;
+    };
+
+    const actionToStmt = act => {
+      if (act.op === 'addClass' || act.op === 'removeClass') {
+        const clsList = String(act.value || '').trim().split(/\s+/).filter(Boolean);
+        if (!clsList.length) return '';
+        const method = act.op === 'addClass' ? 'add' : 'remove';
+        return `__T__.classList.${method}(${clsList.map(jsStr).join(', ')});`;
+      }
+      if (act.op === 'setText') return `__T__.textContent = ${jsStr(act.value ?? '')};`;
+      if (act.op === 'setAttr') {
+        const k = String(act.key || '').trim();
+        if (!k) return '';
+        return `__T__.setAttribute(${jsStr(k)}, ${jsStr(act.value ?? '')});`;
+      }
+      if (act.op === 'setOnclick') return `__T__.setAttribute('onclick', ${jsStr(act.value ?? '')});`;
+      if (act.op === 'setOnfocus') return `__T__.setAttribute('onfocus', ${jsStr(act.value ?? '')});`;
+      if (act.op === 'setOnscroll') return `__T__.setAttribute('onscroll', ${jsStr(act.value ?? '')});`;
+      if (act.op === 'setOnshow') return `__T__.setAttribute('onshow', ${jsStr(act.value ?? '')});`;
+      if (act.op === 'setOnhide') return `__T__.setAttribute('onhide', ${jsStr(act.value ?? '')});`;
+      return '';
+    };
+
+    (blocks || []).forEach(blk => {
+      if (!blk) return;
+      if (blk.type === 'code') {
+        flushGroup();
+        const trimmed = String(blk.code || '').trim();
+        if (trimmed) sections.push(trimmed);
+      } else if (blk.type === 'action') {
+        const sel = String(blk.selector || '').trim();
+        if (!sel) return;
+        const stmt = actionToStmt(blk);
+        if (!stmt) return;
+        if (curGroup && curGroup.selector === sel) {
+          curGroup.stmts.push(stmt);
+        } else {
+          flushGroup();
+          curGroup = { selector: sel, stmts: [stmt] };
+        }
+      }
+    });
+    flushGroup();
+
+    const body = sections.join('\n\n');
+    if (wrapOnCreate) {
+      const hasReturn = /(?:^|[;\n\r{}])\s*return\b/.test(body);
+      const inner = body ? (hasReturn ? body : `${body}\nreturn true;`) : 'return true;';
+      return `(item) => {\n${inner.split('\n').map(l => '  ' + l).join('\n')}\n}`;
+    }
+    return body;
+  }
+
+  function parseFunctionCodeToBlocks(code, hookName = 'onclick') {
+    const raw = String(code || '');
+    const trimmed = raw.trim();
+    let wrapOnCreate = false;
+    let body = trimmed;
+
+    if (hookName === 'onCreate') {
+      const wm = trimmed.match(/^\(\s*item\s*\)\s*=>\s*\{([\s\S]*)\}$/);
+      if (wm) {
+        wrapOnCreate = true;
+        body = wm[1].replace(/^\r?\n/, '').replace(/\r?\n$/, '')
+          .split(/\r?\n/).map(l => l.startsWith('  ') ? l.slice(2) : l).join('\n').trim();
+        body = body.replace(/\n?return true;$/, '').trim();
+      }
+    }
+
+    const parseStmt = (line, varName) => {
+      const t = line.trim();
+      if (!t.startsWith(varName + '.')) return null;
+      const rest = t.slice(varName.length + 1).replace(/;$/, '');
+      const cm = rest.match(/^classList\.(add|remove)\(([\s\S]*)\)$/);
+      if (cm) {
+        const args = parseJsStrArgs(cm[2]);
+        if (!args || !args.length) return null;
+        return { op: cm[1] === 'add' ? 'addClass' : 'removeClass', value: args.join(' ') };
+      }
+      const tm = rest.match(/^textContent\s*=\s*([\s\S]+)$/);
+      if (tm) {
+        const val = unescapeJsStr(tm[1]);
+        if (val === null) return null;
+        return { op: 'setText', value: val };
+      }
+      const am = rest.match(/^setAttribute\(([\s\S]*)\)$/);
+      if (am) {
+        const args = parseJsStrArgs(am[1]);
+        if (!args || args.length !== 2) return null;
+        if (args[0] === 'onclick') return { op: 'setOnclick', value: args[1] };
+        if (args[0] === 'onfocus') return { op: 'setOnfocus', value: args[1] };
+        if (args[0] === 'onscroll') return { op: 'setOnscroll', value: args[1] };
+        if (args[0] === 'onshow') return { op: 'setOnshow', value: args[1] };
+        if (args[0] === 'onhide') return { op: 'setOnhide', value: args[1] };
+        return { op: 'setAttr', key: args[0], value: args[1] };
+      }
+      return null;
+    };
+
+    const safeBlockRe = /const\s+(target\d*)\s*=\s*document\.querySelector\(('(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*")\);\s*if\s*\(\1\)\s*\{([\s\S]*?)\n\}/g;
+    const blocks = [];
+    let cursor = 0;
+    let matchedAny = false;
+    let m;
+    while ((m = safeBlockRe.exec(body)) !== null) {
+      const varName = m[1];
+      const selector = unescapeJsStr(m[2]);
+      if (selector === null) continue;
+      const innerLines = m[3].split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (!innerLines.length) continue;
+      const parsedActs = [];
+      let allOk = true;
+      for (const ln of innerLines) {
+        const act = parseStmt(ln, varName);
+        if (!act) { allOk = false; break; }
+        parsedActs.push({ type: 'action', selector, ...act });
+      }
+      if (!allOk) continue;
+      matchedAny = true;
+      const gap = body.slice(cursor, m.index).trim();
+      if (gap) blocks.push({ type: 'code', code: gap });
+      parsedActs.forEach(pa => blocks.push(pa));
+      cursor = safeBlockRe.lastIndex;
+    }
+
+    if (!matchedAny) {
+      return {
+        blocks: [{ type: 'code', code: wrapOnCreate ? body : raw }],
+        wrapOnCreate
+      };
+    }
+
+    const tail = body.slice(cursor).trim();
+    if (tail) blocks.push({ type: 'code', code: tail });
+    return { blocks, wrapOnCreate };
+  }
+
   function validateGeneratedJs(code, hookName) {
     const s = String(code || '').trim();
     if (!s) return null;
@@ -10019,54 +10191,42 @@ suggest: {
     const allEntries = pathGroups.flatMap(g => g.entries);
     const defaultSelector = allEntries.length ? allEntries[0].selector : '';
 
-    const parsed = parseFunctionCodeToBuilder(initialValue, hookName);
+    let blockSeq = 1;
+    const makeCodeBlock = (code = '') => ({ id: blockSeq++, type: 'code', code: String(code ?? '') });
+    const makeActionBlock = (a = {}) => ({
+      id: blockSeq++,
+      type: 'action',
+      selector: a.selector || defaultSelector,
+      op: a.op || 'addClass',
+      key: a.key || '',
+      value: a.value ?? ''
+    });
+
+    const parsed = parseFunctionCodeToBlocks(initialValue, hookName);
+    const hasParsedActions = parsed.blocks.some(b => b.type === 'action');
     const draft = {
-      before: parsed.before,
-      actions: parsed.actions.map(a => ({
-        selector: a.selector || defaultSelector,
-        op: a.op || 'addClass',
-        key: a.key || '',
-        value: a.value ?? ''
-      })),
-      after: parsed.after,
+      blocks: parsed.blocks.length
+        ? parsed.blocks.map(b => (b.type === 'action' ? makeActionBlock(b) : makeCodeBlock(b.code)))
+        : [makeCodeBlock('')],
       wrapOnCreate: hookName === 'onCreate' ? (parsed.wrapOnCreate || (!String(initialValue || '').trim())) : false
     };
-    const isInitialRawUnwrappedOnCreate = hookName === 'onCreate' && !parsed.wrapOnCreate && String(initialValue || '').trim().length > 0 && !parsed.actions.length;
+    const isInitialRawUnwrappedOnCreate = hookName === 'onCreate' && !parsed.wrapOnCreate && String(initialValue || '').trim().length > 0 && !hasParsedActions;
     if (isInitialRawUnwrappedOnCreate) draft.wrapOnCreate = false;
 
     const errEl = h('div', { class: 'err', hidden: true });
     const previewCode = h('code', {});
     const previewPre = h('pre', {}, previewCode);
     const previewHost = h('div', { class: 'fn-monaco-box is-preview' }, previewPre);
-
-    const beforeTa = h('textarea', {
-      value: draft.before,
-      spellcheck: false,
-      placeholder: hookName === 'onCreate' ? '// Optional JS at start (e.g. console.log(item));' : '// Optional JS executed before the target actions…',
-      'aria-label': 'Custom code before'
-    });
-    const beforeHost = h('div', { class: 'fn-monaco-box' }, beforeTa);
-    const afterTa = h('textarea', {
-      value: draft.after,
-      spellcheck: false,
-      placeholder: hookName === 'onCreate' ? '// Optional JS at end (e.g. return true;)' : '// Optional JS executed after the target actions…',
-      'aria-label': 'Custom code after'
-    });
-    const afterHost = h('div', { class: 'fn-monaco-box' }, afterTa);
-
-    let beforeCtrl = null;
-    let afterCtrl = null;
+    const blockCtrls = new Map();
     let previewCtrl = null;
+    let isMounted = false;
 
     const wrapChk = h('input', { type: 'checkbox', checked: !!draft.wrapOnCreate });
     const getCompiled = () => {
-      const shouldWrap = hookName === 'onCreate' && wrapChk.checked && (
-        draft.actions.length > 0 || draft.before.trim().length > 0 || draft.after.trim().length > 0
-      );
-      return compileFunctionBuilder({
-        before: draft.before,
-        actions: draft.actions,
-        after: draft.after,
+      const hasContent = draft.blocks.some(b => b.type === 'action' || String(b.code || '').trim().length > 0);
+      const shouldWrap = hookName === 'onCreate' && wrapChk.checked && hasContent;
+      return compileFunctionBlocks({
+        blocks: draft.blocks,
         wrapOnCreate: shouldWrap
       });
     };
@@ -10086,12 +10246,15 @@ suggest: {
       }
     };
 
-    beforeTa.addEventListener('input', () => { draft.before = beforeTa.value; syncPreview(); });
-    afterTa.addEventListener('input', () => { draft.after = afterTa.value; syncPreview(); });
     wrapChk.addEventListener('change', () => { draft.wrapOnCreate = wrapChk.checked; syncPreview(); });
 
-    const actListEl = h('div', { class: 'fn-act-list' });
-    const actCountEl = h('span', { class: 'fn-sub' });
+    const blockListEl = h('div', { class: 'fn-block-list' });
+    const blockCountEl = h('span', { class: 'fn-sub' });
+
+    const disposeBlockCtrls = () => {
+      blockCtrls.forEach(ctrl => { try { ctrl.dispose(); } catch (e) {} });
+      blockCtrls.clear();
+    };
 
     const openClassPicker = (anchor, currentVal, onPick) => {
       const allCls = (P().classes || []);
@@ -10141,198 +10304,436 @@ suggest: {
       return sel;
     };
 
-    const renderActions = () => {
-      actListEl.replaceChildren();
-      actCountEl.textContent = draft.actions.length ? `(${draft.actions.length})` : '';
-      if (!draft.actions.length) {
-        actListEl.append(h('div', { class: 'muted', style: 'font-size:.8rem; padding:4px 2px;' },
-          'No target actions yet — click "+ Add action" to pick an element and update its classes, text, attributes, onclick, onfocus, onscroll, onshow, or onhide.'));
+    let doSave = () => {};
+    let pendingMounts = [];
+
+    const makeInsertBar = atIndex => h('div', { class: 'fn-insert-bar' },
+      h('button', {
+        type: 'button',
+        title: `Insert custom JavaScript code at position ${atIndex + 1}`,
+        onclick: () => insertBlock(atIndex, 'code')
+      }, '+ Custom code'),
+      h('button', {
+        type: 'button',
+        title: `Insert target action at position ${atIndex + 1}`,
+        onclick: () => insertBlock(atIndex, 'action')
+      }, '+ Target action')
+    );
+
+    const mountPendingCodeEditors = () => {
+      const batch = pendingMounts;
+      pendingMounts = [];
+      batch.forEach(({ blk, host, ta }) => {
+        const ctrl = mountMonacoField({
+          host,
+          fallbackEl: ta,
+          initialValue: blk.code,
+          language: 'javascript',
+          wrapOn: true,
+          fontSize: 12.5,
+          lineNumbers: 'on',
+          onChange: val => { blk.code = val; syncPreview(); },
+          onCtrlEnter: () => doSave()
+        });
+        blockCtrls.set(blk.id, ctrl);
+      });
+    };
+
+    const focusBlockAt = idx => {
+      const blk = draft.blocks[idx];
+      if (!blk) return;
+      if (blk.type === 'code') {
+        const ctrl = blockCtrls.get(blk.id);
+        if (ctrl) ctrl.focus();
+      } else {
+        const card = blockListEl.querySelectorAll('.fn-act-card')[idx];
+        const sel = card ? card.querySelector('select') : null;
+        if (sel) sel.focus();
+      }
+    };
+
+    let scrollBody = null;
+    let dragState = null;
+
+    const clearDropIndicators = () => {
+      blockListEl.querySelectorAll('.fn-insert-bar.is-drop-target').forEach(el => el.classList.remove('is-drop-target'));
+    };
+
+    const cleanupDrag = () => {
+      if (!dragState) return;
+      if (dragState.rafId && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(dragState.rafId);
+      document.removeEventListener('pointermove', onDragMove, true);
+      document.removeEventListener('pointerup', onDragEnd, true);
+      document.removeEventListener('pointercancel', onDragCancel, true);
+      if (dragState.card && dragState.card.classList) dragState.card.classList.remove('is-dragging');
+      blockListEl.classList.remove('is-dragging-steps');
+      clearDropIndicators();
+      dragState = null;
+    };
+
+    const computeDropIndex = clientY => {
+      const cards = [...blockListEl.querySelectorAll('.fn-act-card')];
+      for (let i = 0; i < cards.length; i++) {
+        const r = cards[i].getBoundingClientRect();
+        if (clientY < r.top + r.height / 2) return i;
+      }
+      return cards.length;
+    };
+
+    const updateDragTarget = clientY => {
+      if (!dragState) return;
+      const dropIdx = computeDropIndex(clientY);
+      dragState.dropIdx = dropIdx;
+      clearDropIndicators();
+      if (dropIdx !== dragState.fromIdx && dropIdx !== dragState.fromIdx + 1) {
+        const bars = blockListEl.querySelectorAll('.fn-insert-bar');
+        if (bars[dropIdx]) bars[dropIdx].classList.add('is-drop-target');
+      }
+    };
+
+    const stepDragAutoScroll = () => {
+      if (!dragState) return;
+      const sc = scrollBody || (blockListEl.closest ? blockListEl.closest('.modal-scroll') : null);
+      if (sc && sc.getBoundingClientRect) {
+        const sr = sc.getBoundingClientRect();
+        const edge = 48;
+        let delta = 0;
+        if (dragState.lastY < sr.top + edge) delta = -Math.ceil((sr.top + edge - dragState.lastY) / 3);
+        else if (dragState.lastY > sr.bottom - edge) delta = Math.ceil((dragState.lastY - (sr.bottom - edge)) / 3);
+        if (delta) {
+          sc.scrollTop += delta;
+          updateDragTarget(dragState.lastY);
+        }
+      }
+      if (typeof requestAnimationFrame === 'function') dragState.rafId = requestAnimationFrame(stepDragAutoScroll);
+    };
+
+    const onDragMove = ev => {
+      if (!dragState) return;
+      if (dragState.pointerId !== undefined && ev.pointerId !== undefined && ev.pointerId !== dragState.pointerId) return;
+      dragState.lastY = ev.clientY;
+      updateDragTarget(ev.clientY);
+    };
+
+    const onDragEnd = ev => {
+      if (!dragState) return;
+      if (dragState.pointerId !== undefined && ev.pointerId !== undefined && ev.pointerId !== dragState.pointerId) return;
+      const fromIdx = dragState.fromIdx;
+      const dropIdx = dragState.dropIdx;
+      cleanupDrag();
+      moveBlock(fromIdx, dropIdx);
+    };
+
+    const onDragCancel = ev => {
+      if (!dragState) return;
+      if (dragState.pointerId !== undefined && ev.pointerId !== undefined && ev.pointerId !== dragState.pointerId) return;
+      cleanupDrag();
+    };
+
+    const startBlockDrag = (ev, fromIdx, card) => {
+      if (draft.blocks.length < 2) return;
+      if (ev.button !== undefined && ev.button !== 0) return;
+      ev.preventDefault();
+      cleanupDrag();
+      dragState = {
+        fromIdx,
+        dropIdx: fromIdx,
+        pointerId: ev.pointerId,
+        lastY: ev.clientY,
+        card,
+        rafId: 0
+      };
+      card.classList.add('is-dragging');
+      blockListEl.classList.add('is-dragging-steps');
+      updateDragTarget(ev.clientY);
+      document.addEventListener('pointermove', onDragMove, true);
+      document.addEventListener('pointerup', onDragEnd, true);
+      document.addEventListener('pointercancel', onDragCancel, true);
+      if (typeof requestAnimationFrame === 'function') dragState.rafId = requestAnimationFrame(stepDragAutoScroll);
+    };
+
+    const syncCodeDraftsFromEditors = () => {
+      draft.blocks.forEach(blk => {
+        if (blk.type === 'code') {
+          const ctrl = blockCtrls.get(blk.id);
+          if (ctrl) blk.code = ctrl.getValue();
+        }
+      });
+    };
+
+    const moveBlock = (fromIdx, toInsertIdx, focusDir = '') => {
+      const len = draft.blocks.length;
+      if (fromIdx < 0 || fromIdx >= len) return;
+      let dest = Math.max(0, Math.min(len, toInsertIdx));
+      if (dest === fromIdx || dest === fromIdx + 1) return;
+      syncCodeDraftsFromEditors();
+      const [item] = draft.blocks.splice(fromIdx, 1);
+      if (dest > fromIdx) dest -= 1;
+      draft.blocks.splice(dest, 0, item);
+      renderBlocks();
+      const card = blockListEl.querySelectorAll('.fn-act-card')[dest];
+      if (card) {
+        if (card.scrollIntoView) {
+          try { card.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+        }
+        if (focusDir === 'up' || focusDir === 'down') {
+          const btns = card.querySelectorAll('button');
+          const up = [...btns].find(b => b.getAttribute('aria-label') === 'Move step up');
+          const dn = [...btns].find(b => b.getAttribute('aria-label') === 'Move step down');
+          const targetBtn = focusDir === 'up' ? (up && !up.disabled ? up : dn) : (dn && !dn.disabled ? dn : up);
+          if (targetBtn && targetBtn.focus) targetBtn.focus();
+        }
+      }
+    };
+
+    const insertBlock = (atIndex, type) => {
+      syncCodeDraftsFromEditors();
+      const blk = type === 'action' ? makeActionBlock({}) : makeCodeBlock('');
+      draft.blocks.splice(atIndex, 0, blk);
+      if (type === 'action' && hookName === 'onCreate' && !isInitialRawUnwrappedOnCreate) {
+        wrapChk.checked = true;
+        draft.wrapOnCreate = true;
+      }
+      renderBlocks();
+      focusBlockAt(atIndex);
+    };
+
+    const renderBlocks = () => {
+      cleanupDrag();
+      disposeBlockCtrls();
+      pendingMounts = [];
+      blockListEl.replaceChildren();
+      const total = draft.blocks.length;
+      blockCountEl.textContent = total ? `(${total})` : '';
+
+      blockListEl.append(makeInsertBar(0));
+
+      if (!total) {
+        blockListEl.append(h('div', { class: 'muted', style: 'font-size:.8rem; padding:10px 4px; text-align:center;' },
+          'Empty — click "+ Custom code" or "+ Target action" above to add a step.'));
         syncPreview();
         return;
       }
 
-      draft.actions.forEach((act, idx) => {
-        const filterIn = h('input', {
-          type: 'search', class: 'fn-filter', placeholder: 'Filter elements…',
-          'aria-label': 'Filter target elements'
-        });
-        let targetSel = buildTargetSelect(act, '');
-        const selHint = h('div', { class: 'fn-act-sel-hint' },
-          act.selector ? `document.querySelector(${jsStr(act.selector)})` : 'Select a target element');
+      const isSoleCode = total === 1 && draft.blocks[0].type === 'code';
 
-        const bindTargetSel = sEl => {
-          sEl.addEventListener('change', () => {
-            act.selector = sEl.value;
-            selHint.textContent = act.selector ? `document.querySelector(${jsStr(act.selector)})` : 'Select a target element';
-            syncPreview();
-          });
-        };
-        bindTargetSel(targetSel);
-
-        const selSlot = h('div', {}, targetSel);
-        filterIn.addEventListener('input', () => {
-          const nextSel = buildTargetSelect(act, filterIn.value);
-          bindTargetSel(nextSel);
-          targetSel = nextSel;
-          selSlot.replaceChildren(nextSel);
-        });
-
-        const opSel = h('select', { class: 'fn-op-sel', 'aria-label': 'Action type' },
-          ...FN_ACTION_OPS.map(o => h('option', { value: o.value, selected: o.value === act.op }, o.label))
-        );
-        const valSlot = h('div', { class: 'fn-act-val' });
-
-        const renderValInputs = () => {
-          valSlot.replaceChildren();
-          if (act.op === 'addClass' || act.op === 'removeClass') {
-            const clsIn = h('input', {
-              type: 'text', value: act.value || '', spellcheck: false,
-              placeholder: 'class1 class2', 'aria-label': 'Class names (space separated)'
-            });
-            clsIn.addEventListener('input', () => { act.value = clsIn.value; syncPreview(); });
-            const pickBtn = h('button', {
-              type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': 'false',
-              title: 'Pick from saved CSS classes',
-              onclick: ev => openClassPicker(ev.currentTarget, clsIn.value, next => {
-                clsIn.value = next;
-                act.value = next;
-                syncPreview();
-              })
-            }, '+ Class');
-            valSlot.append(clsIn, pickBtn);
-          } else if (act.op === 'setText') {
-            const txtIn = h('input', {
-              type: 'text', value: act.value ?? '', spellcheck: false,
-              placeholder: 'New textContent', 'aria-label': 'New textContent'
-            });
-            txtIn.addEventListener('input', () => { act.value = txtIn.value; syncPreview(); });
-            valSlot.append(txtIn);
-          } else if (act.op === 'setAttr') {
-            const kIn = h('input', {
-              type: 'text', value: act.key || '', spellcheck: false,
-              placeholder: 'key (e.g. data-state)', 'aria-label': 'Attribute key'
-            });
-            const vIn = h('input', {
-              type: 'text', value: act.value ?? '', spellcheck: false,
-              placeholder: 'value', 'aria-label': 'Attribute value'
-            });
-            kIn.addEventListener('input', () => { act.key = kIn.value; syncPreview(); });
-            vIn.addEventListener('input', () => { act.value = vIn.value; syncPreview(); });
-            valSlot.append(kIn, vIn);
-          } else if (['setOnclick', 'setOnfocus', 'setOnscroll', 'setOnshow', 'setOnhide'].includes(act.op)) {
-            const subHookMap = { setOnclick: 'onclick', setOnfocus: 'onfocus', setOnscroll: 'onscroll', setOnshow: 'onshow', setOnhide: 'onhide' };
-            const subHook = subHookMap[act.op];
-            const fnTa = h('textarea', {
-              value: act.value ?? '', spellcheck: false,
-              placeholder: `New ${subHook} function code`, 'aria-label': `New ${subHook} code`
-            });
-            fnTa.addEventListener('input', () => { act.value = fnTa.value; syncPreview(); });
-            const expandBtn = h('button', {
-              type: 'button', title: `Expand ${subHook} code in full overlay`,
-              onclick: () => openCodeOverlay({
-                title: `Edit ${subHook} code — ${act.selector || 'target'}`,
-                initialValue: act.value || '',
-                placeholder: `New ${subHook} function code`,
-                validateJs: true,
-                hookName: subHook,
-                ownerLabel: act.selector ? act.selector.replace(/#/g, '').replace(/\s*>\s*/g, '/') : 'target',
-                onSave: nextCode => {
-                  act.value = nextCode;
-                  fnTa.value = nextCode;
-                  syncPreview();
-                }
-              })
-            }, 'Expand ⤢');
-            const nestedBtn = h('button', {
-              type: 'button', title: `Open function editor for target's ${subHook}`,
-              onclick: () => openFunctionEditor({
-                hookName: subHook,
-                ownerLabel: act.selector ? act.selector.replace(/#/g, '').replace(/\s*>\s*/g, '/') : 'target',
-                initialValue: act.value || '',
-                onSave: nextCode => {
-                  act.value = nextCode;
-                  fnTa.value = nextCode;
-                  syncPreview();
-                }
-              })
-            }, 'Builder…');
-            valSlot.append(fnTa, h('div', { class: 'fn-act-val-btns' }, expandBtn, nestedBtn));
-          }
-        };
-        renderValInputs();
-
-        opSel.addEventListener('change', () => {
-          const prevOp = act.op;
-          act.op = opSel.value;
-          if ((prevOp === 'addClass' || prevOp === 'removeClass') && (act.op === 'addClass' || act.op === 'removeClass')) {
-            // keep class list
-          } else if (['setOnclick', 'setOnfocus', 'setOnscroll', 'setOnshow', 'setOnhide'].includes(prevOp) && ['setOnclick', 'setOnfocus', 'setOnscroll', 'setOnshow', 'setOnhide'].includes(act.op)) {
-            // keep handler code
-          } else {
-            act.value = '';
-          }
-          renderValInputs();
-          syncPreview();
-        });
-
+      draft.blocks.forEach((blk, idx) => {
+        const dragHandle = h('button', {
+          type: 'button', class: 'fn-drag-handle',
+          title: total > 1 ? 'Drag to move step to any position' : 'Add another step to reorder',
+          'aria-label': `Drag step ${idx + 1} to reorder`,
+          disabled: total < 2
+        }, '⋮⋮');
         const upBtn = h('button', {
-          type: 'button', class: 'opt2', title: 'Move up', 'aria-label': 'Move action up',
+          type: 'button', class: 'opt2', title: 'Move up', 'aria-label': 'Move step up',
           disabled: idx === 0,
-          onclick: () => {
-            if (idx === 0) return;
-            [draft.actions[idx - 1], draft.actions[idx]] = [draft.actions[idx], draft.actions[idx - 1]];
-            renderActions();
-          }
+          onclick: () => moveBlock(idx, idx - 1, 'up')
         }, '↑');
         const downBtn = h('button', {
-          type: 'button', class: 'opt2', title: 'Move down', 'aria-label': 'Move action down',
-          disabled: idx === draft.actions.length - 1,
-          onclick: () => {
-            if (idx >= draft.actions.length - 1) return;
-            [draft.actions[idx], draft.actions[idx + 1]] = [draft.actions[idx + 1], draft.actions[idx]];
-            renderActions();
-          }
+          type: 'button', class: 'opt2', title: 'Move down', 'aria-label': 'Move step down',
+          disabled: idx === total - 1,
+          onclick: () => moveBlock(idx, idx + 2, 'down')
         }, '↓');
         const delBtn = h('button', {
-          type: 'button', class: 'opt2', title: 'Remove action', 'aria-label': 'Remove action',
-          onclick: () => { draft.actions.splice(idx, 1); renderActions(); }
+          type: 'button', class: 'opt2', title: 'Remove step', 'aria-label': 'Remove step',
+          onclick: () => { syncCodeDraftsFromEditors(); draft.blocks.splice(idx, 1); renderBlocks(); }
         }, '×');
 
-        const card = h('div', { class: 'fn-act-card' },
-          h('div', { class: 'fn-act-top' },
-            h('span', { class: 'fn-act-num' }, `#${idx + 1}`),
-            h('span', { style: 'font-size:.76rem; color:var(--muted);' }, 'Choose element'),
-            h('span', { class: 'spacer' }),
-            filterIn, upBtn, downBtn, delBtn
-          ),
-          selSlot,
-          selHint,
-          h('div', { class: 'fn-act-row' }, opSel, valSlot)
-        );
-        actListEl.append(card);
+        if (blk.type === 'code') {
+          const codeTa = h('textarea', {
+            value: blk.code,
+            spellcheck: false,
+            placeholder: hookName === 'onCreate'
+              ? '// Custom JS (e.g. console.log(item); or return true;)'
+              : '// Write JavaScript here…',
+            'aria-label': `Custom code step ${idx + 1}`
+          });
+          codeTa.addEventListener('input', () => { blk.code = codeTa.value; syncPreview(); });
+          const codeHost = h('div', { class: 'fn-monaco-box' + (isSoleCode ? ' is-sole' : '') }, codeTa);
+          const expandBtn = h('button', {
+            type: 'button', class: 'expand-sm',
+            title: 'Expand code in a large scrollable overlay',
+            onclick: () => {
+              const curCtrl = blockCtrls.get(blk.id);
+              openCodeOverlay({
+                title: `Edit Code #${idx + 1} — ${hookName}${ownerLabel ? ' (' + ownerLabel + ')' : ''}`,
+                initialValue: curCtrl ? curCtrl.getValue() : codeTa.value,
+                placeholder: codeTa.placeholder,
+                language: 'javascript',
+                onSave: nextVal => {
+                  blk.code = nextVal;
+                  const latestCtrl = blockCtrls.get(blk.id);
+                  if (latestCtrl) latestCtrl.setValue(nextVal);
+                  else codeTa.value = nextVal;
+                  syncPreview();
+                }
+              });
+            }
+          }, 'Expand ⤢');
+
+          const card = h('div', { class: 'fn-act-card' },
+            h('div', { class: 'fn-act-top' },
+              dragHandle,
+              h('span', { class: 'fn-act-num' }, `#${idx + 1}`),
+              h('span', { class: 'fn-block-badge' }, 'Custom code'),
+              h('span', { class: 'spacer' }),
+              h('div', { class: 'fn-code-head-tools' }, expandBtn, upBtn, downBtn, delBtn)
+            ),
+            codeHost
+          );
+          dragHandle.addEventListener('pointerdown', ev => startBlockDrag(ev, idx, card));
+          blockListEl.append(card);
+          pendingMounts.push({ blk, host: codeHost, ta: codeTa });
+        } else {
+          const act = blk;
+          const filterIn = h('input', {
+            type: 'search', class: 'fn-filter', placeholder: 'Filter elements…',
+            'aria-label': 'Filter target elements'
+          });
+          let targetSel = buildTargetSelect(act, '');
+          const selHint = h('div', { class: 'fn-act-sel-hint' },
+            act.selector ? `document.querySelector(${jsStr(act.selector)})` : 'Select a target element');
+
+          const bindTargetSel = sEl => {
+            sEl.addEventListener('change', () => {
+              act.selector = sEl.value;
+              selHint.textContent = act.selector ? `document.querySelector(${jsStr(act.selector)})` : 'Select a target element';
+              syncPreview();
+            });
+          };
+          bindTargetSel(targetSel);
+
+          const selSlot = h('div', {}, targetSel);
+          filterIn.addEventListener('input', () => {
+            const nextSel = buildTargetSelect(act, filterIn.value);
+            bindTargetSel(nextSel);
+            targetSel = nextSel;
+            selSlot.replaceChildren(nextSel);
+          });
+
+          const opSel = h('select', { class: 'fn-op-sel', 'aria-label': 'Action type' },
+            ...FN_ACTION_OPS.map(o => h('option', { value: o.value, selected: o.value === act.op }, o.label))
+          );
+          const valSlot = h('div', { class: 'fn-act-val' });
+
+          const renderValInputs = () => {
+            valSlot.replaceChildren();
+            if (act.op === 'addClass' || act.op === 'removeClass') {
+              const clsIn = h('input', {
+                type: 'text', value: act.value || '', spellcheck: false,
+                placeholder: 'class1 class2', 'aria-label': 'Class names (space separated)'
+              });
+              clsIn.addEventListener('input', () => { act.value = clsIn.value; syncPreview(); });
+              const pickBtn = h('button', {
+                type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': 'false',
+                title: 'Pick from saved CSS classes',
+                onclick: ev => openClassPicker(ev.currentTarget, clsIn.value, next => {
+                  clsIn.value = next;
+                  act.value = next;
+                  syncPreview();
+                })
+              }, '+ Class');
+              valSlot.append(clsIn, pickBtn);
+            } else if (act.op === 'setText') {
+              const txtIn = h('input', {
+                type: 'text', value: act.value ?? '', spellcheck: false,
+                placeholder: 'New textContent', 'aria-label': 'New textContent'
+              });
+              txtIn.addEventListener('input', () => { act.value = txtIn.value; syncPreview(); });
+              valSlot.append(txtIn);
+            } else if (act.op === 'setAttr') {
+              const kIn = h('input', {
+                type: 'text', value: act.key || '', spellcheck: false,
+                placeholder: 'key (e.g. data-state)', 'aria-label': 'Attribute key'
+              });
+              const vIn = h('input', {
+                type: 'text', value: act.value ?? '', spellcheck: false,
+                placeholder: 'value', 'aria-label': 'Attribute value'
+              });
+              kIn.addEventListener('input', () => { act.key = kIn.value; syncPreview(); });
+              vIn.addEventListener('input', () => { act.value = vIn.value; syncPreview(); });
+              valSlot.append(kIn, vIn);
+            } else if (['setOnclick', 'setOnfocus', 'setOnscroll', 'setOnshow', 'setOnhide'].includes(act.op)) {
+              const subHookMap = { setOnclick: 'onclick', setOnfocus: 'onfocus', setOnscroll: 'onscroll', setOnshow: 'onshow', setOnhide: 'onhide' };
+              const subHook = subHookMap[act.op];
+              const fnTa = h('textarea', {
+                value: act.value ?? '', spellcheck: false,
+                placeholder: `New ${subHook} function code`, 'aria-label': `New ${subHook} code`
+              });
+              fnTa.addEventListener('input', () => { act.value = fnTa.value; syncPreview(); });
+              const expandBtn = h('button', {
+                type: 'button', title: `Expand ${subHook} code in full overlay`,
+                onclick: () => openCodeOverlay({
+                  title: `Edit ${subHook} code — ${act.selector || 'target'}`,
+                  initialValue: act.value || '',
+                  placeholder: `New ${subHook} function code`,
+                  validateJs: true,
+                  hookName: subHook,
+                  ownerLabel: act.selector ? act.selector.replace(/#/g, '').replace(/\s*>\s*/g, '/') : 'target',
+                  language: 'javascript',
+                  onSave: nextCode => {
+                    act.value = nextCode;
+                    fnTa.value = nextCode;
+                    syncPreview();
+                  }
+                })
+              }, 'Expand ⤢');
+              const nestedBtn = h('button', {
+                type: 'button', title: `Open function editor for target's ${subHook}`,
+                onclick: () => openFunctionEditor({
+                  hookName: subHook,
+                  ownerLabel: act.selector ? act.selector.replace(/#/g, '').replace(/\s*>\s*/g, '/') : 'target',
+                  initialValue: act.value || '',
+                  onSave: nextCode => {
+                    act.value = nextCode;
+                    fnTa.value = nextCode;
+                    syncPreview();
+                  }
+                })
+              }, 'Builder…');
+              valSlot.append(fnTa, h('div', { class: 'fn-act-val-btns' }, expandBtn, nestedBtn));
+            }
+          };
+          renderValInputs();
+
+          opSel.addEventListener('change', () => {
+            const prevOp = act.op;
+            act.op = opSel.value;
+            if ((prevOp === 'addClass' || prevOp === 'removeClass') && (act.op === 'addClass' || act.op === 'removeClass')) {
+              // keep class list
+            } else if (['setOnclick', 'setOnfocus', 'setOnscroll', 'setOnshow', 'setOnhide'].includes(prevOp) && ['setOnclick', 'setOnfocus', 'setOnscroll', 'setOnshow', 'setOnhide'].includes(act.op)) {
+              // keep handler code
+            } else {
+              act.value = '';
+            }
+            renderValInputs();
+            syncPreview();
+          });
+
+          const card = h('div', { class: 'fn-act-card' },
+            h('div', { class: 'fn-act-top' },
+              dragHandle,
+              h('span', { class: 'fn-act-num' }, `#${idx + 1}`),
+              h('span', { class: 'fn-block-badge is-action' }, 'Target action'),
+              h('span', { class: 'spacer' }),
+              filterIn, upBtn, downBtn, delBtn
+            ),
+            selSlot,
+            selHint,
+            h('div', { class: 'fn-act-row' }, opSel, valSlot)
+          );
+          dragHandle.addEventListener('pointerdown', ev => startBlockDrag(ev, idx, card));
+          blockListEl.append(card);
+        }
+
+        blockListEl.append(makeInsertBar(idx + 1));
       });
+
+      if (isMounted) mountPendingCodeEditors();
       syncPreview();
     };
 
-    const addActBtn = h('button', {
-      type: 'button',
-      onclick: () => {
-        draft.actions.push({ selector: defaultSelector, op: 'addClass', key: '', value: '' });
-        if (hookName === 'onCreate' && !isInitialRawUnwrappedOnCreate) {
-          wrapChk.checked = true;
-          draft.wrapOnCreate = true;
-        }
-        renderActions();
-        const cards = actListEl.querySelectorAll('.fn-act-card');
-        const lastCard = cards[cards.length - 1];
-        if (lastCard) {
-          const s = lastCard.querySelector('select');
-          if (s) s.focus();
-        }
-      }
-    }, '+ Add action');
-
-    renderActions();
+    renderBlocks();
 
     let back;
     const isTopModal = () => {
@@ -10340,15 +10741,15 @@ suggest: {
       return all.length && all[all.length - 1] === back;
     };
     const close = () => {
+      cleanupDrag();
       closeMenu();
       document.removeEventListener('keydown', onKey, true);
-      if (beforeCtrl) beforeCtrl.dispose();
-      if (afterCtrl) afterCtrl.dispose();
+      disposeBlockCtrls();
       if (previewCtrl) previewCtrl.dispose();
       back.remove();
       try { prev && prev.focus && prev.focus(); } catch (e) {}
     };
-    const doSave = () => {
+    doSave = () => {
       const out = getCompiled();
       if (onSave) onSave(out);
       say(`Saved ${hookName}${ownerLabel ? ' on ' + ownerLabel : ''}`);
@@ -10357,7 +10758,14 @@ suggest: {
     const onKey = ev => {
       if (!isTopModal()) return;
       if (ev.key === 'Escape') {
-        if ((beforeCtrl && beforeCtrl.isWidgetOpen()) || (afterCtrl && afterCtrl.isWidgetOpen()) || (previewCtrl && previewCtrl.isWidgetOpen())) return;
+        if (dragState) { ev.preventDefault(); ev.stopPropagation(); cleanupDrag(); return; }
+        let anyWidget = previewCtrl && previewCtrl.isWidgetOpen();
+        if (!anyWidget) {
+          for (const ctrl of blockCtrls.values()) {
+            if (ctrl && ctrl.isWidgetOpen()) { anyWidget = true; break; }
+          }
+        }
+        if (anyWidget) return;
         ev.preventDefault(); ev.stopPropagation();
         if (document.querySelector('.popup')) { closeMenu(); return; }
         close();
@@ -10376,10 +10784,9 @@ suggest: {
     const clearBtn = h('button', {
       type: 'button', class: 'danger',
       onclick: () => {
-        draft.before = ''; draft.actions = []; draft.after = '';
-        if (beforeCtrl) beforeCtrl.setValue(''); else beforeTa.value = '';
-        if (afterCtrl) afterCtrl.setValue(''); else afterTa.value = '';
-        renderActions();
+        draft.blocks = [makeCodeBlock('')];
+        renderBlocks();
+        focusBlockAt(0);
       }
     }, 'Clear all');
     const cancelBtn = h('button', { type: 'button', onclick: close }, 'Cancel');
@@ -10393,40 +10800,6 @@ suggest: {
       ? h('label', { class: 'fn-ed-chk' }, wrapChk, 'Wrap in (item) => { … return true; }')
       : '';
 
-    const expandBeforeBtn = h('button', {
-      type: 'button',
-      title: 'Expand Before code in a large scrollable overlay',
-      onclick: () => openCodeOverlay({
-        title: `Edit Before — ${hookName}${ownerLabel ? ' (' + ownerLabel + ')' : ''}`,
-        initialValue: beforeCtrl ? beforeCtrl.getValue() : beforeTa.value,
-        placeholder: beforeTa.placeholder,
-        language: 'javascript',
-        onSave: nextVal => {
-          draft.before = nextVal;
-          if (beforeCtrl) beforeCtrl.setValue(nextVal);
-          else beforeTa.value = nextVal;
-          syncPreview();
-        }
-      })
-    }, 'Expand ⤢');
-
-    const expandAfterBtn = h('button', {
-      type: 'button',
-      title: 'Expand After code in a large scrollable overlay',
-      onclick: () => openCodeOverlay({
-        title: `Edit After — ${hookName}${ownerLabel ? ' (' + ownerLabel + ')' : ''}`,
-        initialValue: afterCtrl ? afterCtrl.getValue() : afterTa.value,
-        placeholder: afterTa.placeholder,
-        language: 'javascript',
-        onSave: nextVal => {
-          draft.after = nextVal;
-          if (afterCtrl) afterCtrl.setValue(nextVal);
-          else afterTa.value = nextVal;
-          syncPreview();
-        }
-      })
-    }, 'Expand ⤢');
-
     const expandPreviewBtn = h('button', {
       type: 'button',
       title: 'View full generated function in a large scrollable overlay',
@@ -10438,27 +10811,12 @@ suggest: {
       })
     }, 'Expand ⤢');
 
-    const scrollBody = h('div', { class: 'modal-scroll fn-ed' },
+    scrollBody = h('div', { class: 'modal-scroll fn-ed' },
       h('div', { class: 'fn-ed-block' },
         h('div', { class: 'fn-ed-block-head' },
-          h('span', {}, 'Before', h('span', { class: 'fn-sub' }, 'Custom code at start')),
-          expandBeforeBtn
+          h('span', {}, 'Steps', blockCountEl, h('span', { class: 'fn-sub' }, 'Insert, drag (⋮⋮), or use ↑/↓ to reorder steps'))
         ),
-        beforeHost
-      ),
-      h('div', { class: 'fn-ed-block' },
-        h('div', { class: 'fn-ed-block-head' },
-          h('span', {}, 'Target Actions', actCountEl),
-          addActBtn
-        ),
-        actListEl
-      ),
-      h('div', { class: 'fn-ed-block' },
-        h('div', { class: 'fn-ed-block-head' },
-          h('span', {}, 'After', h('span', { class: 'fn-sub' }, 'Custom code at end')),
-          expandAfterBtn
-        ),
-        afterHost
+        blockListEl
       ),
       h('div', { class: 'fn-preview-wrap' },
         h('div', { class: 'fn-ed-block-head' },
@@ -10487,28 +10845,9 @@ suggest: {
     document.addEventListener('keydown', onKey, true);
     document.body.append(back);
 
-    beforeCtrl = mountMonacoField({
-      host: beforeHost,
-      fallbackEl: beforeTa,
-      initialValue: draft.before,
-      language: 'javascript',
-      wrapOn: true,
-      fontSize: 12.5,
-      lineNumbers: 'on',
-      onChange: val => { draft.before = val; syncPreview(); },
-      onCtrlEnter: doSave
-    });
-    afterCtrl = mountMonacoField({
-      host: afterHost,
-      fallbackEl: afterTa,
-      initialValue: draft.after,
-      language: 'javascript',
-      wrapOn: true,
-      fontSize: 12.5,
-      lineNumbers: 'on',
-      onChange: val => { draft.after = val; syncPreview(); },
-      onCtrlEnter: doSave
-    });
+    isMounted = true;
+    mountPendingCodeEditors();
+
     previewCtrl = mountMonacoField({
       host: previewHost,
       fallbackEl: previewPre,
@@ -10520,12 +10859,7 @@ suggest: {
       lineNumbers: 'on'
     });
 
-    if (draft.actions.length) {
-      const firstSel = actListEl.querySelector('select');
-      if (firstSel) firstSel.focus();
-    } else {
-      beforeTa.focus();
-    }
+    focusBlockAt(0);
   }
 
   function showOutputModal(rawOpts = {}) {
