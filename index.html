@@ -35,7 +35,7 @@
       --line:#2c323c; --accent:#7ea6ff; --hover:#262b34; --sel:#26364f; --guide:#ff5c97;
     }
   }
-  :where(*:not(.monaco-editor, .monaco-editor *, .monaco-ov-widgets, .monaco-ov-widgets *)) { box-sizing:border-box; margin:0; padding:0; }
+  * { box-sizing:border-box; margin:0; padding:0; }
   body {
     font-family:system-ui,-apple-system,"Segoe UI",sans-serif; font-size:14px;
     background:var(--bg); color:var(--text); height:100vh;
@@ -55,11 +55,11 @@
   .spacer { flex:1; }
 
   /* UI buttons only (canvas elements have class .el and keep browser defaults) */
-  :where(button:not(.el):not(.monaco-editor *, .monaco-ov-widgets *)) { font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--line);
+  :where(button:not(.el)) { font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--line);
            border-radius:6px; padding:6px 12px; cursor:pointer; }
-  :where(button:not(.el):not(.monaco-editor *, .monaco-ov-widgets *):hover:not(:disabled)) { border-color:var(--accent); color:var(--accent); }
-  :where(button:not(.el):not(.monaco-editor *, .monaco-ov-widgets *):disabled) { opacity:.5; cursor:default; }
-  :where(button:not(.monaco-editor *, .monaco-ov-widgets *)):focus-visible, :where(input:not(.monaco-editor *, .monaco-ov-widgets *)):focus-visible, :where(select:not(.monaco-editor *, .monaco-ov-widgets *)):focus-visible, .row:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+  :where(button:not(.el):hover:not(:disabled)) { border-color:var(--accent); color:var(--accent); }
+  :where(button:not(.el):disabled) { opacity:.5; cursor:default; }
+  button:focus-visible, input:focus-visible, select:focus-visible, .row:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
   button[aria-pressed="true"] { background:var(--accent); color:var(--surface); border-color:var(--accent); }
 
   .popup { position:fixed; z-index:260; min-width:210px; max-height:60vh; overflow-y:auto;
@@ -75,17 +75,17 @@
            box-shadow:0 10px 30px rgba(0,0,0,.3); }
   .modal.modal-wide { width:min(760px,94vw); max-height:88vh; display:flex; flex-direction:column; }
   .modal p { margin-bottom:12px; line-height:1.4; }
-  .modal input:not(.monaco-editor *, .monaco-ov-widgets *), .modal select:not(.monaco-editor *, .monaco-ov-widgets *) { width:100%; font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--line);
+  .modal input, .modal select { width:100%; font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--line);
                  border-radius:6px; padding:6px 8px; margin-bottom:12px; }
-  .modal textarea:not(.monaco-editor *, .monaco-ov-widgets *) { width:100%; flex:1; min-height:340px; font:13px/1.45 ui-monospace,Consolas,monospace; color:var(--text);
+  .modal textarea { width:100%; flex:1; min-height:340px; font:13px/1.45 ui-monospace,Consolas,monospace; color:var(--text);
                     background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:10px; margin-bottom:10px; resize:vertical; }
-  .modal textarea:not(.monaco-editor *, .monaco-ov-widgets *):focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+  .modal textarea:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
   .modal .err { color:var(--guide); font-size:.85rem; margin-bottom:10px; }
   .modal .actions { display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; }
   .modal-tabs { display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap; align-items:center; }
   .modal-tabs button { padding:5px 10px; font-size:.82rem; }
   .modal .hint-line { font-size:.82rem; color:var(--muted); margin-bottom:8px; line-height:1.4; }
-  .modal pre:not(.monaco-editor *, .monaco-ov-widgets *) { background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:10px;
+  .modal pre { background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:10px;
                font:12.5px/1.45 ui-monospace,Consolas,monospace; overflow:auto; max-height:42vh; margin-bottom:10px; white-space:pre; }
   .modal-scroll { overflow-y:auto; flex:1; min-height:0; }
 
@@ -355,7 +355,6 @@
   .fn-monaco-box.is-preview { min-height:180px; height:190px; }
   .fn-monaco-box > textarea { border:0 !important; border-radius:0 !important; height:100% !important; min-height:0 !important; flex:1 1 auto !important; resize:none !important; }
   .fn-monaco-box > pre { border:0 !important; border-radius:0 !important; height:100% !important; max-height:none !important; margin:0 !important; flex:1 1 auto; }
-  .monaco-ov-widgets { position:fixed; top:0; left:0; width:0; height:0; overflow:visible; background:transparent !important; z-index:40; }
   .code-ov-ta { flex:1 1 auto !important; min-height:0 !important; height:100%; overflow:auto; resize:none !important;
                 font:13.5px/1.6 ui-monospace,Consolas,monospace !important; padding:14px !important; margin-bottom:0 !important;
                 tab-size:2; white-space:pre; }
@@ -9563,7 +9562,6 @@ interface Document {
 
   function mountMonacoField({
     host,
-    overflowNode = null,
     fallbackEl,
     initialValue = '',
     language = 'javascript',
@@ -9636,11 +9634,8 @@ interface Document {
         if (act) act.run().catch(() => {});
       },
       isWidgetOpen: () => {
-        if (!editor) return false;
-        const sel = '.suggest-widget.visible, .find-widget.visible, .parameter-hints-widget.visible';
-        const inHost = host && host.querySelector ? !!host.querySelector(sel) : false;
-        const inOv = overflowNode && overflowNode.querySelector ? !!overflowNode.querySelector(sel) : false;
-        return inHost || inOv;
+        if (!editor || !host.querySelector) return false;
+        return !!host.querySelector('.suggest-widget.visible, .find-widget.visible, .parameter-hints-widget.visible');
       },
       dispose: () => {
         disposed = true;
@@ -9667,7 +9662,7 @@ interface Document {
       const extMap = { javascript: 'js', json: 'json', html: 'html', css: 'css', plaintext: 'txt' };
       const uri = monaco.Uri.parse(`inmemory://figmand/${Date.now()}-${Math.random().toString(36).slice(2)}.${extMap[curLang] || 'js'}`);
       model = monaco.editor.createModel(liveVal, curLang, uri);
-      const editorOpts = {
+      editor = monaco.editor.create(mountEl, {
         model,
         theme: currentMonacoTheme(),
         readOnly: !!readOnly,
@@ -9680,20 +9675,18 @@ interface Document {
         insertSpaces: true,
         wordWrap: curWrap ? 'on' : 'off',
         scrollBeyondLastLine: false,
-        fixedOverflowWidgets: true,
         bracketPairColorization: { enabled: true },
         autoClosingBrackets: 'always',
         autoClosingQuotes: 'always',
         formatOnPaste: true,
         quickSuggestions: !readOnly,
         suggestOnTriggerCharacters: !readOnly,
+        suggest: { showStatusBar: false },
         parameterHints: { enabled: !readOnly },
         folding: true,
         padding: { top: 8, bottom: 8 },
         scrollbar: { verticalScrollbarSize: 10, horizontalScrollbarSize: 10 }
-      };
-      if (overflowNode) editorOpts.overflowWidgetsDomNode = overflowNode;
-      editor = monaco.editor.create(mountEl, editorOpts);
+      });
       _activeMonacoEditors.add(editor);
       fallbackEl.hidden = true;
 
@@ -9900,7 +9893,6 @@ interface Document {
       actions.push(h('button', { type: 'button', onclick: close }, 'Close'));
     }
 
-    const ovWidgetsNode = h('div', { class: 'monaco-ov-widgets' });
     const depth = document.querySelectorAll('.modal-back').length;
     back = h('div', {
       class: 'modal-back',
@@ -9918,8 +9910,7 @@ interface Document {
         editorHost,
         errEl,
         h('div', { class: 'actions', style: 'margin-top:10px;' }, ...actions)
-      ),
-      ovWidgetsNode
+      )
     );
     document.addEventListener('keydown', onKey, true);
     document.body.append(back);
@@ -9927,7 +9918,6 @@ interface Document {
 
     edCtrl = mountMonacoField({
       host: editorHost,
-      overflowNode: ovWidgetsNode,
       fallbackEl,
       initialValue: initStr,
       language: curLang,
@@ -10471,7 +10461,6 @@ interface Document {
       )
     );
 
-    const fnWidgetsNode = h('div', { class: 'monaco-ov-widgets' });
     const depth = document.querySelectorAll('.modal-back').length;
     back = h('div', {
       class: 'modal-back',
@@ -10484,15 +10473,13 @@ interface Document {
         h('div', { class: 'actions', style: 'margin-top:12px;' },
           clearBtn, h('span', { class: 'spacer' }), cancelBtn, saveBtn
         )
-      ),
-      fnWidgetsNode
+      )
     );
     document.addEventListener('keydown', onKey, true);
     document.body.append(back);
 
     beforeCtrl = mountMonacoField({
       host: beforeHost,
-      overflowNode: fnWidgetsNode,
       fallbackEl: beforeTa,
       initialValue: draft.before,
       language: 'javascript',
@@ -10504,7 +10491,6 @@ interface Document {
     });
     afterCtrl = mountMonacoField({
       host: afterHost,
-      overflowNode: fnWidgetsNode,
       fallbackEl: afterTa,
       initialValue: draft.after,
       language: 'javascript',
@@ -10516,7 +10502,6 @@ interface Document {
     });
     previewCtrl = mountMonacoField({
       host: previewHost,
-      overflowNode: fnWidgetsNode,
       fallbackEl: previewPre,
       initialValue: getCompiled() || '// (empty — nothing will run)',
       language: 'javascript',
