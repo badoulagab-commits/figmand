@@ -5101,7 +5101,7 @@
           "onCreate": "",
           "parent": "",
           "customKeys": {
-            "build": "(async () => {\n   throw new Error('root!');\n})();"
+            "build": "   throw new Error('root!');\n"
           },
           "classes": [
             "cmxn048usiqeke"
