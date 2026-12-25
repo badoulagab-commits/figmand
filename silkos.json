@@ -5096,7 +5096,7 @@
           "onclick": "",
           "onfocus": "",
           "onscroll": "",
-          "onshow": "",
+          "onshow": "const { doc, nav, win, sys, app, render, net ,ytp} = this;\r\nlet startTime = Date.now();\r\ndoc.body.style.setProperty(\"opacity\", \"0\", \"important\");\r\n\r\nArray.from(doc.querySelectorAll(\"body >*\")).forEach((e) => {\r\n  if (e.id == 'root') {\r\n    return;\r\n  }\r\n  win.setStyles(e, {\r\n    \"z-index\": \"-1\",\r\n  });\r\n});\r\n\r\nwin.Array.from(doc.querySelectorAll(\"ytlr-app >*\")).forEach((e) => {\r\n  win.setStyles(e, {\r\n    \"z-index\": \"-1\",\r\n  });\r\n});\r\n\r\nwin.Array.from(doc.querySelectorAll(\"ytlr-player-container *\")).forEach(\r\n  (k) => {\r\n    win.setStyles(k, {\r\n      \"z-index\": \"-1\",\r\n    });\r\n  },\r\n);\r\n\r\nwin.setStyles(videoC, {\r\n  \"z-index\": \"1000\",\r\n});\r\n\r\nwin.setStyles(video, {\r\n  \"z-index\": \"1000\",\r\n});\r\n\r\ndoc.body.style.setProperty(\"visibility\", \"visible\", \"important\");\r\ndoc.body.style.setProperty(\"opacity\", \"1\", \"important\");\r\n\r\n\r\n// const vquality = ytp.getAvailableQualityLevels()[0];\r\n//ytp.setPlaybackQualityRange(vquality);\r\nytp.playVideo();\r\n\r\nytp.setVolume(5); \r\n\r\nawait Nav.transition.sleep(Math.max(0, 4000 - (Date.now() - startTime)));",
           "onhide": "",
           "onCreate": "",
           "parent": "",
