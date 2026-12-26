@@ -14278,7 +14278,7 @@
                                       "id": "gmy4s1yksjnzb4",
                                       "name": "Layout & View",
                                       "disabled": false,
-                                      "expanded": false,
+                                      "expanded": true,
                                       "props": [
                                         "display",
                                         "overflow",
@@ -14510,7 +14510,7 @@
                                       "kind": "element",
                                       "name": "element-181",
                                       "tag": "div",
-                                      "text": "By selecting I agree</div>, you accept these terms. If you do not agree, do not use Silk OS.",
+                                      "text": "By selecting I agree, you accept these terms. If you do not agree, do not use Silk OS.",
                                       "onclick": "",
                                       "onfocus": "",
                                       "onscroll": "",
