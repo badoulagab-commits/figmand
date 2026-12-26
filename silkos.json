@@ -13405,7 +13405,8 @@
                               "kind": "element"
                             }
                           ],
-                          "kind": "element"
+                          "kind": "element",
+                          "editorHidden": true
                         }
                       ],
                       "kind": "element"
