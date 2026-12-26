@@ -5164,7 +5164,7 @@
           "rules": [
             {
               "p": "transition",
-              "v": "transform .3s ease-in-out,outline-color .s ease-in-out,border-radius .3s ease-in-out"
+              "v": "transform .3s ease-in-out,outline-color .3s ease-in-out,border-radius .3s ease-in-out"
             }
           ]
         },
@@ -5184,7 +5184,7 @@
           "rules": []
         }
       ],
-      "css": "transition: transform .3s ease-in-out,outline-color .s ease-in-out,border-radius .3s ease-in-out;"
+      "css": "transition: transform .3s ease-in-out,outline-color .3s ease-in-out,border-radius .3s ease-in-out;"
     }
   ],
   "customCss": "::-webkit-scrollbar {\n  width: 0vw;            \n}\n\n::-webkit-scrollbar-track {\n  background: transparent;\n}\n\n*{\nflex-shrink:0;\n}\n#tester{\n  -webkit-font-feature-settings: 'liga';\n  -webkit-font-smoothing: antialiased;\n    text-rendering: optimizeLegibility;   \n  font-kerning: normal;\n\n}\n.material-icons {\n  font-family: 'Material Icons';\n  font-weight: normal;\n  font-style: normal;\n  line-height: 1;\n  letter-spacing: normal;\n  text-transform: none;\n  display: inline-block;\n  white-space: nowrap;\n  word-wrap: normal;\n  direction: ltr;\n  -webkit-font-feature-settings: 'liga';\n  -webkit-font-smoothing: antialiased;\n}",
@@ -14777,7 +14777,7 @@
                     "actUp": "setTimeout(() => {\n    this.style.setProperty('border-radius', '0%', 'important');\n    this.busy = false;\n    setTimeout(() => {\n        if (!this.busy) {\n            this.focusrotate.style.setProperty('animation', 'none', 'important');\n            this.focusrotate.style.setProperty('top', '-400%', 'important');\n            this.focusrotate.offsetWidth;\n            this.focusrotate.style.setProperty('animation', 'focus_rotate-8s 6s ease-in-out infinite', 'important');\n            this.focusrotate.offsetWidth; \n            this.classList.remove('focus-border');\n            this.style.setProperty('animation', 'border_anim 4s alternate infinite', 'important');\n        }\n    }, 400);\n}, 33);",
                     "unfocus": "this.focusrotate.style.setProperty('animation','none');\nthis.style.setProperty('animation','none','important');\nconst rect = this.focusedEl.getBoundingClientRect();\nthis.focusedEl = null;\nthis.checkedEl = null;\nthis.style.setProperty('opacity', '0');\nthis.classList.remove('focus-el-transition');\n\ndocument.removeEventListener('keyup', this.handleKeyUpEvent, true);\ndocument.removeEventListener('keydown', this.handleKeyDownEvent, true);\n\ndocument.addEventListener('keydown', this.defaultKeyDown,true)",
                     "defaultKeyDown": "//silk event\r\nwindow.close();",
-                    "move": "const value = arguments[0];\nthis.style.setProperty('transform', 'translate('+value.x+3+'px,'+value.y+3+'px)');\n\n"
+                    "move": "const value = arguments[0];\nthis.style.setProperty('transform', 'translate('+value.x-3+'px,'+value.y-3+'px)');\n\n"
                   },
                   "classes": [],
                   "groups": [
