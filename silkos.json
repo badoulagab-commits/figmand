@@ -7718,7 +7718,7 @@
                       "onclick": "",
                       "onfocus": "",
                       "onscroll": "",
-                      "onshow": "return new Promise((resolve)=>{ \n    this.resolve=resolve;\nconst target = document.querySelector('#root > #app > #scene > #startup > #headerLayout > #header-title');\nif (target) {\n  target.classList.remove('hide-opac');\n  }\n\n  const target2 = document.querySelector('#root > #app > #scene > #startup > #footerLayout');\n  if (target2) {\n    target2.classList.remove('hide-opac');\n    }\n\n    const target3 = document.querySelector('#root > #app > #scene > #startup > #main');\n    if (target3) {\n      target3.classList.remove('hide-op-xl');\n      }\n});",
+                      "onshow": "return new Promise((resolve)=>{ \n    this.resolve=resolve;\nconst target = document.querySelector('#root > #app > #scene > #startup > #headerLayout > #header-title');\nif (target) {\n  target.classList.remove('hide-opac');\n  }\n\n  const target2 = document.querySelector('#root > #app > #scene > #startup > #footerLayout');\n  if (target2) {\n    target2.classList.remove('hide-opac');\n    }\n\n    const target3 = document.querySelector('#root > #app > #scene > #startup > #main');\n    if (target3) {\n      target3.classList.remove('hide-op-xl');\n      }\n      setTimeout(()=>{\n      this.focusEl.focus();\n      this.focusEl.style.opacity = '1';\n      },2000);\n});",
                       "onhide": "",
                       "onCreate": "",
                       "parent": "",
