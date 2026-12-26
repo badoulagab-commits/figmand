@@ -13661,7 +13661,12 @@
                                         "color",
                                         "text-shadow"
                                       ],
-                                      "rules": []
+                                      "rules": [
+                                        {
+                                          "p": "font-size",
+                                          "v": "2vh"
+                                        }
+                                      ]
                                     },
                                     {
                                       "id": "gmy4s1yks5tp0i",
