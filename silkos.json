@@ -14519,7 +14519,9 @@
                                       "onCreate": "",
                                       "parent": "",
                                       "customKeys": {},
-                                      "classes": [],
+                                      "classes": [
+                                        "cmy4sv5oozno0z"
+                                      ],
                                       "groups": [
                                         {
                                           "id": "gmy4t0adkfkl6c",
@@ -14538,28 +14540,7 @@
                                             "margin",
                                             "padding"
                                           ],
-                                          "rules": [
-                                            {
-                                              "p": "position",
-                                              "v": "absolute"
-                                            },
-                                            {
-                                              "p": "left",
-                                              "v": "26px"
-                                            },
-                                            {
-                                              "p": "top",
-                                              "v": "26px"
-                                            },
-                                            {
-                                              "p": "width",
-                                              "v": "160px"
-                                            },
-                                            {
-                                              "p": "height",
-                                              "v": "100px"
-                                            }
-                                          ]
+                                          "rules": []
                                         },
                                         {
                                           "id": "gmy4t0adk0jvqr",
@@ -14617,16 +14598,7 @@
                                             "filter",
                                             "cursor"
                                           ],
-                                          "rules": [
-                                            {
-                                              "p": "background-color",
-                                              "v": "#e5604d"
-                                            },
-                                            {
-                                              "p": "border-radius",
-                                              "v": "8px"
-                                            }
-                                          ]
+                                          "rules": []
                                         },
                                         {
                                           "id": "gmy4t0adk3efzy",
