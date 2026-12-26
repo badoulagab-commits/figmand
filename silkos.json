@@ -5268,7 +5268,7 @@
             },
             {
               "p": "margin-bottom",
-              "v": "1vh"
+              "v": "1.5vh"
             },
             {
               "p": "line-height",
@@ -5329,7 +5329,7 @@
           "rules": []
         }
       ],
-      "css": "position: relative; font-size: 4vh; font-weight: 400; margin-bottom: 1vh; line-height: 1.2;"
+      "css": "position: relative; font-size: 4vh; font-weight: 400; margin-bottom: 1.5vh; line-height: 1.2;"
     },
     {
       "id": "cmy4ssg9xo0i43",
