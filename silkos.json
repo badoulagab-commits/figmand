@@ -5255,7 +5255,7 @@
           "rules": [
             {
               "p": "font-size",
-              "v": "3vh"
+              "v": "4vh"
             },
             {
               "p": "font-weight",
@@ -5324,7 +5324,7 @@
           "rules": []
         }
       ],
-      "css": "font-size: 3vh; font-weight: 400; line-height: 1.2; margin-bottom: 2vh;"
+      "css": "font-size: 4vh; font-weight: 400; line-height: 1.2; margin-bottom: 2vh;"
     },
     {
       "id": "cmy4ssg9xo0i43",
@@ -5401,7 +5401,7 @@
             },
             {
               "p": "margin-bottom",
-              "v": "2vh"
+              "v": "1vh"
             }
           ]
         },
@@ -5458,7 +5458,7 @@
           "rules": []
         }
       ],
-      "css": "font-size: 3vh; font-weight: 400; line-height: 1.2; margin-bottom: 2vh;"
+      "css": "font-size: 3vh; font-weight: 400; line-height: 1.2; margin-bottom: 1vh;"
     }
   ],
   "customCss": "::-webkit-scrollbar {\n  width: 0vw;            \n}\n\n::-webkit-scrollbar-track {\n  background: transparent;\n}\n\n*{\nflex-shrink:0;\n}\n#tester{\n  -webkit-font-feature-settings: 'liga';\n  -webkit-font-smoothing: antialiased;\n    text-rendering: optimizeLegibility;   \n  font-kerning: normal;\n\n}\n.material-icons {\n  font-family: 'Material Icons';\n  font-weight: normal;\n  font-style: normal;\n  line-height: 1;\n  letter-spacing: normal;\n  text-transform: none;\n  display: inline-block;\n  white-space: nowrap;\n  word-wrap: normal;\n  direction: ltr;\n  -webkit-font-feature-settings: 'liga';\n  -webkit-font-smoothing: antialiased;\n}",
