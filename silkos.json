@@ -5240,7 +5240,7 @@
           "id": "gmy4scwp4bcyzb",
           "name": "Text & Font",
           "disabled": false,
-          "expanded": false,
+          "expanded": true,
           "props": [
             "font-family",
             "font-size",
@@ -5251,7 +5251,12 @@
             "color",
             "text-shadow"
           ],
-          "rules": []
+          "rules": [
+            {
+              "p": "font-size",
+              "v": "3vh"
+            }
+          ]
         },
         {
           "id": "gmy4scwp4te43f",
@@ -5306,7 +5311,7 @@
           "rules": []
         }
       ],
-      "css": ""
+      "css": "font-size: 3vh;"
     }
   ],
   "customCss": "::-webkit-scrollbar {\n  width: 0vw;            \n}\n\n::-webkit-scrollbar-track {\n  background: transparent;\n}\n\n*{\nflex-shrink:0;\n}\n#tester{\n  -webkit-font-feature-settings: 'liga';\n  -webkit-font-smoothing: antialiased;\n    text-rendering: optimizeLegibility;   \n  font-kerning: normal;\n\n}\n.material-icons {\n  font-family: 'Material Icons';\n  font-weight: normal;\n  font-style: normal;\n  line-height: 1;\n  letter-spacing: normal;\n  text-transform: none;\n  display: inline-block;\n  white-space: nowrap;\n  word-wrap: normal;\n  direction: ltr;\n  -webkit-font-feature-settings: 'liga';\n  -webkit-font-smoothing: antialiased;\n}",
