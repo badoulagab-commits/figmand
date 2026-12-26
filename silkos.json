@@ -5249,7 +5249,8 @@
             "letter-spacing",
             "text-align",
             "color",
-            "text-shadow"
+            "text-shadow",
+            "margin-bottom"
           ],
           "rules": [
             {
