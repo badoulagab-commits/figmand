@@ -12079,7 +12079,7 @@
                                         },
                                         {
                                           "p": "width",
-                                          "v": "inherit"
+                                          "v": "50vw"
                                         },
                                         {
                                           "p": "height",
