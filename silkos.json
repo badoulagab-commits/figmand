@@ -5262,10 +5262,6 @@
               "v": "400"
             },
             {
-              "p": "line-height",
-              "v": "1.2"
-            },
-            {
               "p": "margin-bottom",
               "v": "2vh"
             }
@@ -5324,7 +5320,7 @@
           "rules": []
         }
       ],
-      "css": "font-size: 4vh; font-weight: 400; line-height: 1.2; margin-bottom: 2vh;"
+      "css": "font-size: 4vh; font-weight: 400; margin-bottom: 2vh;"
     },
     {
       "id": "cmy4ssg9xo0i43",
