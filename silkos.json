@@ -7590,7 +7590,9 @@
                   "onhide": "",
                   "onCreate": "",
                   "parent": "",
-                  "customKeys": {},
+                  "customKeys": {
+                    "json": ""
+                  },
                   "classes": [
                     "cmxn048usiqeke"
                   ],
