@@ -5269,6 +5269,10 @@
             {
               "p": "margin-bottom",
               "v": "2vh"
+            },
+            {
+              "p": "line-height",
+              "v": "1.2"
             }
           ]
         },
@@ -5325,7 +5329,7 @@
           "rules": []
         }
       ],
-      "css": "position: relative; font-size: 4vh; font-weight: 400; margin-bottom: 2vh;"
+      "css": "position: relative; font-size: 4vh; font-weight: 400; margin-bottom: 2vh; line-height: 1.2;"
     },
     {
       "id": "cmy4ssg9xo0i43",
@@ -14676,7 +14680,7 @@
                                       "kind": "element",
                                       "name": "element-182",
                                       "tag": "div",
-                                      "text": "",
+                                      "text": "1. What Silk OS is",
                                       "onclick": "",
                                       "onfocus": "",
                                       "onscroll": "",
@@ -14685,7 +14689,9 @@
                                       "onCreate": "",
                                       "parent": "",
                                       "customKeys": {},
-                                      "classes": [],
+                                      "classes": [
+                                        "cmy4ssg9xo0i43"
+                                      ],
                                       "groups": [
                                         {
                                           "id": "gmy4t5on3v7uw8",
