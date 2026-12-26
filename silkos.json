@@ -14810,7 +14810,7 @@
                                       "kind": "element",
                                       "name": "element-183",
                                       "tag": "div",
-                                      "text": "",
+                                      "text": "Silk OS is an interface that links you to third-party services and web content, such as cloud gaming, video and music. Silk OS does not own, host or control that content, and does not sell access to it.",
                                       "onclick": "",
                                       "onfocus": "",
                                       "onscroll": "",
@@ -14819,7 +14819,9 @@
                                       "onCreate": "",
                                       "parent": "",
                                       "customKeys": {},
-                                      "classes": [],
+                                      "classes": [
+                                        "cmy4sv5oozno0z"
+                                      ],
                                       "groups": [
                                         {
                                           "id": "gmy4t7o8q61ypu",
@@ -14838,28 +14840,7 @@
                                             "margin",
                                             "padding"
                                           ],
-                                          "rules": [
-                                            {
-                                              "p": "position",
-                                              "v": "absolute"
-                                            },
-                                            {
-                                              "p": "left",
-                                              "v": "58px"
-                                            },
-                                            {
-                                              "p": "top",
-                                              "v": "58px"
-                                            },
-                                            {
-                                              "p": "width",
-                                              "v": "160px"
-                                            },
-                                            {
-                                              "p": "height",
-                                              "v": "100px"
-                                            }
-                                          ]
+                                          "rules": []
                                         },
                                         {
                                           "id": "gmy4t7o8qygzyi",
@@ -14917,16 +14898,7 @@
                                             "filter",
                                             "cursor"
                                           ],
-                                          "rules": [
-                                            {
-                                              "p": "background-color",
-                                              "v": "#e0a92e"
-                                            },
-                                            {
-                                              "p": "border-radius",
-                                              "v": "8px"
-                                            }
-                                          ]
+                                          "rules": []
                                         },
                                         {
                                           "id": "gmy4t7o8qofas3",
