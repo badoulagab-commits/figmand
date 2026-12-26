@@ -12744,12 +12744,7 @@
                                                 "object-fit",
                                                 "animation-duration"
                                               ],
-                                              "rules": [
-                                                {
-                                                  "p": "rotate",
-                                                  "v": "-35deg"
-                                                }
-                                              ]
+                                              "rules": []
                                             },
                                             {
                                               "id": "gmxvny4mve71f6",
