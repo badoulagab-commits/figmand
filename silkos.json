@@ -13870,7 +13870,7 @@
                                       "kind": "element",
                                       "name": "title",
                                       "tag": "div",
-                                      "text": "",
+                                      "text": "Silk OS License Agreement",
                                       "onclick": "",
                                       "onfocus": "",
                                       "onscroll": "",
@@ -13879,7 +13879,9 @@
                                       "onCreate": "",
                                       "parent": "",
                                       "customKeys": {},
-                                      "classes": [],
+                                      "classes": [
+                                        "cmy4scwp41q04g"
+                                      ],
                                       "groups": [
                                         {
                                           "id": "gmy4sfkx0j4txr",
