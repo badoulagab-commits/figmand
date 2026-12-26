@@ -13590,22 +13590,6 @@
                                         {
                                           "p": "position",
                                           "v": "relative"
-                                        },
-                                        {
-                                          "p": "left",
-                                          "v": "0"
-                                        },
-                                        {
-                                          "p": "top",
-                                          "v": "10px"
-                                        },
-                                        {
-                                          "p": "width",
-                                          "v": "160px"
-                                        },
-                                        {
-                                          "p": "height",
-                                          "v": "100px"
                                         }
                                       ]
                                     },
@@ -13665,16 +13649,7 @@
                                         "filter",
                                         "cursor"
                                       ],
-                                      "rules": [
-                                        {
-                                          "p": "background-color",
-                                          "v": "#2aa5b5"
-                                        },
-                                        {
-                                          "p": "border-radius",
-                                          "v": "8px"
-                                        }
-                                      ]
+                                      "rules": []
                                     },
                                     {
                                       "id": "gmy4s1yksnkmwm",
