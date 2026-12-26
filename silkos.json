@@ -3564,10 +3564,6 @@
             {
               "p": "background",
               "v": "rgba(255, 255, 255, 0.01)"
-            },
-            {
-              "p": "border-bottom",
-              "v": ".1vh solid rgba(255,255,255,.1)"
             }
           ]
         },
@@ -3602,7 +3598,7 @@
           "rules": []
         }
       ],
-      "css": "background: rgba(255, 255, 255, 0.01); border-bottom: .1vh solid rgba(255,255,255,.1);"
+      "css": "background: rgba(255, 255, 255, 0.01);"
     },
     {
       "id": "cmxvxmn2h9moke",
