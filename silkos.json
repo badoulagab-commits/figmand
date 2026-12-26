@@ -3557,7 +3557,8 @@
             "outline",
             "filter",
             "cursor",
-            "outline-offset"
+            "outline-offset",
+            "border-bottom"
           ],
           "rules": [
             {
@@ -12292,7 +12293,12 @@
                                         "justify-items",
                                         "padding-right"
                                       ],
-                                      "rules": []
+                                      "rules": [
+                                        {
+                                          "p": "transform-origin",
+                                          "v": "center"
+                                        }
+                                      ]
                                     }
                                   ],
                                   "states": {
