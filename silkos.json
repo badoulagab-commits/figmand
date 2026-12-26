@@ -5478,7 +5478,12 @@
             "margin",
             "padding"
           ],
-          "rules": []
+          "rules": [
+            {
+              "p": "position",
+              "v": "relative"
+            }
+          ]
         },
         {
           "id": "gmy4scwp48ph2y",
@@ -5584,7 +5589,7 @@
           "rules": []
         }
       ],
-      "css": "font-size: 2vh; font-weight: 400; margin-bottom: .5vh;"
+      "css": "position: relative; font-size: 2vh; font-weight: 400; margin-bottom: .5vh;"
     },
     {
       "id": "cmy4sxmtox7iz5",
