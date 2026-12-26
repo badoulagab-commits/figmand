@@ -13603,7 +13603,8 @@
                                                 "height",
                                                 "z-index",
                                                 "margin",
-                                                "padding"
+                                                "padding",
+                                                "margin-bottom"
                                               ],
                                               "rules": []
                                             },
