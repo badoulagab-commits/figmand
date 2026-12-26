@@ -14307,7 +14307,7 @@
                                         },
                                         {
                                           "p": "overflow",
-                                          "v": "hidden"
+                                          "v": "auto"
                                         }
                                       ]
                                     },
@@ -14427,7 +14427,12 @@
                                             "margin",
                                             "padding"
                                           ],
-                                          "rules": []
+                                          "rules": [
+                                            {
+                                              "p": "position",
+                                              "v": "relative"
+                                            }
+                                          ]
                                         },
                                         {
                                           "id": "gmy4sfkx0og7ib",
