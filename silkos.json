@@ -14781,7 +14781,7 @@
                     "actUp": "setTimeout(() => {\r\n    this.style.setProperty('border-radius', '0%', 'important');\r\n    this.busy = false;\r\n    setTimeout(() => {\r\n        if (!this.busy) {\r\n            this.focusrotate.style.setProperty('animation', 'none', 'important');\r\n            this.focusrotate.style.setProperty('top', '-400%', 'important');\r\n            this.focusrotate.offsetWidth;\r\n            this.focusrotate.style.setProperty('animation', 'focus_rotate-8s 6s ease-in-out infinite', 'important');\r\n            this.focusrotate.offsetWidth; \r\n            this.classList.remove('focus-border');\r\n            this.style.setProperty('animation', 'border_anim 4s alternate infinite', 'important');\r\n        }\r\n    }, 400);\r\n}, 33);",
                     "unfocus": "this.focusrotate.style.setProperty('animation','none');\nthis.style.setProperty('animation','none','important');\nconst rect = this.focusedEl.getBoundingClientRect();\nthis.focusedEl = null;\nthis.checkedEl = null;\nthis.style.setProperty('opacity', '0');\nthis.classList.remove('focus-el-transition');\n\ndocument.removeEventListener('keyup', this.handleKeyUpEvent, true);\ndocument.removeEventListener('keydown', this.handleKeyDownEvent, true);\n\ndocument.addEventListener('keydown', this.defaultKeyDown,true)",
                     "defaultKeyDown": "//silk event\r\nwindow.close();",
-                    "move": "const value = arguments[0];\nthis.style.setProperty('transform', 'translate('+value.x+'px,'+value.y+'px)');\n\n"
+                    "move": "const value = arguments[0];\nthis.style.setProperty('transform', 'translate('+value.x+3+'px,'+value.y+3+'px)');\n\n"
                   },
                   "classes": [],
                   "groups": [
