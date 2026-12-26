@@ -13540,7 +13540,7 @@
                                     }
                                   ],
                                   "kind": "element",
-                                  "editorHidden": true
+                                  "editorForceShow": true
                                 }
                               ],
                               "kind": "element"
