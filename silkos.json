@@ -13517,12 +13517,7 @@
                                     "filter",
                                     "cursor"
                                   ],
-                                  "rules": [
-                                    {
-                                      "p": "background",
-                                      "v": "rgba(34, 197, 94, 1)"
-                                    }
-                                  ]
+                                  "rules": []
                                 },
                                 {
                                   "id": "gmy4qwggrlna1n",
