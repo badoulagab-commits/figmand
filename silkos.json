@@ -15553,10 +15553,6 @@
                             {
                               "p": "box-sizing",
                               "v": "border-box"
-                            },
-                            {
-                              "p": "border",
-                              "v": "5px solid rgba(1,1,1,0)"
                             }
                           ]
                         },
