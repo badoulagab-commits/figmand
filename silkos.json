@@ -3564,6 +3564,10 @@
             {
               "p": "background",
               "v": "rgba(255, 255, 255, 0.01)"
+            },
+            {
+              "p": "border-bottom",
+              "v": "1px solid transparent"
             }
           ]
         },
@@ -3598,7 +3602,7 @@
           "rules": []
         }
       ],
-      "css": "background: rgba(255, 255, 255, 0.01);"
+      "css": "background: rgba(255, 255, 255, 0.01); border-bottom: 1px solid transparent;"
     },
     {
       "id": "cmxvxmn2h9moke",
