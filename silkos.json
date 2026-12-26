@@ -4659,10 +4659,6 @@
           ],
           "rules": [
             {
-              "p": "border-radius",
-              "v": "20%"
-            },
-            {
               "p": "outline-color",
               "v": "rgba(0,0,0,0)"
             }
@@ -4700,7 +4696,7 @@
           "rules": []
         }
       ],
-      "css": "border-radius: 20%; outline-color: rgba(0,0,0,0);"
+      "css": "outline-color: rgba(0,0,0,0);"
     },
     {
       "id": "cmy0432wmgy7o2",
