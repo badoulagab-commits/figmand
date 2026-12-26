@@ -5185,6 +5185,122 @@
         }
       ],
       "css": "transition: transform .3s ease-in-out,outline-color .3s ease-in-out,border-radius .3s ease-in-out;"
+    },
+    {
+      "id": "cmy4s7mb52gokt",
+      "name": "class",
+      "folderId": null,
+      "groups": [
+        {
+          "id": "gmy4s7mb5w6z5x",
+          "name": "Size & Position",
+          "disabled": false,
+          "expanded": true,
+          "props": [
+            "position",
+            "left",
+            "top",
+            "right",
+            "bottom",
+            "width",
+            "height",
+            "z-index",
+            "margin",
+            "padding"
+          ],
+          "rules": []
+        },
+        {
+          "id": "gmy4s7mb52m2yp",
+          "name": "Layout & View",
+          "disabled": false,
+          "expanded": false,
+          "props": [
+            "display",
+            "overflow",
+            "flex-direction",
+            "justify-content",
+            "align-items",
+            "flex-wrap",
+            "align-content",
+            "gap",
+            "flex",
+            "visibility",
+            "opacity"
+          ],
+          "rules": []
+        },
+        {
+          "id": "gmy4s7mb5a1ydw",
+          "name": "Text & Font",
+          "disabled": false,
+          "expanded": false,
+          "props": [
+            "font-family",
+            "font-size",
+            "font-weight",
+            "line-height",
+            "letter-spacing",
+            "text-align",
+            "color",
+            "text-shadow"
+          ],
+          "rules": []
+        },
+        {
+          "id": "gmy4s7mb5qliil",
+          "name": "Background & Border",
+          "disabled": false,
+          "expanded": false,
+          "props": [
+            "background-color",
+            "background-image",
+            "background-size",
+            "background-position",
+            "background-repeat",
+            "background",
+            "border",
+            "border-radius",
+            "box-shadow",
+            "outline",
+            "filter",
+            "cursor"
+          ],
+          "rules": []
+        },
+        {
+          "id": "gmy4s7mb5drxcu",
+          "name": "Transform & Animation",
+          "disabled": false,
+          "expanded": false,
+          "props": [
+            "transform",
+            "translate",
+            "scale",
+            "rotate",
+            "transition",
+            "animation",
+            "object-fit"
+          ],
+          "rules": []
+        },
+        {
+          "id": "gmy4s7mb52lh0e",
+          "name": "Other",
+          "disabled": false,
+          "expanded": false,
+          "props": [
+            "-webkit-text-stroke",
+            "transform-origin",
+            "margin-bottom",
+            "justify-items",
+            "padding-right",
+            "outline-offset"
+          ],
+          "rules": []
+        }
+      ],
+      "css": ""
     }
   ],
   "customCss": "::-webkit-scrollbar {\n  width: 0vw;            \n}\n\n::-webkit-scrollbar-track {\n  background: transparent;\n}\n\n*{\nflex-shrink:0;\n}\n#tester{\n  -webkit-font-feature-settings: 'liga';\n  -webkit-font-smoothing: antialiased;\n    text-rendering: optimizeLegibility;   \n  font-kerning: normal;\n\n}\n.material-icons {\n  font-family: 'Material Icons';\n  font-weight: normal;\n  font-style: normal;\n  line-height: 1;\n  letter-spacing: normal;\n  text-transform: none;\n  display: inline-block;\n  white-space: nowrap;\n  word-wrap: normal;\n  direction: ltr;\n  -webkit-font-feature-settings: 'liga';\n  -webkit-font-smoothing: antialiased;\n}",
