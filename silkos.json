@@ -14818,12 +14818,7 @@
                         "animation-duration",
                         "transition-duration"
                       ],
-                      "rules": [
-                        {
-                          "p": "transition",
-                          "v": "transform .3s ease-in-out,outline-color .1s ease-in-out,border-radius .2s ease-in-out"
-                        }
-                      ]
+                      "rules": []
                     },
                     {
                       "id": "gmxnfc6z67b4u1",
