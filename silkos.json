@@ -5349,7 +5349,12 @@
             "margin",
             "padding"
           ],
-          "rules": []
+          "rules": [
+            {
+              "p": "position",
+              "v": "relative"
+            }
+          ]
         },
         {
           "id": "gmy4scwp48ph2y",
@@ -5459,7 +5464,7 @@
           "rules": []
         }
       ],
-      "css": "font-size: 3vh; font-weight: 400; line-height: 1.2; margin-bottom: 1vh;"
+      "css": "position: relative; font-size: 3vh; font-weight: 400; line-height: 1.2; margin-bottom: 1vh;"
     },
     {
       "id": "cmy4sv5oozno0z",
@@ -5483,7 +5488,12 @@
             "margin",
             "padding"
           ],
-          "rules": []
+          "rules": [
+            {
+              "p": "position",
+              "v": "relative"
+            }
+          ]
         },
         {
           "id": "gmy4scwp48ph2y",
@@ -5589,7 +5599,7 @@
           "rules": []
         }
       ],
-      "css": "font-size: 2vh; font-weight: 400; margin-bottom: .5vh;"
+      "css": "position: relative; font-size: 2vh; font-weight: 400; margin-bottom: .5vh;"
     },
     {
       "id": "cmy4sxmtox7iz5",
@@ -5617,6 +5627,10 @@
             {
               "p": "margin",
               "v": "2vh"
+            },
+            {
+              "p": "position",
+              "v": "relative"
             }
           ]
         },
@@ -5710,7 +5724,7 @@
           "rules": []
         }
       ],
-      "css": "margin: 2vh;"
+      "css": "margin: 2vh; position: relative;"
     },
     {
       "id": "cmy4syon6wujmd",
