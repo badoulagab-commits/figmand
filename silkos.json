@@ -11816,7 +11816,7 @@
                                       "rules": [
                                         {
                                           "p": "position",
-                                          "v": "relative"
+                                          "v": "fixed"
                                         },
                                         {
                                           "p": "width",
