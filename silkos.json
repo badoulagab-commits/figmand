@@ -14291,7 +14291,7 @@
                                       "rules": [
                                         {
                                           "p": "display",
-                                          "v": "block"
+                                          "v": "flex"
                                         },
                                         {
                                           "p": "flex-direction",
@@ -14304,6 +14304,10 @@
                                         {
                                           "p": "align-items",
                                           "v": "flex-start"
+                                        },
+                                        {
+                                          "p": "overflow",
+                                          "v": "hidden"
                                         }
                                       ]
                                     },
