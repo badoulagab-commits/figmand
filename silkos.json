@@ -14581,12 +14581,7 @@
                                             "margin",
                                             "padding"
                                           ],
-                                          "rules": [
-                                            {
-                                              "p": "position",
-                                              "v": "relative"
-                                            }
-                                          ]
+                                          "rules": []
                                         },
                                         {
                                           "id": "gmy4t0adk0jvqr",
