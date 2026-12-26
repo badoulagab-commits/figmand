@@ -12284,7 +12284,7 @@
                                       "id": "gmxvs3gl427div",
                                       "name": "Other",
                                       "disabled": false,
-                                      "expanded": false,
+                                      "expanded": true,
                                       "props": [
                                         "-webkit-text-stroke",
                                         "transform-origin",
