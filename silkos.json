@@ -15515,8 +15515,12 @@
                   "onhide": "",
                   "onCreate": "",
                   "parent": "",
-                  "customKeys": {},
-                  "classes": [],
+                  "customKeys": {
+                    "data0": ""
+                  },
+                  "classes": [
+                    "cmxn048usiqeke"
+                  ],
                   "groups": [
                     {
                       "id": "gmy4cpr5p8szc4",
@@ -15535,28 +15539,7 @@
                         "margin",
                         "padding"
                       ],
-                      "rules": [
-                        {
-                          "p": "position",
-                          "v": "absolute"
-                        },
-                        {
-                          "p": "left",
-                          "v": "90px"
-                        },
-                        {
-                          "p": "top",
-                          "v": "90px"
-                        },
-                        {
-                          "p": "width",
-                          "v": "160px"
-                        },
-                        {
-                          "p": "height",
-                          "v": "100px"
-                        }
-                      ]
+                      "rules": []
                     },
                     {
                       "id": "gmy4cpr5p5iad7",
@@ -15614,16 +15597,7 @@
                         "filter",
                         "cursor"
                       ],
-                      "rules": [
-                        {
-                          "p": "background-color",
-                          "v": "#e0a92e"
-                        },
-                        {
-                          "p": "border-radius",
-                          "v": "8px"
-                        }
-                      ]
+                      "rules": []
                     },
                     {
                       "id": "gmy4cpr5po0wgy",
