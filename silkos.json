@@ -12566,7 +12566,7 @@
                                 {
                                   "id": "emy67rupg6v3fs",
                                   "kind": "element",
-                                  "name": "element-185",
+                                  "name": "language-layout",
                                   "tag": "div",
                                   "text": "",
                                   "onclick": "",
@@ -12596,28 +12596,7 @@
                                         "margin",
                                         "padding"
                                       ],
-                                      "rules": [
-                                        {
-                                          "p": "position",
-                                          "v": "absolute"
-                                        },
-                                        {
-                                          "p": "left",
-                                          "v": "10px"
-                                        },
-                                        {
-                                          "p": "top",
-                                          "v": "10px"
-                                        },
-                                        {
-                                          "p": "width",
-                                          "v": "160px"
-                                        },
-                                        {
-                                          "p": "height",
-                                          "v": "100px"
-                                        }
-                                      ]
+                                      "rules": []
                                     },
                                     {
                                       "id": "gmy67ruq30xorx",
@@ -12675,16 +12654,7 @@
                                         "filter",
                                         "cursor"
                                       ],
-                                      "rules": [
-                                        {
-                                          "p": "background-color",
-                                          "v": "#2aa5b5"
-                                        },
-                                        {
-                                          "p": "border-radius",
-                                          "v": "8px"
-                                        }
-                                      ]
+                                      "rules": []
                                     },
                                     {
                                       "id": "gmy67ruq3r0tgf",
