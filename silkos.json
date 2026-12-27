@@ -8569,7 +8569,12 @@
                             "visibility",
                             "opacity"
                           ],
-                          "rules": []
+                          "rules": [
+                            {
+                              "p": "overflow",
+                              "v": "hidden"
+                            }
+                          ]
                         },
                         {
                           "id": "gmxr75kqclswzh",
