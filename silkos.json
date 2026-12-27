@@ -12577,7 +12577,7 @@
                                   "onclick": "",
                                   "onfocus": "",
                                   "onscroll": "",
-                                  "onshow": "",
+                                  "onshow": "this.classList.remove('hide-opac');",
                                   "onhide": "",
                                   "onCreate": "",
                                   "parent": "",
