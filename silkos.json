@@ -12628,7 +12628,7 @@
                                       "id": "gmy67ruq30xorx",
                                       "name": "Layout & View",
                                       "disabled": false,
-                                      "expanded": false,
+                                      "expanded": true,
                                       "props": [
                                         "display",
                                         "overflow",
