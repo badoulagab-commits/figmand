@@ -12744,7 +12744,8 @@
                                   ],
                                   "states": {},
                                   "children": [],
-                                  "kind": "element"
+                                  "kind": "element",
+                                  "editorForceShow": true
                                 },
                                 {
                                   "id": "emy67z2ucz7us4",
