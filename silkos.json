@@ -13851,7 +13851,7 @@
                                       "rules": [
                                         {
                                           "p": "position",
-                                          "v": "absolute"
+                                          "v": "relative"
                                         },
                                         {
                                           "p": "width",
