@@ -7127,7 +7127,8 @@
     return { default: defaultCss, ...statesOut };
   }
 
-  // Resolve a scenario into a flat list of plain extracted elements (models are editor-only)
+  // Resolve a scenario into a nested tree of plain extracted elements (models are editor-only).
+  // Children are nested under item.child[] so skipping a parent (e.g. onCreate => false) skips its subtree.
   function extractScenarioItems(p, targetSc, idMap = null) {
     const classMap = new Map((p.classes || []).map(c => [c.id, c.name]));
     const modelById = new Map((p.models || []).map(m => [m.id, m]));
@@ -7156,7 +7157,7 @@
       return fallbackParentId ? '#' + fallbackParentId : '';
     };
 
-    const pushElement = (spec, id, parentStr) => {
+    const pushElement = (targetList, spec, id, parentStr, childArr) => {
       const item = {
         type: spec.tag || 'div',
         id,
@@ -7172,12 +7173,13 @@
       };
       const ck = cleanCustomKeys(spec.customKeys);
       if (Object.keys(ck).length) item.customKeys = ck;
+      if (childArr && childArr.length) item.child = childArr;
       const cssObj = buildElementCssOutput(spec);
       if (cssObj) item.css = cssObj;
-      items.push(item);
+      targetList.push(item);
     };
 
-    const emitNode = (n, parentId, idPrefix, modelScope, stack) => {
+    const emitNode = (n, parentId, idPrefix, modelScope, stack, targetList) => {
       const ov = (modelScope && modelScope.instMerged && modelScope.instMerged.childOverrides)
         ? (modelScope.instMerged.childOverrides[n.id] || modelScope.instMerged.childOverrides[n.name] || null)
         : null;
@@ -7191,9 +7193,11 @@
         if (localIdMap && n.name) localIdMap.set(n.name, instId);
         const parentStr = resolveParentStr(n.parent, parentId, localIdMap);
         const model = modelById.get(n.modelId) || null;
+        const childArr = [];
 
         if (!model || stack.has(model.id)) {
-          pushElement({
+          (n.children || []).forEach(c => emitNode(c, instId, idPrefix, modelScope, stack, childArr));
+          pushElement(targetList, {
             tag: merged.tag || 'div',
             classes: mergeClassLists([], merged.addClasses, merged.removeClasses),
             onclick: merged.onclick || '',
@@ -7206,8 +7210,7 @@
             customKeys: cleanCustomKeys(merged.customKeys),
             groups: merged.groups || [],
             states: merged.states || {}
-          }, instId, parentStr);
-          (n.children || []).forEach(c => emitNode(c, instId, idPrefix, modelScope, stack));
+          }, instId, parentStr, childArr);
           return;
         }
 
@@ -7221,7 +7224,9 @@
         if (singleInlineRoot) {
           const mc = mEls[0];
           if (mc.name) childLocalMap.set(mc.name, instId);
-          pushElement({
+          (mc.children || []).forEach(c => emitNode(c, instId, instId, innerScope, nextStack, childArr));
+          (n.children || []).forEach(c => emitNode(c, instId, idPrefix, modelScope, nextStack, childArr));
+          pushElement(targetList, {
             tag: merged.tag || mc.tag || 'div',
             classes: mergeClassLists(mc.classes, merged.addClasses, merged.removeClasses),
             onclick: (merged.onclick !== null && merged.onclick !== undefined) ? merged.onclick : (mc.onclick || ''),
@@ -7234,10 +7239,11 @@
             customKeys: { ...cleanCustomKeys(mc.customKeys), ...cleanCustomKeys(merged.customKeys) },
             groups: [...(mc.groups || []), ...(merged.groups || [])],
             states: mergeStates(mc.states, merged.states || {})
-          }, instId, parentStr);
-          (mc.children || []).forEach(c => emitNode(c, instId, instId, innerScope, nextStack));
+          }, instId, parentStr, childArr);
         } else {
-          pushElement({
+          mEls.forEach(me => emitNode(me, instId, instId, innerScope, nextStack, childArr));
+          (n.children || []).forEach(c => emitNode(c, instId, idPrefix, modelScope, nextStack, childArr));
+          pushElement(targetList, {
             tag: merged.tag || 'div',
             classes: mergeClassLists([], merged.addClasses, merged.removeClasses),
             onclick: merged.onclick || '',
@@ -7250,12 +7256,8 @@
             customKeys: cleanCustomKeys(merged.customKeys),
             groups: merged.groups || [],
             states: merged.states || {}
-          }, instId, parentStr);
-          mEls.forEach(me => emitNode(me, instId, instId, innerScope, nextStack));
+          }, instId, parentStr, childArr);
         }
-
-        // Extra children attached directly onto the instance belong to the enclosing scope
-        (n.children || []).forEach(c => emitNode(c, instId, idPrefix, modelScope, nextStack));
         return;
       }
 
@@ -7264,7 +7266,9 @@
       if (idMap && n.id && !idMap.has(n.id)) idMap.set(n.id, elId);
       if (localIdMap && n.name) localIdMap.set(n.name, elId);
       const parentStr = resolveParentStr(n.parent, parentId, localIdMap);
-      pushElement({
+      const childArr = [];
+      (n.children || []).forEach(c => emitNode(c, elId, idPrefix, modelScope, stack, childArr));
+      pushElement(targetList, {
         tag: (ov && ov.tag) ? ov.tag : (n.tag || 'div'),
         classes: ov ? mergeClassLists(n.classes, ov.addClasses, ov.removeClasses) : (n.classes || []),
         onclick: (ov && ov.onclick !== null && ov.onclick !== undefined) ? ov.onclick : (n.onclick || ''),
@@ -7277,11 +7281,10 @@
         customKeys: ov ? { ...cleanCustomKeys(n.customKeys), ...cleanCustomKeys(ov.customKeys) } : cleanCustomKeys(n.customKeys),
         groups: [...(n.groups || []), ...((ov && ov.groups) ? ov.groups : [])],
         states: mergeStates(n.states, ov ? (ov.states || {}) : {})
-      }, elId, parentStr);
-      (n.children || []).forEach(c => emitNode(c, elId, idPrefix, modelScope, stack));
+      }, elId, parentStr, childArr);
     };
 
-    (targetSc.nodes || []).forEach(n => emitNode(n, null, '', null, new Set()));
+    (targetSc.nodes || []).forEach(n => emitNode(n, null, '', null, new Set(), items));
     return items;
   }
 
@@ -7295,12 +7298,51 @@
     return m ? m[1] : null;
   }
 
+  function flattenItems(items) {
+    const out = [];
+    const walk = list => {
+      if (!Array.isArray(list)) return;
+      for (const it of list) {
+        if (!it) continue;
+        out.push(it);
+        if (Array.isArray(it.child) && it.child.length) walk(it.child);
+      }
+    };
+    walk(items);
+    return out;
+  }
+
+  function findItemById(items, targetId) {
+    const cleanId = String(targetId || '').replace(/^#/, '').trim();
+    if (!cleanId) return null;
+    for (const it of (Array.isArray(items) ? items : [])) {
+      if (!it) continue;
+      if (it.id === cleanId) return it;
+      if (Array.isArray(it.child) && it.child.length) {
+        const hit = findItemById(it.child, cleanId);
+        if (hit) return hit;
+      }
+    }
+    return null;
+  }
+
+  function countItemDescendants(item) {
+    if (!item || !Array.isArray(item.child) || !item.child.length) return 0;
+    let total = 0;
+    for (const c of item.child) {
+      if (!c) continue;
+      total += 1 + countItemDescendants(c);
+    }
+    return total;
+  }
+
   function extractSubtreeItems(items, targetId) {
     const list = Array.isArray(items) ? items : [];
     const rootId = String(targetId || '').replace(/^#/, '').trim();
     if (!rootId) return [];
-    const rootItem = list.find(it => it && it.id === rootId);
+    const rootItem = findItemById(list, rootId);
     if (!rootItem) return [];
+    if (Array.isArray(rootItem.child) && rootItem.child.length) return [rootItem];
     const childrenByParent = new Map();
     for (const it of list) {
       if (!it || !it.parent) continue;
@@ -7309,6 +7351,7 @@
       if (!childrenByParent.has(pid)) childrenByParent.set(pid, []);
       childrenByParent.get(pid).push(it);
     }
+    if (!childrenByParent.has(rootId)) return [rootItem];
     const out = [];
     const visited = new Set();
     const walk = node => {
@@ -9092,8 +9135,9 @@
   }
 
   function collectElementPathsFromItems(items) {
+    const flat = flattenItems(items);
     const byId = new Map();
-    (items || []).forEach(it => { if (it && it.id) byId.set(it.id, it); });
+    flat.forEach(it => { if (it && it.id) byId.set(it.id, it); });
     const cache = new Map();
     const buildChain = (id, seen = new Set()) => {
       if (cache.has(id)) return cache.get(id);
@@ -9116,7 +9160,7 @@
       cache.set(id, res);
       return res;
     };
-    return (items || []).filter(it => it && it.id).map(it => {
+    return flat.filter(it => it && it.id).map(it => {
       const chain = buildChain(it.id);
       return {
         id: it.id,
@@ -9535,6 +9579,7 @@ interface ScreenItem {
   onCreate?: string | ((item: ScreenItem) => boolean);
   innerHTML?: string;
   parent?: string;
+  child?: ScreenItem[];
   customKeys?: Record<string, any>;
   css?: Record<string, string>;
   [key: string]: any;
@@ -10903,7 +10948,7 @@ suggest: {
     if (opts.elementId) {
       const initItems = (ctxBuilt[selectedCtxKey] && ctxBuilt[selectedCtxKey].items) || [];
       const cleanReq = String(opts.elementId).replace(/^#/, '');
-      if (initItems.some(it => it && it.id === cleanReq)) selectedElId = cleanReq;
+      if (findItemById(initItems, cleanReq)) selectedElId = cleanReq;
     } else if (opts.rawNodeId && ctxIdMaps[selectedCtxKey]) {
       selectedElId = ctxIdMaps[selectedCtxKey].get(opts.rawNodeId) || '';
     }
@@ -10939,11 +10984,11 @@ suggest: {
 
     const rebuildElPick = () => {
       const built = ctxBuilt[selectedCtxKey] || { items: [] };
-      const items = Array.isArray(built.items) ? built.items : [];
-      elPick.replaceChildren(h('option', { value: '', selected: !selectedElId }, `All elements (${items.length})`));
-      items.forEach(it => {
+      const flatItems = flattenItems(built.items);
+      elPick.replaceChildren(h('option', { value: '', selected: !selectedElId }, `All elements (${flatItems.length})`));
+      flatItems.forEach(it => {
         if (!it || !it.id) return;
-        const kidsCount = Math.max(0, extractSubtreeItems(items, it.id).length - 1);
+        const kidsCount = countItemDescendants(it);
         const label = kidsCount ? `#${it.id} (+${kidsCount} child${kidsCount > 1 ? 'ren' : ''})` : `#${it.id}`;
         elPick.append(h('option', { value: it.id, selected: it.id === selectedElId }, label));
       });
@@ -10977,9 +11022,10 @@ suggest: {
         const modelObj = modelMode ? getModel(getSelectedModelId()) : null;
         const labelName = modelMode ? `Model "${modelObj ? modelObj.name : '?'}"` : `Scenario "${scObj.name}"`;
         if (selectedElId) {
-          const subItems = extractSubtreeItems(built.items, selectedElId);
-          const childCount = Math.max(0, subItems.length - 1);
-          hintEl.textContent = `Element #${selectedElId} + ${childCount} child${childCount === 1 ? '' : 'ren'} from ${labelName} (general css + subtree items[]). Use createElementFromJson() in your app (see Info).`;
+          const rootIt = findItemById(built.items, selectedElId);
+          const subItems = rootIt ? [rootIt] : [];
+          const childCount = countItemDescendants(rootIt);
+          hintEl.textContent = `Element #${selectedElId} + ${childCount} child${childCount === 1 ? '' : 'ren'} from ${labelName} (general css + nested child[] subtree). Use createElementFromJson() in your app (see Info).`;
           ta.value = JSON.stringify({ css: built.css, items: subItems }, null, 2);
         } else {
           const appRepo = !modelMode ? getGhAppRepo() : '';
@@ -10988,13 +11034,16 @@ suggest: {
             ? ` · GitHub target: ${appRepo}/${appTarget}${ghConfig.appAutoSync ? ' (auto-commit)' : ''}`
             : '';
           hintEl.textContent = modelMode
-            ? `Extracted TV App JSON for ${labelName}: general css + flattened items[]. Switch to a Scenario to save or commit.`
-            : `TV App JSON for ${labelName}: general css + extracted items[] (all models are flattened into plain elements with overrides applied).${ghSuffix}`;
+            ? `Extracted TV App JSON for ${labelName}: general css + nested items[] (children under item.child[]). Switch to a Scenario to save or commit.`
+            : `TV App JSON for ${labelName}: general css + nested items[] (children under item.child[]; models extracted with overrides applied).${ghSuffix}`;
           ta.value = scenarioDrafts[selectedCtxKey] || '';
         }
         if (copyCallBtn) {
           copyCallBtn.hidden = !selectedElId;
-          if (selectedElId) copyCallBtn.title = buildCreateElementSnippet(selectedElId, (built.items.find(it => it && it.id === selectedElId) || {}).parent);
+          if (selectedElId) {
+            const rootIt = findItemById(built.items, selectedElId);
+            copyCallBtn.title = buildCreateElementSnippet(selectedElId, rootIt && rootIt.parent);
+          }
         }
         if (ghCommitBtn) {
           const blockGh = modelMode || !!selectedElId;
@@ -11057,7 +11106,7 @@ suggest: {
     const copyJsCall = async () => {
       if (!selectedElId) return;
       const built = ctxBuilt[selectedCtxKey] || { items: [] };
-      const rootIt = (built.items || []).find(it => it && it.id === selectedElId);
+      const rootIt = findItemById(built.items, selectedElId);
       const snippet = buildCreateElementSnippet(selectedElId, rootIt && rootIt.parent);
       try {
         await navigator.clipboard.writeText(snippet);
@@ -11251,25 +11300,45 @@ function buildItemElement(item, styleBlocks, doc = document) {
 }
 
 // Renders a full Scenario TV App JSON ({ css, items }) directly into the DOM.
-// All models are already extracted into plain elements in items[].
+// Children are nested under item.child[]; if onCreate returns false, the item and all descendants are skipped.
+// Also supports legacy flat items[] by tracking skipped parent ids.
 function renderFromJson(json, doc = document) {
   if (!json) return;
   const styleBlocks = [];
   if (json.css) styleBlocks.push(json.css);
 
   const nodes = {};
-  for (const item of (json.items || [])) {
+  const skipped = new Set();
+
+  const mount = (item, parentEl) => {
+    if (!item) return;
+    const parentRef = item.parent || '';
+    if (!parentEl && parentRef && skipped.has(parentRef)) {
+      if (item.id) skipped.add('#' + item.id);
+      return;
+    }
     const el = buildItemElement(item, styleBlocks, doc);
-    if (!el) continue;
+    if (!el) {
+      if (item.id) skipped.add('#' + item.id);
+      return;
+    }
     if (item.id) nodes['#' + item.id] = el;
-    const parent = (item.parent && nodes[item.parent]) || doc.body;
+    const parent = parentEl || (parentRef && nodes[parentRef]) || doc.body;
     parent.appendChild(el);
+    if (Array.isArray(item.child)) {
+      for (const ch of item.child) mount(ch, el);
+    }
+  };
+
+  for (const item of (json.items || [])) {
+    mount(item, null);
   }
 
   return { css: styleBlocks.join('\\n'), nodes };
 }
 
 // Creates ONLY a specific element and all of its children from the output JSON ({ css, items }).
+// Supports nested item.child[] trees and legacy flat items[].
 // options: DOM element / selector string, or { parent, doc, injectCss, includeGeneralCss, idSuffix }
 function createElementFromJson(json, targetId, options = {}) {
   if (!json || !Array.isArray(json.items)) return null;
@@ -11280,7 +11349,19 @@ function createElementFromJson(json, targetId, options = {}) {
   const idSuffix = opts.idSuffix ? String(opts.idSuffix) : '';
   const rootId = String(targetId || '').replace(/^#/, '').trim();
   const items = json.items;
-  const rootItem = items.find(it => it && it.id === rootId);
+
+  const findItem = list => {
+    for (const it of (list || [])) {
+      if (!it) continue;
+      if (it.id === rootId) return it;
+      if (Array.isArray(it.child) && it.child.length) {
+        const hit = findItem(it.child);
+        if (hit) return hit;
+      }
+    }
+    return null;
+  };
+  const rootItem = findItem(items);
   if (!rootItem) return null;
 
   const childrenByParent = new Map();
@@ -11312,7 +11393,8 @@ function createElementFromJson(json, targetId, options = {}) {
     if (outItem.id && outItem.id !== item.id) nodes['#' + outItem.id] = el;
     if (!rootEl) rootEl = el;
     else if (parentEl) parentEl.appendChild(el);
-    for (const child of (childrenByParent.get(item.id) || [])) {
+    const kids = Array.isArray(item.child) ? item.child : (childrenByParent.get(item.id) || []);
+    for (const child of kids) {
       mount(child, el);
     }
   };
