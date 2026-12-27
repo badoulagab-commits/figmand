@@ -12483,10 +12483,6 @@
                                     {
                                       "p": "align-items",
                                       "v": "flex-end"
-                                    },
-                                    {
-                                      "p": "justify-items",
-                                      "v": "center"
                                     }
                                   ]
                                 },
@@ -13645,7 +13641,7 @@
                                       "onCreate": "",
                                       "parent": "",
                                       "customKeys": {
-                                        "build": "if(!this.bar){this.bar = this.parentElement.children[1];}\nif(!this.child){this.child = this.children[0].getBoundingClientRect()}\nconst rect = this.getBoundingClientRect();\nconst prect = this.parentElement.getBoundingClientRect();\nthis.rect = rect;\nthis.prect = prect; \nthis.bar.style.setProperty('height',((rect.height / prect.height) * 100).toString()+'%','important');"
+                                        "build": "if(!this.children.length)return;\nif(!this.bar){this.bar = this.parentElement.children[1];}\nif(!this.child){this.child = this.children[0].getBoundingClientRect()}\nconst rect = this.getBoundingClientRect();\nconst prect = this.parentElement.getBoundingClientRect();\nthis.rect = rect;\nthis.prect = prect; \nthis.bar.style.setProperty('height',((rect.height / prect.height) * 100).toString()+'%','important');"
                                       },
                                       "classes": [
                                         "cmxswbev9khq58"
