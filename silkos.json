@@ -12718,7 +12718,12 @@
                                         "animation",
                                         "object-fit"
                                       ],
-                                      "rules": []
+                                      "rules": [
+                                        {
+                                          "p": "transition",
+                                          "v": "opacity .4s ease-in-out"
+                                        }
+                                      ]
                                     },
                                     {
                                       "id": "gmy67ruq323sca",
