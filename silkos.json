@@ -12872,7 +12872,7 @@
                                   "onCreate": "",
                                   "parent": "",
                                   "customKeys": {
-                                    "headerTitle": ""
+                                    "headerTitle": "return 'Other Settings'"
                                   },
                                   "classes": [],
                                   "groups": [
