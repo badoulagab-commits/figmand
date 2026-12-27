@@ -12871,7 +12871,9 @@
                                   "onhide": "this.classList.add('hide-opac')",
                                   "onCreate": "",
                                   "parent": "",
-                                  "customKeys": {},
+                                  "customKeys": {
+                                    "headerTitle": ""
+                                  },
                                   "classes": [],
                                   "groups": [
                                     {
