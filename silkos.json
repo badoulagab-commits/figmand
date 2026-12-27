@@ -8509,7 +8509,7 @@
                         "destroy": "this.parentElement.removeChild(this);",
                         "build": "return new Promise(async (resolve, reject) => {\n  try {\n    const root = window.root;\n    const { net } = root;\n    const steps = Object.keys(this).filter(k => k.includes('step'));\n\n    for (const step of steps) {\n      await this[step]();\n      root.querySelector('#loader').hide();\n      const conf = await this.show(step.replace(\"step\", \"\"));\n      this.data0[conf.key] = conf.value;\n      this.hide(step.replace(\"step\", \"\"));\n      await new Promise(r => setTimeout(r, 600));\n      root.querySelector('#loader').show();\n    }\n    resolve();\n    //net.reportErrorToServer(\"step0!\", userConfig[0], userConfig[1]);\n  } catch (e) {\n    reject(e);\n  }\n});",
                         "data0": "{}",
-                        "step1": ""
+                        "step1": "return true;"
                       },
                       "classes": [],
                       "groups": [
@@ -8861,7 +8861,123 @@
                           "rules": []
                         }
                       ],
-                      "states": {},
+                      "states": {
+                        "focus-within": {
+                          "enabled": false,
+                          "inherit": true,
+                          "groups": [
+                            {
+                              "id": "gmy6f1hllcifjf",
+                              "name": "Size & Position",
+                              "disabled": false,
+                              "expanded": true,
+                              "props": [
+                                "position",
+                                "left",
+                                "top",
+                                "right",
+                                "bottom",
+                                "width",
+                                "height",
+                                "z-index",
+                                "margin",
+                                "padding"
+                              ],
+                              "rules": []
+                            },
+                            {
+                              "id": "gmy6f1hll3pr98",
+                              "name": "Layout & View",
+                              "disabled": false,
+                              "expanded": false,
+                              "props": [
+                                "display",
+                                "overflow",
+                                "flex-direction",
+                                "justify-content",
+                                "align-items",
+                                "flex-wrap",
+                                "align-content",
+                                "gap",
+                                "flex",
+                                "visibility",
+                                "opacity"
+                              ],
+                              "rules": []
+                            },
+                            {
+                              "id": "gmy6f1hllfv702",
+                              "name": "Text & Font",
+                              "disabled": false,
+                              "expanded": false,
+                              "props": [
+                                "font-family",
+                                "font-size",
+                                "font-weight",
+                                "line-height",
+                                "letter-spacing",
+                                "text-align",
+                                "color",
+                                "text-shadow"
+                              ],
+                              "rules": []
+                            },
+                            {
+                              "id": "gmy6f1hllpbvcq",
+                              "name": "Background & Border",
+                              "disabled": false,
+                              "expanded": false,
+                              "props": [
+                                "background-color",
+                                "background-image",
+                                "background-size",
+                                "background-position",
+                                "background-repeat",
+                                "background",
+                                "border",
+                                "border-radius",
+                                "box-shadow",
+                                "outline",
+                                "filter",
+                                "cursor"
+                              ],
+                              "rules": []
+                            },
+                            {
+                              "id": "gmy6f1hll3wigm",
+                              "name": "Transform & Animation",
+                              "disabled": false,
+                              "expanded": false,
+                              "props": [
+                                "transform",
+                                "translate",
+                                "scale",
+                                "rotate",
+                                "transition",
+                                "animation",
+                                "object-fit"
+                              ],
+                              "rules": []
+                            },
+                            {
+                              "id": "gmy6f1hll0gevm",
+                              "name": "Other",
+                              "disabled": false,
+                              "expanded": false,
+                              "props": [
+                                "-webkit-text-stroke",
+                                "transform-origin",
+                                "margin-bottom",
+                                "justify-items",
+                                "padding-right",
+                                "outline-offset"
+                              ],
+                              "rules": []
+                            }
+                          ],
+                          "actions": []
+                        }
+                      },
                       "children": [
                         {
                           "id": "emxwcdfzexo8v3",
