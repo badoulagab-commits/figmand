@@ -8612,12 +8612,7 @@
                             "filter",
                             "cursor"
                           ],
-                          "rules": [
-                            {
-                              "p": "border",
-                              "v": "1px solid"
-                            }
-                          ]
+                          "rules": []
                         },
                         {
                           "id": "gmxr75kqcja4nu",
@@ -12250,8 +12245,7 @@
                           "parent": "",
                           "customKeys": {},
                           "classes": [
-                            "cmxswbev9khq58",
-                            "cmxx6gxtvluds8"
+                            "cmxswbev9khq58"
                           ],
                           "groups": [
                             {
@@ -12350,12 +12344,7 @@
                                 "filter",
                                 "cursor"
                               ],
-                              "rules": [
-                                {
-                                  "p": "border",
-                                  "v": "2px solid"
-                                }
-                              ]
+                              "rules": []
                             },
                             {
                               "id": "gmxr7j6a1f34y4",
