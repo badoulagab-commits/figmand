@@ -12658,7 +12658,7 @@
                                   "rules": [
                                     {
                                       "p": "transition",
-                                      "v": "transform .4s ease-in-out"
+                                      "v": "transform .6s ease-in-out"
                                     }
                                   ]
                                 },
