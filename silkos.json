@@ -12478,15 +12478,11 @@
                                     },
                                     {
                                       "p": "justify-content",
-                                      "v": "flex-end"
+                                      "v": "flex-start"
                                     },
                                     {
                                       "p": "align-items",
                                       "v": "flex-end"
-                                    },
-                                    {
-                                      "p": "align-content",
-                                      "v": "flex-start"
                                     },
                                     {
                                       "p": "justify-items",
