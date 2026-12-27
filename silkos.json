@@ -12596,7 +12596,16 @@
                                         "margin",
                                         "padding"
                                       ],
-                                      "rules": []
+                                      "rules": [
+                                        {
+                                          "p": "position",
+                                          "v": "relative"
+                                        },
+                                        {
+                                          "p": "left",
+                                          "v": "4vw"
+                                        }
+                                      ]
                                     },
                                     {
                                       "id": "gmy67ruq30xorx",
@@ -12654,7 +12663,12 @@
                                         "filter",
                                         "cursor"
                                       ],
-                                      "rules": []
+                                      "rules": [
+                                        {
+                                          "p": "border",
+                                          "v": "1px solid"
+                                        }
+                                      ]
                                     },
                                     {
                                       "id": "gmy67ruq3r0tgf",
