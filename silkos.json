@@ -11841,7 +11841,7 @@
                               "id": "gmxnfc6z7k38z7",
                               "name": "Background & Border",
                               "disabled": false,
-                              "expanded": false,
+                              "expanded": true,
                               "props": [
                                 "background-color",
                                 "background-image",
@@ -12604,6 +12604,10 @@
                                         {
                                           "p": "left",
                                           "v": "4vw"
+                                        },
+                                        {
+                                          "p": "bottom",
+                                          "v": "0"
                                         }
                                       ]
                                     },
