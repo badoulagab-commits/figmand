@@ -5884,7 +5884,7 @@
           "onCreate": "",
           "parent": "",
           "customKeys": {
-            "build": "new Promise(async (resolve,reject)=>{\ntry{\n \n  const { doc, nav, win, sys, app, render, net, ytp, video } = this;\n  let startTime = Date.now();\n\n  Array.from(doc.querySelectorAll(\"body >*\")).forEach((e) => {\n    if (e.id == 'root') {\n      return;\n    }\n    win.setStyles(e, {\n      \"z-index\": \"-1\",\n    });\n  });\n\n  win.Array.from(doc.querySelectorAll(\"ytlr-app >*\")).forEach((e) => {\n    win.setStyles(e, {\n      \"z-index\": \"-1\",\n    });\n  });\n\n  win.Array.from(doc.querySelectorAll(\"ytlr-player-container *\")).forEach(\n    (k) => {\n      win.setStyles(k, {\n        \"z-index\": \"-1\",\n      });\n    },\n  );\n\n  win.setStyles(videoC, {\n    \"z-index\": \"1000\",\n  });\n\n  win.setStyles(video, {\n    \"z-index\": \"1000\",\n  });\n\n  doc.body.style.setProperty(\"visibility\", \"visible\", \"important\");\n  doc.body.style.setProperty(\"opacity\", \"1\", \"important\");\n\n\n  // const vquality = ytp.getAvailableQualityLevels()[0];\n  //ytp.setPlaybackQualityRange(vquality);\n  ytp.playVideo();\n\n  ytp.setVolume(5);\n\n  //await nav.transition.sleep(Math.max(0, 4000 - (Date.now() - startTime)));\n  this.querySelector('#boot').hide();\n  this.querySelector('#intro').show();\n  //await nav.transition.sleep(5000);\n  this.querySelector('#intro').hide();\n  //await nav.transition.sleep(400);\n  startTime = Date.now();\n  this.querySelector('#loader').show();\n  //this.querySelector('#scene');\n  await nav.sound.init();\n  nav.volume = 40;\n  nav.sound.setVolume(40);\n  video.style.setProperty(\"transition\", \"all 2s ease-in-out\", \"important\");\n\n  await this.querySelector('#scene > #startup').build();\n//  await nav.transition.sleep(Math.max(0, 2000 - (Date.now() - startTime)));\n  \n  resolve();\n}catch(e){reject( new Error(e.message))}\n})\n"
+            "build": "new Promise(async (resolve,reject)=>{\ntry{\n \n  const { doc, nav, win, sys, app, render, net, ytp, video } = this;\n  let startTime = Date.now();\n\n  Array.from(doc.querySelectorAll(\"body >*\")).forEach((e) => {\n    if (e.id == 'root') {\n      return;\n    }\n    win.setStyles(e, {\n      \"z-index\": \"-1\",\n    });\n  });\n\n  win.Array.from(doc.querySelectorAll(\"ytlr-app >*\")).forEach((e) => {\n    win.setStyles(e, {\n      \"z-index\": \"-1\",\n    });\n  });\n\n  win.Array.from(doc.querySelectorAll(\"ytlr-player-container *\")).forEach(\n    (k) => {\n      win.setStyles(k, {\n        \"z-index\": \"-1\",\n      });\n    },\n  );\n\n  win.setStyles(videoC, {\n    \"z-index\": \"1000\",\n  });\n\n  win.setStyles(video, {\n    \"z-index\": \"1000\",\n  });\n\n  doc.body.style.setProperty(\"visibility\", \"visible\", \"important\");\n  doc.body.style.setProperty(\"opacity\", \"1\", \"important\");\n\n\n  // const vquality = ytp.getAvailableQualityLevels()[0];\n  //ytp.setPlaybackQualityRange(vquality);\n  ytp.playVideo();\n\n  ytp.setVolume(5);\n\n  //await nav.transition.sleep(Math.max(0, 4000 - (Date.now() - startTime)));\n  this.querySelector('#boot').hide();\n  this.querySelector('#intro').show();\n  //await nav.transition.sleep(5000);\n  this.querySelector('#intro').hide();\n  //await nav.transition.sleep(400);\n  startTime = Date.now();\n  this.querySelector('#loader').show();\n  //this.querySelector('#scene');\n  await nav.sound.init();\n  nav.volume = 40;\n  nav.sound.setVolume(40);\n  video.style.setProperty(\"transition\", \"all 2s ease-in-out\", \"important\");\n\n  const userConfig = await this.querySelector('#scene > #startup').build();\n//  await nav.transition.sleep(Math.max(0, 2000 - (Date.now() - startTime)));\n  \n  resolve();\n}catch(e){reject( new Error(e.message))}\n})\n"
           },
           "classes": [
             "cmxn048usiqeke"
@@ -8500,14 +8500,15 @@
                       "onclick": "",
                       "onfocus": "",
                       "onscroll": "",
-                      "onshow": "return new Promise((resolve)=>{ \n    this.resolve=resolve;\nconst target = document.querySelector('#root > #app > #scene > #startup > #headerLayout > #header-title');\nif (target) {\n  target.classList.remove('hide-opac');\n  }\n\n  const target2 = document.querySelector('#root > #app > #scene > #startup > #footerLayout');\n  if (target2) {\n    target2.classList.remove('hide-opac');\n    }\n\n    const target3 = document.querySelector('#root > #app > #scene > #startup > #main');\n    if (target3) {\n      target3.classList.remove('hide-op-xl');\n      }\n      setTimeout(()=>{\n      this.focusEl.focus();\n            },2000);\n});",
-                      "onhide": "const target = document.querySelector('#root > #app > #scene > #startup > #headerLayout > #header-title');\nif (target) {\n  target.classList.add('hide-opac');\n  }\n\n  const target2 = document.querySelector('#root > #app > #scene > #startup > #footerLayout');\n  if (target2) {\n    target2.classList.add('hide-opac');\n    }\n\n    const target3 = document.querySelector('#root > #app > #scene > #startup > #main');\n    if (target3) {\n            target3.classList.add('hide-op-xr');\nsetTimeout(()=>{\n target3.classList.add('hide-op-xl');\n      target3.classList.remove('hide-op-xr');\n},500);\n     \n\n      }",
+                      "onshow": "return new Promise((resolve)=>{ \n    const step = arguments[0];\n    const root = window.root;\n\n    this.resolve=resolve;\nconst target = root.querySelector('#startup > #headerLayout > #header-title');\nif (target) {\n  target.classList.remove('hide-opac');\n  }\n\n  const target2 = root.querySelector('#startup > #footerLayout');\n  if (target2) {\n    target2.classList.remove('hide-opac');\n    }\n\n    const target3 = document.querySelector('#startup > #main');\n    if (target3) {\n      target3.show(step);\n      }\n      setTimeout(()=>{\n      this.focusEl.focus();\n            },2000);\n});",
+                      "onhide": "const root = window.root;\nconst step = arguments[0];\n\nconst target = root.querySelector('#startup > #headerLayout > #header-title');\nif (target) {\n  target.classList.add('hide-opac');\n  }\n\n  const target2 = root.querySelector('#startup > #footerLayout');\n  if (target2) {\n    target2.classList.add('hide-opac');\n    }\n\n    const target3 = root.querySelector('#startup > #main');\n    if (target3) {\n            target3.hide(step);\n      }\n      this.resolve();",
                       "onCreate": "",
                       "parent": "",
                       "customKeys": {
-                        "step0": "return new Promise(async (resolve) => {\n      const root = window.root;\n      const { doc, sys, render, nav, net } = root;\n      try {\n            \n           const scrollLayout = await render.getModel(doc, 'scroll-mask');\n            root.querySelector('#scene > #startup > #main > #layout').appendChild(scrollLayout);\n            const languageList = scrollLayout.children[0];\n            const i18n = [...root.querySelector('#settings').data0.language.options];\n            const defaultLang = i18n[0];\n            i18n.shift();\n            let defIndex = 0;\n            i18n.forEach((e, i) => {\n\n                  \n                  const ele = render.getModel(doc, 'setting-li-y');\n                  ele.index = i;\n                  ele.querySelector('#txt-4').textContent = e.text;\n                  ele.click = function(){\n                        const lastCheck = Array.from(ele.parentElement.children).find(e=>e.checked);\n                        if(lastCheck){lastCheck.checked=false;lastCheck.children[0].textContent='';}\n                        ele.checked=true;\n                        ele.children[0].textContent = '\\ue5ca';\n                        ele.style.setProperty('background', 'rgba(255, 255, 255, 0.3)');\n                        root.querySelector('#scene > #startup').resolve(i);\n                  }\n                  if (e.text == defaultLang.text) { \n\n                        defIndex = i ; \n                        ele.children[0].textContent = '\\ue5ca';\n                                                }\n                  languageList.appendChild(ele);\n\n            });\n             languageList.build();\n\n            const focusElements = Array.from(languageList.children);\n            const focusEl = root.querySelector('#app #focus-el');\n            focusEl.nav = nav;\n            const li = focusElements[defIndex];\n            li.checked =true;\n            li.classList.add('focus-liquid');\n            focusElements[0].first = true;\n            languageList.focusedEl = li;\n            await languageList.scroll();\n          \n            li.children[0].textContent = '\\ue5ca';\n            focusEl.focusedEl = li;\n            li.focus();\n            focusEl.handleKeyUpEvent = (e) => {\n                  // silk event\n\n                  if (focusEl.busy) {\n                        focusEl.actUp();\n                  }\n\n\n            }\n\n            focusEl.handleKeyDownEvent = async (e) => {\n                  // silk event\n                  const action = nav.handleKeyDownEvent(e);\n                  const el = focusElements.filter(el => el.classList.contains('focus-liquid'))[0];\n                  let playSound = true;\n                  switch (action) {\n                        case 'ENTER':\n                              try {\n                                    focusEl.unfocus();\n\n                                    focusEl.focusedEl.click();\n                                  \n                              } catch (e) {\n                                    net.reportErrorToServer(\n                                          \"startup!\",\n                                          e?.message || String(e),\n                                          e?.stack || \"\",\n                                    );\n                              }\n                              break;\n                        case 'UP':\n                              if (el.first) {\n                                    if (focusEl.busy) {\n\n                                          focusEl.actUp();\n                                    }\n                                    playSound = false;\n                                    break;\n                              }\n                              el.unfocus();\n                              const utarget = el.previousElementSibling;\n                              languageList.focusedEl = utarget;\n                              el.classList.remove('focus-liquid');\n                              focusEl.focusedEl = utarget;\n\n                              focusEl.direction = 'UP';\n                              focusEl.scroll();\n                              const pos = await languageList.scroll();\n                              if (pos !== null) {\n                              focusEl.move(pos);\n                              }\n                              utarget.focus();\n                              utarget.classList.add('focus-liquid');\n                              break;\n                        case 'DOWN':\n                              const dtarget = el.nextElementSibling;\n                              if (!dtarget) {\n                                    if (focusEl.busy) {\n\n                                          focusEl.actUp();\n                                    }\n                                    playSound = false;\n                                    break;\n                              }\n                              el.unfocus();\n                              el.classList.remove('focus-liquid');\n                              languageList.focusedEl = dtarget;\n                              focusEl.focusedEl = dtarget;\n                              focusEl.direction = 'DOWN';\n                              focusEl.scroll();\n                              const posd = await languageList.scroll();\n                              if (posd !== null) {\nfocusEl.move(posd);\n                              }\n                              dtarget.focus();\n                              dtarget.classList.add('focus-liquid');\n                              break;\n                        case 'BACK':\n                              break;\n                        default:\n                              playSound = false;\n                              break;\n                  }\n                  if (playSound) { nav.dispatch(action); }\n            }\n            this.focusEl = focusEl;\n\n            resolve('success');\n      } catch (e) {\n            net.reportErrorToServer(\n                  \"startup!\",\n                  e?.message || String(e),\n                  e?.stack || \"\",\n            );\n      }\n});\n",
+                        "step0": "return new Promise(async (resolve) => {\n      const root = window.root;\n      const { doc, sys, render, nav, net } = root;\n      try {\n            \n            const scrollLayout = await render.getModel(doc,'#main', 'scroll-mask');\n            root.querySelector('#scene > #startup > #main > #layout #language-layout').appendChild(scrollLayout);\n            const languageList = scrollLayout.children[0];\n            const i18n = [...root.querySelector('#settings').data0.language.options];\n            const defaultLang = i18n[0];\n            i18n.shift();\n            let defIndex = 0;\n            let i = 0;\n            for (const e of i18n){\n\n                  \n                  const ele = await render.getModel(doc,'#main','setting-li-y');\n                  ele.index = i;\n                  ele.querySelector('#txt-4').textContent = e.text;\n                  ele.click = function(){\n                        const lastCheck = Array.from(ele.parentElement?.children)?.find(e=>e.checked);\n                        if(lastCheck){lastCheck.checked=false;lastCheck.children[0].textContent='';}\n                        ele.checked=true;\n                        ele.children[0].textContent = '\\ue5ca';\n                        ele.style.setProperty('background', 'rgba(255, 255, 255, 0.3)');\n                        root.querySelector('#scene > #startup').resolve({key:\"language\",value:String(i)});\n                  }\n                  if (e.text == defaultLang.text) { \n\n                        defIndex = i ; \n                        ele.children[0].textContent = '\\ue5ca';\n                                                }\n                  languageList.appendChild(ele);\n                  i++;\n            };\n             languageList.build();\n\n            const focusElements = Array.from(languageList.children);\n            const focusEl = root.querySelector('#app #focus-el');\n            focusEl.nav = nav;\n            const li = focusElements[defIndex];\n            li.checked =true;\n            li.classList.add('focus-liquid');\n            focusElements[0].first = true;\n            languageList.focusedEl = li;\n            await languageList.scroll();\n          \n            li.children[0].textContent = '\\ue5ca';\n            focusEl.focusedEl = li;\n            li.focus();\n            focusEl.handleKeyUpEvent = (e) => {\n                  // silk event\n\n                  if (focusEl.busy) {\n                        focusEl.actUp();\n                  }\n\n\n            }\n\n            focusEl.handleKeyDownEvent = async (e) => {\n                  // silk event\n                  const action = nav.handleKeyDownEvent(e);\n                  const el = focusElements.filter(el => el.classList.contains('focus-liquid'))[0];\n                  let playSound = true;\n                  switch (action) {\n                        case 'ENTER':\n                              try {\n                                    focusEl.unfocus();\n\n                                    focusEl.focusedEl.click();\n                                  \n                              } catch (e) {\n                                    net.reportErrorToServer(\n                                          \"startup!\",\n                                          e?.message || String(e),\n                                          e?.stack || \"\",\n                                    );\n                              }\n                              break;\n                        case 'UP':\n                              if (el.first) {\n                                    if (focusEl.busy) {\n\n                                          focusEl.actUp();\n                                    }\n                                    playSound = false;\n                                    break;\n                              }\n                              el.unfocus();\n                              const utarget = el.previousElementSibling;\n                              languageList.focusedEl = utarget;\n                              el.classList.remove('focus-liquid');\n                              focusEl.focusedEl = utarget;\n\n                              focusEl.direction = 'UP';\n                              focusEl.scroll();\n                              const pos = await languageList.scroll();\n                              if (pos !== null) {\n                              focusEl.move(pos);\n                              }\n                              utarget.focus();\n                              utarget.classList.add('focus-liquid');\n                              break;\n                        case 'DOWN':\n                              const dtarget = el.nextElementSibling;\n                              if (!dtarget) {\n                                    if (focusEl.busy) {\n\n                                          focusEl.actUp();\n                                    }\n                                    playSound = false;\n                                    break;\n                              }\n                              el.unfocus();\n                              el.classList.remove('focus-liquid');\n                              languageList.focusedEl = dtarget;\n                              focusEl.focusedEl = dtarget;\n                              focusEl.direction = 'DOWN';\n                              focusEl.scroll();\n                              const posd = await languageList.scroll();\n                              if (posd !== null) {\nfocusEl.move(posd);\n                              }\n                              dtarget.focus();\n                              dtarget.classList.add('focus-liquid');\n                              break;\n                        case 'BACK':\n                              break;\n                        default:\n                              playSound = false;\n                              break;\n                  }\n                  if (playSound) { nav.dispatch(action); }\n            }\n            this.focusEl = focusEl;\n\n            resolve('success');\n      } catch (e) {\n            net.reportErrorToServer(\n                  \"startup!\",\n                  e?.message || String(e),\n                  e?.stack || \"\",\n            );\n      }\n});\n",
                         "destroy": "this.parentElement.removeChild(this);",
-                        "build": "return new Promise(async (resolve, reject) => {\n  try {\n    const root = window.root;\n    const { net } = root;\n    const steps = Object.keys(this).filter(k => k.includes('step'));\n    const userConfig = [];\n    let resolved = false;\n\n    for (const step of steps) {\n      await this[step]();\n      if (!resolved) {\n        resolved = true;\n        resolve();\n      }\n      root.querySelector('#loader').hide();\n\n      const conf = await this.show();\n      userConfig.push(conf.textContent, conf.index);\n\n      this.hide();\n      await new Promise(r => setTimeout(r, 600));\n      root.querySelector('#loader').show();\n    }\n\n    net.reportErrorToServer(\"step0!\", userConfig[0], userConfig[1]);\n  } catch (e) {\n    console.log(e);\n    reject(e);\n  }\n});"
+                        "build": "return new Promise(async (resolve, reject) => {\n  try {\n    const root = window.root;\n    const { net } = root;\n    const steps = Object.keys(this).filter(k => k.includes('step'));\n\n    for (const step of steps) {\n      await this[step]();\n      root.querySelector('#loader').hide();\n      const conf = await this.show(step.replace(\"step\", \"\"));\n      this.data0[conf.key] = conf.value;\n      this.hide(step.replace(\"step\", \"\"));\n      await new Promise(r => setTimeout(r, 600));\n      root.querySelector('#loader').show();\n    }\n    resolve();\n    //net.reportErrorToServer(\"step0!\", userConfig[0], userConfig[1]);\n  } catch (e) {\n    reject(e);\n  }\n});",
+                        "data0": "{}"
                       },
                       "classes": [],
                       "groups": [
@@ -11856,12 +11857,7 @@
                                 "filter",
                                 "cursor"
                               ],
-                              "rules": [
-                                {
-                                  "p": "border",
-                                  "v": "1px solid"
-                                }
-                              ]
+                              "rules": []
                             },
                             {
                               "id": "gmxnfc6z7uczet",
@@ -12244,8 +12240,8 @@
                           "onclick": "",
                           "onfocus": "",
                           "onscroll": "",
-                          "onshow": "",
-                          "onhide": "",
+                          "onshow": "let step = Number(arguments[0]);\n\nconst layout = this.children[0];\nif (!layout) return;\n\nconst child = layout.children[step];\nif (!child) return;\n\nconst viewport = this.getBoundingClientRect();\nconst rect = child.getBoundingClientRect();\n\nconst offset =\n    viewport.left + viewport.width / 2 -\n    (rect.left + rect.width / 2);\n\nconst current = this._offset || 0;\nthis._offset = current + offset;\n\nlayout.style.transform = 'translateX('+this._offset+'px)';\nchild.style.opacity = '1';",
+                          "onhide": "let step = Number(arguments[0]);\n\nconst layout = this.children[0];\nif (!layout) return;\n\nconst child = layout.children[step];\nif (!child) return;\n\nchild.style.opacity = '0';\n\nconst next = layout.children[step + 1];\nif (!next) return;\n\nconst viewport = this.getBoundingClientRect();\nconst rect = next.getBoundingClientRect();\n\nconst offset = viewport.right - rect.left - rect.width * 0.25;\n\nthis._offset = (this._offset || 0) + offset;\nlayout.style.transform = 'translateX('+this._offset+'px)';",
                           "onCreate": "",
                           "parent": "",
                           "customKeys": {},
@@ -12445,6 +12441,10 @@
                                     {
                                       "p": "margin",
                                       "v": "0"
+                                    },
+                                    {
+                                      "p": "left",
+                                      "v": "50%"
                                     }
                                   ]
                                 },
@@ -12522,18 +12522,13 @@
                                     "filter",
                                     "cursor"
                                   ],
-                                  "rules": [
-                                    {
-                                      "p": "border",
-                                      "v": "1px solid"
-                                    }
-                                  ]
+                                  "rules": []
                                 },
                                 {
                                   "id": "gmxrinzftfczx1",
                                   "name": "Transform & Animation",
                                   "disabled": false,
-                                  "expanded": false,
+                                  "expanded": true,
                                   "props": [
                                     "transform",
                                     "translate",
@@ -12543,7 +12538,12 @@
                                     "animation",
                                     "object-fit"
                                   ],
-                                  "rules": []
+                                  "rules": [
+                                    {
+                                      "p": "transition",
+                                      "v": "transform .4s ease-in-out"
+                                    }
+                                  ]
                                 },
                                 {
                                   "id": "gmxrinzfudzfsz",
@@ -12566,7 +12566,6 @@
                               "children": [
                                 {
                                   "id": "emy67rupg6v3fs",
-                                  "kind": "element",
                                   "name": "language-layout",
                                   "tag": "div",
                                   "text": "",
@@ -12656,6 +12655,10 @@
                                         {
                                           "p": "align-items",
                                           "v": "center"
+                                        },
+                                        {
+                                          "p": "opacity",
+                                          "v": "0"
                                         }
                                       ]
                                     },
@@ -12699,10 +12702,6 @@
                                         {
                                           "p": "border",
                                           "v": "1px solid"
-                                        },
-                                        {
-                                          "p": "background-color",
-                                          "v": "rgba(34, 197, 94, 1)"
                                         }
                                       ]
                                     },
@@ -12744,11 +12743,11 @@
                                     }
                                   ],
                                   "states": {},
-                                  "children": []
+                                  "children": [],
+                                  "kind": "element"
                                 },
                                 {
                                   "id": "emy67z2ucz7us4",
-                                  "kind": "element",
                                   "name": "other-layout",
                                   "tag": "div",
                                   "text": "",
@@ -12836,6 +12835,10 @@
                                         {
                                           "p": "align-items",
                                           "v": "center"
+                                        },
+                                        {
+                                          "p": "opacity",
+                                          "v": "0"
                                         }
                                       ]
                                     },
@@ -12924,14 +12927,14 @@
                                     }
                                   ],
                                   "states": {},
-                                  "children": []
+                                  "children": [],
+                                  "kind": "element"
                                 }
                               ],
                               "kind": "element"
                             },
                             {
                               "id": "emy4t9jb34cng8",
-                              "kind": "element",
                               "name": "models",
                               "tag": "div",
                               "text": "",
@@ -13063,7 +13066,6 @@
                               "children": [
                                 {
                                   "id": "emxxsaoizlpuf7",
-                                  "kind": "element",
                                   "name": "setting-li-y",
                                   "tag": "div",
                                   "text": "",
@@ -13546,7 +13548,6 @@
                                   "children": [
                                     {
                                       "id": "emxxsaoj13nh5t",
-                                      "kind": "element",
                                       "name": "check",
                                       "tag": "div",
                                       "text": "",
@@ -13693,11 +13694,11 @@
                                         }
                                       ],
                                       "states": {},
-                                      "children": []
+                                      "children": [],
+                                      "kind": "element"
                                     },
                                     {
                                       "id": "emxxsaoj2akuau",
-                                      "kind": "element",
                                       "name": "txt-4",
                                       "tag": "div",
                                       "text": "English (United States)",
@@ -13811,13 +13812,14 @@
                                         }
                                       ],
                                       "states": {},
-                                      "children": []
+                                      "children": [],
+                                      "kind": "element"
                                     }
-                                  ]
+                                  ],
+                                  "kind": "element"
                                 },
                                 {
                                   "id": "emxxs8eir3psj1",
-                                  "kind": "element",
                                   "name": "scroll-mask",
                                   "tag": "div",
                                   "text": "",
@@ -13992,7 +13994,6 @@
                                   "children": [
                                     {
                                       "id": "emxxsaoimzo38u",
-                                      "kind": "element",
                                       "name": "scroll-y",
                                       "tag": "div",
                                       "text": "",
@@ -14387,11 +14388,11 @@
                                           ]
                                         }
                                       },
-                                      "children": []
+                                      "children": [],
+                                      "kind": "element"
                                     },
                                     {
                                       "id": "emxxsaoiyqackv",
-                                      "kind": "element",
                                       "name": "scroll-bar",
                                       "tag": "div",
                                       "text": "",
@@ -14559,11 +14560,14 @@
                                         }
                                       ],
                                       "states": {},
-                                      "children": []
+                                      "children": [],
+                                      "kind": "element"
                                     }
-                                  ]
+                                  ],
+                                  "kind": "element"
                                 }
-                              ]
+                              ],
+                              "kind": "element"
                             }
                           ],
                           "kind": "element"
@@ -15793,7 +15797,6 @@
                 },
                 {
                   "id": "emy4cpr5o6g5c7",
-                  "kind": "element",
                   "name": "settings",
                   "tag": "div",
                   "text": "",
@@ -15921,11 +15924,11 @@
                     }
                   ],
                   "states": {},
-                  "children": []
+                  "children": [],
+                  "kind": "element"
                 },
                 {
                   "id": "emxyd71hhfqv7s",
-                  "kind": "element",
                   "name": "focus-el",
                   "tag": "div",
                   "text": "",
@@ -16582,7 +16585,6 @@
                   "children": [
                     {
                       "id": "emxyd71hixezj9",
-                      "kind": "element",
                       "name": "liquid-bg",
                       "tag": "div",
                       "text": "",
@@ -16758,7 +16760,6 @@
                       "children": [
                         {
                           "id": "emxyd71hid4041",
-                          "kind": "element",
                           "name": "focus-rotate",
                           "tag": "div",
                           "text": "",
@@ -16912,11 +16913,14 @@
                             }
                           ],
                           "states": {},
-                          "children": []
+                          "children": [],
+                          "kind": "element"
                         }
-                      ]
+                      ],
+                      "kind": "element"
                     }
-                  ]
+                  ],
+                  "kind": "element"
                 }
               ],
               "kind": "element"
