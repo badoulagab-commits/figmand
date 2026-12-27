@@ -12654,6 +12654,10 @@
                                         {
                                           "p": "justify-content",
                                           "v": "center"
+                                        },
+                                        {
+                                          "p": "align-items",
+                                          "v": "center"
                                         }
                                       ]
                                     },
@@ -12704,7 +12708,7 @@
                                       "id": "gmy67ruq3r0tgf",
                                       "name": "Transform & Animation",
                                       "disabled": false,
-                                      "expanded": false,
+                                      "expanded": true,
                                       "props": [
                                         "transform",
                                         "translate",
