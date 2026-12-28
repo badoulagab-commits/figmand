@@ -15700,6 +15700,14 @@
                             {
                               "p": "flex-direction",
                               "v": "column"
+                            },
+                            {
+                              "p": "justify-content",
+                              "v": "center"
+                            },
+                            {
+                              "p": "align-items",
+                              "v": "flex-end"
                             }
                           ]
                         },
