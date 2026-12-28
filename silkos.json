@@ -15708,7 +15708,7 @@
                             },
                             {
                               "p": "align-items",
-                              "v": "flex-end"
+                              "v": "center"
                             },
                             {
                               "p": "align-content",
