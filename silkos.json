@@ -15696,7 +15696,7 @@
                           "rules": [
                             {
                               "p": "display",
-                              "v": "flex"
+                              "v": "block"
                             },
                             {
                               "p": "overflow",
@@ -15760,7 +15760,7 @@
                           "rules": [
                             {
                               "p": "liquid-glass",
-                              "v": "   liquid-glass(   0,    0,     0deg,    20,    20,     20,    20,    0,    0,    1,     0,    1,    1   )"
+                              "v": "   liquid-glass(   0,    0,     0deg,    20,    20,     20,    20,    0,    0,    .4,     0,    1,    1   )"
                             }
                           ]
                         },
