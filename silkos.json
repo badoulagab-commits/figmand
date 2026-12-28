@@ -16024,10 +16024,6 @@
                               ],
                               "rules": [
                                 {
-                                  "p": "display",
-                                  "v": "block"
-                                },
-                                {
                                   "p": "justify-content",
                                   "v": "center"
                                 },
