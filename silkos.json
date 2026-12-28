@@ -15699,10 +15699,6 @@
                               "v": "flex"
                             },
                             {
-                              "p": "overflow",
-                              "v": "hidden"
-                            },
-                            {
                               "p": "flex-direction",
                               "v": "column"
                             },
@@ -15970,7 +15966,8 @@
                                 "margin",
                                 "padding",
                                 "margin-bottom",
-                                "margin-top"
+                                "margin-top",
+                                "min-width"
                               ],
                               "rules": [
                                 {
@@ -15987,6 +15984,10 @@
                                 },
                                 {
                                   "p": "width",
+                                  "v": "6vw"
+                                },
+                                {
+                                  "p": "min-width",
                                   "v": "6vw"
                                 }
                               ]
