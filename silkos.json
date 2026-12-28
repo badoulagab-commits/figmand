@@ -15721,6 +15721,10 @@
                             {
                               "p": "flex-wrap",
                               "v": "wrap"
+                            },
+                            {
+                              "p": "flex-direction",
+                              "v": "column"
                             }
                           ]
                         },
