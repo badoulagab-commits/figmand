@@ -15939,7 +15939,7 @@
                         {
                           "id": "emy73lnpmts6xl",
                           "kind": "element",
-                          "name": "element-189",
+                          "name": "exit-button",
                           "tag": "div",
                           "text": "",
                           "onclick": "",
@@ -15972,23 +15972,7 @@
                               "rules": [
                                 {
                                   "p": "position",
-                                  "v": "absolute"
-                                },
-                                {
-                                  "p": "left",
-                                  "v": "26px"
-                                },
-                                {
-                                  "p": "top",
-                                  "v": "26px"
-                                },
-                                {
-                                  "p": "width",
-                                  "v": "160px"
-                                },
-                                {
-                                  "p": "height",
-                                  "v": "34px"
+                                  "v": "relative"
                                 }
                               ]
                             },
@@ -16048,16 +16032,7 @@
                                 "filter",
                                 "cursor"
                               ],
-                              "rules": [
-                                {
-                                  "p": "background-color",
-                                  "v": "#e0a92e"
-                                },
-                                {
-                                  "p": "border-radius",
-                                  "v": "8px"
-                                }
-                              ]
+                              "rules": []
                             },
                             {
                               "id": "gmy73lnpmmoffl",
