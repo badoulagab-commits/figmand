@@ -15686,7 +15686,8 @@
                             "gap",
                             "flex",
                             "visibility",
-                            "opacity"
+                            "opacity",
+                            "justify-items"
                           ],
                           "rules": [
                             {
@@ -15712,6 +15713,10 @@
                             {
                               "p": "align-content",
                               "v": "flex-end"
+                            },
+                            {
+                              "p": "justify-items",
+                              "v": "center"
                             }
                           ]
                         },
