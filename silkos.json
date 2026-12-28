@@ -15639,9 +15639,7 @@
                       "onhide": "",
                       "onCreate": "",
                       "parent": "",
-                      "customKeys": {
-                        "br": "return '50vh';"
-                      },
+                      "customKeys": {},
                       "classes": [],
                       "groups": [
                         {
