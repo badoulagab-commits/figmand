@@ -4656,12 +4656,7 @@
             "outline-color",
             "border-color"
           ],
-          "rules": [
-            {
-              "p": "border-color",
-              "v": "transparent"
-            }
-          ]
+          "rules": []
         },
         {
           "id": "gmy014yrz5mxhw",
@@ -4695,7 +4690,7 @@
           "rules": []
         }
       ],
-      "css": "border-color: transparent;"
+      "css": ""
     },
     {
       "id": "cmy0432wmgy7o2",
