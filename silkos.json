@@ -16005,7 +16005,7 @@
                               "id": "gmy73lnpmm9w49",
                               "name": "Layout & View",
                               "disabled": false,
-                              "expanded": false,
+                              "expanded": true,
                               "props": [
                                 "display",
                                 "overflow",
@@ -16019,7 +16019,12 @@
                                 "visibility",
                                 "opacity"
                               ],
-                              "rules": []
+                              "rules": [
+                                {
+                                  "p": "display",
+                                  "v": "flex"
+                                }
+                              ]
                             },
                             {
                               "id": "gmy73lnpmxsniy",
