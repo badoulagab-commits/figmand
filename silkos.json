@@ -708,7 +708,7 @@
           "offset": "0%",
           "rules": [
             {
-              "p": "border",
+              "p": "box-shadow",
               "v": "3px solid rgba(256,256,256,.6)"
             }
           ]
@@ -16646,7 +16646,7 @@
                         },
                         {
                           "p": "top",
-                          "v": "0"
+                          "v": "10vh"
                         },
                         {
                           "p": "width",
