@@ -16040,7 +16040,12 @@
                                 "filter",
                                 "cursor"
                               ],
-                              "rules": []
+                              "rules": [
+                                {
+                                  "p": "background-color",
+                                  "v": "rgba(255, 255, 255, 0.06)"
+                                }
+                              ]
                             },
                             {
                               "id": "gmy73lnpmmoffl",
