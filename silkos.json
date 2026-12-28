@@ -15703,12 +15703,8 @@
                               "v": "hidden"
                             },
                             {
-                              "p": "justify-content",
-                              "v": "flex-start"
-                            },
-                            {
                               "p": "justify-items",
-                              "v": "center"
+                              "v": "flex-start"
                             },
                             {
                               "p": "flex-direction",
