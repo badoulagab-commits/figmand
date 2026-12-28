@@ -15711,12 +15711,17 @@
                             "box-shadow",
                             "outline",
                             "filter",
-                            "cursor"
+                            "cursor",
+                            "liquid-glass"
                           ],
                           "rules": [
                             {
                               "p": "border",
                               "v": "1px solid"
+                            },
+                            {
+                              "p": "liquid-glass",
+                              "v": "   liquid-glass(   0,    0,     0deg,    0,    3,     10,    0,    0,    0,    0.1,     0,    1.1,    1   )"
                             }
                           ]
                         },
