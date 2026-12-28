@@ -16020,7 +16020,8 @@
                                 "flex",
                                 "visibility",
                                 "opacity",
-                                "justify-items"
+                                "justify-items",
+                                "flex-shrink"
                               ],
                               "rules": [
                                 {
