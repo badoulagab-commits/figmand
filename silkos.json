@@ -5158,7 +5158,7 @@
           "rules": [
             {
               "p": "transition",
-              "v": "transform .3s ease-in-out,outline-color .3s ease-in-out,border-radius .3s ease-in-out"
+              "v": "transform .3s ease-in-out,box-shadow .3s ease-in-out,border-radius .3s ease-in-out"
             }
           ]
         },
@@ -5178,7 +5178,7 @@
           "rules": []
         }
       ],
-      "css": "transition: transform .3s ease-in-out,outline-color .3s ease-in-out,border-radius .3s ease-in-out;"
+      "css": "transition: transform .3s ease-in-out,box-shadow .3s ease-in-out,border-radius .3s ease-in-out;"
     },
     {
       "id": "cmy4scwp41q04g",
