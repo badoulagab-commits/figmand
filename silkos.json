@@ -15846,10 +15846,6 @@
                                 {
                                   "p": "position",
                                   "v": "relative"
-                                },
-                                {
-                                  "p": "right",
-                                  "v": "0"
                                 }
                               ]
                             },
@@ -16028,7 +16024,7 @@
                               "rules": [
                                 {
                                   "p": "display",
-                                  "v": "flex"
+                                  "v": "block"
                                 },
                                 {
                                   "p": "justify-content",
