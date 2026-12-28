@@ -15442,7 +15442,12 @@
                         "filter",
                         "cursor"
                       ],
-                      "rules": []
+                      "rules": [
+                        {
+                          "p": "background",
+                          "v": "rgba(0, 0, 0, 0.28)"
+                        }
+                      ]
                     },
                     {
                       "id": "gmxqph8f6gebt5",
