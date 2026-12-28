@@ -15403,6 +15403,14 @@
                         {
                           "p": "align-items",
                           "v": "center"
+                        },
+                        {
+                          "p": "opacity",
+                          "v": "0"
+                        },
+                        {
+                          "p": "visibility",
+                          "v": "hidden"
                         }
                       ]
                     },
