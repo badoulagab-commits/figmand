@@ -16757,10 +16757,6 @@
                         {
                           "p": "outline-offset",
                           "v": "-3px"
-                        },
-                        {
-                          "p": "outline",
-                          "v": "3px solid"
                         }
                       ]
                     },
