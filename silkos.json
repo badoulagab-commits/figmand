@@ -15707,10 +15707,6 @@
                               "v": "center"
                             },
                             {
-                              "p": "align-items",
-                              "v": "flex-start"
-                            },
-                            {
                               "p": "align-content",
                               "v": "center"
                             },
@@ -15721,6 +15717,10 @@
                             {
                               "p": "flex-direction",
                               "v": "column"
+                            },
+                            {
+                              "p": "align-items",
+                              "v": "flex-start"
                             }
                           ]
                         },
