@@ -8399,6 +8399,10 @@
                         {
                           "p": "z-index",
                           "v": "2"
+                        },
+                        {
+                          "p": "position",
+                          "v": "absolute"
                         }
                       ]
                     },
