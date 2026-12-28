@@ -16025,7 +16025,7 @@
                               "id": "gmy73lnpmxsniy",
                               "name": "Text & Font",
                               "disabled": false,
-                              "expanded": false,
+                              "expanded": true,
                               "props": [
                                 "font-family",
                                 "font-size",
@@ -16036,7 +16036,12 @@
                                 "color",
                                 "text-shadow"
                               ],
-                              "rules": []
+                              "rules": [
+                                {
+                                  "p": "font-weight",
+                                  "v": "2vh"
+                                }
+                              ]
                             },
                             {
                               "id": "gmy73lnpmujlh5",
