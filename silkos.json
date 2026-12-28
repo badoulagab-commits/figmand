@@ -16038,6 +16038,10 @@
                                 {
                                   "p": "justify-items",
                                   "v": "center"
+                                },
+                                {
+                                  "p": "display",
+                                  "v": "flex"
                                 }
                               ]
                             },
@@ -16085,7 +16089,7 @@
                               "rules": [
                                 {
                                   "p": "background-color",
-                                  "v": "rgba(255, 255, 255, 0.06)"
+                                  "v": "rgba(0, 0, 0, 0.61)"
                                 },
                                 {
                                   "p": "border-radius",
