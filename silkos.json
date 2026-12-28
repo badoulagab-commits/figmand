@@ -15948,7 +15948,7 @@
                           "kind": "element",
                           "name": "exit-button",
                           "tag": "div",
-                          "text": "",
+                          "text": "Exit",
                           "onclick": "",
                           "onfocus": "",
                           "onscroll": "",
