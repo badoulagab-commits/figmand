@@ -16749,7 +16749,7 @@
                       "rules": [
                         {
                           "p": "box-shadow",
-                          "v": "0 0 0 4px #fff, 0 0 20px 6px #00c8ff"
+                          "v": "0 0 0 4px #fff, 0 0 20px 6px "
                         }
                       ]
                     },
