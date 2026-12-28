@@ -15949,7 +15949,7 @@
                           "name": "exit-button",
                           "tag": "div",
                           "text": "Exit",
-                          "onclick": "",
+                          "onclick": "window.close();",
                           "onfocus": "",
                           "onscroll": "",
                           "onshow": "",
