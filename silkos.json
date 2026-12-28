@@ -15440,12 +15440,17 @@
                         "box-shadow",
                         "outline",
                         "filter",
-                        "cursor"
+                        "cursor",
+                        "liquid-glass"
                       ],
                       "rules": [
                         {
                           "p": "background",
                           "v": "rgba(0, 0, 0, 0.61)"
+                        },
+                        {
+                          "p": "liquid-glass",
+                          "v": "   liquid-glass(   0,    0,     0deg,    0,    0,     0,    0,    0,    0,    0.2,     0,    10,    1   )"
                         }
                       ]
                     },
