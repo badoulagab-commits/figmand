@@ -16741,12 +16741,7 @@
                         "outline-offset",
                         "outline-color"
                       ],
-                      "rules": [
-                        {
-                          "p": "box-shadow",
-                          "v": "0 0 0 3px #fff, 0 0 0 3px #fff"
-                        }
-                      ]
+                      "rules": []
                     },
                     {
                       "id": "gmxnfc6z6d9iva",
