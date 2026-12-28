@@ -15948,7 +15948,9 @@
                           "onhide": "",
                           "onCreate": "",
                           "parent": "",
-                          "customKeys": {},
+                          "customKeys": {
+                            "br": "return '50vh';"
+                          },
                           "classes": [
                             "cmxswctynq1s5y"
                           ],
