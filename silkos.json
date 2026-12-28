@@ -15674,7 +15674,7 @@
                           "id": "gmy732bnb4jrja",
                           "name": "Layout & View",
                           "disabled": false,
-                          "expanded": false,
+                          "expanded": true,
                           "props": [
                             "display",
                             "overflow",
@@ -15774,7 +15774,8 @@
                       "children": []
                     }
                   ],
-                  "kind": "element"
+                  "kind": "element",
+                  "editorForceShow": true
                 },
                 {
                   "id": "emxwda31notgc9",
