@@ -15869,7 +15869,7 @@
                               "id": "gmy73herv9uvsw",
                               "name": "Text & Font",
                               "disabled": false,
-                              "expanded": false,
+                              "expanded": true,
                               "props": [
                                 "font-family",
                                 "font-size",
