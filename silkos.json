@@ -17579,7 +17579,8 @@
                       "kind": "element"
                     }
                   ],
-                  "kind": "element"
+                  "kind": "element",
+                  "editorForceShow": true
                 }
               ],
               "kind": "element"
