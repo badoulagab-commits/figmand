@@ -15880,7 +15880,12 @@
                                 "color",
                                 "text-shadow"
                               ],
-                              "rules": []
+                              "rules": [
+                                {
+                                  "p": "font-size",
+                                  "v": "2vh"
+                                }
+                              ]
                             },
                             {
                               "id": "gmy73hervd7d8v",
