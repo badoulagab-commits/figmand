@@ -15704,7 +15704,7 @@
                             },
                             {
                               "p": "justify-content",
-                              "v": "flex-start"
+                              "v": "center"
                             },
                             {
                               "p": "align-items",
@@ -15712,7 +15712,7 @@
                             },
                             {
                               "p": "align-content",
-                              "v": "flex-end"
+                              "v": "center"
                             },
                             {
                               "p": "justify-items",
