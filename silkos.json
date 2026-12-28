@@ -4663,12 +4663,7 @@
             "outline-offset",
             "outline-color"
           ],
-          "rules": [
-            {
-              "p": "outline-color",
-              "v": "rgba(0,0,0,0)"
-            }
-          ]
+          "rules": []
         },
         {
           "id": "gmy014yrz5mxhw",
@@ -4702,7 +4697,7 @@
           "rules": []
         }
       ],
-      "css": "outline-color: rgba(0,0,0,0);"
+      "css": ""
     },
     {
       "id": "cmy0432wmgy7o2",
@@ -16753,12 +16748,7 @@
                         "outline-offset",
                         "outline-color"
                       ],
-                      "rules": [
-                        {
-                          "p": "outline-offset",
-                          "v": "-3px"
-                        }
-                      ]
+                      "rules": []
                     },
                     {
                       "id": "gmxnfc6z6d9iva",
