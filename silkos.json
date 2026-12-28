@@ -15968,7 +15968,8 @@
                                 "z-index",
                                 "margin",
                                 "padding",
-                                "margin-bottom"
+                                "margin-bottom",
+                                "margin-top"
                               ],
                               "rules": [
                                 {
@@ -15985,6 +15986,10 @@
                                 },
                                 {
                                   "p": "margin-bottom",
+                                  "v": "4vh"
+                                },
+                                {
+                                  "p": "margin-top",
                                   "v": "4vh"
                                 }
                               ]
