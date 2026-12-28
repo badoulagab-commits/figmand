@@ -15761,10 +15761,6 @@
                             {
                               "p": "liquid-glass",
                               "v": "   liquid-glass(   0,    0,     0deg,    20,    20,     20,    20,    0,    0,    .4,     0,    1,    1   )"
-                            },
-                            {
-                              "p": "background-color",
-                              "v": "rgba(0, 0, 0, 0.49)"
                             }
                           ]
                         },
