@@ -15640,7 +15640,7 @@
                       "onCreate": "",
                       "parent": "",
                       "customKeys": {
-                        "br": ""
+                        "br": "return '50vh';"
                       },
                       "classes": [],
                       "groups": [
