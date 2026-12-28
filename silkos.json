@@ -709,7 +709,7 @@
           "rules": [
             {
               "p": "border",
-              "v": ""
+              "v": "3px solid "
             }
           ]
         },
