@@ -15395,6 +15395,14 @@
                         {
                           "p": "display",
                           "v": "flex"
+                        },
+                        {
+                          "p": "justify-content",
+                          "v": "center"
+                        },
+                        {
+                          "p": "align-items",
+                          "v": "center"
                         }
                       ]
                     },
@@ -15599,7 +15607,7 @@
                     {
                       "id": "emy732bnbfprxe",
                       "kind": "element",
-                      "name": "element-187",
+                      "name": "exit",
                       "tag": "div",
                       "text": "",
                       "onclick": "",
