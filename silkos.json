@@ -16047,12 +16047,7 @@
                                 "color",
                                 "text-shadow"
                               ],
-                              "rules": [
-                                {
-                                  "p": "font-weight",
-                                  "v": "4vh"
-                                }
-                              ]
+                              "rules": []
                             },
                             {
                               "id": "gmy73lnpmujlh5",
