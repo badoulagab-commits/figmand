@@ -15492,7 +15492,7 @@
                       "onscroll": "",
                       "onshow": "",
                       "onhide": "",
-                      "onCreate": "",
+                      "onCreate": "(item) => {\n  return false;\n}",
                       "parent": "",
                       "customKeys": {},
                       "classes": [],
