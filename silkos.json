@@ -15639,7 +15639,9 @@
                       "onhide": "",
                       "onCreate": "",
                       "parent": "",
-                      "customKeys": {},
+                      "customKeys": {
+                        "br": ""
+                      },
                       "classes": [],
                       "groups": [
                         {
