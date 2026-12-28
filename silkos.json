@@ -16083,7 +16083,7 @@
                               "rules": [
                                 {
                                   "p": "background-color",
-                                  "v": "rgba(0, 0, 0, 0.61)"
+                                  "v": "rgba(255, 255, 255, 0.14)"
                                 },
                                 {
                                   "p": "border-radius",
