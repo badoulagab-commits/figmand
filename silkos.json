@@ -706,7 +706,12 @@
         {
           "id": "kmy17ssgcsl3yj",
           "offset": "0%",
-          "rules": []
+          "rules": [
+            {
+              "p": "border",
+              "v": ""
+            }
+          ]
         },
         {
           "id": "kmy17ssgcs5661",
