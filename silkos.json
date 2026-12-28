@@ -15340,7 +15340,7 @@
                   "onclick": "",
                   "onfocus": "",
                   "onscroll": "",
-                  "onshow": "this.querySelector('#exit-title').classList.add('focusEl');\nthis.style.visibility = 'visible';\nthis.style.opacity = '1';",
+                  "onshow": "this.querySelector('#exit-button').classList.add('focusEl');\nthis.style.visibility = 'visible';\nthis.style.opacity = '1';",
                   "onhide": "this.style.opacity = '0';\r\nsetTimeout(()=>{\r\n    this.style.visibility = 'hidden';\r\n},400);",
                   "onCreate": "",
                   "parent": "",
