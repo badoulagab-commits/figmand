@@ -719,7 +719,7 @@
           "rules": [
             {
               "p": "border",
-              "v": "1px solid transparent"
+              "v": "1px solid rgba(256,256,256,.1)"
             }
           ]
         }
