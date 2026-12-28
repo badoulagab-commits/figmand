@@ -16780,7 +16780,12 @@
                         "animation-duration",
                         "transition-duration"
                       ],
-                      "rules": []
+                      "rules": [
+                        {
+                          "p": "transition",
+                          "v": "transform"
+                        }
+                      ]
                     },
                     {
                       "id": "gmxnfc6z67b4u1",
