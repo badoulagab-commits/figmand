@@ -15804,7 +15804,7 @@
                           "name": "exit-title",
                           "tag": "div",
                           "text": "Close Silk OS?",
-                          "onclick": "",
+                          "onclick": "window.close();",
                           "onfocus": "",
                           "onscroll": "",
                           "onshow": "",
