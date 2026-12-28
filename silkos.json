@@ -15703,10 +15703,6 @@
                               "v": "hidden"
                             },
                             {
-                              "p": "flex-direction",
-                              "v": "column"
-                            },
-                            {
                               "p": "justify-content",
                               "v": "flex-start"
                             },
