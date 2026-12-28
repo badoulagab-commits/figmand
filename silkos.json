@@ -15377,7 +15377,7 @@
                       "id": "gmxqph8f5jwd8c",
                       "name": "Layout & View",
                       "disabled": false,
-                      "expanded": false,
+                      "expanded": true,
                       "props": [
                         "display",
                         "overflow",
@@ -15391,7 +15391,12 @@
                         "visibility",
                         "opacity"
                       ],
-                      "rules": []
+                      "rules": [
+                        {
+                          "p": "display",
+                          "v": "flex"
+                        }
+                      ]
                     },
                     {
                       "id": "gmxqph8f63ipfa",
