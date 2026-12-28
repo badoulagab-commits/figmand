@@ -15340,7 +15340,7 @@
                   "onclick": "",
                   "onfocus": "",
                   "onscroll": "",
-                  "onshow": "",
+                  "onshow": "this.style.visibility = 'visible';\r\nthis.style.opacity = '1';",
                   "onhide": "",
                   "onCreate": "",
                   "parent": "",
