@@ -4661,9 +4661,15 @@
             "filter",
             "cursor",
             "outline-offset",
-            "outline-color"
+            "outline-color",
+            "border-color"
           ],
-          "rules": []
+          "rules": [
+            {
+              "p": "border-color",
+              "v": "transparent"
+            }
+          ]
         },
         {
           "id": "gmy014yrz5mxhw",
@@ -4697,7 +4703,7 @@
           "rules": []
         }
       ],
-      "css": ""
+      "css": "border-color: transparent;"
     },
     {
       "id": "cmy0432wmgy7o2",
