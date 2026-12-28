@@ -15688,7 +15688,20 @@
                             "visibility",
                             "opacity"
                           ],
-                          "rules": []
+                          "rules": [
+                            {
+                              "p": "display",
+                              "v": "flex"
+                            },
+                            {
+                              "p": "overflow",
+                              "v": "hidden"
+                            },
+                            {
+                              "p": "flex-direction",
+                              "v": "column"
+                            }
+                          ]
                         },
                         {
                           "id": "gmy732bnbiqqse",
