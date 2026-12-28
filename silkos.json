@@ -709,14 +709,19 @@
           "rules": [
             {
               "p": "border",
-              "v": "3px solid "
+              "v": "3px solid white"
             }
           ]
         },
         {
           "id": "kmy17ssgcs5661",
           "offset": "100%",
-          "rules": []
+          "rules": [
+            {
+              "p": "border",
+              "v": "1px solid transparent"
+            }
+          ]
         }
       ]
     }
