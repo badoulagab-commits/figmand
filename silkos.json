@@ -15696,7 +15696,7 @@
                           "rules": [
                             {
                               "p": "display",
-                              "v": "block"
+                              "v": "flex"
                             },
                             {
                               "p": "overflow",
