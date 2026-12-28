@@ -15645,6 +15645,10 @@
                             {
                               "p": "width",
                               "v": "25vw"
+                            },
+                            {
+                              "p": "height",
+                              "v": "25vh"
                             }
                           ]
                         },
@@ -15704,7 +15708,12 @@
                             "filter",
                             "cursor"
                           ],
-                          "rules": []
+                          "rules": [
+                            {
+                              "p": "border",
+                              "v": "1px solid"
+                            }
+                          ]
                         },
                         {
                           "id": "gmy732bnbsz7d9",
