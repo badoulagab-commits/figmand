@@ -706,30 +706,12 @@
         {
           "id": "kmy17ssgcsl3yj",
           "offset": "0%",
-          "rules": [
-            {
-              "p": "outline",
-              "v": "1px solid rgba(256,256,256,.6)"
-            },
-            {
-              "p": "outline-offset",
-              "v": "-3px"
-            }
-          ]
+          "rules": []
         },
         {
           "id": "kmy17ssgcs5661",
           "offset": "100%",
-          "rules": [
-            {
-              "p": "outline",
-              "v": "3px solid rgba(256,256,256,.02)"
-            },
-            {
-              "p": "outline-offset",
-              "v": "-3px"
-            }
-          ]
+          "rules": []
         }
       ]
     }
