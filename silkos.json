@@ -709,7 +709,7 @@
           "rules": [
             {
               "p": "box-shadow",
-              "v": "0 0 0 3px  rgba(0,0,0,0), 0 0 0 3px #fff"
+              "v": "0 0 0 3px #fff, 0 0 0 3px #fff"
             }
           ]
         },
