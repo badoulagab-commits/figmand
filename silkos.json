@@ -709,7 +709,7 @@
           "rules": [
             {
               "p": "border",
-              "v": "3px solid white"
+              "v": "3px solid rgba(256,256,256,.6)"
             }
           ]
         },
@@ -719,7 +719,7 @@
           "rules": [
             {
               "p": "border",
-              "v": "1px solid rgba(256,256,256,.1)"
+              "v": "1px solid rgba(256,256,256.1)"
             }
           ]
         }
