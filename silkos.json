@@ -18204,10 +18204,6 @@
                                       ],
                                       "rules": [
                                         {
-                                          "p": "background-color",
-                                          "v": "#e0a92e"
-                                        },
-                                        {
                                           "p": "border-radius",
                                           "v": "8px"
                                         }
