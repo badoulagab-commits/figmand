@@ -18048,12 +18048,13 @@
                               "states": {},
                               "children": []
                             }
-                          ]
+                          ],
+                          "editorHidden": true
                         },
                         {
                           "id": "emy8s2fq44rs67",
                           "kind": "element",
-                          "name": "element-194",
+                          "name": "section",
                           "tag": "div",
                           "text": "",
                           "onclick": "",
