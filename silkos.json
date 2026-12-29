@@ -19038,7 +19038,7 @@
                                     },
                                     {
                                       "p": "height",
-                                      "v": "100px"
+                                      "v": ".5px"
                                     }
                                   ]
                                 },
@@ -19101,7 +19101,7 @@
                                   "rules": [
                                     {
                                       "p": "background-color",
-                                      "v": "#8a63d2"
+                                      "v": "#ffffff"
                                     },
                                     {
                                       "p": "border-radius",
