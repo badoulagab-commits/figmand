@@ -17929,7 +17929,7 @@
                               "id": "gmy8rk9bxk3jfj",
                               "name": "Layout & View",
                               "disabled": false,
-                              "expanded": false,
+                              "expanded": true,
                               "props": [
                                 "display",
                                 "overflow",
