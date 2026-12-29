@@ -17495,7 +17495,12 @@
                                     "visibility",
                                     "opacity"
                                   ],
-                                  "rules": []
+                                  "rules": [
+                                    {
+                                      "p": "opacity",
+                                      "v": ".3"
+                                    }
+                                  ]
                                 },
                                 {
                                   "id": "gmy95qqbn0kviy",
