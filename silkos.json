@@ -17591,7 +17591,7 @@
                       "onCreate": "",
                       "parent": "",
                       "customKeys": {
-                        "unfocus": "this.children[1].children[1].style.display = 'none';",
+                        "unfocus": "this.focused = false;\r\nthis.children[1].children[1].style.display = 'none';",
                         "build": "const params = arguments[0];\nif(!params)return;\nif(params.fn){\n    for (const [k, v] of Object.entries(params.fn)) {\n        if (/^data\\d+$/.test(k)) {\n            this[k] = JSON.parse(v);\n        } else {\n            this[k] = v;\n            this[k] = new Function(this[k]);\n        }\n    }\n}\n\nthis.setup(params.data);\n",
                         "data0": "[\r\n    {\r\n        \"key\":\"value\"\r\n    }\r\n]"
                       },
