@@ -17088,7 +17088,7 @@
                       "parent": "",
                       "customKeys": {
                         "mesure": "const rect = arguments[0];\r\nif(!rect)return;\r\nconst child = this.children[0];\r\nchild.style.height = rect.height;\r\nchild.style.width = rect.width;\r\nchild.style.top = rect.top;\r\nchild.style.left = rect.left;",
-                        "navigate": ""
+                        "navigate": "const {nav} = window.root;\r\nconst focusEl = arguments[0];\r\nconst focusList = Array.from(this.querySelectorAll('*')).filter(e=>e.focusable);\r\nconst focusedEl = focusList[0];\r\nfocusEl.focusedEl = focusedEl;\r\n\r\nfocusEl.handleKeyDownEvent = (e)=>{\r\n    const action = nav.handleKeyDownEvent();\r\n    let playSound =true;\r\n    switch(action){\r\n        case 'UP':\r\n        \r\n        break;\r\n        case 'DOWN':\r\n        break;\r\n        default:\r\n        playSound= false;\r\n        break;\r\n    }\r\n    if(playSound){nav.playSound(action)}\r\n}\r\nfocusEl.handleKeyUpEvent = ()=>{\r\n\r\n}\r\nfocusEl.focus();"
                       },
                       "classes": [
                         "cmxn048usiqeke"
