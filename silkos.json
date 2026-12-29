@@ -18176,7 +18176,12 @@
                                 "filter",
                                 "cursor"
                               ],
-                              "rules": []
+                              "rules": [
+                                {
+                                  "p": "border",
+                                  "v": "1px solid"
+                                }
+                              ]
                             },
                             {
                               "id": "gmy8s2fq4d69fv",
