@@ -19038,6 +19038,10 @@
                                             {
                                               "p": "top",
                                               "v": "0px"
+                                            },
+                                            {
+                                              "p": "width",
+                                              "v": "100%"
                                             }
                                           ]
                                         },
@@ -19045,7 +19049,7 @@
                                           "id": "gmy8suhcp0n96z",
                                           "name": "Layout & View",
                                           "disabled": false,
-                                          "expanded": false,
+                                          "expanded": true,
                                           "props": [
                                             "display",
                                             "overflow",
@@ -19059,7 +19063,16 @@
                                             "visibility",
                                             "opacity"
                                           ],
-                                          "rules": []
+                                          "rules": [
+                                            {
+                                              "p": "display",
+                                              "v": "flex"
+                                            },
+                                            {
+                                              "p": "overflow",
+                                              "v": "hidden"
+                                            }
+                                          ]
                                         },
                                         {
                                           "id": "gmy8suhcp7i1dz",
