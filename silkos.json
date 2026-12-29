@@ -18202,7 +18202,7 @@
                                           "rules": [
                                             {
                                               "p": "display",
-                                              "v": "flex"
+                                              "v": "none"
                                             }
                                           ]
                                         },
@@ -19214,7 +19214,7 @@
                                   "id": "gmy8sx2jw8oi2a",
                                   "name": "Layout & View",
                                   "disabled": false,
-                                  "expanded": false,
+                                  "expanded": true,
                                   "props": [
                                     "display",
                                     "overflow",
@@ -19228,7 +19228,12 @@
                                     "visibility",
                                     "opacity"
                                   ],
-                                  "rules": []
+                                  "rules": [
+                                    {
+                                      "p": "display",
+                                      "v": "none"
+                                    }
+                                  ]
                                 },
                                 {
                                   "id": "gmy8sx2jw6eiwd",
