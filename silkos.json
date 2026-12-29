@@ -19162,7 +19162,7 @@
                                     {
                                       "id": "emy8sx2jw2x014",
                                       "kind": "element",
-                                      "name": "element-199",
+                                      "name": "description",
                                       "tag": "div",
                                       "text": "",
                                       "onclick": "",
@@ -19192,28 +19192,7 @@
                                             "margin",
                                             "padding"
                                           ],
-                                          "rules": [
-                                            {
-                                              "p": "position",
-                                              "v": "absolute"
-                                            },
-                                            {
-                                              "p": "left",
-                                              "v": "26px"
-                                            },
-                                            {
-                                              "p": "top",
-                                              "v": "26px"
-                                            },
-                                            {
-                                              "p": "width",
-                                              "v": "160px"
-                                            },
-                                            {
-                                              "p": "height",
-                                              "v": "42px"
-                                            }
-                                          ]
+                                          "rules": []
                                         },
                                         {
                                           "id": "gmy8sx2jw8oi2a",
@@ -19271,16 +19250,7 @@
                                             "filter",
                                             "cursor"
                                           ],
-                                          "rules": [
-                                            {
-                                              "p": "background-color",
-                                              "v": "#e5604d"
-                                            },
-                                            {
-                                              "p": "border-radius",
-                                              "v": "8px"
-                                            }
-                                          ]
+                                          "rules": []
                                         },
                                         {
                                           "id": "gmy8sx2jwee0xm",
