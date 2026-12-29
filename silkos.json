@@ -17306,6 +17306,10 @@
                             {
                               "p": "overflow",
                               "v": "hidden"
+                            },
+                            {
+                              "p": "display",
+                              "v": "flex"
                             }
                           ]
                         },
