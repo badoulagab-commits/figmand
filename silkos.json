@@ -18008,7 +18008,7 @@
                               "id": "gmy8rk9bx4hrxr",
                               "name": "Other",
                               "disabled": false,
-                              "expanded": false,
+                              "expanded": true,
                               "props": [
                                 "-webkit-text-stroke",
                                 "transform-origin",
@@ -18017,7 +18017,12 @@
                                 "padding-right",
                                 "outline-offset"
                               ],
-                              "rules": []
+                              "rules": [
+                                {
+                                  "p": "transform-origin",
+                                  "v": "center"
+                                }
+                              ]
                             }
                           ],
                           "states": {},
