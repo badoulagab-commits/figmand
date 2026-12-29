@@ -18458,7 +18458,7 @@
                                     {
                                       "id": "emy8sqvlc8qmo6",
                                       "kind": "element",
-                                      "name": "element-197",
+                                      "name": "title",
                                       "tag": "div",
                                       "text": "",
                                       "onclick": "",
@@ -18488,28 +18488,7 @@
                                             "margin",
                                             "padding"
                                           ],
-                                          "rules": [
-                                            {
-                                              "p": "position",
-                                              "v": "absolute"
-                                            },
-                                            {
-                                              "p": "left",
-                                              "v": "10px"
-                                            },
-                                            {
-                                              "p": "top",
-                                              "v": "10px"
-                                            },
-                                            {
-                                              "p": "width",
-                                              "v": "160px"
-                                            },
-                                            {
-                                              "p": "height",
-                                              "v": "42px"
-                                            }
-                                          ]
+                                          "rules": []
                                         },
                                         {
                                           "id": "gmy8sqvld2l4mx",
@@ -18567,16 +18546,7 @@
                                             "filter",
                                             "cursor"
                                           ],
-                                          "rules": [
-                                            {
-                                              "p": "background-color",
-                                              "v": "#2aa5b5"
-                                            },
-                                            {
-                                              "p": "border-radius",
-                                              "v": "8px"
-                                            }
-                                          ]
+                                          "rules": []
                                         },
                                         {
                                           "id": "gmy8sqvldcw6uq",
