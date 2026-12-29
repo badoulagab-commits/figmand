@@ -18203,7 +18203,185 @@
                                         },
                                         {
                                           "p": "color",
-                                          "v": "rgba(255, 255, 255, 0.71)"
+                                          "v": "rgba(255, 255, 255, 0.7)"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "id": "gmy8s7g040mvxg",
+                                      "name": "Background & Border",
+                                      "disabled": false,
+                                      "expanded": true,
+                                      "props": [
+                                        "background-color",
+                                        "background-image",
+                                        "background-size",
+                                        "background-position",
+                                        "background-repeat",
+                                        "background",
+                                        "border",
+                                        "border-radius",
+                                        "box-shadow",
+                                        "outline",
+                                        "filter",
+                                        "cursor"
+                                      ],
+                                      "rules": [
+                                        {
+                                          "p": "border",
+                                          "v": "1px solid"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "id": "gmy8s7g04a6evg",
+                                      "name": "Transform & Animation",
+                                      "disabled": false,
+                                      "expanded": false,
+                                      "props": [
+                                        "transform",
+                                        "translate",
+                                        "scale",
+                                        "rotate",
+                                        "transition",
+                                        "animation",
+                                        "object-fit"
+                                      ],
+                                      "rules": []
+                                    },
+                                    {
+                                      "id": "gmy8s7g05b5zts",
+                                      "name": "Other",
+                                      "disabled": false,
+                                      "expanded": false,
+                                      "props": [
+                                        "-webkit-text-stroke",
+                                        "transform-origin",
+                                        "margin-bottom",
+                                        "justify-items",
+                                        "padding-right",
+                                        "outline-offset"
+                                      ],
+                                      "rules": []
+                                    }
+                                  ],
+                                  "states": {},
+                                  "children": []
+                                },
+                                {
+                                  "id": "emy8sd81da1k9b",
+                                  "kind": "element",
+                                  "name": "el-0-copy",
+                                  "tag": "div",
+                                  "text": "Power",
+                                  "onclick": "",
+                                  "onfocus": "",
+                                  "onscroll": "",
+                                  "onshow": "",
+                                  "onhide": "",
+                                  "onCreate": "",
+                                  "parent": "",
+                                  "customKeys": {},
+                                  "classes": [
+                                    "cmxswceowe967l"
+                                  ],
+                                  "groups": [
+                                    {
+                                      "id": "gmy8s7g045sg1z",
+                                      "name": "Size & Position",
+                                      "disabled": false,
+                                      "expanded": true,
+                                      "props": [
+                                        "position",
+                                        "left",
+                                        "top",
+                                        "right",
+                                        "bottom",
+                                        "width",
+                                        "height",
+                                        "z-index",
+                                        "margin",
+                                        "padding"
+                                      ],
+                                      "rules": [
+                                        {
+                                          "p": "position",
+                                          "v": "relative"
+                                        },
+                                        {
+                                          "p": "left",
+                                          "v": "0"
+                                        },
+                                        {
+                                          "p": "top",
+                                          "v": "20px"
+                                        },
+                                        {
+                                          "p": "height",
+                                          "v": "100%"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "id": "gmy8s7g04los4x",
+                                      "name": "Layout & View",
+                                      "disabled": false,
+                                      "expanded": true,
+                                      "props": [
+                                        "display",
+                                        "overflow",
+                                        "flex-direction",
+                                        "justify-content",
+                                        "align-items",
+                                        "flex-wrap",
+                                        "align-content",
+                                        "gap",
+                                        "flex",
+                                        "visibility",
+                                        "opacity"
+                                      ],
+                                      "rules": [
+                                        {
+                                          "p": "display",
+                                          "v": "flex"
+                                        },
+                                        {
+                                          "p": "overflow",
+                                          "v": "hidden"
+                                        },
+                                        {
+                                          "p": "justify-content",
+                                          "v": "center"
+                                        },
+                                        {
+                                          "p": "align-items",
+                                          "v": "center"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "id": "gmy8s7g04x4nub",
+                                      "name": "Text & Font",
+                                      "disabled": false,
+                                      "expanded": true,
+                                      "props": [
+                                        "font-family",
+                                        "font-size",
+                                        "font-weight",
+                                        "line-height",
+                                        "letter-spacing",
+                                        "text-align",
+                                        "color",
+                                        "text-shadow"
+                                      ],
+                                      "rules": [
+                                        {
+                                          "p": "font-size",
+                                          "v": "2vh"
+                                        },
+                                        {
+                                          "p": "color",
+                                          "v": "rgba(255, 255, 255, 0.7)"
                                         }
                                       ]
                                     },
