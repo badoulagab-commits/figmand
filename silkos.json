@@ -19102,10 +19102,6 @@
                                     {
                                       "p": "background-color",
                                       "v": "#ffffff33"
-                                    },
-                                    {
-                                      "p": "border-radius",
-                                      "v": "8px"
                                     }
                                   ]
                                 },
