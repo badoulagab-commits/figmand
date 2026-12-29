@@ -17977,7 +17977,12 @@
                                 "filter",
                                 "cursor"
                               ],
-                              "rules": []
+                              "rules": [
+                                {
+                                  "p": "background",
+                                  "v": "rgba(0, 0, 0, 1)"
+                                }
+                              ]
                             },
                             {
                               "id": "gmy8rk9bxhweyv",
