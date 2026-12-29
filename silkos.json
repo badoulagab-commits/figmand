@@ -12876,10 +12876,6 @@
                                         {
                                           "p": "border",
                                           "v": "1px solid"
-                                        },
-                                        {
-                                          "p": "background-color",
-                                          "v": "rgba(185, 28, 28, 1)"
                                         }
                                       ]
                                     },
