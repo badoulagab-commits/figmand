@@ -17465,7 +17465,7 @@
                                     },
                                     {
                                       "p": "bottom",
-                                      "v": "0px"
+                                      "v": "-50%"
                                     },
                                     {
                                       "p": "width",
@@ -17536,7 +17536,7 @@
                                   "rules": [
                                     {
                                       "p": "background",
-                                      "v": "#0b1026 radial-gradient(circle at 50% 100%,     #fffbe6 0%,     #ffe9a3 8%,     #ffcf6b 16%,     #ffa64d 25%,     #ff7a59 35%,     #f0577a 46%,     #b8488c 58%,     #6f3d8f 70%,     #2f2a6b 83%,     #0b1026 100%   ) no-repeat"
+                                      "v": "radial-gradient(circle at 50% 100%,     rgba(255, 253, 244, 0.70) 0%,     rgba(255, 244, 214, 0.55) 15%,     rgba(255, 230, 204, 0.40) 30%,     rgba(255, 218, 214, 0.26) 45%,     rgba(244, 216, 236, 0.14) 60%,     rgba(226, 220, 248, 0.06) 72%,     rgba(226, 220, 248, 0) 85%   ) no-repeat"
                                     }
                                   ]
                                 },
