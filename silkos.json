@@ -17745,7 +17745,7 @@
                 {
                   "id": "emy8rgv4jz6dt6",
                   "kind": "element",
-                  "name": "element-191",
+                  "name": "models-3",
                   "tag": "div",
                   "text": "",
                   "onclick": "",
@@ -17775,28 +17775,7 @@
                         "margin",
                         "padding"
                       ],
-                      "rules": [
-                        {
-                          "p": "position",
-                          "v": "absolute"
-                        },
-                        {
-                          "p": "left",
-                          "v": "122px"
-                        },
-                        {
-                          "p": "top",
-                          "v": "122px"
-                        },
-                        {
-                          "p": "width",
-                          "v": "160px"
-                        },
-                        {
-                          "p": "height",
-                          "v": "100px"
-                        }
-                      ]
+                      "rules": []
                     },
                     {
                       "id": "gmy8rgv4ksfuv7",
@@ -17854,16 +17833,7 @@
                         "filter",
                         "cursor"
                       ],
-                      "rules": [
-                        {
-                          "p": "background-color",
-                          "v": "#2aa5b5"
-                        },
-                        {
-                          "p": "border-radius",
-                          "v": "8px"
-                        }
-                      ]
+                      "rules": []
                     },
                     {
                       "id": "gmy8rgv4kcf8vy",
