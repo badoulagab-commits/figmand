@@ -18355,7 +18355,7 @@
                                         },
                                         {
                                           "p": "justify-content",
-                                          "v": "center"
+                                          "v": "flex-start"
                                         },
                                         {
                                           "p": "align-items",
