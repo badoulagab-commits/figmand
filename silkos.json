@@ -17525,7 +17525,12 @@
                                     "filter",
                                     "cursor"
                                   ],
-                                  "rules": []
+                                  "rules": [
+                                    {
+                                      "p": "box-shadow",
+                                      "v": "0 0 20vh 20vh rgba(0,0,0,1)"
+                                    }
+                                  ]
                                 },
                                 {
                                   "id": "gmy95qqbn3jvdx",
