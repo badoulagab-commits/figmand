@@ -18361,6 +18361,10 @@
                                         {
                                           "p": "align-items",
                                           "v": "center"
+                                        },
+                                        {
+                                          "p": "flex-direction",
+                                          "v": "column"
                                         }
                                       ]
                                     },
