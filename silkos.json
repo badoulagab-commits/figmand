@@ -18996,9 +18996,9 @@
                                     {
                                       "id": "emy8suhcpk9vop",
                                       "kind": "element",
-                                      "name": "element-198",
+                                      "name": "title",
                                       "tag": "div",
-                                      "text": "",
+                                      "text": "Power Off SILK OS",
                                       "onclick": "",
                                       "onfocus": "",
                                       "onscroll": "",
@@ -19029,7 +19029,7 @@
                                           "rules": [
                                             {
                                               "p": "position",
-                                              "v": "absolute"
+                                              "v": "relative"
                                             },
                                             {
                                               "p": "left",
