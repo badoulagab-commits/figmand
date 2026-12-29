@@ -17196,12 +17196,7 @@
                             "cursor",
                             "liquid-glass"
                           ],
-                          "rules": [
-                            {
-                              "p": "background-color",
-                              "v": "rgba(0, 0, 0, 0.5)"
-                            }
-                          ]
+                          "rules": []
                         },
                         {
                           "id": "gmxqph8f6gebt5",
