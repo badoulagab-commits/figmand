@@ -18407,12 +18407,17 @@
                                         "box-shadow",
                                         "outline",
                                         "filter",
-                                        "cursor"
+                                        "cursor",
+                                        "box-sizing"
                                       ],
                                       "rules": [
                                         {
                                           "p": "border",
                                           "v": "1px solid"
+                                        },
+                                        {
+                                          "p": "box-sizing",
+                                          "v": "border-box"
                                         }
                                       ]
                                     },
