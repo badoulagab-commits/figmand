@@ -17597,7 +17597,7 @@
                       "parent": "",
                       "customKeys": {
                         "unfocus": "this.children[1].children[1].style.display = 'none';",
-                        "build": ""
+                        "build": "const params = arguments[0];\r\nif(!params)return;\r\nif(params.fn){\r\n    \r\n}"
                       },
                       "classes": [],
                       "groups": [
