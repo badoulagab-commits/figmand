@@ -17390,12 +17390,7 @@
                             "object-fit",
                             "animation-duration"
                           ],
-                          "rules": [
-                            {
-                              "p": "transition",
-                              "v": "all 2s ease-in-out"
-                            }
-                          ]
+                          "rules": []
                         },
                         {
                           "id": "gmxvnw5yybk472",
