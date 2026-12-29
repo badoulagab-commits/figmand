@@ -17216,7 +17216,7 @@
                           "rules": [
                             {
                               "p": "transition",
-                              "v": "opacity .4s ease-in-out"
+                              "v": "background-color .4s ease-in-out"
                             }
                           ]
                         },
