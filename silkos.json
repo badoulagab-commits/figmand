@@ -17374,7 +17374,7 @@
                           "rules": [
                             {
                               "p": "transition",
-                              "v": "all 2s ease-in-out"
+                              "v": "all 2s linear"
                             }
                           ]
                         },
