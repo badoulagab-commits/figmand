@@ -17091,7 +17091,7 @@
                       "onclick": "",
                       "onfocus": "",
                       "onscroll": "",
-                      "onshow": "const root = window.root;\nroot.querySelector('#app #forground #exit-button').classList.add('focusEl');\nthis.style.visibility = 'visible';\nthis.style.opacity = '1';",
+                      "onshow": "this.style.background = 'rgba(0, 0, 0, 0.5)';",
                       "onhide": "this.style.opacity = '0';\r\nsetTimeout(()=>{\r\n    this.style.visibility = 'hidden';\r\n},400);",
                       "onCreate": "",
                       "parent": "",
