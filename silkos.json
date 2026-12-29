@@ -17369,7 +17369,7 @@
                           "rules": [
                             {
                               "p": "transition",
-                              "v": "box-shadow 2s linear"
+                              "v": "all 2s linear"
                             }
                           ]
                         },
