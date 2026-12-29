@@ -19042,6 +19042,10 @@
                                             {
                                               "p": "width",
                                               "v": "100%"
+                                            },
+                                            {
+                                              "p": "height",
+                                              "v": "100%"
                                             }
                                           ]
                                         },
@@ -19074,6 +19078,10 @@
                                             },
                                             {
                                               "p": "justify-content",
+                                              "v": "flex-start"
+                                            },
+                                            {
+                                              "p": "align-items",
                                               "v": "center"
                                             }
                                           ]
