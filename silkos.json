@@ -17704,7 +17704,7 @@
                           "id": "gmy8hg2uiqcc15",
                           "name": "Other",
                           "disabled": false,
-                          "expanded": false,
+                          "expanded": true,
                           "props": [
                             "-webkit-text-stroke",
                             "transform-origin",
