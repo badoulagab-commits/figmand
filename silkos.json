@@ -19160,7 +19160,7 @@
                                       "kind": "element",
                                       "name": "description",
                                       "tag": "div",
-                                      "text": "Close the application",
+                                      "text": "",
                                       "onclick": "",
                                       "onfocus": "",
                                       "onscroll": "",
