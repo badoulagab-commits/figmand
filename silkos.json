@@ -17466,6 +17466,14 @@
                                     {
                                       "p": "bottom",
                                       "v": "0px"
+                                    },
+                                    {
+                                      "p": "width",
+                                      "v": "100%"
+                                    },
+                                    {
+                                      "p": "height",
+                                      "v": "100%"
                                     }
                                   ]
                                 },
@@ -17527,8 +17535,8 @@
                                   ],
                                   "rules": [
                                     {
-                                      "p": "box-shadow",
-                                      "v": "0 0 20vh 20vh rgba(234, 179, 124, 1)"
+                                      "p": "background",
+                                      "v": "#0b1026 radial-gradient(circle at 50% 100%,     #fffbe6 0%,     #ffe9a3 8%,     #ffcf6b 16%,     #ffa64d 25%,     #ff7a59 35%,     #f0577a 46%,     #b8488c 58%,     #6f3d8f 70%,     #2f2a6b 83%,     #0b1026 100%   ) no-repeat"
                                     }
                                   ]
                                 },
