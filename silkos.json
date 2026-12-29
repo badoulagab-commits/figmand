@@ -15770,7 +15770,7 @@
                           "kind": "element",
                           "name": "exit-title",
                           "tag": "div",
-                          "text": "Close Silk OS?",
+                          "text": "power",
                           "onclick": "",
                           "onfocus": "",
                           "onscroll": "",
