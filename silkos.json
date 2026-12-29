@@ -18989,7 +18989,7 @@
                             {
                               "id": "emy8sj5nqmavmv",
                               "kind": "element",
-                              "name": "element-196",
+                              "name": "line",
                               "tag": "div",
                               "text": "",
                               "onclick": "",
@@ -19022,7 +19022,7 @@
                                   "rules": [
                                     {
                                       "p": "position",
-                                      "v": "absolute"
+                                      "v": "relative"
                                     },
                                     {
                                       "p": "left",
