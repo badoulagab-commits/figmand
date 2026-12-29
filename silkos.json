@@ -18201,8 +18201,8 @@
                                           ],
                                           "rules": [
                                             {
-                                              "p": "visibility",
-                                              "v": "hidden"
+                                              "p": "display",
+                                              "v": "none"
                                             }
                                           ]
                                         },
