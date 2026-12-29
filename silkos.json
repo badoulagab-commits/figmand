@@ -18204,8 +18204,8 @@
                                       ],
                                       "rules": [
                                         {
-                                          "p": "border-radius",
-                                          "v": "8px"
+                                          "p": "border",
+                                          "v": "1px solid"
                                         }
                                       ]
                                     },
