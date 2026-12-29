@@ -18126,11 +18126,11 @@
                                       "rules": [
                                         {
                                           "p": "position",
-                                          "v": "absolute"
+                                          "v": "relative"
                                         },
                                         {
                                           "p": "left",
-                                          "v": "10px"
+                                          "v": "0"
                                         },
                                         {
                                           "p": "top",
