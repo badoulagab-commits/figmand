@@ -17714,12 +17714,7 @@
                             "filter",
                             "cursor"
                           ],
-                          "rules": [
-                            {
-                              "p": "border",
-                              "v": "1px solid"
-                            }
-                          ]
+                          "rules": []
                         },
                         {
                           "id": "gmy8s2fq4d69fv",
@@ -17891,12 +17886,7 @@
                                 "filter",
                                 "cursor"
                               ],
-                              "rules": [
-                                {
-                                  "p": "border",
-                                  "v": "1px solid"
-                                }
-                              ]
+                              "rules": []
                             },
                             {
                               "id": "gmy8s7g04a6evg",
@@ -18075,10 +18065,6 @@
                                 "box-sizing"
                               ],
                               "rules": [
-                                {
-                                  "p": "border",
-                                  "v": "1px solid"
-                                },
                                 {
                                   "p": "box-sizing",
                                   "v": "border-box"
