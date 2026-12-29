@@ -19192,7 +19192,12 @@
                                             "margin",
                                             "padding"
                                           ],
-                                          "rules": []
+                                          "rules": [
+                                            {
+                                              "p": "position",
+                                              "v": "relative"
+                                            }
+                                          ]
                                         },
                                         {
                                           "id": "gmy8sx2jw8oi2a",
