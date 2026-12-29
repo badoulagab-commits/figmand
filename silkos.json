@@ -18133,6 +18133,10 @@
                                 {
                                   "p": "justify-content",
                                   "v": "flex-start"
+                                },
+                                {
+                                  "p": "align-items",
+                                  "v": "center"
                                 }
                               ]
                             },
