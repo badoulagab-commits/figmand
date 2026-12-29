@@ -19101,7 +19101,7 @@
                                   "rules": [
                                     {
                                       "p": "background-color",
-                                      "v": "#ffffff"
+                                      "v": "#ffffff33"
                                     },
                                     {
                                       "p": "border-radius",
