@@ -15960,10 +15960,6 @@
                                   "v": "relative"
                                 },
                                 {
-                                  "p": "margin-bottom",
-                                  "v": "4vh"
-                                },
-                                {
                                   "p": "margin-top",
                                   "v": "3vh"
                                 },
