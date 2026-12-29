@@ -17298,7 +17298,7 @@
                           "id": "gmy8hg2uief5j9",
                           "name": "Layout & View",
                           "disabled": false,
-                          "expanded": false,
+                          "expanded": true,
                           "props": [
                             "display",
                             "overflow",
@@ -17312,7 +17312,12 @@
                             "visibility",
                             "opacity"
                           ],
-                          "rules": []
+                          "rules": [
+                            {
+                              "p": "overflow",
+                              "v": "hidden"
+                            }
+                          ]
                         },
                         {
                           "id": "gmy8hg2uiw0nhv",
