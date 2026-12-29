@@ -18488,7 +18488,28 @@
                                             "margin",
                                             "padding"
                                           ],
-                                          "rules": []
+                                          "rules": [
+                                            {
+                                              "p": "position",
+                                              "v": "relative"
+                                            },
+                                            {
+                                              "p": "left",
+                                              "v": "0px"
+                                            },
+                                            {
+                                              "p": "top",
+                                              "v": "0px"
+                                            },
+                                            {
+                                              "p": "width",
+                                              "v": "100%"
+                                            },
+                                            {
+                                              "p": "height",
+                                              "v": "100%"
+                                            }
+                                          ]
                                         },
                                         {
                                           "id": "gmy8sqvld2l4mx",
