@@ -18150,7 +18150,7 @@
                                       "id": "gmy8s7g04los4x",
                                       "name": "Layout & View",
                                       "disabled": false,
-                                      "expanded": false,
+                                      "expanded": true,
                                       "props": [
                                         "display",
                                         "overflow",
