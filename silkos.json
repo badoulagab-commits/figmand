@@ -17900,23 +17900,7 @@
                               "rules": [
                                 {
                                   "p": "position",
-                                  "v": "absolute"
-                                },
-                                {
-                                  "p": "left",
-                                  "v": "42px"
-                                },
-                                {
-                                  "p": "top",
-                                  "v": "42px"
-                                },
-                                {
-                                  "p": "width",
-                                  "v": "160px"
-                                },
-                                {
-                                  "p": "height",
-                                  "v": "100px"
+                                  "v": "fixed"
                                 }
                               ]
                             },
@@ -17976,16 +17960,7 @@
                                 "filter",
                                 "cursor"
                               ],
-                              "rules": [
-                                {
-                                  "p": "background-color",
-                                  "v": "#4c7ef3"
-                                },
-                                {
-                                  "p": "border-radius",
-                                  "v": "8px"
-                                }
-                              ]
+                              "rules": []
                             },
                             {
                               "id": "gmy8rk9bxhweyv",
