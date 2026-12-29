@@ -19042,6 +19042,10 @@
                                             {
                                               "p": "width",
                                               "v": "100%"
+                                            },
+                                            {
+                                              "p": "height",
+                                              "v": "100%"
                                             }
                                           ]
                                         },
@@ -19160,7 +19164,7 @@
                                       "kind": "element",
                                       "name": "description",
                                       "tag": "div",
-                                      "text": "",
+                                      "text": "Close the application",
                                       "onclick": "",
                                       "onfocus": "",
                                       "onscroll": "",
