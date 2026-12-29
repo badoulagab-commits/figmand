@@ -17355,7 +17355,12 @@
                             "filter",
                             "cursor"
                           ],
-                          "rules": []
+                          "rules": [
+                            {
+                              "p": "border-radius",
+                              "v": "inherit"
+                            }
+                          ]
                         },
                         {
                           "id": "gmy8hg2uij8wci",
