@@ -17094,7 +17094,9 @@
                       "onhide": "this.style.opacity = '0';\r\nsetTimeout(()=>{\r\n    this.style.visibility = 'hidden';\r\n},400);",
                       "onCreate": "",
                       "parent": "",
-                      "customKeys": {},
+                      "customKeys": {
+                        "mesure": ""
+                      },
                       "classes": [
                         "cmxn048usiqeke"
                       ],
