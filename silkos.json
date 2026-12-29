@@ -17195,7 +17195,7 @@
                           "rules": [
                             {
                               "p": "background-color",
-                              "v": "rgba(0, 0, 0, 1)"
+                              "v": "rgba(0, 0, 0, 0.5)"
                             }
                           ]
                         },
