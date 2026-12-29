@@ -17199,7 +17199,7 @@
                           "rules": [
                             {
                               "p": "background",
-                              "v": "this.style.background = 'rgba(0, 0, 0, 0.5)';"
+                              "v": "rgba(0, 0, 0, 0.5)"
                             }
                           ]
                         },
