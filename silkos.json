@@ -17152,10 +17152,6 @@
                             {
                               "p": "align-items",
                               "v": "center"
-                            },
-                            {
-                              "p": "visibility",
-                              "v": "hidden"
                             }
                           ]
                         },
@@ -17196,7 +17192,12 @@
                             "cursor",
                             "liquid-glass"
                           ],
-                          "rules": []
+                          "rules": [
+                            {
+                              "p": "background-color",
+                              "v": "rgba(0, 0, 0, 1)"
+                            }
+                          ]
                         },
                         {
                           "id": "gmxqph8f6gebt5",
