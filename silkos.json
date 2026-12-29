@@ -17688,7 +17688,7 @@
                           "id": "gmy8hg2uij8wci",
                           "name": "Transform & Animation",
                           "disabled": false,
-                          "expanded": false,
+                          "expanded": true,
                           "props": [
                             "transform",
                             "translate",
@@ -17698,7 +17698,12 @@
                             "animation",
                             "object-fit"
                           ],
-                          "rules": []
+                          "rules": [
+                            {
+                              "p": "transition",
+                              "v": "all 2s ease-in-out"
+                            }
+                          ]
                         },
                         {
                           "id": "gmy8hg2uiqcc15",
@@ -17713,7 +17718,12 @@
                             "padding-right",
                             "outline-offset"
                           ],
-                          "rules": []
+                          "rules": [
+                            {
+                              "p": "transform-origin",
+                              "v": "center"
+                            }
+                          ]
                         }
                       ],
                       "states": {},
