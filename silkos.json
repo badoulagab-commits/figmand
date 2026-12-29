@@ -17310,6 +17310,14 @@
                             {
                               "p": "display",
                               "v": "flex"
+                            },
+                            {
+                              "p": "justify-content",
+                              "v": "center"
+                            },
+                            {
+                              "p": "align-items",
+                              "v": "center"
                             }
                           ]
                         },
