@@ -17596,7 +17596,8 @@
                       "onCreate": "",
                       "parent": "",
                       "customKeys": {
-                        "unfocus": "this.children[1].children[1].style.display = 'none';"
+                        "unfocus": "this.children[1].children[1].style.display = 'none';",
+                        "build": ""
                       },
                       "classes": [],
                       "groups": [
