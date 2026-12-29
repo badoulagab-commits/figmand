@@ -17464,10 +17464,6 @@
                                       "v": "0px"
                                     },
                                     {
-                                      "p": "height",
-                                      "v": "100px"
-                                    },
-                                    {
                                       "p": "bottom",
                                       "v": "0px"
                                     }
@@ -17529,16 +17525,7 @@
                                     "filter",
                                     "cursor"
                                   ],
-                                  "rules": [
-                                    {
-                                      "p": "background-color",
-                                      "v": "#3fb27f"
-                                    },
-                                    {
-                                      "p": "border-radius",
-                                      "v": "8px"
-                                    }
-                                  ]
+                                  "rules": []
                                 },
                                 {
                                   "id": "gmy95qqbn3jvdx",
