@@ -19160,7 +19160,7 @@
                                       "kind": "element",
                                       "name": "description",
                                       "tag": "div",
-                                      "text": "Close the application",
+                                      "text": "",
                                       "onclick": "",
                                       "onfocus": "",
                                       "onscroll": "",
@@ -19200,6 +19200,10 @@
                                             {
                                               "p": "top",
                                               "v": "0px"
+                                            },
+                                            {
+                                              "p": "width",
+                                              "v": "100%"
                                             }
                                           ]
                                         },
