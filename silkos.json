@@ -17087,7 +17087,8 @@
                       "onCreate": "",
                       "parent": "",
                       "customKeys": {
-                        "mesure": "const rect = arguments[0];\r\nif(!rect)return;\r\nconst child = this.children[0];\r\nchild.style.height = rect.height;\r\nchild.style.width = rect.width;\r\nchild.style.top = rect.top;\r\nchild.style.left = rect.left;"
+                        "mesure": "const rect = arguments[0];\r\nif(!rect)return;\r\nconst child = this.children[0];\r\nchild.style.height = rect.height;\r\nchild.style.width = rect.width;\r\nchild.style.top = rect.top;\r\nchild.style.left = rect.left;",
+                        "navigate": ""
                       },
                       "classes": [
                         "cmxn048usiqeke"
