@@ -19253,7 +19253,12 @@
                                             "color",
                                             "text-shadow"
                                           ],
-                                          "rules": []
+                                          "rules": [
+                                            {
+                                              "p": "font-size",
+                                              "v": "1.5vh"
+                                            }
+                                          ]
                                         },
                                         {
                                           "id": "gmy8sx2jwdw4ky",
