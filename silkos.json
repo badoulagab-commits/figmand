@@ -634,7 +634,7 @@
           "rules": [
             {
               "p": "transform",
-              "v": " translateY(200%) rotate(-25deg)"
+              "v": " translateY(400%) rotate(-25deg)"
             },
             {
               "p": "top",
@@ -17632,7 +17632,7 @@
                                     },
                                     {
                                       "p": "height",
-                                      "v": "400%"
+                                      "v": "800%"
                                     },
                                     {
                                       "p": "left",
