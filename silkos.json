@@ -17188,12 +17188,7 @@
                             "cursor",
                             "liquid-glass"
                           ],
-                          "rules": [
-                            {
-                              "p": "liquid-glass",
-                              "v": "   liquid-glass(   0,    0,     0deg,    0,    0,     0,    0,    0,    0,    0.2,     0,    10,    1   )"
-                            }
-                          ]
+                          "rules": []
                         },
                         {
                           "id": "gmxqph8f6gebt5",
@@ -17209,12 +17204,7 @@
                             "animation",
                             "object-fit"
                           ],
-                          "rules": [
-                            {
-                              "p": "transition",
-                              "v": "background .4s ease-in-out"
-                            }
-                          ]
+                          "rules": []
                         },
                         {
                           "id": "gmxqph8f6651rl",
