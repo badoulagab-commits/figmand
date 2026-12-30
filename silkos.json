@@ -17368,15 +17368,15 @@
                                 },
                                 {
                                   "p": "align-items",
-                                  "v": "center"
+                                  "v": "flex-start"
                                 },
                                 {
                                   "p": "justify-content",
-                                  "v": "center"
+                                  "v": "flex-start"
                                 },
                                 {
                                   "p": "align-content",
-                                  "v": "center"
+                                  "v": "flex-start"
                                 },
                                 {
                                   "p": "justify-items",
