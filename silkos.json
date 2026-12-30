@@ -18245,7 +18245,8 @@
                                     "height",
                                     "z-index",
                                     "margin",
-                                    "padding"
+                                    "padding",
+                                    "min-width"
                                   ],
                                   "rules": [
                                     {
@@ -18263,6 +18264,10 @@
                                     {
                                       "p": "width",
                                       "v": "100%"
+                                    },
+                                    {
+                                      "p": "min-width",
+                                      "v": "0"
                                     }
                                   ]
                                 },
