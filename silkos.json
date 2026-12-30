@@ -17283,7 +17283,8 @@
                                 "z-index",
                                 "margin",
                                 "padding",
-                                "max-width"
+                                "max-width",
+                                "max-height"
                               ],
                               "rules": [
                                 {
@@ -17297,6 +17298,14 @@
                                 {
                                   "p": "top",
                                   "v": "0px"
+                                },
+                                {
+                                  "p": "max-width",
+                                  "v": "50vw"
+                                },
+                                {
+                                  "p": "max-height",
+                                  "v": "50vh"
                                 }
                               ]
                             },
