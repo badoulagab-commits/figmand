@@ -17188,7 +17188,12 @@
                             "cursor",
                             "liquid-glass"
                           ],
-                          "rules": []
+                          "rules": [
+                            {
+                              "p": "liquid-glass",
+                              "v": "   liquid-glass(   0,    0,     0deg,    0,    0,     0,    0,    0,    0,    0.2,     0,    10,    1   )"
+                            }
+                          ]
                         },
                         {
                           "id": "gmxqph8f6gebt5",
