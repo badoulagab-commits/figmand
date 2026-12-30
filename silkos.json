@@ -17380,6 +17380,10 @@
                                 {
                                   "p": "overflow-wrap",
                                   "v": "wrap"
+                                },
+                                {
+                                  "p": "flex-shrink",
+                                  "v": "0"
                                 }
                               ]
                             },
