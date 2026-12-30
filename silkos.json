@@ -17367,10 +17367,6 @@
                                   "v": "center"
                                 },
                                 {
-                                  "p": "align-content",
-                                  "v": "center"
-                                },
-                                {
                                   "p": "justify-items",
                                   "v": "center"
                                 },
