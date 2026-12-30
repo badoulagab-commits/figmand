@@ -17082,7 +17082,7 @@
                       "onclick": "",
                       "onfocus": "",
                       "onscroll": "",
-                      "onshow": "this.style.background = 'rgba(0, 0, 0, 0.1)';",
+                      "onshow": "this.style.background = 'rgba(0, 0, 0, 0.8)';",
                       "onhide": "//this.style.background = 'rgba(0, 0, 0, 0)';\nthis.style.display='none';",
                       "onCreate": "",
                       "parent": "",
@@ -17203,10 +17203,6 @@
                             {
                               "p": "background",
                               "v": "rgba(0, 0, 0, 0)"
-                            },
-                            {
-                              "p": "liquid-glass",
-                              "v": "liquid-glass(   0,    0,     0deg,    0,    10,     0,    0,    0,    0,    0.3,     0,    100,    1   )"
                             }
                           ]
                         },
