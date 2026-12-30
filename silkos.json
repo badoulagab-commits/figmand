@@ -17306,8 +17306,7 @@
                                 "visibility",
                                 "opacity",
                                 "justify-items",
-                                "box-sizing",
-                                "flex-shrink"
+                                "box-sizing"
                               ],
                               "rules": [
                                 {
