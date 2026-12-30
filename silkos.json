@@ -17472,7 +17472,7 @@
                               "rules": [
                                 {
                                   "p": "transform-origin",
-                                  "v": "bottom"
+                                  "v": "top"
                                 }
                               ]
                             }
