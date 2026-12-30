@@ -17364,11 +17364,7 @@
                                 },
                                 {
                                   "p": "justify-content",
-                                  "v": "center"
-                                },
-                                {
-                                  "p": "justify-items",
-                                  "v": "center"
+                                  "v": "flex-start"
                                 },
                                 {
                                   "p": "flex-wrap",
