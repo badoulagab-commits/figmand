@@ -17380,7 +17380,7 @@
                                 },
                                 {
                                   "p": "justify-items",
-                                  "v": "center"
+                                  "v": "flex-start"
                                 },
                                 {
                                   "p": "flex-wrap",
