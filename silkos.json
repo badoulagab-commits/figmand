@@ -17327,8 +17327,7 @@
                                 "visibility",
                                 "opacity",
                                 "justify-items",
-                                "box-sizing",
-                                "flex-shrink"
+                                "box-sizing"
                               ],
                               "rules": [
                                 {
@@ -17358,10 +17357,6 @@
                                 {
                                   "p": "justify-items",
                                   "v": "center"
-                                },
-                                {
-                                  "p": "box-sizing",
-                                  "v": "border-box"
                                 }
                               ]
                             },
