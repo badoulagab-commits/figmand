@@ -18416,10 +18416,6 @@
                                       "v": "none"
                                     },
                                     {
-                                      "p": "flex-shrink",
-                                      "v": "0"
-                                    },
-                                    {
                                       "p": "overflow-wrap",
                                       "v": "break-word"
                                     }
