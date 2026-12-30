@@ -17199,12 +17199,7 @@
                             "cursor",
                             "liquid-glass"
                           ],
-                          "rules": [
-                            {
-                              "p": "liquid-glass",
-                              "v": "   liquid-glass(   0,    0,     0deg,    0,    2,     0,    0,    0,    0,    0.2,     0,    50,    1   ) !important"
-                            }
-                          ]
+                          "rules": []
                         },
                         {
                           "id": "gmxqph8f6gebt5",
