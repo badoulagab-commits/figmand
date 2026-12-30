@@ -17776,9 +17776,15 @@
                             "letter-spacing",
                             "text-align",
                             "color",
-                            "text-shadow"
+                            "text-shadow",
+                            "white-space"
                           ],
-                          "rules": []
+                          "rules": [
+                            {
+                              "p": "white-space",
+                              "v": "normal"
+                            }
+                          ]
                         },
                         {
                           "id": "gmy8s2fq4br68j",
