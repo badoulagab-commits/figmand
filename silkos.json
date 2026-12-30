@@ -17840,7 +17840,8 @@
                                 "margin",
                                 "padding",
                                 "max-width",
-                                "margin-right"
+                                "margin-right",
+                                "min-width"
                               ],
                               "rules": [
                                 {
@@ -17862,6 +17863,10 @@
                                 {
                                   "p": "margin-right",
                                   "v": "1vw"
+                                },
+                                {
+                                  "p": "min-width",
+                                  "v": "0"
                                 }
                               ]
                             },
