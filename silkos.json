@@ -17721,6 +17721,10 @@
                             {
                               "p": "align-items",
                               "v": "flex-start"
+                            },
+                            {
+                              "p": "box-sizing",
+                              "v": "border-box"
                             }
                           ]
                         },
