@@ -17369,6 +17369,10 @@
                                 {
                                   "p": "border-radius",
                                   "v": "1vh"
+                                },
+                                {
+                                  "p": "background",
+                                  "v": "rgba(30, 41, 59, 1)"
                                 }
                               ]
                             },
