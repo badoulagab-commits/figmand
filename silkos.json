@@ -17083,7 +17083,7 @@
                       "onfocus": "",
                       "onscroll": "",
                       "onshow": "//this.style.background = 'rgba(0, 0, 0, 0)';",
-                      "onhide": "this.style.background = 'rgba(0, 0, 0, 0)';",
+                      "onhide": "//this.style.background = 'rgba(0, 0, 0, 0)';\r\nthis.style.display = 'none';",
                       "onCreate": "",
                       "parent": "",
                       "customKeys": {
