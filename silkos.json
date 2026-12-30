@@ -18008,7 +18008,7 @@
                                 },
                                 {
                                   "p": "overflow",
-                                  "v": "hidden"
+                                  "v": "visible"
                                 },
                                 {
                                   "p": "align-items",
