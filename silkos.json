@@ -18382,12 +18382,17 @@
                                     "letter-spacing",
                                     "text-align",
                                     "color",
-                                    "text-shadow"
+                                    "text-shadow",
+                                    "white-space"
                                   ],
                                   "rules": [
                                     {
                                       "p": "font-size",
                                       "v": "2vh"
+                                    },
+                                    {
+                                      "p": "white-space",
+                                      "v": "normal"
                                     }
                                   ]
                                 },
