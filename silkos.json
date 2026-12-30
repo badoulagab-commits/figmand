@@ -17635,7 +17635,7 @@
                             },
                             {
                               "p": "min-width",
-                              "v": "90%"
+                              "v": "inherit"
                             },
                             {
                               "p": "max-width",
