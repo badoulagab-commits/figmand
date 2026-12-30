@@ -17629,10 +17629,6 @@
                               "v": "relative"
                             },
                             {
-                              "p": "width",
-                              "v": "100%"
-                            },
-                            {
                               "p": "min-height",
                               "v": "8vh"
                             },
