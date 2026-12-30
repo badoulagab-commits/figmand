@@ -18465,10 +18465,6 @@
                                       "v": "break-word"
                                     },
                                     {
-                                      "p": "flex-shrink",
-                                      "v": "0"
-                                    },
-                                    {
                                       "p": "box-sizing",
                                       "v": "border-box"
                                     }
