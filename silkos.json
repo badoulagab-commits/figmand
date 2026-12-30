@@ -17794,7 +17794,8 @@
                                 "height",
                                 "z-index",
                                 "margin",
-                                "padding"
+                                "padding",
+                                "max-width"
                               ],
                               "rules": [
                                 {
@@ -17812,6 +17813,10 @@
                                 {
                                   "p": "height",
                                   "v": "100%"
+                                },
+                                {
+                                  "p": "max-width",
+                                  "v": "inherit"
                                 }
                               ]
                             },
