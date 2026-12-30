@@ -17638,10 +17638,6 @@
                               "v": "2vh"
                             },
                             {
-                              "p": "width",
-                              "v": "inherit"
-                            },
-                            {
                               "p": "min-width",
                               "v": "inherit"
                             },
