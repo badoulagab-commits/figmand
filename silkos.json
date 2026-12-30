@@ -17082,8 +17082,8 @@
                       "onclick": "",
                       "onfocus": "",
                       "onscroll": "",
-                      "onshow": "//this.style.background = 'rgba(0, 0, 0, 0)';",
-                      "onhide": "//this.style.background = 'rgba(0, 0, 0, 0)';\r\nthis.style.display = 'none';",
+                      "onshow": "this.style.background = 'rgba(0, 0, 0, 0.5)';",
+                      "onhide": "this.style.background = 'rgba(0, 0, 0, 0)';",
                       "onCreate": "",
                       "parent": "",
                       "customKeys": {
@@ -17190,8 +17190,8 @@
                           ],
                           "rules": [
                             {
-                              "p": "liquid-glass",
-                              "v": "   liquid-glass(   0,    0,     0deg,    0,    0,     0,    0,    0,    0,    0.2,     0,    10,    1   )"
+                              "p": "background",
+                              "v": "rgba(0, 0, 0, 0)"
                             }
                           ]
                         },
@@ -17209,7 +17209,12 @@
                             "animation",
                             "object-fit"
                           ],
-                          "rules": []
+                          "rules": [
+                            {
+                              "p": "transition",
+                              "v": "background .4s ease-in-out"
+                            }
+                          ]
                         },
                         {
                           "id": "gmxqph8f6651rl",
