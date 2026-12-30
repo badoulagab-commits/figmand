@@ -17339,10 +17339,6 @@
                                   "v": "hidden"
                                 },
                                 {
-                                  "p": "flex-direction",
-                                  "v": "column"
-                                },
-                                {
                                   "p": "align-items",
                                   "v": "center"
                                 },
