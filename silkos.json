@@ -17367,7 +17367,7 @@
                                 },
                                 {
                                   "p": "box-sizing",
-                                  "v": "content-box"
+                                  "v": "border-box"
                                 },
                                 {
                                   "p": "overflow-wrap",
