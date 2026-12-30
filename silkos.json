@@ -18197,10 +18197,6 @@
                                       "v": "flex"
                                     },
                                     {
-                                      "p": "overflow",
-                                      "v": "hidden"
-                                    },
-                                    {
                                       "p": "justify-content",
                                       "v": "flex-start"
                                     },
