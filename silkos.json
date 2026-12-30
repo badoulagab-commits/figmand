@@ -18419,10 +18419,6 @@
                                     {
                                       "p": "overflow-wrap",
                                       "v": "break-word"
-                                    },
-                                    {
-                                      "p": "box-sizing",
-                                      "v": "border-box"
                                     }
                                   ]
                                 },
