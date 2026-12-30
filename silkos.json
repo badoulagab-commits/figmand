@@ -17333,7 +17333,7 @@
                                 },
                                 {
                                   "p": "align-items",
-                                  "v": "center"
+                                  "v": "flex-end"
                                 },
                                 {
                                   "p": "justify-content",
