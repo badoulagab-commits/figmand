@@ -15929,7 +15929,12 @@
                         "outline-offset",
                         "outline-color"
                       ],
-                      "rules": []
+                      "rules": [
+                        {
+                          "p": "border-radius",
+                          "v": ".5vh"
+                        }
+                      ]
                     },
                     {
                       "id": "gmxnfc6z6d9iva",
