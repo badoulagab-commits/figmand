@@ -17379,6 +17379,10 @@
                                 {
                                   "p": "flex-wrap",
                                   "v": "wrap !important"
+                                },
+                                {
+                                  "p": "box-sizing",
+                                  "v": "border-box"
                                 }
                               ]
                             },
