@@ -17742,7 +17742,7 @@
                           "id": "gmy8s2fq41nc0c",
                           "name": "Other",
                           "disabled": false,
-                          "expanded": false,
+                          "expanded": true,
                           "props": [
                             "-webkit-text-stroke",
                             "transform-origin",
