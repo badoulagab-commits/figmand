@@ -17305,7 +17305,8 @@
                                 "flex",
                                 "visibility",
                                 "opacity",
-                                "justify-items"
+                                "justify-items",
+                                "box-sizing"
                               ],
                               "rules": [
                                 {
@@ -17335,6 +17336,10 @@
                                 {
                                   "p": "justify-items",
                                   "v": "center"
+                                },
+                                {
+                                  "p": "box-sizing",
+                                  "v": "border-box"
                                 }
                               ]
                             },
@@ -17645,10 +17650,6 @@
                             },
                             {
                               "p": "min-width",
-                              "v": "inherit"
-                            },
-                            {
-                              "p": "max-width",
                               "v": "inherit"
                             }
                           ]
