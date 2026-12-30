@@ -18360,12 +18360,17 @@
                                     "gap",
                                     "flex",
                                     "visibility",
-                                    "opacity"
+                                    "opacity",
+                                    "flex-shrink"
                                   ],
                                   "rules": [
                                     {
                                       "p": "display",
                                       "v": "none"
+                                    },
+                                    {
+                                      "p": "flex-shrink",
+                                      "v": "0"
                                     }
                                   ]
                                 },
