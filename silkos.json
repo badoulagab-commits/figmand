@@ -17659,10 +17659,6 @@
                             {
                               "p": "min-height",
                               "v": "4vh"
-                            },
-                            {
-                              "p": "min-width",
-                              "v": "inherit"
                             }
                           ]
                         },
