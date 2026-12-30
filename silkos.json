@@ -17213,12 +17213,7 @@
                             "animation",
                             "object-fit"
                           ],
-                          "rules": [
-                            {
-                              "p": "transition",
-                              "v": "background .4s ease-in-out"
-                            }
-                          ]
+                          "rules": []
                         },
                         {
                           "id": "gmxqph8f6651rl",
