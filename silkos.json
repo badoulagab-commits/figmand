@@ -17634,7 +17634,7 @@
                             },
                             {
                               "p": "min-width",
-                              "v": "0"
+                              "v": "inherit"
                             },
                             {
                               "p": "padding",
