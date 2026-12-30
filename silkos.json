@@ -17345,7 +17345,8 @@
                                 "opacity",
                                 "justify-items",
                                 "box-sizing",
-                                "flex-shrink"
+                                "flex-shrink",
+                                "overflow-wrap"
                               ],
                               "rules": [
                                 {
