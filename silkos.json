@@ -17679,7 +17679,8 @@
                             "min-height",
                             "min-width",
                             "max-width",
-                            "max-height"
+                            "max-height",
+                            "margin-bottom"
                           ],
                           "rules": [
                             {
@@ -17697,6 +17698,10 @@
                             {
                               "p": "min-width",
                               "v": "0"
+                            },
+                            {
+                              "p": "margin-bottom",
+                              "v": "1vh"
                             }
                           ]
                         },
