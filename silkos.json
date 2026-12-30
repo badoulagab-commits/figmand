@@ -17353,7 +17353,12 @@
                                 "color",
                                 "text-shadow"
                               ],
-                              "rules": []
+                              "rules": [
+                                {
+                                  "p": "font-family",
+                                  "v": "inherit"
+                                }
+                              ]
                             },
                             {
                               "id": "gmy8rk9bx44ls2",
