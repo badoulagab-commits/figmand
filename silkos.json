@@ -17900,7 +17900,12 @@
                                 "filter",
                                 "cursor"
                               ],
-                              "rules": []
+                              "rules": [
+                                {
+                                  "p": "border",
+                                  "v": "1px solid"
+                                }
+                              ]
                             },
                             {
                               "id": "gmy8s7g04a6evg",
