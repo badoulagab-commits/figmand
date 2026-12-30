@@ -17311,7 +17311,8 @@
                                 "margin",
                                 "padding",
                                 "max-width",
-                                "max-height"
+                                "max-height",
+                                "min-width"
                               ],
                               "rules": [
                                 {
@@ -17333,6 +17334,10 @@
                                 {
                                   "p": "max-height",
                                   "v": "100vh"
+                                },
+                                {
+                                  "p": "min-width",
+                                  "v": "0"
                                 }
                               ]
                             },
