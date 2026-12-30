@@ -18005,10 +18005,6 @@
                                   "v": "100%"
                                 },
                                 {
-                                  "p": "padding",
-                                  "v": "1vh"
-                                },
-                                {
                                   "p": "max-width",
                                   "v": "inherit"
                                 }
