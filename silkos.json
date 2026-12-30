@@ -17662,7 +17662,7 @@
                             },
                             {
                               "p": "min-height",
-                              "v": "4vh"
+                              "v": "0"
                             },
                             {
                               "p": "max-height",
