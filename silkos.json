@@ -18399,6 +18399,10 @@
                                     {
                                       "p": "white-space",
                                       "v": "normal"
+                                    },
+                                    {
+                                      "p": "word-wrap",
+                                      "v": "break-word"
                                     }
                                   ]
                                 },
