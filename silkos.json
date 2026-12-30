@@ -17190,10 +17190,6 @@
                           ],
                           "rules": [
                             {
-                              "p": "background",
-                              "v": "rgba(0, 0, 0, 0)"
-                            },
-                            {
                               "p": "liquid-glass",
                               "v": "   liquid-glass(   0,    0,     0deg,    0,    0,     0,    0,    0,    0,    0.2,     0,    10,    1   )"
                             }
