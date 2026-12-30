@@ -17639,6 +17639,10 @@
                             {
                               "p": "padding",
                               "v": "2vh"
+                            },
+                            {
+                              "p": "width",
+                              "v": "inherit"
                             }
                           ]
                         },
