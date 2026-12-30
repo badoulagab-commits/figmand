@@ -17312,7 +17312,8 @@
                                 "padding",
                                 "max-width",
                                 "max-height",
-                                "min-width"
+                                "min-width",
+                                "min-height"
                               ],
                               "rules": [
                                 {
@@ -17337,6 +17338,10 @@
                                 },
                                 {
                                   "p": "min-width",
+                                  "v": "0"
+                                },
+                                {
+                                  "p": "min-height",
                                   "v": "0"
                                 }
                               ]
