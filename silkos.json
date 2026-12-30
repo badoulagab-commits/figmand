@@ -17353,10 +17353,6 @@
                                   "v": "flex"
                                 },
                                 {
-                                  "p": "overflow",
-                                  "v": "hidden"
-                                },
-                                {
                                   "p": "align-items",
                                   "v": "flex-start"
                                 },
@@ -17379,10 +17375,6 @@
                                 {
                                   "p": "box-sizing",
                                   "v": "border-box"
-                                },
-                                {
-                                  "p": "flex-direction",
-                                  "v": "column"
                                 }
                               ]
                             },
