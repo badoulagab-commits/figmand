@@ -17082,7 +17082,7 @@
                       "onclick": "",
                       "onfocus": "",
                       "onscroll": "",
-                      "onshow": "this.style.background = 'rgba(0, 0, 0, 0.1)';",
+                      "onshow": "this.style.background = 'rgba(0, 0, 0, 0.6)';",
                       "onhide": "//this.style.background = 'rgba(0, 0, 0, 0)';\nthis.style.display='none';",
                       "onCreate": "",
                       "parent": "",
