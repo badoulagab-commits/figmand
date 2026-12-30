@@ -17865,10 +17865,6 @@
                                 {
                                   "p": "color",
                                   "v": "rgba(255, 255, 255, 0.7)"
-                                },
-                                {
-                                  "p": "font-family",
-                                  "v": "'Material Icons'"
                                 }
                               ]
                             },
