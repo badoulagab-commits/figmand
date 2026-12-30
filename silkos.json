@@ -17742,10 +17742,6 @@
                               "v": "flex-start"
                             },
                             {
-                              "p": "flex-wrap",
-                              "v": "nowrap"
-                            },
-                            {
                               "p": "flex",
                               "v": "0 1 200px"
                             }
