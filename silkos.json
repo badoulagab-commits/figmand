@@ -17633,10 +17633,6 @@
                               "v": "8vh"
                             },
                             {
-                              "p": "min-width",
-                              "v": "inherit"
-                            },
-                            {
                               "p": "padding",
                               "v": "2vh"
                             }
