@@ -17134,7 +17134,8 @@
                             "gap",
                             "flex",
                             "visibility",
-                            "opacity"
+                            "opacity",
+                            "box-sizing"
                           ],
                           "rules": [
                             {
@@ -17148,6 +17149,10 @@
                             {
                               "p": "align-items",
                               "v": "center"
+                            },
+                            {
+                              "p": "box-sizing",
+                              "v": "border-box"
                             }
                           ]
                         },
