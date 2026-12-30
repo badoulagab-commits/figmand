@@ -18388,7 +18388,8 @@
                                     "text-align",
                                     "color",
                                     "text-shadow",
-                                    "white-space"
+                                    "white-space",
+                                    "word-wrap"
                                   ],
                                   "rules": [
                                     {
