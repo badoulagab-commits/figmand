@@ -18025,6 +18025,10 @@
                                 {
                                   "p": "flex-shrink",
                                   "v": "0"
+                                },
+                                {
+                                  "p": "justify-content",
+                                  "v": "flex-start"
                                 }
                               ]
                             },
