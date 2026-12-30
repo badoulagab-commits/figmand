@@ -17621,7 +17621,8 @@
                             "margin",
                             "padding",
                             "min-height",
-                            "min-width"
+                            "min-width",
+                            "max-width"
                           ],
                           "rules": [
                             {
@@ -17642,6 +17643,10 @@
                             },
                             {
                               "p": "min-width",
+                              "v": "inherit"
+                            },
+                            {
+                              "p": "max-width",
                               "v": "inherit"
                             }
                           ]
