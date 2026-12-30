@@ -18295,10 +18295,6 @@
                                     {
                                       "p": "align-items",
                                       "v": "flex-start"
-                                    },
-                                    {
-                                      "p": "flex-shrink",
-                                      "v": "0"
                                     }
                                   ]
                                 },
