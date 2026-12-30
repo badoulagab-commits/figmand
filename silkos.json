@@ -17327,7 +17327,7 @@
                                 },
                                 {
                                   "p": "padding",
-                                  "v": "1vh"
+                                  "v": "2vh"
                                 }
                               ]
                             },
@@ -17372,7 +17372,7 @@
                                 },
                                 {
                                   "p": "justify-items",
-                                  "v": "flex-start"
+                                  "v": "center"
                                 },
                                 {
                                   "p": "flex-wrap",
