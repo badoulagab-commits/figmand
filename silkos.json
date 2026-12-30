@@ -18408,7 +18408,8 @@
                                     "visibility",
                                     "opacity",
                                     "flex-shrink",
-                                    "overflow-wrap"
+                                    "overflow-wrap",
+                                    "box-sizing"
                                   ],
                                   "rules": [
                                     {
@@ -18418,6 +18419,10 @@
                                     {
                                       "p": "overflow-wrap",
                                       "v": "break-word"
+                                    },
+                                    {
+                                      "p": "box-sizing",
+                                      "v": "border-box"
                                     }
                                   ]
                                 },
