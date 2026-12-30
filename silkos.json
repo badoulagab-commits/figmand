@@ -17346,10 +17346,6 @@
                                 {
                                   "p": "justify-items",
                                   "v": "center"
-                                },
-                                {
-                                  "p": "box-sizing",
-                                  "v": "border-box"
                                 }
                               ]
                             },
