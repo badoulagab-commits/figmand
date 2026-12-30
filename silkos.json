@@ -17319,10 +17319,6 @@
                                 {
                                   "p": "min-width",
                                   "v": "20vw"
-                                },
-                                {
-                                  "p": "margin-bottom",
-                                  "v": "5vh"
                                 }
                               ]
                             },
