@@ -18528,12 +18528,17 @@
                                     "box-shadow",
                                     "outline",
                                     "filter",
-                                    "cursor"
+                                    "cursor",
+                                    "flex-shrink"
                                   ],
                                   "rules": [
                                     {
                                       "p": "border",
                                       "v": "1px solid"
+                                    },
+                                    {
+                                      "p": "flex-shrink",
+                                      "v": "1"
                                     }
                                   ]
                                 },
