@@ -17282,7 +17282,8 @@
                                 "height",
                                 "z-index",
                                 "margin",
-                                "padding"
+                                "padding",
+                                "max-width"
                               ],
                               "rules": [
                                 {
