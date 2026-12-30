@@ -18155,7 +18155,7 @@
                               "rules": [
                                 {
                                   "p": "font-size",
-                                  "v": "2.5vh"
+                                  "v": "3vh"
                                 },
                                 {
                                   "p": "color",
