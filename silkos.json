@@ -17171,7 +17171,12 @@
                             "color",
                             "text-shadow"
                           ],
-                          "rules": []
+                          "rules": [
+                            {
+                              "p": "font-family",
+                              "v": "inherit"
+                            }
+                          ]
                         },
                         {
                           "id": "gmxqph8f666cac",
