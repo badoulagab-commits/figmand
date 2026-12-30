@@ -17283,10 +17283,6 @@
                                   "v": "0px"
                                 },
                                 {
-                                  "p": "width",
-                                  "v": "50vw"
-                                },
-                                {
                                   "p": "height",
                                   "v": "50vh"
                                 }
@@ -17308,7 +17304,8 @@
                                 "gap",
                                 "flex",
                                 "visibility",
-                                "opacity"
+                                "opacity",
+                                "justify-items"
                               ],
                               "rules": [
                                 {
@@ -17330,6 +17327,14 @@
                                 {
                                   "p": "justify-content",
                                   "v": "center"
+                                },
+                                {
+                                  "p": "align-content",
+                                  "v": "center"
+                                },
+                                {
+                                  "p": "justify-items",
+                                  "v": "center"
                                 }
                               ]
                             },
@@ -17337,7 +17342,7 @@
                               "id": "gmy8rk9bxavato",
                               "name": "Text & Font",
                               "disabled": false,
-                              "expanded": false,
+                              "expanded": true,
                               "props": [
                                 "font-family",
                                 "font-size",
@@ -17639,7 +17644,7 @@
                             },
                             {
                               "p": "max-width",
-                              "v": "90%"
+                              "v": "inherit"
                             }
                           ]
                         },
@@ -18021,7 +18026,8 @@
                                 "flex",
                                 "visibility",
                                 "opacity",
-                                "flex-shrink"
+                                "flex-shrink",
+                                "justify-items"
                               ],
                               "rules": [
                                 {
@@ -18046,6 +18052,10 @@
                                 },
                                 {
                                   "p": "align-content",
+                                  "v": "flex-start"
+                                },
+                                {
+                                  "p": "justify-items",
                                   "v": "flex-start"
                                 }
                               ]
