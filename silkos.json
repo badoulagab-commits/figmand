@@ -17449,7 +17449,7 @@
                               "rules": [
                                 {
                                   "p": "transform-origin",
-                                  "v": "center"
+                                  "v": "top"
                                 }
                               ]
                             }
