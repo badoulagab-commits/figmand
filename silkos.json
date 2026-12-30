@@ -17282,7 +17282,8 @@
                                 "max-height",
                                 "min-width",
                                 "min-height",
-                                "margin-bottom"
+                                "margin-bottom",
+                                "padding-bottom"
                               ],
                               "rules": [
                                 {
