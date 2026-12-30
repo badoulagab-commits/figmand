@@ -17676,7 +17676,7 @@
                             },
                             {
                               "p": "align-items",
-                              "v": "center"
+                              "v": "flex-start"
                             },
                             {
                               "p": "flex-shrink",
@@ -17751,7 +17751,12 @@
                             "padding-right",
                             "outline-offset"
                           ],
-                          "rules": []
+                          "rules": [
+                            {
+                              "p": "transform-origin",
+                              "v": "center"
+                            }
+                          ]
                         }
                       ],
                       "states": {},
