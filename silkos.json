@@ -17094,7 +17094,7 @@
                       "parent": "",
                       "customKeys": {
                         "mesure": "const rect = arguments[0];\nif(!rect)return;\nconst child = this.children[0];\nObject.keys(rect).forEach(r=>{\n    child.style[r] = rect[r];\n})\n",
-                        "navigate": "const { nav,focusEl } = window.root;\n \n\nconst focusList = Array.from(this.querySelectorAll('*')).filter(e => e.focusable);\nconst focusedEl = focusList[0];\nfocusEl.focusedEl = focusedEl;\nfocusedEl.first = true;\n\nfocusEl.context.push(focusList);\nfocusedEl.focus();"
+                        "navigate": "const { nav,focusEl } = window.root;\n \n\nconst focusList = Array.from(this.querySelectorAll('*')).filter(e => e.focusable);\nconst focusedEl = focusList[0];\n\nfocusedEl.first = true;\nfocusedEl.focus();\nfocusEl.context.push(focusList);\n"
                       },
                       "classes": [
                         "cmxn048usiqeke"
