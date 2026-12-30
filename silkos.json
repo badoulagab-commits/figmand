@@ -17383,6 +17383,10 @@
                                 {
                                   "p": "box-sizing",
                                   "v": "border-box"
+                                },
+                                {
+                                  "p": "flex-shrink",
+                                  "v": "1"
                                 }
                               ]
                             },
