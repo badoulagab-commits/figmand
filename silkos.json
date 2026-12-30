@@ -18159,7 +18159,7 @@
                               "rules": [
                                 {
                                   "p": "font-size",
-                                  "v": "3vh"
+                                  "v": "2.5vh"
                                 },
                                 {
                                   "p": "color",
