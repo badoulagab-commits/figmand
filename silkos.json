@@ -17290,7 +17290,7 @@
                               "rules": [
                                 {
                                   "p": "position",
-                                  "v": "absolute"
+                                  "v": "fixed"
                                 },
                                 {
                                   "p": "max-height",
