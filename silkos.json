@@ -18385,10 +18385,6 @@
                                       "v": "0px"
                                     },
                                     {
-                                      "p": "min-width",
-                                      "v": "0"
-                                    },
-                                    {
                                       "p": "max-width",
                                       "v": "inherit"
                                     }
