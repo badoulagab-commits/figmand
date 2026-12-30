@@ -17133,10 +17133,6 @@
                             {
                               "p": "height",
                               "v": "100vh"
-                            },
-                            {
-                              "p": "padding",
-                              "v": "40vh"
                             }
                           ]
                         },
@@ -17172,10 +17168,6 @@
                             {
                               "p": "align-items",
                               "v": "center"
-                            },
-                            {
-                              "p": "box-sizing",
-                              "v": "border-box"
                             }
                           ]
                         },
