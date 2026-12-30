@@ -17740,10 +17740,6 @@
                               "v": "flex-start"
                             },
                             {
-                              "p": "flex",
-                              "v": "0 0 auto"
-                            },
-                            {
                               "p": "flex-shrink",
                               "v": "1"
                             }
