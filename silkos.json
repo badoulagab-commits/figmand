@@ -18326,7 +18326,7 @@
                                     },
                                     {
                                       "p": "align-items",
-                                      "v": "flex-start"
+                                      "v": "center"
                                     },
                                     {
                                       "p": "flex-shrink",
