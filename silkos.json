@@ -17298,7 +17298,7 @@
                                 },
                                 {
                                   "p": "left",
-                                  "v": "0px"
+                                  "v": "0"
                                 },
                                 {
                                   "p": "padding-left",
@@ -17360,10 +17360,6 @@
                                 {
                                   "p": "flex-wrap",
                                   "v": "wrap !important"
-                                },
-                                {
-                                  "p": "box-sizing",
-                                  "v": "border-box"
                                 },
                                 {
                                   "p": "overflow-wrap",
