@@ -17704,7 +17704,7 @@
                             },
                             {
                               "p": "max-width",
-                              "v": "30vw"
+                              "v": "20vw"
                             },
                             {
                               "p": "max-height",
@@ -18465,6 +18465,10 @@
                                     {
                                       "p": "overflow-wrap",
                                       "v": "break-word"
+                                    },
+                                    {
+                                      "p": "flex-shrink",
+                                      "v": "0"
                                     }
                                   ]
                                 },
