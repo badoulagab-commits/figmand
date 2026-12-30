@@ -17756,6 +17756,10 @@
                             {
                               "p": "flex-wrap",
                               "v": "nowrap"
+                            },
+                            {
+                              "p": "flex",
+                              "v": "1 1 auto"
                             }
                           ]
                         },
