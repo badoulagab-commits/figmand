@@ -18283,7 +18283,12 @@
                                     "filter",
                                     "cursor"
                                   ],
-                                  "rules": []
+                                  "rules": [
+                                    {
+                                      "p": "border",
+                                      "v": "1px solid"
+                                    }
+                                  ]
                                 },
                                 {
                                   "id": "gmy8suhcp1b26p",
