@@ -17645,10 +17645,6 @@
                               "v": "4vh"
                             },
                             {
-                              "p": "padding",
-                              "v": "2vh"
-                            },
-                            {
                               "p": "min-width",
                               "v": "inherit"
                             }
@@ -17671,7 +17667,8 @@
                             "flex",
                             "visibility",
                             "opacity",
-                            "flex-shrink"
+                            "flex-shrink",
+                            "box-sizing"
                           ],
                           "rules": [
                             {
@@ -17689,6 +17686,10 @@
                             {
                               "p": "align-items",
                               "v": "flex-start"
+                            },
+                            {
+                              "p": "box-sizing",
+                              "v": "border-box"
                             }
                           ]
                         },
@@ -18029,7 +18030,8 @@
                                 "visibility",
                                 "opacity",
                                 "flex-shrink",
-                                "justify-items"
+                                "justify-items",
+                                "box-sizing"
                               ],
                               "rules": [
                                 {
@@ -18059,6 +18061,10 @@
                                 {
                                   "p": "justify-items",
                                   "v": "flex-start"
+                                },
+                                {
+                                  "p": "box-sizing",
+                                  "v": "border-box"
                                 }
                               ]
                             },
