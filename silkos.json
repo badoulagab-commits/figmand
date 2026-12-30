@@ -13055,7 +13055,7 @@
                                   "tag": "div",
                                   "text": "",
                                   "onclick": "",
-                                  "onfocus": "setTimeout(()=>{ if(this.classList.contains('focus-liquid')){\n\nconst target = document.querySelector('#root > #app > #scene > #startup > #footerLayout > #right');\nif (target) {\n  target.classList.remove('hide-opac');\n}\n\n}},2000);",
+                                  "onfocus": "Array.from(this.parentElement.children).find(e=>e.focused)?.unfocus();\nthis.focused = true;\nsetTimeout(()=>{\nif(this.focused){\n\nconst target = document.querySelector('#root > #app > #scene > #startup > #footerLayout > #right');\nif (target) {\n  target.classList.remove('hide-opac');\n}\n\n}\r\n},2000);",
                                   "onscroll": "",
                                   "onshow": "",
                                   "onhide": "",
