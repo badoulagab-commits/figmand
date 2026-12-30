@@ -17283,7 +17283,9 @@
                                 "min-width",
                                 "min-height",
                                 "margin-bottom",
-                                "padding-bottom"
+                                "padding-bottom",
+                                "padding-left",
+                                "padding-right"
                               ],
                               "rules": [
                                 {
@@ -17309,6 +17311,14 @@
                                 {
                                   "p": "top",
                                   "v": "0px"
+                                },
+                                {
+                                  "p": "padding-left",
+                                  "v": "1vh"
+                                },
+                                {
+                                  "p": "padding-right",
+                                  "v": "1vh"
                                 }
                               ]
                             },
@@ -17425,7 +17435,7 @@
                               "id": "gmy8rk9bxhweyv",
                               "name": "Transform & Animation",
                               "disabled": false,
-                              "expanded": false,
+                              "expanded": true,
                               "props": [
                                 "transform",
                                 "translate",
