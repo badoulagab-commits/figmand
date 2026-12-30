@@ -17701,10 +17701,6 @@
                               "v": "0"
                             },
                             {
-                              "p": "margin-bottom",
-                              "v": "2vh"
-                            },
-                            {
                               "p": "padding",
                               "v": "1vh"
                             },
