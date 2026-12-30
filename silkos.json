@@ -17268,7 +17268,12 @@
                             "margin-bottom",
                             "justify-items"
                           ],
-                          "rules": []
+                          "rules": [
+                            {
+                              "p": "transform-origin",
+                              "v": "center"
+                            }
+                          ]
                         }
                       ],
                       "states": {},
