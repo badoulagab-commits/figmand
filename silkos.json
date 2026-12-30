@@ -17813,10 +17813,6 @@
                                 {
                                   "p": "height",
                                   "v": "100%"
-                                },
-                                {
-                                  "p": "max-width",
-                                  "v": "inherit"
                                 }
                               ]
                             },
@@ -17978,7 +17974,8 @@
                                 "height",
                                 "z-index",
                                 "margin",
-                                "padding"
+                                "padding",
+                                "max-width"
                               ],
                               "rules": [
                                 {
@@ -18000,6 +17997,10 @@
                                 {
                                   "p": "padding",
                                   "v": "1vh"
+                                },
+                                {
+                                  "p": "max-width",
+                                  "v": "inherit"
                                 }
                               ]
                             },
