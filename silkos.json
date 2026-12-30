@@ -17612,7 +17612,8 @@
                             "z-index",
                             "margin",
                             "padding",
-                            "min-height"
+                            "min-height",
+                            "flex-shrink"
                           ],
                           "rules": [
                             {
@@ -17634,6 +17635,10 @@
                             {
                               "p": "min-height",
                               "v": "8vh"
+                            },
+                            {
+                              "p": "flex-shrink",
+                              "v": "0"
                             }
                           ]
                         },
