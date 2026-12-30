@@ -17376,6 +17376,10 @@
                                 {
                                   "p": "box-sizing",
                                   "v": "border-box"
+                                },
+                                {
+                                  "p": "overflow-wrap",
+                                  "v": "wrap"
                                 }
                               ]
                             },
@@ -18035,7 +18039,8 @@
                                 "z-index",
                                 "margin",
                                 "padding",
-                                "max-width"
+                                "max-width",
+                                "min-width"
                               ],
                               "rules": [
                                 {
@@ -18048,6 +18053,10 @@
                                 },
                                 {
                                   "p": "top",
+                                  "v": "0"
+                                },
+                                {
+                                  "p": "min-width",
                                   "v": "0"
                                 }
                               ]
