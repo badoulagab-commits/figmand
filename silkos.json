@@ -18107,14 +18107,9 @@
                                 "box-shadow",
                                 "outline",
                                 "filter",
-                                "cursor",
-                                "box-sizing"
+                                "cursor"
                               ],
                               "rules": [
-                                {
-                                  "p": "box-sizing",
-                                  "v": "border-box"
-                                },
                                 {
                                   "p": "border",
                                   "v": "1px solid"
