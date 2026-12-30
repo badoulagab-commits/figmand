@@ -17293,10 +17293,6 @@
                                   "v": "fixed"
                                 },
                                 {
-                                  "p": "max-height",
-                                  "v": "80vh"
-                                },
-                                {
                                   "p": "padding-bottom",
                                   "v": "5vh"
                                 },
