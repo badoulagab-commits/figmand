@@ -18356,7 +18356,8 @@
                                     "flex",
                                     "visibility",
                                     "opacity",
-                                    "flex-shrink"
+                                    "flex-shrink",
+                                    "overflow-wrap"
                                   ],
                                   "rules": [
                                     {
