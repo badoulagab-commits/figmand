@@ -17445,7 +17445,12 @@
                                 "animation",
                                 "object-fit"
                               ],
-                              "rules": []
+                              "rules": [
+                                {
+                                  "p": "transition",
+                                  "v": "all .4s ease-in-out"
+                                }
+                              ]
                             },
                             {
                               "id": "gmy8rk9bx4hrxr",
