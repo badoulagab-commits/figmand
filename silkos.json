@@ -17880,7 +17880,8 @@
                                 "flex",
                                 "visibility",
                                 "opacity",
-                                "flex-shrink"
+                                "flex-shrink",
+                                "box-sizing"
                               ],
                               "rules": [
                                 {
@@ -17898,6 +17899,10 @@
                                 {
                                   "p": "flex-shrink",
                                   "v": "0"
+                                },
+                                {
+                                  "p": "box-sizing",
+                                  "v": "border-box"
                                 }
                               ]
                             },
