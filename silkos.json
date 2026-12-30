@@ -16425,10 +16425,10 @@
                       ]
                     }
                   },
+                  "editorForceShow": true,
                   "children": [
                     {
                       "id": "emy8hg2u9wb35o",
-                      "kind": "element",
                       "name": "layout-2",
                       "tag": "div",
                       "text": "",
@@ -16612,7 +16612,6 @@
                       "children": [
                         {
                           "id": "emxyd71hixezj9",
-                          "kind": "element",
                           "name": "liquid-bg",
                           "tag": "div",
                           "text": "",
@@ -16788,7 +16787,6 @@
                           "children": [
                             {
                               "id": "emxyd71hid4041",
-                              "kind": "element",
                               "name": "focus-rotate",
                               "tag": "div",
                               "text": "",
@@ -16942,19 +16940,20 @@
                                 }
                               ],
                               "states": {},
-                              "children": []
+                              "children": [],
+                              "kind": "element"
                             }
-                          ]
+                          ],
+                          "kind": "element"
                         }
-                      ]
+                      ],
+                      "kind": "element"
                     }
                   ],
-                  "kind": "element",
-                  "editorForceShow": true
+                  "kind": "element"
                 },
                 {
                   "id": "emy8rgv4jz6dt6",
-                  "kind": "element",
                   "name": "models-3",
                   "tag": "div",
                   "text": "",
@@ -17081,7 +17080,6 @@
                   "children": [
                     {
                       "id": "emxwcdfzf9iwdd",
-                      "kind": "element",
                       "name": "forground",
                       "tag": "div",
                       "text": "",
@@ -17251,7 +17249,6 @@
                       "children": [
                         {
                           "id": "emy8rk9bxw1voo",
-                          "kind": "element",
                           "name": "forground-layout",
                           "tag": "div",
                           "text": "",
@@ -17453,13 +17450,14 @@
                             }
                           ],
                           "states": {},
-                          "children": []
+                          "children": [],
+                          "kind": "element"
                         }
-                      ]
+                      ],
+                      "kind": "element"
                     },
                     {
                       "id": "emy8sj5nqmavmv",
-                      "kind": "element",
                       "name": "line",
                       "tag": "div",
                       "text": "",
@@ -17613,11 +17611,11 @@
                         }
                       ],
                       "states": {},
-                      "children": []
+                      "children": [],
+                      "kind": "element"
                     },
                     {
                       "id": "emy8su1sxs3dek",
-                      "kind": "element",
                       "name": "section",
                       "tag": "div",
                       "text": "",
@@ -17719,7 +17717,7 @@
                             },
                             {
                               "p": "flex",
-                              "v": "0 0 0px"
+                              "v": "0 0 auto"
                             },
                             {
                               "p": "flex-shrink",
@@ -17812,7 +17810,6 @@
                       "children": [
                         {
                           "id": "emy8su1sxmahib",
-                          "kind": "element",
                           "name": "el-0",
                           "tag": "div",
                           "text": "",
@@ -17857,10 +17854,6 @@
                                 {
                                   "p": "top",
                                   "v": "0px"
-                                },
-                                {
-                                  "p": "height",
-                                  "v": "4vh"
                                 },
                                 {
                                   "p": "padding",
@@ -17995,11 +17988,11 @@
                             }
                           ],
                           "states": {},
-                          "children": []
+                          "children": [],
+                          "kind": "element"
                         },
                         {
                           "id": "emy8su1sxr45lb",
-                          "kind": "element",
                           "name": "el-1",
                           "tag": "div",
                           "text": "",
@@ -18050,6 +18043,10 @@
                                 {
                                   "p": "min-width",
                                   "v": "0"
+                                },
+                                {
+                                  "p": "width",
+                                  "v": "100%"
                                 }
                               ]
                             },
@@ -18109,7 +18106,7 @@
                                 },
                                 {
                                   "p": "flex",
-                                  "v": "1 1 0%"
+                                  "v": "1 1 auto"
                                 }
                               ]
                             },
@@ -18201,7 +18198,6 @@
                           "children": [
                             {
                               "id": "emy8suhcpk9vop",
-                              "kind": "element",
                               "name": "title",
                               "tag": "div",
                               "text": "",
@@ -18254,14 +18250,6 @@
                                     },
                                     {
                                       "p": "min-width",
-                                      "v": "0"
-                                    },
-                                    {
-                                      "p": "height",
-                                      "v": "4vh"
-                                    },
-                                    {
-                                      "p": "padding",
                                       "v": "0"
                                     }
                                   ]
@@ -18375,11 +18363,11 @@
                                 }
                               ],
                               "states": {},
-                              "children": []
+                              "children": [],
+                              "kind": "element"
                             },
                             {
                               "id": "emy8sx2jw2x014",
-                              "kind": "element",
                               "name": "description",
                               "tag": "div",
                               "text": "",
@@ -18569,13 +18557,17 @@
                                 }
                               ],
                               "states": {},
-                              "children": []
+                              "children": [],
+                              "kind": "element"
                             }
-                          ]
+                          ],
+                          "kind": "element"
                         }
-                      ]
+                      ],
+                      "kind": "element"
                     }
-                  ]
+                  ],
+                  "kind": "element"
                 }
               ],
               "kind": "element"
