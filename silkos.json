@@ -17699,10 +17699,6 @@
                               "v": "4vh"
                             },
                             {
-                              "p": "width",
-                              "v": "20vw"
-                            },
-                            {
                               "p": "max-width",
                               "v": "100%"
                             },
@@ -17771,7 +17767,7 @@
                           "id": "gmy8s2fq4sh7t5",
                           "name": "Text & Font",
                           "disabled": false,
-                          "expanded": false,
+                          "expanded": true,
                           "props": [
                             "font-family",
                             "font-size",
