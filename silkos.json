@@ -18070,10 +18070,6 @@
                                   "v": "flex-start"
                                 },
                                 {
-                                  "p": "flex-direction",
-                                  "v": "column"
-                                },
-                                {
                                   "p": "justify-content",
                                   "v": "flex-start"
                                 },
