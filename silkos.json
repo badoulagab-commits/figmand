@@ -18001,7 +18001,8 @@
                                 "gap",
                                 "flex",
                                 "visibility",
-                                "opacity"
+                                "opacity",
+                                "flex-shrink"
                               ],
                               "rules": [
                                 {
@@ -18019,6 +18020,10 @@
                                 {
                                   "p": "flex-direction",
                                   "v": "column"
+                                },
+                                {
+                                  "p": "flex-shrink",
+                                  "v": "0"
                                 }
                               ]
                             },
