@@ -17601,13 +17601,18 @@
                                     "animation",
                                     "object-fit"
                                   ],
-                                  "rules": []
+                                  "rules": [
+                                    {
+                                      "p": "scale",
+                                      "v": "2"
+                                    }
+                                  ]
                                 },
                                 {
                                   "id": "gmybajrustgaev",
                                   "name": "Other",
                                   "disabled": false,
-                                  "expanded": false,
+                                  "expanded": true,
                                   "props": [
                                     "-webkit-text-stroke",
                                     "transform-origin",
