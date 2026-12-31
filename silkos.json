@@ -16583,7 +16583,7 @@
                           "rules": [
                             {
                               "p": "transition",
-                              "v": "box-shadow 3s linear"
+                              "v": "box-shadow s linear"
                             }
                           ]
                         },
