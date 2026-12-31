@@ -17883,7 +17883,7 @@
                               "rules": [
                                 {
                                   "p": "display",
-                                  "v": "flex"
+                                  "v": "inline-block"
                                 },
                                 {
                                   "p": "justify-content",
