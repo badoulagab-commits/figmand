@@ -18113,7 +18113,7 @@
                               "rules": [
                                 {
                                   "p": "display",
-                                  "v": "block"
+                                  "v": "inline-block"
                                 },
                                 {
                                   "p": "overflow",
