@@ -18185,7 +18185,8 @@
                                 "margin",
                                 "padding",
                                 "min-width",
-                                "max-width"
+                                "max-width",
+                                "margin-left"
                               ],
                               "rules": [
                                 {
