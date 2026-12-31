@@ -17601,12 +17601,7 @@
                                     "animation",
                                     "object-fit"
                                   ],
-                                  "rules": [
-                                    {
-                                      "p": "scale",
-                                      "v": "1.1"
-                                    }
-                                  ]
+                                  "rules": []
                                 },
                                 {
                                   "id": "gmybajrustgaev",
