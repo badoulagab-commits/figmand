@@ -18118,10 +18118,6 @@
                                   "v": "inline-block"
                                 },
                                 {
-                                  "p": "overflow",
-                                  "v": "visible"
-                                },
-                                {
                                   "p": "align-items",
                                   "v": "flex-start"
                                 },
