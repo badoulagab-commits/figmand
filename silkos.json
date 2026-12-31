@@ -18108,7 +18108,7 @@
                                 },
                                 {
                                   "p": "align-items",
-                                  "v": "flex-start"
+                                  "v": "center"
                                 },
                                 {
                                   "p": "justify-content",
