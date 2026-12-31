@@ -17458,7 +17458,7 @@
                             {
                               "id": "emybajruszcpmi",
                               "kind": "element",
-                              "name": "element-201",
+                              "name": "bg-sun",
                               "tag": "div",
                               "text": "",
                               "onclick": "",
@@ -17529,7 +17529,12 @@
                                     "visibility",
                                     "opacity"
                                   ],
-                                  "rules": []
+                                  "rules": [
+                                    {
+                                      "p": "opacity",
+                                      "v": ".4"
+                                    }
+                                  ]
                                 },
                                 {
                                   "id": "gmybajrusajxm1",
