@@ -17877,10 +17877,6 @@
                                   "v": "1vh"
                                 },
                                 {
-                                  "p": "min-width",
-                                  "v": "0"
-                                },
-                                {
                                   "p": "height",
                                   "v": "4vh"
                                 },
@@ -17915,7 +17911,7 @@
                               "rules": [
                                 {
                                   "p": "display",
-                                  "v": "inline-block"
+                                  "v": "flex"
                                 },
                                 {
                                   "p": "justify-content",
