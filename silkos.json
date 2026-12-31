@@ -17703,10 +17703,6 @@
                               "v": "block"
                             },
                             {
-                              "p": "overflow",
-                              "v": "hidden"
-                            },
-                            {
                               "p": "justify-content",
                               "v": "flex-start"
                             },
