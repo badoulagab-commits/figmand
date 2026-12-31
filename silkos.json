@@ -17837,10 +17837,6 @@
                               ],
                               "rules": [
                                 {
-                                  "p": "position",
-                                  "v": "absolute"
-                                },
-                                {
                                   "p": "left",
                                   "v": "1vh"
                                 },
