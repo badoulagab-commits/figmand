@@ -17721,7 +17721,7 @@
                           "rules": [
                             {
                               "p": "display",
-                              "v": "block"
+                              "v": "inline-block"
                             },
                             {
                               "p": "overflow",
@@ -17737,7 +17737,7 @@
                             },
                             {
                               "p": "flex-shrink",
-                              "v": "0"
+                              "v": "1"
                             }
                           ]
                         },
