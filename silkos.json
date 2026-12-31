@@ -17347,7 +17347,7 @@
                               "rules": [
                                 {
                                   "p": "display",
-                                  "v": "flex"
+                                  "v": "block"
                                 },
                                 {
                                   "p": "align-items",
@@ -17366,12 +17366,12 @@
                                   "v": "wrap"
                                 },
                                 {
-                                  "p": "flex-shrink",
-                                  "v": "0"
-                                },
-                                {
                                   "p": "overflow",
                                   "v": "hidden"
+                                },
+                                {
+                                  "p": "box-sizing",
+                                  "v": "border-box"
                                 }
                               ]
                             },
