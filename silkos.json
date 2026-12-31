@@ -18024,10 +18024,6 @@
                               ],
                               "rules": [
                                 {
-                                  "p": "position",
-                                  "v": "relative"
-                                },
-                                {
                                   "p": "left",
                                   "v": "0px"
                                 },
