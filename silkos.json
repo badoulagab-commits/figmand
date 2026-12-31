@@ -17910,6 +17910,10 @@
                                 {
                                   "p": "text-align",
                                   "v": "center"
+                                },
+                                {
+                                  "p": "line-height",
+                                  "v": "4vh"
                                 }
                               ]
                             },
@@ -18076,6 +18080,10 @@
                                 {
                                   "p": "font-size",
                                   "v": "2.5vh"
+                                },
+                                {
+                                  "p": "line-height",
+                                  "v": "4vh"
                                 }
                               ]
                             },
