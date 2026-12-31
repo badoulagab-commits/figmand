@@ -18190,10 +18190,6 @@
                               ],
                               "rules": [
                                 {
-                                  "p": "min-width",
-                                  "v": "0"
-                                },
-                                {
                                   "p": "margin-left",
                                   "v": "5vh"
                                 }
