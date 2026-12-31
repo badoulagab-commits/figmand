@@ -17679,7 +17679,8 @@
                             "max-height",
                             "margin-bottom",
                             "padding-left",
-                            "padding-bottom"
+                            "padding-bottom",
+                            "padding-top"
                           ],
                           "rules": [
                             {
@@ -17704,6 +17705,10 @@
                             },
                             {
                               "p": "padding-bottom",
+                              "v": "1vh"
+                            },
+                            {
+                              "p": "padding-top",
                               "v": "1vh"
                             }
                           ]
