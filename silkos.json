@@ -17347,7 +17347,7 @@
                               "rules": [
                                 {
                                   "p": "display",
-                                  "v": "inline-block"
+                                  "v": "flex"
                                 },
                                 {
                                   "p": "align-items",
@@ -18099,7 +18099,7 @@
                               "rules": [
                                 {
                                   "p": "display",
-                                  "v": "flex"
+                                  "v": "block"
                                 },
                                 {
                                   "p": "overflow",
