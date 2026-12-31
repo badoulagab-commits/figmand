@@ -17912,7 +17912,8 @@
                                 "visibility",
                                 "opacity",
                                 "flex-shrink",
-                                "box-sizing"
+                                "box-sizing",
+                                "vertical-align"
                               ],
                               "rules": [
                                 {
@@ -17934,6 +17935,10 @@
                                 {
                                   "p": "flex-shrink",
                                   "v": "0"
+                                },
+                                {
+                                  "p": "vertical-align",
+                                  "v": "top"
                                 }
                               ]
                             },
