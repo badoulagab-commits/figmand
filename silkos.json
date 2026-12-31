@@ -18047,7 +18047,8 @@
                                 "visibility",
                                 "opacity",
                                 "flex-shrink",
-                                "vertical-align"
+                                "vertical-align",
+                                "word-wrap"
                               ],
                               "rules": [
                                 {
@@ -18069,6 +18070,10 @@
                                 {
                                   "p": "vertical-align",
                                   "v": "top"
+                                },
+                                {
+                                  "p": "word-wrap",
+                                  "v": "break-word"
                                 }
                               ]
                             },
