@@ -17087,7 +17087,7 @@
                       "onfocus": "",
                       "onscroll": "",
                       "onshow": "this.style.background = 'rgba(0, 0, 0, 0.6)';",
-                      "onhide": "//this.style.background = 'rgba(0, 0, 0, 0)';\nthis.style.display='none';",
+                      "onhide": "this.style.background = 'rgba(0, 0, 0, 0)';\nsetTimeout(()=>{\nthis.style.display='none';\n},400)",
                       "onCreate": "",
                       "parent": "",
                       "customKeys": {
