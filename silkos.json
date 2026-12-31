@@ -16583,7 +16583,7 @@
                           "rules": [
                             {
                               "p": "transition",
-                              "v": "box-shadow s linear"
+                              "v": "box-shadow 4s ease-in-out"
                             }
                           ]
                         },
