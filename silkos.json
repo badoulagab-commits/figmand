@@ -17342,24 +17342,8 @@
                                   "v": "block"
                                 },
                                 {
-                                  "p": "align-items",
-                                  "v": "flex-start"
-                                },
-                                {
-                                  "p": "justify-content",
-                                  "v": "flex-start"
-                                },
-                                {
-                                  "p": "flex-wrap",
-                                  "v": "wrap !important"
-                                },
-                                {
                                   "p": "overflow-wrap",
                                   "v": "wrap"
-                                },
-                                {
-                                  "p": "overflow",
-                                  "v": "hidden"
                                 },
                                 {
                                   "p": "box-sizing",
