@@ -674,8 +674,8 @@
           "offset": "50%",
           "rules": [
             {
-              "p": "opacity",
-              "v": "1"
+              "p": "transform",
+              "v": "translateY(300%)"
             }
           ]
         }
