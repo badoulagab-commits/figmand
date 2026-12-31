@@ -17503,7 +17503,7 @@
                                     },
                                     {
                                       "p": "height",
-                                      "v": "100px"
+                                      "v": "100%"
                                     },
                                     {
                                       "p": "bottom",
@@ -17571,10 +17571,6 @@
                                     {
                                       "p": "background-color",
                                       "v": "#e0a92e"
-                                    },
-                                    {
-                                      "p": "border-radius",
-                                      "v": "8px"
                                     }
                                   ]
                                 },
