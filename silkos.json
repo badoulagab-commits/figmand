@@ -17591,7 +17591,7 @@
                                   "id": "gmybajrus7rxys",
                                   "name": "Transform & Animation",
                                   "disabled": false,
-                                  "expanded": false,
+                                  "expanded": true,
                                   "props": [
                                     "transform",
                                     "translate",
