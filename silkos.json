@@ -17616,7 +17616,7 @@
                       "tag": "div",
                       "text": "",
                       "onclick": "",
-                      "onfocus": "Array.from(this.parentElement.children).find(e=>e.focused)?.unfocus();\r\nthis.focused = true;\r\nthis.children[1].children[1].style.display = 'flex';",
+                      "onfocus": "Array.from(this.parentElement.children).find(e=>e.focused)?.unfocus();\nthis.focused = true;\nthis.children[2].style.display = 'block';",
                       "onscroll": "",
                       "onshow": "",
                       "onhide": "",
