@@ -17342,16 +17342,12 @@
                                   "v": "block"
                                 },
                                 {
-                                  "p": "overflow-wrap",
-                                  "v": "wrap"
-                                },
-                                {
                                   "p": "box-sizing",
                                   "v": "border-box"
                                 },
                                 {
                                   "p": "flex-shrink",
-                                  "v": "0"
+                                  "v": "1"
                                 }
                               ]
                             },
