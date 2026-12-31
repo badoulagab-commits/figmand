@@ -18044,14 +18044,6 @@
                                   "v": "inline-block"
                                 },
                                 {
-                                  "p": "justify-content",
-                                  "v": "flex-start"
-                                },
-                                {
-                                  "p": "align-items",
-                                  "v": "center"
-                                },
-                                {
                                   "p": "flex-shrink",
                                   "v": "1"
                                 },
@@ -18084,6 +18076,10 @@
                                 {
                                   "p": "color",
                                   "v": "rgba(255, 255, 255, 0.7)"
+                                },
+                                {
+                                  "p": "font-size",
+                                  "v": "2.5vh"
                                 }
                               ]
                             },
