@@ -17570,8 +17570,8 @@
                                   ],
                                   "rules": [
                                     {
-                                      "p": "background",
-                                      "v": "#1d1f25 radial-gradient(circle 40vw at 0% 100%,   rgba(255,248,230,0.45) 0%,   rgba(255,238,205,0.30) 16%,   rgba(255,228,190,0.17) 37%,   rgba(255,222,185,0.08) 60%,   rgba(255,220,185,0.03) 80%,   rgba(255,220,185,0) 100% ) no-repeat"
+                                      "p": "background-image",
+                                      "v": "radial-gradient(600px 600px at 0px 100%,   rgba(255,248,230,0.45) 0%,   rgba(255,228,190,0.17) 40%,   rgba(255,220,185,0) 100% )"
                                     }
                                   ]
                                 },
