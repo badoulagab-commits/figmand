@@ -17915,7 +17915,7 @@
                                 },
                                 {
                                   "p": "justify-content",
-                                  "v": "flex-start"
+                                  "v": "center"
                                 },
                                 {
                                   "p": "align-items",
