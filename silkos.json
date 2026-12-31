@@ -17604,7 +17604,7 @@
                                   "rules": [
                                     {
                                       "p": "scale",
-                                      "v": "2"
+                                      "v": "1.1"
                                     }
                                   ]
                                 },
@@ -17621,7 +17621,12 @@
                                     "padding-right",
                                     "outline-offset"
                                   ],
-                                  "rules": []
+                                  "rules": [
+                                    {
+                                      "p": "transform-origin",
+                                      "v": "center"
+                                    }
+                                  ]
                                 }
                               ],
                               "states": {},
