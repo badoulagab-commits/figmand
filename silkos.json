@@ -17913,7 +17913,8 @@
                                 "opacity",
                                 "flex-shrink",
                                 "box-sizing",
-                                "vertical-align"
+                                "vertical-align",
+                                "white-space"
                               ],
                               "rules": [
                                 {
@@ -17939,6 +17940,10 @@
                                 {
                                   "p": "vertical-align",
                                   "v": "top"
+                                },
+                                {
+                                  "p": "white-space",
+                                  "v": "normal"
                                 }
                               ]
                             },
