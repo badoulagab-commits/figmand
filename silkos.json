@@ -18220,14 +18220,6 @@
                                 {
                                   "p": "display",
                                   "v": "none"
-                                },
-                                {
-                                  "p": "overflow-wrap",
-                                  "v": "break-word"
-                                },
-                                {
-                                  "p": "flex-wrap",
-                                  "v": "wrap"
                                 }
                               ]
                             },
