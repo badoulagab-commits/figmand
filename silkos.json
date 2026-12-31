@@ -17917,7 +17917,7 @@
                               "rules": [
                                 {
                                   "p": "display",
-                                  "v": "block"
+                                  "v": "inline-block"
                                 },
                                 {
                                   "p": "justify-content",
