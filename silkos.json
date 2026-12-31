@@ -17896,6 +17896,10 @@
                                 {
                                   "p": "flex-shrink",
                                   "v": "1"
+                                },
+                                {
+                                  "p": "vertical-align",
+                                  "v": "top"
                                 }
                               ]
                             },
