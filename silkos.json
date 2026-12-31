@@ -655,7 +655,7 @@
           "rules": [
             {
               "p": "transform",
-              "v": "translateY(50%)"
+              "v": "translateY(30%)"
             }
           ]
         },
@@ -15690,7 +15690,12 @@
                         "visibility",
                         "opacity"
                       ],
-                      "rules": []
+                      "rules": [
+                        {
+                          "p": "display",
+                          "v": "none"
+                        }
+                      ]
                     },
                     {
                       "id": "gmy4cpr5pjxn8s",
