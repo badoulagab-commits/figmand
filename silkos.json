@@ -15676,7 +15676,7 @@
                       "id": "gmy4cpr5p5iad7",
                       "name": "Layout & View",
                       "disabled": false,
-                      "expanded": false,
+                      "expanded": true,
                       "props": [
                         "display",
                         "overflow",
