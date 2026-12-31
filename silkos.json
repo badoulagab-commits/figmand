@@ -18080,7 +18080,12 @@
                                 "color",
                                 "text-shadow"
                               ],
-                              "rules": []
+                              "rules": [
+                                {
+                                  "p": "color",
+                                  "v": "rgba(255, 255, 255, 0.7)"
+                                }
+                              ]
                             },
                             {
                               "id": "gmy8suhcp6bzv8",
