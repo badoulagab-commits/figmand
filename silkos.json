@@ -668,6 +668,16 @@
               "v": "translateY(300%)"
             }
           ]
+        },
+        {
+          "id": "kmybkovn3xejag",
+          "offset": "50%",
+          "rules": [
+            {
+              "p": "opacity",
+              "v": "1"
+            }
+          ]
         }
       ]
     },
