@@ -17579,7 +17579,7 @@
                                   "rules": [
                                     {
                                       "p": "background-image",
-                                      "v": "radial-gradient(600px 600px at 0px 100%,   rgba(255,248,230,0.45) 0%,   rgba(255,228,190,0.17) 40%,   rgba(255,220,185,0) 100% )"
+                                      "v": "radial-gradient(100% 600px at 0px 100%,   rgba(255,248,230,0.45) 0%,   rgba(255,228,190,0.17) 40%,   rgba(255,220,185,0) 100% )"
                                     },
                                     {
                                       "p": "background-color",
