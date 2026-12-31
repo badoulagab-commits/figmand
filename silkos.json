@@ -17447,10 +17447,12 @@
                           ],
                           "states": {},
                           "children": [],
-                          "kind": "element"
+                          "kind": "element",
+                          "editorForceShow": true
                         }
                       ],
-                      "kind": "element"
+                      "kind": "element",
+                      "editorForceShow": true
                     },
                     {
                       "id": "emy8sj5nqmavmv",
