@@ -18104,7 +18104,7 @@
                               "rules": [
                                 {
                                   "p": "display",
-                                  "v": "inline-block"
+                                  "v": "block"
                                 },
                                 {
                                   "p": "align-items",
