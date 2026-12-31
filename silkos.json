@@ -18190,180 +18190,6 @@
                           "states": {},
                           "children": [
                             {
-                              "id": "emy8suhcpk9vop",
-                              "name": "title",
-                              "tag": "div",
-                              "text": "",
-                              "onclick": "",
-                              "onfocus": "",
-                              "onscroll": "",
-                              "onshow": "",
-                              "onhide": "",
-                              "onCreate": "",
-                              "parent": "",
-                              "customKeys": {},
-                              "classes": [
-                                "cmxswceowe967l"
-                              ],
-                              "groups": [
-                                {
-                                  "id": "gmy8suhcpn2atp",
-                                  "name": "Size & Position",
-                                  "disabled": false,
-                                  "expanded": true,
-                                  "props": [
-                                    "position",
-                                    "left",
-                                    "top",
-                                    "right",
-                                    "bottom",
-                                    "width",
-                                    "height",
-                                    "z-index",
-                                    "margin",
-                                    "padding",
-                                    "min-width"
-                                  ],
-                                  "rules": [
-                                    {
-                                      "p": "position",
-                                      "v": "relative"
-                                    },
-                                    {
-                                      "p": "left",
-                                      "v": "0px"
-                                    },
-                                    {
-                                      "p": "top",
-                                      "v": "0px"
-                                    },
-                                    {
-                                      "p": "width",
-                                      "v": "100%"
-                                    },
-                                    {
-                                      "p": "min-width",
-                                      "v": "0"
-                                    },
-                                    {
-                                      "p": "height",
-                                      "v": "4vh"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "id": "gmy8suhcp0n96z",
-                                  "name": "Layout & View",
-                                  "disabled": false,
-                                  "expanded": true,
-                                  "props": [
-                                    "display",
-                                    "overflow",
-                                    "flex-direction",
-                                    "justify-content",
-                                    "align-items",
-                                    "flex-wrap",
-                                    "align-content",
-                                    "gap",
-                                    "flex",
-                                    "visibility",
-                                    "opacity",
-                                    "flex-shrink"
-                                  ],
-                                  "rules": [
-                                    {
-                                      "p": "display",
-                                      "v": "flex"
-                                    },
-                                    {
-                                      "p": "justify-content",
-                                      "v": "flex-start"
-                                    },
-                                    {
-                                      "p": "align-items",
-                                      "v": "center"
-                                    },
-                                    {
-                                      "p": "flex-shrink",
-                                      "v": "1"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "id": "gmy8suhcp7i1dz",
-                                  "name": "Text & Font",
-                                  "disabled": false,
-                                  "expanded": true,
-                                  "props": [
-                                    "font-family",
-                                    "font-size",
-                                    "font-weight",
-                                    "line-height",
-                                    "letter-spacing",
-                                    "text-align",
-                                    "color",
-                                    "text-shadow"
-                                  ],
-                                  "rules": []
-                                },
-                                {
-                                  "id": "gmy8suhcp6bzv8",
-                                  "name": "Background & Border",
-                                  "disabled": false,
-                                  "expanded": true,
-                                  "props": [
-                                    "background-color",
-                                    "background-image",
-                                    "background-size",
-                                    "background-position",
-                                    "background-repeat",
-                                    "background",
-                                    "border",
-                                    "border-radius",
-                                    "box-shadow",
-                                    "outline",
-                                    "filter",
-                                    "cursor"
-                                  ],
-                                  "rules": []
-                                },
-                                {
-                                  "id": "gmy8suhcp1b26p",
-                                  "name": "Transform & Animation",
-                                  "disabled": false,
-                                  "expanded": false,
-                                  "props": [
-                                    "transform",
-                                    "translate",
-                                    "scale",
-                                    "rotate",
-                                    "transition",
-                                    "animation",
-                                    "object-fit"
-                                  ],
-                                  "rules": []
-                                },
-                                {
-                                  "id": "gmy8suhcpqivaw",
-                                  "name": "Other",
-                                  "disabled": false,
-                                  "expanded": false,
-                                  "props": [
-                                    "-webkit-text-stroke",
-                                    "transform-origin",
-                                    "margin-bottom",
-                                    "justify-items",
-                                    "padding-right",
-                                    "outline-offset"
-                                  ],
-                                  "rules": []
-                                }
-                              ],
-                              "states": {},
-                              "children": [],
-                              "kind": "element"
-                            },
-                            {
                               "id": "emy8sx2jw2x014",
                               "name": "description",
                               "tag": "div",
@@ -18559,6 +18385,180 @@
                             }
                           ],
                           "kind": "element"
+                        },
+                        {
+                          "id": "emy8suhcpk9vop",
+                          "kind": "element",
+                          "name": "title",
+                          "tag": "div",
+                          "text": "",
+                          "onclick": "",
+                          "onfocus": "",
+                          "onscroll": "",
+                          "onshow": "",
+                          "onhide": "",
+                          "onCreate": "",
+                          "parent": "",
+                          "customKeys": {},
+                          "classes": [
+                            "cmxswceowe967l"
+                          ],
+                          "groups": [
+                            {
+                              "id": "gmy8suhcpn2atp",
+                              "name": "Size & Position",
+                              "disabled": false,
+                              "expanded": true,
+                              "props": [
+                                "position",
+                                "left",
+                                "top",
+                                "right",
+                                "bottom",
+                                "width",
+                                "height",
+                                "z-index",
+                                "margin",
+                                "padding",
+                                "min-width"
+                              ],
+                              "rules": [
+                                {
+                                  "p": "position",
+                                  "v": "relative"
+                                },
+                                {
+                                  "p": "left",
+                                  "v": "0px"
+                                },
+                                {
+                                  "p": "top",
+                                  "v": "0px"
+                                },
+                                {
+                                  "p": "width",
+                                  "v": "100%"
+                                },
+                                {
+                                  "p": "min-width",
+                                  "v": "0"
+                                },
+                                {
+                                  "p": "height",
+                                  "v": "4vh"
+                                }
+                              ]
+                            },
+                            {
+                              "id": "gmy8suhcp0n96z",
+                              "name": "Layout & View",
+                              "disabled": false,
+                              "expanded": true,
+                              "props": [
+                                "display",
+                                "overflow",
+                                "flex-direction",
+                                "justify-content",
+                                "align-items",
+                                "flex-wrap",
+                                "align-content",
+                                "gap",
+                                "flex",
+                                "visibility",
+                                "opacity",
+                                "flex-shrink"
+                              ],
+                              "rules": [
+                                {
+                                  "p": "display",
+                                  "v": "flex"
+                                },
+                                {
+                                  "p": "justify-content",
+                                  "v": "flex-start"
+                                },
+                                {
+                                  "p": "align-items",
+                                  "v": "center"
+                                },
+                                {
+                                  "p": "flex-shrink",
+                                  "v": "1"
+                                }
+                              ]
+                            },
+                            {
+                              "id": "gmy8suhcp7i1dz",
+                              "name": "Text & Font",
+                              "disabled": false,
+                              "expanded": true,
+                              "props": [
+                                "font-family",
+                                "font-size",
+                                "font-weight",
+                                "line-height",
+                                "letter-spacing",
+                                "text-align",
+                                "color",
+                                "text-shadow"
+                              ],
+                              "rules": []
+                            },
+                            {
+                              "id": "gmy8suhcp6bzv8",
+                              "name": "Background & Border",
+                              "disabled": false,
+                              "expanded": true,
+                              "props": [
+                                "background-color",
+                                "background-image",
+                                "background-size",
+                                "background-position",
+                                "background-repeat",
+                                "background",
+                                "border",
+                                "border-radius",
+                                "box-shadow",
+                                "outline",
+                                "filter",
+                                "cursor"
+                              ],
+                              "rules": []
+                            },
+                            {
+                              "id": "gmy8suhcp1b26p",
+                              "name": "Transform & Animation",
+                              "disabled": false,
+                              "expanded": false,
+                              "props": [
+                                "transform",
+                                "translate",
+                                "scale",
+                                "rotate",
+                                "transition",
+                                "animation",
+                                "object-fit"
+                              ],
+                              "rules": []
+                            },
+                            {
+                              "id": "gmy8suhcpqivaw",
+                              "name": "Other",
+                              "disabled": false,
+                              "expanded": false,
+                              "props": [
+                                "-webkit-text-stroke",
+                                "transform-origin",
+                                "margin-bottom",
+                                "justify-items",
+                                "padding-right",
+                                "outline-offset"
+                              ],
+                              "rules": []
+                            }
+                          ],
+                          "states": {},
+                          "children": []
                         }
                       ],
                       "kind": "element"
