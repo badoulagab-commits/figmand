@@ -17571,6 +17571,10 @@
                                     {
                                       "p": "background-color",
                                       "v": "#e0a92e"
+                                    },
+                                    {
+                                      "p": "background",
+                                      "v": "radial-gradient(circle 40vw at 0% 100%,   rgba(255,248,230,0.45) 0%,   rgba(255,238,205,0.30) 16%,   rgba(255,228,190,0.17) 37%,   rgba(255,222,185,0.08) 60%,   rgba(255,220,185,0.03) 80%,   rgba(255,220,185,0) 100% ) no-repeat"
                                     }
                                   ]
                                 },
