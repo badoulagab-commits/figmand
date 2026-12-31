@@ -18138,10 +18138,6 @@
                                 {
                                   "p": "box-sizing",
                                   "v": "border-box"
-                                },
-                                {
-                                  "p": "flex-wrap",
-                                  "v": "wrap"
                                 }
                               ]
                             },
