@@ -17704,14 +17704,6 @@
                               "v": "block"
                             },
                             {
-                              "p": "justify-content",
-                              "v": "flex-start"
-                            },
-                            {
-                              "p": "align-items",
-                              "v": "flex-start"
-                            },
-                            {
                               "p": "flex-shrink",
                               "v": "1"
                             },
@@ -17902,12 +17894,8 @@
                                   "v": "flex-start"
                                 },
                                 {
-                                  "p": "box-sizing",
-                                  "v": "border-box"
-                                },
-                                {
                                   "p": "flex-shrink",
-                                  "v": "0"
+                                  "v": "1"
                                 }
                               ]
                             },
