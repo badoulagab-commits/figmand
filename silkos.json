@@ -17928,14 +17928,6 @@
                                 {
                                   "p": "flex-shrink",
                                   "v": "0"
-                                },
-                                {
-                                  "p": "vertical-align",
-                                  "v": "top"
-                                },
-                                {
-                                  "p": "white-space",
-                                  "v": "normal"
                                 }
                               ]
                             },
