@@ -17664,14 +17664,6 @@
                               "v": "100%"
                             },
                             {
-                              "p": "padding-left",
-                              "v": "6vh"
-                            },
-                            {
-                              "p": "padding-bottom",
-                              "v": "1vh"
-                            },
-                            {
                               "p": "padding-top",
                               "v": "1vh"
                             }
