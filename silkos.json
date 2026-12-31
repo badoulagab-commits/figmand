@@ -17347,7 +17347,7 @@
                               "rules": [
                                 {
                                   "p": "display",
-                                  "v": "flex"
+                                  "v": "block"
                                 },
                                 {
                                   "p": "align-items",
